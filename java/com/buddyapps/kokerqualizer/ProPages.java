@@ -1,0 +1,793 @@
+package com.buddyapps.kokerqualizer;
+
+import android.app.AlertDialog;
+import android.content.Context;
+import android.graphics.Bitmap;
+import android.graphics.Canvas;
+import android.media.AudioManager;
+import android.text.Editable;
+import android.text.InputType;
+import android.text.TextWatcher;
+import android.view.Gravity;
+import android.view.Menu;
+import android.view.View;
+import android.view.ViewGroup;
+import android.view.inputmethod.EditorInfo;
+import android.view.inputmethod.InputMethodManager;
+import android.widget.EditText;
+import android.widget.LinearLayout;
+import android.widget.PopupMenu;
+import android.widget.TextView;
+
+import java.util.ArrayList;
+import java.util.Collections;
+import java.util.List;
+import java.util.Locale;
+import java.util.UUID;
+
+/** The three Pro pages. Each one builds once and then only syncs from the store. */
+final class ProPages {
+    private ProPages() {}
+
+    static LinearLayout.LayoutParams fullWidth(Context ctx, float topDp) {
+        LinearLayout.LayoutParams lp = new LinearLayout.LayoutParams(
+                ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT);
+        lp.topMargin = ProTheme.dpi(ctx, topDp);
+        return lp;
+    }
+
+    /** Page column inside the big screwed frame that surrounds each page in the mockups. */
+    static LinearLayout column(Context ctx) {
+        LinearLayout col = new LinearLayout(ctx);
+        col.setOrientation(LinearLayout.VERTICAL);
+        col.setBackground(new MetalPanelDrawable(ctx, MetalPanelDrawable.FRAME, 16,
+                EqStore.DEFAULT_UI_ACCENT, 6).screws(true));
+        int side = ProTheme.dpi(ctx, 18);
+        col.setPadding(side, ProTheme.dpi(ctx, 14), side, ProTheme.dpi(ctx, 26));
+        return col;
+    }
+
+    static void tintFrame(View col, int accent) {
+        if (col != null && col.getBackground() instanceof MetalPanelDrawable) {
+            ((MetalPanelDrawable) col.getBackground()).setAccent(accent);
+        }
+    }
+
+    static TextView label(Context ctx, String text, float sp, int color, float spacing) {
+        TextView t = new TextView(ctx);
+        t.setText(text);
+        t.setTextSize(sp);
+        t.setTextColor(color);
+        t.setTypeface(ProTheme.FACE_MEDIUM);
+        t.setLetterSpacing(spacing);
+        t.setSingleLine(true);
+        return t;
+    }
+
+    // =============================================================================================
+    // VOLUME
+    // =============================================================================================
+    static final class VolumePage {
+        private final ProUiController c;
+        private final Context ctx;
+        private AnalogVuView vuL;
+        private AnalogVuView vuR;
+        private MetalPanelDrawable vuPanel;
+        private VolumeKnobView knob;
+        private TextView readout;
+        private SteelSwitchView boost;
+        private MetalPanelDrawable boostPanel;
+        private SpectrumBarsView spectrum;
+        private BalanceSliderView balance;
+        private TextView balanceValue;
+        private ProWidgets.SectionTitle balanceTitle;
+        private TextView boostSub;
+        private IconView bolt;
+        private final AudioManager am;
+        private LinearLayout root;
+        private TextView boostDb;
+
+        VolumePage(ProUiController c) {
+            this.c = c;
+            this.ctx = c.act;
+            am = (AudioManager) ctx.getSystemService(Context.AUDIO_SERVICE);
+        }
+
+        View build() {
+            LinearLayout col = column(ctx);
+            root = col;
+
+            // VU meters in a framed, screwed panel
+            LinearLayout vuRow = new LinearLayout(ctx);
+            vuRow.setOrientation(LinearLayout.HORIZONTAL);
+            vuPanel = new MetalPanelDrawable(ctx, MetalPanelDrawable.FRAME, 14, EqStore.DEFAULT_UI_ACCENT).screws(true);
+            vuRow.setBackground(vuPanel);
+            int p = ProTheme.dpi(ctx, 16);
+            vuRow.setPadding(p, ProTheme.dpi(ctx, 14), p, ProTheme.dpi(ctx, 14));
+            vuL = new AnalogVuView(ctx, "L");
+            vuR = new AnalogVuView(ctx, "R");
+            LinearLayout.LayoutParams vl = new LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.WRAP_CONTENT, 1f);
+            vl.rightMargin = ProTheme.dpi(ctx, 8);
+            LinearLayout.LayoutParams vr = new LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.WRAP_CONTENT, 1f);
+            vr.leftMargin = ProTheme.dpi(ctx, 8);
+            vuRow.addView(vuL, vl);
+            vuRow.addView(vuR, vr);
+            col.addView(vuRow, fullWidth(ctx, 6));
+
+            // Volume knob
+            knob = new VolumeKnobView(ctx);
+            knob.setListener(new VolumeKnobView.Listener() {
+                @Override public void onKnobChanging(float v) { setSystemVolume(v, false); }
+                @Override public void onKnobChanged(float v) { setSystemVolume(v, true); }
+            });
+            col.addView(knob, fullWidth(ctx, 12));
+            col.addView(new ProWidgets.SectionTitle(ctx, ctx.getString(R.string.pro_volume), null, 12f, false),
+                    fullWidth(ctx, 0));
+            readout = label(ctx, "0%", 28f, ProTheme.TEXT, 0.02f);
+            readout.setTypeface(ProTheme.FACE);
+            readout.setGravity(Gravity.CENTER);
+            col.addView(readout, fullWidth(ctx, -6));
+
+            // Volume boost
+            LinearLayout boostRow = new LinearLayout(ctx);
+            boostRow.setOrientation(LinearLayout.HORIZONTAL);
+            boostRow.setGravity(Gravity.CENTER_VERTICAL);
+            boostPanel = new MetalPanelDrawable(ctx, MetalPanelDrawable.RAISED, 14, EqStore.DEFAULT_UI_ACCENT, 3);
+            boostRow.setBackground(boostPanel);
+            int bp = ProTheme.dpi(ctx, 14);
+            boostRow.setPadding(ProTheme.dpi(ctx, 16), ProTheme.dpi(ctx, 10), bp, ProTheme.dpi(ctx, 10));
+            bolt = new IconView(ctx, "bolt", 26);
+            boostRow.addView(bolt, new LinearLayout.LayoutParams(ProTheme.dpi(ctx, 30), ProTheme.dpi(ctx, 30)));
+            boostSub = label(ctx, ctx.getString(R.string.pro_volume_boost), 14f, ProTheme.TEXT, 0.14f);
+            boostSub.setPadding(ProTheme.dpi(ctx, 12), 0, 0, 0);
+            boostSub.setEllipsize(android.text.TextUtils.TruncateAt.END);
+            boostRow.addView(boostSub, new LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.WRAP_CONTENT, 1f));
+            boost = new SteelSwitchView(ctx);
+            boost.setContentDescription(ctx.getString(R.string.pro_volume_boost));
+            boost.setListener((v, on) -> {
+                c.store.updateSettings(s -> s.volumeBoost = on);
+                EqService.startOrRefresh(ctx);
+                if (on) KokerStatus.show(ctx, R.string.pro_boost_on_note);
+                c.host.refreshAllUi(false);
+            });
+            boostRow.addView(boost, new LinearLayout.LayoutParams(ProTheme.dpi(ctx, 62), ProTheme.dpi(ctx, 32)));
+            boostDb = label(ctx, String.format(Locale.US, "+%.0f dB", EqStore.VOLUME_BOOST_DB), 13f, ProTheme.TEXT_DIM, 0.02f);
+            boostDb.setTypeface(ProTheme.FACE);
+            boostDb.setPadding(ProTheme.dpi(ctx, 12), 0, 0, 0);
+            boostRow.addView(boostDb);
+            col.addView(boostRow, fullWidth(ctx, 16));
+
+            // Spectrum
+            spectrum = new SpectrumBarsView(ctx);
+            spectrum.setOnClickListener(v -> {
+                if (!c.hasAudioPermission()) c.host.requestAudioPermission();
+            });
+            col.addView(spectrum, fullWidth(ctx, 14));
+
+            // Balance
+            balanceTitle = new ProWidgets.SectionTitle(ctx, ctx.getString(R.string.pro_balance), null, 15f, false);
+            col.addView(balanceTitle, fullWidth(ctx, 14));
+            balance = new BalanceSliderView(ctx);
+            balance.setListener(new BalanceSliderView.Listener() {
+                @Override public void onBalanceChanging(float v) {
+                    if (c.dragStep(p1 -> p1.balance = v) != null) balanceValue.setText(BalanceSliderView.label(v));
+                }
+                @Override public void onBalanceChanged(float v) { c.dragFinished(); }
+            });
+            col.addView(balance, fullWidth(ctx, 2));
+            balanceValue = label(ctx, "0", 13f, ProTheme.TEXT_DIM, 0.1f);
+            balanceValue.setGravity(Gravity.CENTER);
+            col.addView(balanceValue, fullWidth(ctx, 0));
+            return col;
+        }
+
+        private void setSystemVolume(float v, boolean snap) {
+            if (am == null) return;
+            int max = Math.max(1, am.getStreamMaxVolume(AudioManager.STREAM_MUSIC));
+            int idx = Math.round(v * max);
+            try {
+                if (am.getStreamVolume(AudioManager.STREAM_MUSIC) != idx) {
+                    am.setStreamVolume(AudioManager.STREAM_MUSIC, idx, 0);
+                }
+            } catch (SecurityException se) {
+                // Do Not Disturb can refuse volume changes; the next sync puts the knob back.
+                KokerStatus.show(ctx, R.string.pro_volume_refused);
+            }
+            readout.setText(pctText(Math.round(v * 100f)));
+            if (snap) {
+                knob.setValue(idx / (float) max);
+                readout.setText(pctText(Math.round(idx * 100f / max)));
+            }
+        }
+
+        private String pctText(int pct) {
+            return String.format(Locale.US, "%d%%", pct);
+        }
+
+        void sync(EqStore.Settings s, EqStore.EqPreset p, int accent, boolean active, String permHint) {
+            vuPanel.setAccent(accent);
+            vuL.setAccent(accent);
+            vuR.setAccent(accent);
+            knob.setAccent(accent);
+            knob.setLit(true);
+            boostPanel.setAccent(accent);
+            boostPanel.glow(s.volumeBoost ? 0.8f : 0f);
+            boost.setAccent(accent);
+            bolt.setColor(s.volumeBoost ? ProTheme.lighten(accent, 0.25f) : ProTheme.TEXT_DIM);
+            if (boost.isChecked() != s.volumeBoost) boost.setChecked(s.volumeBoost, false);
+            spectrum.setAccent(accent);
+            spectrum.setActive(active);
+            spectrum.setHint(permHint);
+            balance.setAccent(accent);
+            balance.setValue(p.balance);
+            balanceValue.setText(BalanceSliderView.label(p.balance));
+            if (am != null && !knob.isDragging()) {
+                int max = Math.max(1, am.getStreamMaxVolume(AudioManager.STREAM_MUSIC));
+                int cur = am.getStreamVolume(AudioManager.STREAM_MUSIC);
+                knob.setValue(cur / (float) max);
+                readout.setText(pctText(Math.round(cur * 100f / max)));
+                readout.setContentDescription(ctx.getString(R.string.pro_volume_readout, Math.round(cur * 100f / max)));
+            }
+            readout.setTextColor(ProTheme.TEXT);
+            boostDb.setTextColor(s.volumeBoost ? ProTheme.lighten(accent, 0.3f) : ProTheme.TEXT_DIM);
+            tintFrame(root, accent);
+        }
+
+        void onAudioFrame(float[] bars, float l, float r) {
+            spectrum.setBars(bars);
+            vuL.setLevel(l);
+            vuR.setLevel(r);
+        }
+    }
+
+    // =============================================================================================
+    // EQUALIZER
+    // =============================================================================================
+    static final class EqPage {
+        private final ProUiController c;
+        private final Context ctx;
+        private TextView presetBtn;
+        private TextView saveBtn;
+        private TextView resetBtn;
+        private EqCurveGraphView curve;
+        private EqSliderBankView sliders;
+        private ProWidgets.ToggleCard bassCard;
+        private ProWidgets.ToggleCard trebleCard;
+        private ProWidgets.ToggleCard compCard;
+        private ProWidgets.ToggleCard limCard;
+        private SpectrumBarsView spectrum;
+        private TextView presetLabel;
+        private LinearLayout root;
+
+        EqPage(ProUiController c) {
+            this.c = c;
+            this.ctx = c.act;
+        }
+
+        View build() {
+            LinearLayout col = column(ctx);
+            root = col;
+
+            // Preset dropdown, Save, Reset
+            LinearLayout top = new LinearLayout(ctx);
+            top.setOrientation(LinearLayout.HORIZONTAL);
+            top.setGravity(Gravity.CENTER_VERTICAL);
+            presetLabel = label(ctx, ctx.getString(R.string.pro_preset_short), 12.5f, ProTheme.TEXT_DIM, 0.04f);
+            top.addView(presetLabel);
+            presetBtn = ProWidgets.metalButton(ctx, null, "", EqStore.DEFAULT_UI_ACCENT, 14f, 10);
+            presetBtn.setAllCaps(false);
+            presetBtn.setLetterSpacing(0.04f);
+            presetBtn.setGravity(Gravity.CENTER_VERTICAL | Gravity.START);
+            presetBtn.setEllipsize(android.text.TextUtils.TruncateAt.END);
+            android.graphics.drawable.Drawable arrow = ProIcons.drawable("arrow_drop_down", ProTheme.TEXT, ProTheme.dpi(ctx, 24));
+            arrow.setBounds(0, 0, ProTheme.dpi(ctx, 24), ProTheme.dpi(ctx, 24));
+            presetBtn.setCompoundDrawables(null, null, arrow, null);
+            presetBtn.setOnClickListener(this::showPresetMenu);
+            LinearLayout.LayoutParams plp = new LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.WRAP_CONTENT, 1f);
+            plp.leftMargin = ProTheme.dpi(ctx, 8);
+            top.addView(presetBtn, plp);
+            saveBtn = compact(ProWidgets.metalButton(ctx, "save", ctx.getString(R.string.pro_save), EqStore.DEFAULT_UI_ACCENT, 11.5f, 10));
+            saveBtn.setOnClickListener(v -> {
+                EqStore.EqPreset p = c.store.getActivePreset();
+                if (p != null) DrawerPanels.showSaveAsDialog(ctx, c.store, p, c.host.dialogHost());
+            });
+            LinearLayout.LayoutParams slp = new LinearLayout.LayoutParams(
+                    ViewGroup.LayoutParams.WRAP_CONTENT, ViewGroup.LayoutParams.WRAP_CONTENT);
+            slp.leftMargin = ProTheme.dpi(ctx, 8);
+            top.addView(saveBtn, slp);
+            resetBtn = compact(ProWidgets.metalButton(ctx, "restart_alt", ctx.getString(R.string.pro_reset), EqStore.DEFAULT_UI_ACCENT, 11.5f, 10));
+            resetBtn.setOnClickListener(v -> {
+                if (c.clickEdit(p -> {
+                    java.util.Arrays.fill(p.bands10, 0f);
+                    java.util.Arrays.fill(p.bands15, 0f);
+                })) {
+                    KokerStatus.show(ctx, R.string.pro_reset_done);
+                }
+            });
+            LinearLayout.LayoutParams rlp = new LinearLayout.LayoutParams(
+                    ViewGroup.LayoutParams.WRAP_CONTENT, ViewGroup.LayoutParams.WRAP_CONTENT);
+            rlp.leftMargin = ProTheme.dpi(ctx, 8);
+            top.addView(resetBtn, rlp);
+            col.addView(top, fullWidth(ctx, 6));
+
+            // Curve graph
+            curve = new EqCurveGraphView(ctx);
+            curve.setListener(new EqCurveGraphView.Listener() {
+                @Override public void onCurveBandChanging(int band, float db) { bandChanging(band, db); }
+                @Override public void onCurveBandFinished(int band) { c.dragFinished(); }
+            });
+            col.addView(curve, fullWidth(ctx, 14));
+
+            // Slider bank
+            sliders = new EqSliderBankView(ctx);
+            sliders.setListener(new EqSliderBankView.Listener() {
+                @Override public void onSliderChanging(int band, float db) { bandChanging(band, db); }
+                @Override public void onSliderFinished(int band) { c.dragFinished(); }
+            });
+            col.addView(sliders, fullWidth(ctx, 14));
+
+            // Toggle cards
+            LinearLayout cards = new LinearLayout(ctx);
+            cards.setOrientation(LinearLayout.HORIZONTAL);
+            bassCard = new ProWidgets.ToggleCard(ctx, "album", ctx.getString(R.string.pro_bass));
+            trebleCard = new ProWidgets.ToggleCard(ctx, "treble_clef", ctx.getString(R.string.pro_treble));
+            compCard = new ProWidgets.ToggleCard(ctx, "graphic_eq", ctx.getString(R.string.pro_compressor));
+            limCard = new ProWidgets.ToggleCard(ctx, "verified_user", ctx.getString(R.string.pro_limiter));
+            ProWidgets.ToggleCard[] all = {bassCard, trebleCard, compCard, limCard};
+            for (int i = 0; i < all.length; i++) {
+                LinearLayout.LayoutParams lp = new LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.WRAP_CONTENT, 1f);
+                if (i > 0) lp.leftMargin = ProTheme.dpi(ctx, 8);
+                cards.addView(all[i], lp);
+            }
+            col.addView(cards, fullWidth(ctx, 16));
+
+            bassCard.toggle.setListener((v, on) -> c.clickEdit(p -> p.bassTiltOn = on));
+            trebleCard.toggle.setListener((v, on) -> c.clickEdit(p -> p.trebleTiltOn = on));
+            compCard.toggle.setListener((v, on) -> c.clickEdit(p -> p.compressorOn = on));
+            limCard.toggle.setListener((v, on) -> c.clickEdit(p -> p.limiterOn = on));
+
+            bassCard.getValueView().setOnClickListener(v -> {
+                EqStore.EqPreset p = c.store.getActivePreset();
+                if (p == null) return;
+                c.showValueDialog(ctx.getString(R.string.pro_bass), -6f, 6f, 0.5f, p.bassTiltDb, true,
+                        val -> c.clickEdit(q -> { q.bassTiltDb = val; q.bassTiltOn = true; }));
+            });
+            trebleCard.getValueView().setOnClickListener(v -> {
+                EqStore.EqPreset p = c.store.getActivePreset();
+                if (p == null) return;
+                c.showValueDialog(ctx.getString(R.string.pro_treble), -6f, 6f, 0.5f, p.trebleTiltDb, true,
+                        val -> c.clickEdit(q -> { q.trebleTiltDb = val; q.trebleTiltOn = true; }));
+            });
+            compCard.getValueView().setOnClickListener(v -> {
+                EqStore.EqPreset p = c.store.getActivePreset();
+                if (p == null) return;
+                c.showValueDialog(ctx.getString(R.string.pro_compressor), 0f, 100f, 1f, p.punchMbc, false,
+                        val -> c.clickEdit(q -> { q.punchMbc = val; q.compressorOn = val > 0f; }));
+            });
+            limCard.getValueView().setOnClickListener(v -> c.clickEdit(q -> {
+                q.limiterCeilingMode = EqStore.nextLimiterCeilingMode(q.limiterCeilingMode);
+                q.limiterOn = true;
+            }));
+            for (ProWidgets.ToggleCard tc : all) {
+                tc.getValueView().setContentDescription(ctx.getString(R.string.pro_card_value_hint));
+            }
+
+            spectrum = new SpectrumBarsView(ctx);
+            spectrum.setOnClickListener(v -> {
+                if (!c.hasAudioPermission()) c.host.requestAudioPermission();
+            });
+            col.addView(spectrum, fullWidth(ctx, 16));
+            return col;
+        }
+
+        private TextView compact(TextView b) {
+            int px = ProTheme.dpi(ctx, 10), py = ProTheme.dpi(ctx, 9);
+            b.setPadding(px, py, px, py);
+            b.setCompoundDrawablePadding(ProTheme.dpi(ctx, 6));
+            b.setLetterSpacing(0.1f);
+            return b;
+        }
+
+        private void bandChanging(int band, float db) {
+            if (band < 0 || band >= 10) return;
+            EqStore.EqPreset p = c.dragStep(q -> {
+                q.bands10[band] = db;
+                q.bands15 = EqStore.resample10To15(q.bands10);
+            });
+            if (p != null) {
+                curve.setBands(p.bands10);
+                sliders.setBands(p.bands10);
+            }
+        }
+
+        private void showPresetMenu(View anchor) {
+            PopupMenu pm = new PopupMenu(ctx, anchor, Gravity.START);
+            Menu m = pm.getMenu();
+            final List<EqStore.EqPreset> list = c.store.getPresets();
+            EqStore.EqPreset active = c.store.getActivePreset();
+            for (int i = 0; i < list.size(); i++) {
+                EqStore.EqPreset item = list.get(i);
+                m.add(0, i, i, (item.favorite ? "★ " : "") + item.name)
+                        .setCheckable(true)
+                        .setChecked(active != null && active.id.equals(item.id));
+            }
+            m.setGroupCheckable(0, true, true);
+            pm.setOnMenuItemClickListener(mi -> {
+                int idx = mi.getItemId();
+                if (idx >= 0 && idx < list.size()) c.pickPreset(list.get(idx));
+                return true;
+            });
+            pm.show();
+        }
+
+        void sync(EqStore.Settings s, EqStore.EqPreset p, int accent, boolean active, String permHint) {
+            presetBtn.setText(p.name);
+            presetBtn.setContentDescription(ctx.getString(R.string.pro_preset) + " " + p.name);
+            ProWidgets.tintButton(presetBtn, accent, 0f);
+            ProWidgets.tintButton(saveBtn, accent, 0f);
+            ProWidgets.tintButton(resetBtn, accent, 0f);
+            curve.setAccent(accent);
+            curve.setLit(active);
+            curve.setBands(EqStore.normalized10(p));
+            sliders.setAccent(accent);
+            sliders.setLit(active);
+            sliders.setBands(EqStore.normalized10(p));
+
+            syncCard(bassCard, accent, p.bassTiltOn, String.format(Locale.US, "%+.1f dB", p.bassTiltDb));
+            syncCard(trebleCard, accent, p.trebleTiltOn, String.format(Locale.US, "%+.1f dB", p.trebleTiltDb));
+            syncCard(compCard, accent, p.compressorOn && p.punchMbc > 0f,
+                    p.compressorOn && p.punchMbc > 0f ? String.format(Locale.US, "%d%%", Math.round(p.punchMbc))
+                            : ctx.getString(R.string.pro_off));
+            syncCard(limCard, accent, p.limiterOn,
+                    p.limiterOn ? String.format(Locale.US, "%.1f dB", EqStore.limiterCeilingDb(p.limiterCeilingMode))
+                            : ctx.getString(R.string.pro_off));
+
+            spectrum.setAccent(accent);
+            spectrum.setActive(active);
+            spectrum.setHint(permHint);
+            tintFrame(root, accent);
+        }
+
+        private static void syncCard(ProWidgets.ToggleCard card, int accent, boolean on, String value) {
+            card.setAccent(accent, on);
+            if (card.toggle.isChecked() != on) card.toggle.setChecked(on, false);
+            card.setValueText(value);
+        }
+
+        void onAudioFrame(float[] bars) {
+            spectrum.setBars(bars);
+        }
+    }
+
+    // =============================================================================================
+    // PRESETS
+    // =============================================================================================
+    static final class PresetsPage {
+        private final ProUiController c;
+        private final Context ctx;
+        private EditText search;
+        private TextView filterBtn;
+        private TextView sortBtn;
+        private LinearLayout genreGrid;
+        private LinearLayout userList;
+        private TextView addBtn;
+        private ProWidgets.SectionTitle libTitle;
+        private ProWidgets.SectionTitle userTitle;
+        private TextView emptyGenres;
+        private String lastSignature = "";
+        private LinearLayout root;
+        private boolean showBuiltIns = false;
+
+        PresetsPage(ProUiController c) {
+            this.c = c;
+            this.ctx = c.act;
+        }
+
+        View build() {
+            LinearLayout col = column(ctx);
+            root = col;
+            libTitle = new ProWidgets.SectionTitle(ctx, ctx.getString(R.string.pro_preset_library),
+                    ctx.getString(R.string.pro_preset_library_sub), 20f, false);
+            col.addView(libTitle, fullWidth(ctx, 2));
+
+            LinearLayout tools = new LinearLayout(ctx);
+            tools.setOrientation(LinearLayout.HORIZONTAL);
+            tools.setGravity(Gravity.CENTER_VERTICAL);
+            search = new EditText(ctx);
+            search.setSingleLine(true);
+            search.setHint(R.string.pro_search_hint);
+            search.setTextColor(ProTheme.TEXT);
+            search.setHintTextColor(ProTheme.TEXT_MUTED);
+            search.setTextSize(15f);
+            search.setInputType(InputType.TYPE_CLASS_TEXT | InputType.TYPE_TEXT_FLAG_NO_SUGGESTIONS);
+            search.setImeOptions(EditorInfo.IME_ACTION_SEARCH);
+            search.setBackground(new MetalPanelDrawable(ctx, MetalPanelDrawable.SUNKEN, 10, EqStore.DEFAULT_UI_ACCENT));
+            int sp = ProTheme.dpi(ctx, 12);
+            search.setPadding(sp, sp, sp, sp);
+            android.graphics.drawable.Drawable si = ProIcons.drawable("search", ProTheme.TEXT_DIM, ProTheme.dpi(ctx, 22));
+            si.setBounds(0, 0, ProTheme.dpi(ctx, 22), ProTheme.dpi(ctx, 22));
+            search.setCompoundDrawables(si, null, null, null);
+            search.setCompoundDrawablePadding(ProTheme.dpi(ctx, 10));
+            search.addTextChangedListener(new TextWatcher() {
+                @Override public void beforeTextChanged(CharSequence s, int a, int b, int d) {}
+                @Override public void onTextChanged(CharSequence s, int a, int b, int d) {}
+                @Override public void afterTextChanged(Editable e) { c.resyncPresets(); }
+            });
+            search.setOnEditorActionListener((v, actionId, ev) -> {
+                hideKeyboard();
+                return true;
+            });
+            tools.addView(search, new LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.WRAP_CONTENT, 1f));
+
+            filterBtn = ProWidgets.metalButton(ctx, "filter_alt", "", EqStore.DEFAULT_UI_ACCENT, 12f, 10);
+            filterBtn.setOnClickListener(v -> {
+                c.store.updateSettings(s -> s.presetFavOnly = !s.presetFavOnly);
+                c.host.refreshAllUi(false);
+            });
+            LinearLayout.LayoutParams flp = new LinearLayout.LayoutParams(
+                    ViewGroup.LayoutParams.WRAP_CONTENT, ViewGroup.LayoutParams.WRAP_CONTENT);
+            flp.leftMargin = ProTheme.dpi(ctx, 8);
+            tools.addView(filterBtn, flp);
+
+            sortBtn = ProWidgets.metalButton(ctx, "swap_vert", "", EqStore.DEFAULT_UI_ACCENT, 12.5f, 10);
+            sortBtn.setOnClickListener(v -> {
+                c.store.updateSettings(s -> s.presetSort = (s.presetSort + 1) % 3);
+                c.host.refreshAllUi(false);
+            });
+            LinearLayout.LayoutParams slp = new LinearLayout.LayoutParams(
+                    ViewGroup.LayoutParams.WRAP_CONTENT, ViewGroup.LayoutParams.WRAP_CONTENT);
+            slp.leftMargin = ProTheme.dpi(ctx, 8);
+            tools.addView(sortBtn, slp);
+            col.addView(tools, fullWidth(ctx, 12));
+
+            genreGrid = new LinearLayout(ctx);
+            genreGrid.setOrientation(LinearLayout.VERTICAL);
+            col.addView(genreGrid, fullWidth(ctx, 10));
+            emptyGenres = label(ctx, ctx.getString(R.string.pro_no_match), 14f, ProTheme.TEXT_DIM, 0.02f);
+            emptyGenres.setGravity(Gravity.CENTER);
+            emptyGenres.setVisibility(View.GONE);
+            col.addView(emptyGenres, fullWidth(ctx, 6));
+
+            userTitle = new ProWidgets.SectionTitle(ctx, ctx.getString(R.string.pro_user_presets), null, 15f, true);
+            col.addView(userTitle, fullWidth(ctx, 18));
+            userList = new LinearLayout(ctx);
+            userList.setOrientation(LinearLayout.VERTICAL);
+            col.addView(userList, fullWidth(ctx, 6));
+
+            addBtn = ProWidgets.metalButton(ctx, "add_circle", ctx.getString(R.string.pro_add_preset), EqStore.DEFAULT_UI_ACCENT, 15f, 14);
+            addBtn.setOnClickListener(v -> {
+                EqStore.EqPreset p = c.store.getActivePreset();
+                if (p != null) DrawerPanels.showSaveAsDialog(ctx, c.store, p, c.host.dialogHost());
+            });
+            addBtn.setBackground(new MetalPanelDrawable(ctx, MetalPanelDrawable.RAISED, 26, EqStore.DEFAULT_UI_ACCENT, 4));
+            addBtn.setPadding(ProTheme.dpi(ctx, 34), ProTheme.dpi(ctx, 17), ProTheme.dpi(ctx, 38), ProTheme.dpi(ctx, 17));
+            LinearLayout.LayoutParams alp = new LinearLayout.LayoutParams(
+                    ViewGroup.LayoutParams.WRAP_CONTENT, ViewGroup.LayoutParams.WRAP_CONTENT);
+            alp.gravity = Gravity.CENTER_HORIZONTAL;
+            alp.topMargin = ProTheme.dpi(ctx, 16);
+            col.addView(addBtn, alp);
+            return col;
+        }
+
+        void hideKeyboard() {
+            if (search == null) return;
+            InputMethodManager imm = (InputMethodManager) ctx.getSystemService(Context.INPUT_METHOD_SERVICE);
+            if (imm != null) imm.hideSoftInputFromWindow(search.getWindowToken(), 0);
+            search.clearFocus();
+        }
+
+        void sync(EqStore.Settings s, EqStore.EqPreset active, int accent) {
+            String q = search.getText().toString().trim().toLowerCase(Locale.ROOT);
+            List<EqStore.EqPreset> all = c.store.getPresets();
+            StringBuilder sig = new StringBuilder();
+            sig.append(accent).append('|').append(showBuiltIns).append('|').append(q).append('|').append(s.presetSort).append('|')
+                    .append(s.presetFavOnly).append('|').append(active.id);
+            for (EqStore.EqPreset p : all) {
+                sig.append('|').append(p.id).append(':').append(p.name).append(':').append(p.favorite)
+                        .append(':').append(p.builtIn).append(':').append(java.util.Arrays.hashCode(p.bands10));
+            }
+            ProWidgets.tintButton(filterBtn, accent, s.presetFavOnly ? 0.9f : 0f);
+            ProWidgets.tintButton(sortBtn, accent, 0f);
+            ProWidgets.tintButton(addBtn, accent, 0.55f);
+            filterBtn.setContentDescription(ctx.getString(s.presetFavOnly
+                    ? R.string.pro_filter_fav_on : R.string.pro_filter_fav_off));
+            String sortLabel = s.presetSort == EqStore.SORT_AZ ? "A-Z"
+                    : s.presetSort == EqStore.SORT_ZA ? "Z-A" : ctx.getString(R.string.pro_sort_default);
+            sortBtn.setText(sortLabel);
+            sortBtn.setContentDescription(ctx.getString(R.string.pro_sort_desc, sortLabel));
+            ((MetalPanelDrawable) search.getBackground()).setAccent(accent);
+            libTitle.setAccent(accent);
+            userTitle.setAccent(accent);
+            tintFrame(root, accent);
+            String signature = sig.toString();
+            if (signature.equals(lastSignature)) return;
+            lastSignature = signature;
+
+            List<EqStore.EqPreset> genres = new ArrayList<>();
+            List<EqStore.EqPreset> others = new ArrayList<>();
+            for (EqStore.EqPreset p : all) {
+                if (!q.isEmpty() && !p.name.toLowerCase(Locale.ROOT).contains(q)) continue;
+                if (s.presetFavOnly && !p.favorite) continue;
+                if (EqStore.isGenrePreset(p.id)) genres.add(p); else others.add(p);
+            }
+            sortList(genres, s.presetSort);
+            sortList(others, s.presetSort);
+            if (s.presetSort == EqStore.SORT_DEFAULT) {
+                // favorites first, stable otherwise
+                List<EqStore.EqPreset> fav = new ArrayList<>();
+                List<EqStore.EqPreset> rest = new ArrayList<>();
+                for (EqStore.EqPreset p : others) (p.favorite ? fav : rest).add(p);
+                others.clear();
+                others.addAll(fav);
+                others.addAll(rest);
+            }
+
+            buildGenreGrid(genres, active, accent);
+            emptyGenres.setVisibility(genres.isEmpty() && others.isEmpty() ? View.VISIBLE : View.GONE);
+            buildUserList(others, active, accent);
+        }
+
+        private static void sortList(List<EqStore.EqPreset> list, int mode) {
+            if (mode == EqStore.SORT_AZ) {
+                Collections.sort(list, (a, b) -> a.name.compareToIgnoreCase(b.name));
+            } else if (mode == EqStore.SORT_ZA) {
+                Collections.sort(list, (a, b) -> b.name.compareToIgnoreCase(a.name));
+            }
+        }
+
+        private void buildGenreGrid(List<EqStore.EqPreset> genres, EqStore.EqPreset active, int accent) {
+            genreGrid.removeAllViews();
+            LinearLayout row = null;
+            ProWidgets.GenreCard.Listener l = new ProWidgets.GenreCard.Listener() {
+                @Override public void onPick(EqStore.EqPreset p) { c.pickPreset(p); }
+                @Override public void onStar(EqStore.EqPreset p) { c.toggleFavorite(p); }
+                @Override public void onLong(EqStore.EqPreset p, View anchor) { showRowMenu(p, anchor); }
+            };
+            for (int i = 0; i < genres.size(); i++) {
+                if (i % 2 == 0) {
+                    row = new LinearLayout(ctx);
+                    row.setOrientation(LinearLayout.HORIZONTAL);
+                    genreGrid.addView(row, fullWidth(ctx, i == 0 ? 0 : 4));
+                }
+                EqStore.EqPreset p = genres.get(i);
+                ProWidgets.GenreCard card = new ProWidgets.GenreCard(ctx);
+                Bitmap art = ProIcons.optionalArt(ctx, p.id);
+                card.bind(p, genreIcon(p.id), art, p.id.equals(active.id), accent);
+                card.setListener(l);
+                LinearLayout.LayoutParams lp = new LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.WRAP_CONTENT, 1f);
+                if (i % 2 == 1) lp.leftMargin = ProTheme.dpi(ctx, 4);
+                row.addView(card, lp);
+            }
+            if (genres.size() % 2 == 1 && row != null) {
+                row.addView(new View(ctx), new LinearLayout.LayoutParams(0, 1, 1f));
+            }
+        }
+
+        private void buildUserList(List<EqStore.EqPreset> all, EqStore.EqPreset active, int accent) {
+            userList.removeAllViews();
+            // The heading promises user presets and favourites; the original built-ins fold away
+            // behind one row (they are also in the Equalizer tab's preset list).
+            List<EqStore.EqPreset> list = new ArrayList<>();
+            int hidden = 0;
+            for (EqStore.EqPreset p : all) {
+                if (!p.builtIn || p.favorite || p.id.equals(active.id) || showBuiltIns) list.add(p);
+                else hidden++;
+            }
+            ProWidgets.PresetRow.Listener l = new ProWidgets.PresetRow.Listener() {
+                @Override public void onPick(EqStore.EqPreset p) { c.pickPreset(p); }
+                @Override public void onStar(EqStore.EqPreset p) { c.toggleFavorite(p); }
+                @Override public void onMore(EqStore.EqPreset p, View anchor) { showRowMenu(p, anchor); }
+            };
+            for (int i = 0; i < list.size(); i++) {
+                EqStore.EqPreset p = list.get(i);
+                ProWidgets.PresetRow row = new ProWidgets.PresetRow(ctx);
+                row.bind(p, subtitle(p), p.id.equals(active.id), accent);
+                row.setListener(l);
+                userList.addView(row, fullWidth(ctx, i == 0 ? 0 : 4));
+            }
+            if (hidden > 0 || showBuiltIns) {
+                TextView more = label(ctx, showBuiltIns ? ctx.getString(R.string.pro_hide_builtins)
+                        : ctx.getString(R.string.pro_show_builtins, hidden), 13.5f, ProTheme.lighten(accent, 0.25f), 0.04f);
+                more.setGravity(Gravity.CENTER);
+                int pv = ProTheme.dpi(ctx, 12);
+                more.setPadding(0, pv, 0, pv);
+                more.setOnClickListener(v -> {
+                    showBuiltIns = !showBuiltIns;
+                    c.resyncPresets();
+                });
+                userList.addView(more, fullWidth(ctx, 2));
+            }
+        }
+
+        private String subtitle(EqStore.EqPreset p) {
+            if (p.notes != null && !p.notes.trim().isEmpty()) return p.notes.trim();
+            if (p.tags != null && !p.tags.trim().isEmpty()) return p.tags.trim();
+            return ctx.getString(p.builtIn ? R.string.pro_sub_builtin : R.string.pro_sub_custom);
+        }
+
+        private static final int R_RENAME = 1, R_DUP = 2, R_COLOR = 3, R_DELETE = 4;
+
+        private void showRowMenu(EqStore.EqPreset p, View anchor) {
+            PopupMenu pm = new PopupMenu(ctx, anchor, Gravity.END);
+            Menu m = pm.getMenu();
+            m.add(0, R_RENAME, 0, R.string.pro_row_rename);
+            m.add(0, R_DUP, 1, R.string.pro_row_duplicate);
+            m.add(0, R_COLOR, 2, R.string.pro_row_color);
+            if (c.store.getPresets().size() > 1) m.add(0, R_DELETE, 3, R.string.pro_row_delete);
+            pm.setOnMenuItemClickListener(mi -> {
+                switch (mi.getItemId()) {
+                    case R_RENAME:
+                        DrawerPanels.showRenameDialog(ctx, c.store, p, c.host.dialogHost());
+                        return true;
+                    case R_DUP: {
+                        EqStore.EqPreset dup = p.copy("usr_" + UUID.randomUUID().toString().substring(0, 8),
+                                ctx.getString(R.string.pro_copy_name, p.name), false);
+                        c.store.addOrUpdatePreset(dup);
+                        c.pickPreset(dup);
+                        return true;
+                    }
+                    case R_COLOR:
+                        DrawerPanels.showColorPicker(ctx, c.store, p, c.host.dialogHost());
+                        return true;
+                    case R_DELETE:
+                        new AlertDialog.Builder(ctx)
+                                .setTitle(ctx.getString(R.string.pro_delete_title, p.name))
+                                .setMessage(p.builtIn ? R.string.pro_delete_builtin_msg : R.string.pro_delete_msg)
+                                .setPositiveButton(R.string.pro_row_delete, (d, w) -> {
+                                    if (c.store.deletePreset(p.id)) {
+                                        EqService.startOrRefresh(ctx);
+                                        c.host.refreshAllUi(true);
+                                    }
+                                })
+                                .setNegativeButton(R.string.dialog_cancel, null)
+                                .show();
+                        return true;
+                    default:
+                        return false;
+                }
+            });
+            pm.show();
+        }
+
+        static String genreIcon(String id) {
+            if (id == null) return "music_note";
+            switch (id) {
+                case "genre_rock": return "electric_guitar";
+                case "genre_jazz": return "sax";
+                case "genre_classical": return "grand_piano";
+                case "genre_electronic": return "piano";
+                case "genre_hiphop": return "album";
+                case "genre_acoustic": return "guitar";
+                case "genre_vocal": return "mic";
+                case "genre_podcast": return "podcasts";
+                case "genre_cinema": return "movie";
+                case "genre_bassboost": return "speaker";
+                default: return "music_note";
+            }
+        }
+    }
+
+    // =============================================================================================
+    // Plain icon view
+    // =============================================================================================
+    static final class IconView extends View {
+        private final String name;
+        private final float sizeDp;
+        private int color = ProTheme.TEXT;
+
+        IconView(Context ctx, String name, float sizeDp) {
+            super(ctx);
+            this.name = name;
+            this.sizeDp = sizeDp;
+            setImportantForAccessibility(IMPORTANT_FOR_ACCESSIBILITY_NO);
+        }
+
+        void setColor(int c) { color = c; invalidate(); }
+
+        @Override
+        protected void onDraw(Canvas c) {
+            ProIcons.draw(c, name, getWidth() / 2f, getHeight() / 2f, ProTheme.dp(getContext(), sizeDp), color);
+        }
+    }
+
+}

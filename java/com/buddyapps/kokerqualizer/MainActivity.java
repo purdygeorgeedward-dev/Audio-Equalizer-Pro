@@ -60,6 +60,10 @@ public class MainActivity extends Activity implements DrawerPanels.Host {
 
     private MainEqDeckController deckCtrl;
     private MainMorphPadController morphCtrl;
+    // Pro UI from the mockups. The original screen (legacyCol) stays as "Advanced controls".
+    private ProUiController proCtrl;
+    private LinearLayout legacyCol;
+    private boolean advancedShown = false;
 
     private long lastLockToastMs = 0;
 
@@ -313,6 +317,26 @@ public class MainActivity extends Activity implements DrawerPanels.Host {
             @Override public void showLockedToast() { MainActivity.this.showLockedToast(); }
             @Override public void updateTelemetry() { vizCtrl.refreshTelemetry(); }
         });
+
+        proCtrl = new ProUiController(this, store, engine, new ProUiController.Host() {
+            @Override public void refreshAllUi(boolean animate) { MainActivity.this.refreshAllUi(animate); }
+            @Override public void showLockedToast() { MainActivity.this.showLockedToast(); }
+            @Override public void pushUndo(EqStore.EqPreset p) { MainActivity.this.pushUndo(p); }
+            @Override public void beginDrag(EqStore.EqPreset p) { undoCtrl.beginDrag(p); }
+            @Override public void commitDrag() { commitTiltDrag(); }
+            @Override public void clearUndo() { undoCtrl.clear(); }
+            @Override public void resetMorphPadBase() { MainActivity.this.resetMorphPadBase(); }
+            @Override public boolean canUndo() { return undoCtrl.canUndo(); }
+            @Override public boolean canRedo() { return undoCtrl.canRedo(); }
+            @Override public void undo() { deckCtrl.performUndo(); }
+            @Override public void redo() { deckCtrl.performRedo(); }
+            @Override public void openSettings() { navCtrl.openPanel(MainNavigationController.PANEL_SETTINGS); }
+            @Override public void openDrawer() { navCtrl.openDrawer(); }
+            @Override public void setAdvancedShown(boolean shown) { MainActivity.this.setAdvancedShown(shown); }
+            @Override public void requestAudioPermission() { MainActivity.this.requestAudioPermission(); }
+            @Override public DrawerPanels.Host dialogHost() { return MainActivity.this; }
+        });
+        vizCtrl.setExtraSink((bars, wave, l, r, clip, bass) -> proCtrl.onAudioFrame(bars, l, r));
     }
 
     @Override
@@ -415,6 +439,8 @@ public class MainActivity extends Activity implements DrawerPanels.Host {
             navCtrl.closeDrawer();
         } else if (navCtrl.hasOpenPanel()) {
             closePanel();
+        } else if (advancedShown) {
+            setAdvancedShown(false);
         } else {
             // Don't webView.goBack(): each song is its own page, so Back was starting the previous song.
             YouTubePlayerView.flushCookiesNow();
@@ -435,6 +461,7 @@ public class MainActivity extends Activity implements DrawerPanels.Host {
                     bottomBarCtrl.getBar(), UiStyle.dp(this, 10));
         }
         navCtrl.applyInsets();
+        if (proCtrl.getView() != null) proCtrl.getView().requestApplyInsets();
         refreshAllUi(false, true);
     }
 
@@ -450,8 +477,24 @@ public class MainActivity extends Activity implements DrawerPanels.Host {
 
         LinearLayout mainCol = new LinearLayout(this);
         mainCol.setOrientation(LinearLayout.VERTICAL);
+        legacyCol = mainCol;
 
         mainCol.addView(headerCtrl.build());
+
+        // Way back from Advanced controls to the Pro screen (Back does the same).
+        TextView backToPro = new TextView(this);
+        backToPro.setText(R.string.pro_back_to_pro);
+        backToPro.setTextColor(UiStyle.TEXT_PRIMARY);
+        backToPro.setTextSize(14f);
+        int bp = UiStyle.dp(this, 12);
+        backToPro.setPadding(UiStyle.dp(this, 16), bp, UiStyle.dp(this, 16), bp);
+        backToPro.setBackgroundColor(0xFF161A22);
+        backToPro.setOnClickListener(v -> {
+            UiStyle.hapticTick(v, this);
+            setAdvancedShown(false);
+        });
+        mainCol.addView(backToPro, new LinearLayout.LayoutParams(
+                LinearLayout.LayoutParams.MATCH_PARENT, LinearLayout.LayoutParams.WRAP_CONTENT));
 
         ScrollView scroll = new ScrollView(this);
         scroll.setVerticalScrollBarEnabled(false);
@@ -481,7 +524,26 @@ public class MainActivity extends Activity implements DrawerPanels.Host {
         rootFrame.addView(mainCol, new FrameLayout.LayoutParams(
                 ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.MATCH_PARENT));
 
+        // Pro shell above the legacy column, below the drawer and panels (added next).
+        rootFrame.addView(proCtrl.build(), new FrameLayout.LayoutParams(
+                ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.MATCH_PARENT));
+        applyAdvancedVisibility();
+
         navCtrl.attachToRoot(rootFrame);
+    }
+
+    private void setAdvancedShown(boolean shown) {
+        if (advancedShown == shown) return;
+        advancedShown = shown;
+        applyAdvancedVisibility();
+        rootFrame.requestApplyInsets();
+        refreshAllUi(false);
+    }
+
+    private void applyAdvancedVisibility() {
+        proCtrl.setShown(!advancedShown);
+        // INVISIBLE, not GONE: the hidden column keeps its size, so switching back is instant.
+        if (legacyCol != null) legacyCol.setVisibility(advancedShown ? View.VISIBLE : View.INVISIBLE);
     }
 
     private void commitTiltDrag() {
@@ -522,7 +584,9 @@ public class MainActivity extends Activity implements DrawerPanels.Host {
         vizCtrl.sync(s, p, active);
         bottomBarCtrl.setPulseVisible(s.bottomBarPulse, active);
         // Audit P2-5: capture only while the spectrum is actually on screen.
-        engine.setVisualizerPaused(s.compactDeckMode || navCtrl.hasOpenPanel());
+        // engine.setVisualizerPaused(s.compactDeckMode || navCtrl.hasOpenPanel());
+        boolean vizOnScreen = advancedShown ? !s.compactDeckMode : proCtrl.wantsVisualizer();
+        engine.setVisualizerPaused(!vizOnScreen || navCtrl.hasOpenPanel());
         knobRackCtrl.setVisible(!s.compactDeckMode);
 
         presetBarCtrl.sync(p, accent);
@@ -535,6 +599,8 @@ public class MainActivity extends Activity implements DrawerPanels.Host {
 
         bottomBarCtrl.syncUi(s, p, accent);
 
+        proCtrl.sync(s, p, active);
+
         if (rebuildOpenSubPanel && navCtrl.hasOpenPanel()) {
             navCtrl.renderOpenSubPanel();
         }
@@ -544,6 +610,7 @@ public class MainActivity extends Activity implements DrawerPanels.Host {
         EqStore.EqPreset p = store.getActivePreset();
         int accent = p != null ? p.accentColor : UiStyle.ACCENT_GREEN;
         headerCtrl.setStatus(text, isActive, accent);
+        if (proCtrl != null) proCtrl.refreshStatus();
     }
 
     private void refreshUndoRedoPills() {

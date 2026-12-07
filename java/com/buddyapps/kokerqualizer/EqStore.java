@@ -22,6 +22,8 @@ public class EqStore {
     private static final String KEY_APP_RULES = "app_rules_json";
     private static final String KEY_SETTINGS = "settings_json";
     private static final String KEY_NEON_GREEN_MIGRATED = "neon_green_v1";
+    /** One-time add of the genre built-ins to installs that already had a preset list. */
+    private static final String KEY_GENRES_MIGRATED = "genre_presets_v1";
 
     public static final int DEFAULT_ACCENT = 0xFF39FF14; // Neon Shocking Green!
 
@@ -47,6 +49,33 @@ public class EqStore {
     public static final int LIM_LOUD = 0;   // -0.1 dB
     public static final int LIM_SAFE = 1;   // -1.0 dB
     public static final int LIM_STUDIO = 2; // -3.0 dB
+    /** Added with the Pro UI's Limiter card (-0.5 dB). Stored as 3 so older values keep their meaning. */
+    public static final int LIM_HALF = 3;   // -0.5 dB
+    public static final int LIM_MODE_MAX = 3;
+
+    /** Pro UI default accent: the orange sampled from the mockups. The user can change it. */
+    public static final int DEFAULT_UI_ACCENT = 0xFFFF8A1F;
+    /** Extra input gain the Volume Boost switch adds, in dB (engine clamp is +15 dB total). */
+    public static final float VOLUME_BOOST_DB = 10f;
+
+    /** Pro UI tabs, persisted so the app reopens where the user left it. */
+    public static final int PRO_TAB_VOLUME = 0;
+    public static final int PRO_TAB_EQ = 1;
+    public static final int PRO_TAB_PRESETS = 2;
+
+    /** Pro preset library sort order. */
+    public static final int SORT_DEFAULT = 0;
+    public static final int SORT_AZ = 1;
+    public static final int SORT_ZA = 2;
+
+    /**
+     * Built-in genre presets shown as cards on the Presets tab, in card order. Curves are the
+     * 10-band settings from the sources named in createGenrePresets().
+     */
+    public static final String[] GENRE_IDS = new String[] {
+            "genre_rock", "genre_jazz", "genre_classical", "genre_electronic", "genre_hiphop",
+            "genre_acoustic", "genre_vocal", "genre_podcast", "genre_cinema", "genre_bassboost"
+    };
 
     public static final int ORB_DT_POPUP = 0;
     public static final int ORB_DT_NEXT = 1;
@@ -125,6 +154,11 @@ public class EqStore {
         public int limiterCeilingMode = LIM_SAFE; // #8 0=-0.1dB, 1=-1.0dB, 2=-3.0dB
         public float bassTiltDb = 0f;          // #9 -6..+6 dB quick bass tilt
         public float trebleTiltDb = 0f;        // #9 -6..+6 dB quick treble tilt
+        // Pro UI toggle cards. Off keeps the stored amount so switching back on restores it.
+        public boolean bassTiltOn = true;
+        public boolean trebleTiltOn = true;
+        public boolean compressorOn = true;    // gates punchMbc only
+        public boolean limiterOn = true;
         public String tags = "";               // #17 e.g. "#Car #Bass"
         public String notes = "";              // #17 custom preset note
 
@@ -156,6 +190,10 @@ public class EqStore {
             p.limiterCeilingMode = limiterCeilingMode;
             p.bassTiltDb = bassTiltDb;
             p.trebleTiltDb = trebleTiltDb;
+            p.bassTiltOn = bassTiltOn;
+            p.trebleTiltOn = trebleTiltOn;
+            p.compressorOn = compressorOn;
+            p.limiterOn = limiterOn;
             p.tags = tags != null ? tags : "";
             p.notes = notes != null ? notes : "";
             return p;
@@ -188,6 +226,10 @@ public class EqStore {
             limiterCeilingMode = c.limiterCeilingMode;
             bassTiltDb = c.bassTiltDb;
             trebleTiltDb = c.trebleTiltDb;
+            bassTiltOn = c.bassTiltOn;
+            trebleTiltOn = c.trebleTiltOn;
+            compressorOn = c.compressorOn;
+            limiterOn = c.limiterOn;
             tags = c.tags;
             notes = c.notes;
         }
@@ -225,6 +267,10 @@ public class EqStore {
                 o.put("limiterCeilingMode", limiterCeilingMode);
                 o.put("bassTiltDb", (double) bassTiltDb);
                 o.put("trebleTiltDb", (double) trebleTiltDb);
+                o.put("bassTiltOn", bassTiltOn);
+                o.put("trebleTiltOn", trebleTiltOn);
+                o.put("compressorOn", compressorOn);
+                o.put("limiterOn", limiterOn);
                 o.put("tags", tags != null ? tags : "");
                 o.put("notes", notes != null ? notes : "");
             } catch (Exception ignored) {}
@@ -268,9 +314,14 @@ public class EqStore {
             p.analogWarmth = o.optBoolean("analogWarmth", false);
             p.crossfeed = o.optBoolean("crossfeed", false);
             p.nightWhisper = o.optBoolean("nightWhisper", false);
-            p.limiterCeilingMode = Math.max(0, Math.min(2, o.optInt("limiterCeilingMode", LIM_SAFE)));
+            // p.limiterCeilingMode = Math.max(0, Math.min(2, o.optInt("limiterCeilingMode", LIM_SAFE)));
+            p.limiterCeilingMode = Math.max(0, Math.min(LIM_MODE_MAX, o.optInt("limiterCeilingMode", LIM_SAFE)));
             p.bassTiltDb = clamp((float) o.optDouble("bassTiltDb", 0.0), -6f, 6f);
             p.trebleTiltDb = clamp((float) o.optDouble("trebleTiltDb", 0.0), -6f, 6f);
+            p.bassTiltOn = o.optBoolean("bassTiltOn", true);
+            p.trebleTiltOn = o.optBoolean("trebleTiltOn", true);
+            p.compressorOn = o.optBoolean("compressorOn", true);
+            p.limiterOn = o.optBoolean("limiterOn", true);
             p.tags = optStr(o, "tags", "");
             p.notes = optStr(o, "notes", "");
             return p;
@@ -384,6 +435,12 @@ public class EqStore {
         public boolean perAppAutoSwitch = false;  // #37 per-app auto-preset profiles
         public String activePresetId = "car_bass";
         public String phonePresetId = "phone_speaker";
+        // Pro UI (mockup screens)
+        public int uiAccent = DEFAULT_UI_ACCENT;  // one app-wide accent the user picks
+        public boolean volumeBoost = false;       // +VOLUME_BOOST_DB input gain, limiter held on
+        public int proTab = PRO_TAB_VOLUME;
+        public int presetSort = SORT_DEFAULT;
+        public boolean presetFavOnly = false;
 
         /**
          * Field-for-field snapshot (audit P2-3). The engine applies one of these per pass, so a
@@ -436,6 +493,11 @@ public class EqStore {
             c.perAppAutoSwitch = perAppAutoSwitch;
             c.activePresetId = activePresetId;
             c.phonePresetId = phonePresetId;
+            c.uiAccent = uiAccent;
+            c.volumeBoost = volumeBoost;
+            c.proTab = proTab;
+            c.presetSort = presetSort;
+            c.presetFavOnly = presetFavOnly;
             return c;
         }
 
@@ -486,6 +548,11 @@ public class EqStore {
                 o.put("perAppAutoSwitch", perAppAutoSwitch);
                 o.put("activePresetId", activePresetId);
                 o.put("phonePresetId", phonePresetId);
+                o.put("uiAccent", uiAccent);
+                o.put("volumeBoost", volumeBoost);
+                o.put("proTab", proTab);
+                o.put("presetSort", presetSort);
+                o.put("presetFavOnly", presetFavOnly);
             } catch (Exception ignored) {}
             return o;
         }
@@ -558,6 +625,11 @@ public class EqStore {
             s.perAppAutoSwitch = o.optBoolean("perAppAutoSwitch", false);
             s.activePresetId = optStr(o, "activePresetId", "car_bass");
             s.phonePresetId = optStr(o, "phonePresetId", "phone_speaker");
+            s.uiAccent = 0xFF000000 | o.optInt("uiAccent", DEFAULT_UI_ACCENT);
+            s.volumeBoost = o.optBoolean("volumeBoost", false);
+            s.proTab = Math.max(PRO_TAB_VOLUME, Math.min(PRO_TAB_PRESETS, o.optInt("proTab", PRO_TAB_VOLUME)));
+            s.presetSort = Math.max(SORT_DEFAULT, Math.min(SORT_ZA, o.optInt("presetSort", SORT_DEFAULT)));
+            s.presetFavOnly = o.optBoolean("presetFavOnly", false);
             return s;
         }
     }
@@ -670,7 +742,32 @@ public class EqStore {
             prefs.edit().putBoolean(KEY_NEON_GREEN_MIGRATED, true).apply();
             save();
         }
+        if (!prefs.getBoolean(KEY_GENRES_MIGRATED, false)) {
+            // Existing installs only seeded defaults when their list was empty, so add the genre
+            // cards once. A genre the user deletes later stays deleted.
+            if (addMissingGenrePresets(presets) > 0) save();
+            prefs.edit().putBoolean(KEY_GENRES_MIGRATED, true).apply();
+        }
         if (settings.presetLocked) captureLockedSnapshot();
+    }
+
+    /** Append any genre built-in whose id is not in {@code list}. Returns how many were added. */
+    static int addMissingGenrePresets(List<EqPreset> list) {
+        int added = 0;
+        for (EqPreset g : createGenrePresets()) {
+            boolean have = false;
+            for (EqPreset p : list) {
+                if (p != null && g.id.equals(p.id)) { have = true; break; }
+            }
+            if (!have) { list.add(g); added++; }
+        }
+        return added;
+    }
+
+    public static boolean isGenrePreset(String id) {
+        if (id == null) return false;
+        for (String g : GENRE_IDS) if (g.equals(id)) return true;
+        return false;
     }
 
     /** Caller holds the store lock, or this is {@link #load()} on the constructing thread. */
@@ -814,8 +911,25 @@ public class EqStore {
         }
     }
 
+    /** Limiter ceiling in dBFS for a stored ceiling mode. */
+    public static float limiterCeilingDb(int mode) {
+        if (mode == LIM_LOUD) return -0.1f;
+        if (mode == LIM_HALF) return -0.5f;
+        if (mode == LIM_STUDIO) return -3.0f;
+        return -1.0f;
+    }
+
+    /** Pro Limiter card cycle: -0.1, -0.5, -1.0, -3.0 dB, then back. */
+    public static int nextLimiterCeilingMode(int mode) {
+        if (mode == LIM_LOUD) return LIM_HALF;
+        if (mode == LIM_HALF) return LIM_SAFE;
+        if (mode == LIM_SAFE) return LIM_STUDIO;
+        return LIM_LOUD;
+    }
+
     public static String limiterCeilingLabel(int mode) {
         if (mode == LIM_LOUD) return "-0.1dB Loud";
+        if (mode == LIM_HALF) return "-0.5dB Pro";
         if (mode == LIM_STUDIO) return "-3.0dB Studio";
         return "-1.0dB Safe";
     }
@@ -823,6 +937,7 @@ public class EqStore {
     public synchronized int restoreFactoryPresets() {
         List<EqPreset> defaults = createDefaultPresets();
         int restored = 0;
+        int insertAt = 0; // keep missing defaults in factory order at the top (was reversed)
         for (EqPreset def : defaults) {
             int existingIdx = -1;
             for (int i = 0; i < presets.size(); i++) {
@@ -834,7 +949,9 @@ public class EqStore {
             if (existingIdx >= 0) {
                 presets.set(existingIdx, def);
             } else {
-                presets.add(0, def);
+                // presets.add(0, def);
+                presets.add(insertAt, def);
+                insertAt++;
             }
             restored++;
         }
@@ -1232,17 +1349,19 @@ public class EqStore {
         int bc = centersHz.length;
         float[] effective = Arrays.copyOf((bc >= 15) ? normalized15(p) : normalized10(p), bc);
 
-        // #9 Quick Bass & Treble Macro Tilt sliders
-        if (Math.abs(p.bassTiltDb) > 0.05f || Math.abs(p.trebleTiltDb) > 0.05f) {
+        // #9 Quick Bass & Treble Macro Tilt sliders (Pro UI cards can switch each one off)
+        float bassTilt = p.bassTiltOn ? p.bassTiltDb : 0f;
+        float trebleTilt = p.trebleTiltOn ? p.trebleTiltDb : 0f;
+        if (Math.abs(bassTilt) > 0.05f || Math.abs(trebleTilt) > 0.05f) {
             for (int i = 0; i < bc; i++) {
                 float hz = centersHz[i];
-                if (hz <= 260f && Math.abs(p.bassTiltDb) > 0.05f) {
+                if (hz <= 260f && Math.abs(bassTilt) > 0.05f) {
                     float w = hz <= 80f ? 1.0f : (hz <= 160f ? 0.72f : 0.40f);
-                    effective[i] += p.bassTiltDb * w;
+                    effective[i] += bassTilt * w;
                 }
-                if (hz >= 2400f && Math.abs(p.trebleTiltDb) > 0.05f) {
+                if (hz >= 2400f && Math.abs(trebleTilt) > 0.05f) {
                     float w = hz >= 8000f ? 1.0f : (hz >= 4000f ? 0.75f : 0.42f);
-                    effective[i] += p.trebleTiltDb * w;
+                    effective[i] += trebleTilt * w;
                 }
             }
         }
@@ -1425,7 +1544,7 @@ public class EqStore {
     }
 
     /** Non-mutating band normalization used by copy() and toJson(). */
-    private static float[] normalized10(EqPreset p) {
+    static float[] normalized10(EqPreset p) {
         return fitBands(p.bands10, 10);
     }
 
@@ -1513,7 +1632,38 @@ public class EqStore {
                 new float[]{4f, 3.5f, 2f, 1f, 1.5f, 2f, 2.5f, 3f, 2.5f, 2f},
                 25f, BASS_TIGHT, 75f, 3f, 90f, 20f, false));
 
+        list.addAll(createGenrePresets());
         return list;
+    }
+
+    /**
+     * Genre cards for the Pro Presets tab. 10-band gains (31 Hz .. 16 kHz), researched Dec 7, 2026:
+     * Rock, Hip-Hop, Acoustic, Vocal, Podcast, Cinema ("Movies") and Bass Boost are the values on
+     * eqmasters.net's per-genre pages; Electronic and Classical follow the dB ranges on Androxus'
+     * genre guide; Jazz follows musicguymixing.com's jazz EQ article (50 Hz -1, 100 Hz +2..3,
+     * 400 Hz -2..3, 0.8-1 kHz +1..2, 4 kHz +1, 7 kHz shelf +1..2). Dynamics are left neutral so the
+     * curve is what the user hears; Auto Gain covers the headroom.
+     */
+    static List<EqPreset> createGenrePresets() {
+        List<EqPreset> list = new ArrayList<>();
+        list.add(genre("genre_rock", "Rock", new float[]{5f, 4f, 3f, 1f, -1f, -1f, 1f, 3f, 4f, 4f}));
+        list.add(genre("genre_jazz", "Jazz", new float[]{0f, 1f, 2.5f, 0f, -2.5f, 1.5f, 0.5f, 1f, 1.5f, 1.5f}));
+        list.add(genre("genre_classical", "Classical", new float[]{0f, 1f, 1f, 1.5f, 1f, 0f, -0.5f, -1f, 0f, 0f}));
+        list.add(genre("genre_electronic", "Electronic", new float[]{5f, 5f, 2f, -1f, -1f, 1f, 2f, 2f, 3f, 2f}));
+        list.add(genre("genre_hiphop", "Hip-Hop", new float[]{6f, 5f, 3f, 2f, -1f, -1f, 1f, 0f, 2f, 3f}));
+        list.add(genre("genre_acoustic", "Acoustic", new float[]{3f, 3f, 2f, 1f, 1f, 2f, 3f, 3f, 3f, 2f}));
+        list.add(genre("genre_vocal", "Vocal", new float[]{-3f, -2f, -1f, 1f, 3f, 4f, 4f, 3f, 1f, 0f}));
+        list.add(genre("genre_podcast", "Podcast", new float[]{-6f, -4f, -2f, 1f, 3f, 4f, 4f, 2f, -1f, -3f}));
+        list.add(genre("genre_cinema", "Cinema", new float[]{5f, 4f, 2f, 0f, 1f, 3f, 3f, 2f, 2f, 3f}));
+        list.add(genre("genre_bassboost", "Bass Boost", new float[]{8f, 7f, 5f, 3f, 1f, 0f, 0f, 0f, 0f, 0f}));
+        return list;
+    }
+
+    private static EqPreset genre(String id, String name, float[] b10) {
+        EqPreset p = make(id, name, DEFAULT_ACCENT, true, false, false, b10,
+                0f, BASS_TIGHT, 25f, 0f, 65f, 0f, false);
+        p.tags = "#Genre";
+        return p;
     }
 
     private static EqPreset make(String id, String name, int color, boolean builtIn,

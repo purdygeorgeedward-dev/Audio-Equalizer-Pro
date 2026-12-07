@@ -312,7 +312,7 @@ class MainEqDeckController {
         undoCtrl.pushUndo(p);
     }
 
-    private void performUndo() {
+    void performUndo() {
         EqStore.EqPreset prev = undoCtrl.undo(store.getActivePreset());
         if (prev == null) return;
         host.resetMorphPadBase();
@@ -321,7 +321,7 @@ class MainEqDeckController {
         host.refreshAllUi(true);
     }
 
-    private void performRedo() {
+    void performRedo() {
         EqStore.EqPreset next = undoCtrl.redo(store.getActivePreset());
         if (next == null) return;
         host.resetMorphPadBase();

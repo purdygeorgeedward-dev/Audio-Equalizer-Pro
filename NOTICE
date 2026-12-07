@@ -26,3 +26,26 @@ licence therefore applies to this repository.
 If a future change imports a curve from a published source, record the source
 URL, its licence and the retrieval date in this file in the same commit;
 CONTRIBUTING.md makes that a review requirement.
+
+Genre preset curves (Pro UI Presets tab)
+----------------------------------------
+The ten genre presets added in EqStore.createGenrePresets() (Dec 2026) take
+their 10-band gain values from published EQ guides, retrieved Dec 6-7, 2026.
+None of these pages states a licence; each preset stores only ten numeric
+gain settings, and the pages' text is not reproduced.
+- Rock, Hip-Hop, Acoustic, Vocal, Podcast, Bass Boost, Cinema ("Movies"):
+  EQ Masters, https://eqmasters.net/equalizer-settings/ (one page per genre,
+  e.g. https://eqmasters.net/equalizer-settings/rock/ and .../movies/)
+- Electronic, Classical: dB ranges from Androxus,
+  https://androxus.com/blogs/best-equalizer-settings-for-genres
+  (rounded to the 10 bands by this project)
+- Jazz: ranges from Music Guy Mixing,
+  https://www.musicguymixing.com/jazz-equalizer-settings/
+  (rounded to the 10 bands by this project)
+
+Icons
+-----
+Most Pro UI icons in ProIcons.java are path data converted from Google's
+Material Symbols (https://github.com/google/material-design-icons), licensed
+under the Apache License, Version 2.0. The guitar, saxophone, piano, treble
+clef, slider and logo glyphs are drawn for this project.

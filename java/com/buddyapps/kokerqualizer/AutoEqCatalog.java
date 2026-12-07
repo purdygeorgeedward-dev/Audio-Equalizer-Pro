@@ -201,7 +201,8 @@ public class AutoEqCatalog {
             p.analogWarmth = "1".equals(m[9]);
             p.crossfeed = "1".equals(m[10]);
             p.nightWhisper = "1".equals(m[11]);
-            p.limiterCeilingMode = Math.max(0, Math.min(2, Integer.parseInt(m[12])));
+            // p.limiterCeilingMode = Math.max(0, Math.min(2, Integer.parseInt(m[12])));
+            p.limiterCeilingMode = Math.max(0, Math.min(EqStore.LIM_MODE_MAX, Integer.parseInt(m[12])));
             p.bassTiltDb = EqStore.clamp(Float.parseFloat(m[13]), -6f, 6f);
             p.trebleTiltDb = EqStore.clamp(Float.parseFloat(m[14]), -6f, 6f);
         }

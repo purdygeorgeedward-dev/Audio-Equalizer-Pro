@@ -513,10 +513,18 @@ public class EqEngine {
 
         float hwyPre = s.highwayBoost ? 1.5f : 0f;
         float dynRamp = rampGainOffsetDb + sleepFadeDb;
-        float baseGainL = EqStore.clamp(p.preampDb + hwyPre + autoCompDb + leftBalDb + dynRamp, -48f, 15f);
-        float baseGainR = EqStore.clamp(p.preampDb + hwyPre + autoCompDb + rightBalDb + dynRamp, -48f, 15f);
+        // Pro UI Volume Boost: extra input gain, with the limiter held on below (see limFrac).
+        float boostDb = s.volumeBoost ? EqStore.VOLUME_BOOST_DB : 0f;
+        // float baseGainL = EqStore.clamp(p.preampDb + hwyPre + autoCompDb + leftBalDb + dynRamp, -48f, 15f);
+        // float baseGainR = EqStore.clamp(p.preampDb + hwyPre + autoCompDb + rightBalDb + dynRamp, -48f, 15f);
+        float baseGainL = EqStore.clamp(p.preampDb + hwyPre + autoCompDb + leftBalDb + dynRamp + boostDb, -48f, 15f);
+        float baseGainR = EqStore.clamp(p.preampDb + hwyPre + autoCompDb + rightBalDb + dynRamp + boostDb, -48f, 15f);
 
-        float mbcAmt = EqStore.clamp(p.punchMbc + (s.highwayBoost ? 18f : 0f) + (p.analogWarmth ? 15f : 0f) + (p.nightWhisper ? 38f : 0f), 0f, 100f);
+        // float mbcAmt = EqStore.clamp(p.punchMbc + (s.highwayBoost ? 18f : 0f) + (p.analogWarmth ? 15f : 0f) + (p.nightWhisper ? 38f : 0f), 0f, 100f);
+        // The Compressor card switches off the user's punch amount only; Highway, Warmth and
+        // Night Whisper keep their own compression because they are separate features.
+        float punch = p.compressorOn ? p.punchMbc : 0f;
+        float mbcAmt = EqStore.clamp(punch + (s.highwayBoost ? 18f : 0f) + (p.analogWarmth ? 15f : 0f) + (p.nightWhisper ? 38f : 0f), 0f, 100f);
         lastMbcAmount = mbcAmt;
 
         if (dp != null) {
@@ -528,10 +536,15 @@ public class EqEngine {
                 float mbcFrac = mbcAmt / 100f;
                 boolean mbcOn = mbcFrac > 0.02f;
 
-                float limFrac = Math.max(p.limiter / 100f, p.nightWhisper ? 0.85f : 0f);
-                // #8 Selectable Limiter Ceiling (-0.1 dB Loud, -1.0 dB Safe, -3.0 dB Studio)
-                float ceilingBase = p.limiterCeilingMode == EqStore.LIM_LOUD ? -0.1f
-                        : (p.limiterCeilingMode == EqStore.LIM_STUDIO ? -3.0f : -1.0f);
+                // float limFrac = Math.max(p.limiter / 100f, p.nightWhisper ? 0.85f : 0f);
+                float userLim = p.limiterOn ? p.limiter / 100f : 0f;
+                float limFrac = Math.max(userLim, p.nightWhisper ? 0.85f : 0f);
+                // +10 dB of boost without a limiter would clip on loud masters, so hold it on.
+                if (s.volumeBoost) limFrac = Math.max(limFrac, 0.6f);
+                // #8 Selectable Limiter Ceiling (-0.1 dB Loud, -0.5 dB Pro, -1.0 dB Safe, -3.0 dB Studio)
+                // float ceilingBase = p.limiterCeilingMode == EqStore.LIM_LOUD ? -0.1f
+                //         : (p.limiterCeilingMode == EqStore.LIM_STUDIO ? -3.0f : -1.0f);
+                float ceilingBase = EqStore.limiterCeilingDb(p.limiterCeilingMode);
                 float thresh = ceilingBase - limFrac * (p.nightWhisper ? 4.5f : 2.2f);
                 float ratio = 3.0f + limFrac * 17.0f;
                 float attack = 5.0f - limFrac * 4.2f;

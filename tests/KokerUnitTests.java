@@ -110,6 +110,7 @@ public class KokerUnitTests {
         runCase("MainActivity watches PLAY_AUDIO with a stable listener field", KokerUnitTests::playAudioWatcherLifecycle);
         runCase("SoundTestEngine handles focus loss and KokerStatus owns Toasts", KokerUnitTests::soundTestFocusAndToastHygiene);
         runCase("widgets, sleep timer and Car Mode avoid cross-thread races", KokerUnitTests::widgetAndBridgeSafety);
+        runCase("Pro UI preset toggles, settings and genre presets", KokerUnitTests::proUiModel);
 
         System.out.println("KokerUnitTests: " + passed + " assertions passed, " + failed + " failed.");
         if (failed > 0) System.exit(1);
@@ -766,5 +767,74 @@ public class KokerUnitTests {
             }
         }
         return spec;
+    }
+
+    // Pro UI: card toggles gate the DSP, new settings survive JSON, genre presets install once.
+    private static void proUiModel() throws Exception {
+        EqStore.EqPreset p = new EqStore.EqPreset();
+        p.id = "t";
+        p.name = "T";
+        check("toggles default on", p.bassTiltOn && p.trebleTiltOn && p.compressorOn && p.limiterOn);
+        p.bassTiltOn = false;
+        p.limiterOn = false;
+        p.limiterCeilingMode = EqStore.LIM_HALF;
+        EqStore.EqPreset back = EqStore.EqPreset.fromJson(p.toJson());
+        check("toggle round-trip", !back.bassTiltOn && back.trebleTiltOn && back.compressorOn && !back.limiterOn);
+        check("-0.5 dB ceiling round-trip", back.limiterCeilingMode == EqStore.LIM_HALF);
+        org.json.JSONObject old = p.toJson();
+        old.remove("bassTiltOn");
+        old.remove("limiterOn");
+        EqStore.EqPreset legacy = EqStore.EqPreset.fromJson(old);
+        check("old JSON loads with toggles on", legacy.bassTiltOn && legacy.limiterOn);
+        old.put("limiterCeilingMode", 99);
+        check("ceiling clamps to known modes", EqStore.EqPreset.fromJson(old).limiterCeilingMode <= EqStore.LIM_MODE_MAX);
+
+        checkClose("ceiling -0.1", EqStore.limiterCeilingDb(EqStore.LIM_LOUD), -0.1f, 0.001f);
+        checkClose("ceiling -0.5", EqStore.limiterCeilingDb(EqStore.LIM_HALF), -0.5f, 0.001f);
+        checkClose("ceiling -1.0", EqStore.limiterCeilingDb(EqStore.LIM_SAFE), -1.0f, 0.001f);
+        checkClose("ceiling -3.0", EqStore.limiterCeilingDb(EqStore.LIM_STUDIO), -3.0f, 0.001f);
+        int m = EqStore.LIM_LOUD;
+        java.util.Set<Integer> seen = new java.util.HashSet<>();
+        for (int i = 0; i < 4; i++) { seen.add(m); m = EqStore.nextLimiterCeilingMode(m); }
+        check("ceiling cycle visits all four and wraps", seen.size() == 4 && m == EqStore.LIM_LOUD);
+
+        EqStore.EqPreset flat = new EqStore.EqPreset();
+        flat.id = "f"; flat.name = "F";
+        flat.bassTiltDb = 6f;
+        EqStore.Settings st = new EqStore.Settings();
+        float[] centers = {31f, 62f, 125f, 250f, 500f, 1000f, 2000f, 4000f, 8000f, 16000f};
+        float[] on = EqStore.computeEffectiveGains(flat, st, centers, 0f, -1, 0);
+        flat.bassTiltOn = false;
+        float[] off = EqStore.computeEffectiveGains(flat, st, centers, 0f, -1, 0);
+        check("bass card off removes the tilt", on[0] > 1f && Math.abs(off[0]) < 0.01f);
+
+        st.uiAccent = 0xFF00E5FF;
+        st.volumeBoost = true;
+        st.proTab = EqStore.PRO_TAB_PRESETS;
+        st.presetSort = EqStore.SORT_ZA;
+        st.presetFavOnly = true;
+        EqStore.Settings sb = EqStore.Settings.fromJson(st.toJson());
+        check("Pro settings round-trip", sb.uiAccent == 0xFF00E5FF && sb.volumeBoost
+                && sb.proTab == EqStore.PRO_TAB_PRESETS && sb.presetSort == EqStore.SORT_ZA && sb.presetFavOnly);
+        org.json.JSONObject bad = st.toJson();
+        bad.put("proTab", 9);
+        bad.put("presetSort", -4);
+        bad.put("uiAccent", 0x123456);
+        EqStore.Settings sc = EqStore.Settings.fromJson(bad);
+        check("bad Pro settings clamp", sc.proTab >= 0 && sc.proTab <= 2 && sc.presetSort >= 0 && sc.presetSort <= 2
+                && (sc.uiAccent >>> 24) == 0xFF);
+
+        java.util.List<EqStore.EqPreset> list = new java.util.ArrayList<>();
+        check("first install adds ten genres", EqStore.addMissingGenrePresets(list) == 10 && list.size() == 10);
+        check("second pass adds none", EqStore.addMissingGenrePresets(list) == 0 && list.size() == 10);
+        list.remove(3);
+        check("a deleted genre comes back only through the helper", EqStore.addMissingGenrePresets(list) == 1);
+        boolean allOk = true;
+        for (EqStore.EqPreset g : list) {
+            if (!EqStore.isGenrePreset(g.id) || g.bands10.length != 10) allOk = false;
+            for (float v : g.bands10) if (Math.abs(v) > 12f) allOk = false;
+        }
+        check("genre ids recognised and curves within +/-12 dB", allOk);
+        check("non-genre id rejected", !EqStore.isGenrePreset("usr_1234") && !EqStore.isGenrePreset(null));
     }
 }

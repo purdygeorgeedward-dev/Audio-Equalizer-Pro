@@ -1,0 +1,450 @@
+package com.buddyapps.kokerqualizer;
+
+import android.Manifest;
+import android.app.Activity;
+import android.app.AlertDialog;
+import android.content.pm.PackageManager;
+import android.graphics.Canvas;
+import android.graphics.ColorFilter;
+import android.graphics.Paint;
+import android.graphics.PixelFormat;
+import android.graphics.drawable.Drawable;
+import android.graphics.drawable.GradientDrawable;
+import android.os.Build;
+import android.view.Gravity;
+import android.view.Menu;
+import android.view.View;
+import android.view.ViewGroup;
+import android.view.WindowInsets;
+import android.widget.FrameLayout;
+import android.widget.LinearLayout;
+import android.widget.PopupMenu;
+import android.widget.ScrollView;
+import android.widget.SeekBar;
+import android.widget.TextView;
+
+import java.util.Locale;
+
+/**
+ * The Pro shell from the three mockups: header, VOLUME / EQUALIZER / PRESETS tabs and their pages.
+ *
+ * <p>It sits on top of the original Kokerqualizer screen, which stays reachable as "Advanced
+ * controls" from the overflow menu, so no feature was removed. Every edit here goes through the
+ * same store, undo and service calls the original deck uses, so the two screens never disagree.
+ */
+class ProUiController {
+
+    /** What the shell needs from the activity. */
+    interface Host {
+        void refreshAllUi(boolean animate);
+        void showLockedToast();
+        void pushUndo(EqStore.EqPreset p);
+        void beginDrag(EqStore.EqPreset p);
+        /** Ends a drag: pushes the snapshot, saves the preset and refreshes the service. */
+        void commitDrag();
+        void clearUndo();
+        void resetMorphPadBase();
+        boolean canUndo();
+        boolean canRedo();
+        void undo();
+        void redo();
+        void openSettings();
+        void openDrawer();
+        void setAdvancedShown(boolean shown);
+        void requestAudioPermission();
+        DrawerPanels.Host dialogHost();
+    }
+
+    final Activity act;
+    final EqStore store;
+    final EqEngine engine;
+    final Host host;
+
+    private LinearLayout shell;
+    private ProWidgets.Header header;
+    private ProWidgets.TabBar tabs;
+    private final View[] pageViews = new View[3];
+    private final ScrollView[] pageScrolls = new ScrollView[3];
+    private ProPages.VolumePage volumePage;
+    private ProPages.EqPage eqPage;
+    private ProPages.PresetsPage presetsPage;
+    private ShellBackground shellBg;
+    private int lastAccent = 0;
+
+    ProUiController(Activity act, EqStore store, EqEngine engine, Host host) {
+        this.act = act;
+        this.store = store;
+        this.engine = engine;
+        this.host = host;
+    }
+
+    // ---------------------------------------------------------------------------------------------
+    // Build
+    // ---------------------------------------------------------------------------------------------
+
+    View build() {
+        shell = new LinearLayout(act);
+        shell.setOrientation(LinearLayout.VERTICAL);
+        shellBg = new ShellBackground();
+        shell.setBackground(shellBg);
+        // Tapping through to the legacy screen underneath must never happen.
+        shell.setClickable(true);
+
+        header = new ProWidgets.Header(act);
+        header.setListener(new ProWidgets.Header.Listener() {
+            @Override public void onGear(View anchor) { host.openSettings(); }
+            @Override public void onMore(View anchor) { showOverflow(anchor); }
+        });
+        shell.addView(header, new LinearLayout.LayoutParams(
+                ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT));
+
+        tabs = new ProWidgets.TabBar(act);
+        tabs.setListener(this::selectTab);
+        LinearLayout.LayoutParams tlp = new LinearLayout.LayoutParams(
+                ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT);
+        int side = ProTheme.dpi(act, 10);
+        tlp.leftMargin = side;
+        tlp.rightMargin = side;
+        shell.addView(tabs, tlp);
+
+        FrameLayout pages = new FrameLayout(act);
+        volumePage = new ProPages.VolumePage(this);
+        eqPage = new ProPages.EqPage(this);
+        presetsPage = new ProPages.PresetsPage(this);
+        pageViews[0] = volumePage.build();
+        pageViews[1] = eqPage.build();
+        pageViews[2] = presetsPage.build();
+        for (int i = 0; i < 3; i++) {
+            ScrollView sv = new ScrollView(act);
+            sv.setVerticalScrollBarEnabled(false);
+            sv.setFillViewport(true);
+            sv.setOverScrollMode(View.OVER_SCROLL_IF_CONTENT_SCROLLS);
+            sv.addView(pageViews[i]);
+            pageScrolls[i] = sv;
+            pages.addView(sv, new FrameLayout.LayoutParams(
+                    ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.MATCH_PARENT));
+        }
+        shell.addView(pages, new LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, 0, 1f));
+
+        // Own inset handling: the root listener returns the insets unconsumed, so they reach here.
+        final int baseTop = ProTheme.dpi(act, 2);
+        shell.setOnApplyWindowInsetsListener((v, insets) -> {
+            int top, bottom, left, right;
+            if (Build.VERSION.SDK_INT >= 30) {
+                android.graphics.Insets sys = insets.getInsets(
+                        WindowInsets.Type.systemBars() | WindowInsets.Type.displayCutout());
+                top = sys.top; bottom = sys.bottom; left = sys.left; right = sys.right;
+            } else {
+                top = insets.getSystemWindowInsetTop();
+                bottom = insets.getSystemWindowInsetBottom();
+                left = insets.getSystemWindowInsetLeft();
+                right = insets.getSystemWindowInsetRight();
+            }
+            v.setPadding(left, baseTop + top, right, bottom);
+            return insets;
+        });
+
+        int tab = store.getSettings().proTab;
+        showTab(tab);
+        tabs.setSelected(tab);
+        return shell;
+    }
+
+    View getView() { return shell; }
+
+    boolean isShown() { return shell != null && shell.getVisibility() == View.VISIBLE; }
+
+    void setShown(boolean shown) {
+        if (shell == null) return;
+        shell.setVisibility(shown ? View.VISIBLE : View.GONE);
+        if (shown) shell.requestApplyInsets();
+    }
+
+    int currentTab() { return tabs != null ? tabs.getSelectedTab() : EqStore.PRO_TAB_VOLUME; }
+
+    private void selectTab(int index) {
+        store.updateSettings(s -> s.proTab = index);
+        showTab(index);
+        host.refreshAllUi(false);
+    }
+
+    private void showTab(int index) {
+        for (int i = 0; i < 3; i++) {
+            if (pageScrolls[i] != null) pageScrolls[i].setVisibility(i == index ? View.VISIBLE : View.GONE);
+        }
+        if (index != EqStore.PRO_TAB_PRESETS) presetsPage.hideKeyboard();
+    }
+
+    /** True when the visible Pro page shows live audio (spectrum or VU meters). */
+    boolean wantsVisualizer() {
+        return isShown() && currentTab() != EqStore.PRO_TAB_PRESETS;
+    }
+
+    // ---------------------------------------------------------------------------------------------
+    // Sync
+    // ---------------------------------------------------------------------------------------------
+
+    void sync(EqStore.Settings s, EqStore.EqPreset p, boolean active) {
+        if (shell == null) return;
+        int accent = s.uiAccent;
+        if (accent != lastAccent) {
+            lastAccent = accent;
+            shellBg.invalidateSelf();
+            tabs.setAccent(accent);
+            header.setAccent(accent);
+        }
+        if (tabs.getSelectedTab() != s.proTab) {
+            tabs.setSelected(s.proTab);
+            showTab(s.proTab);
+        }
+        header.setStatus(headerStatus(s));
+        String permHint = hasAudioPermission() ? null : act.getString(R.string.pro_spectrum_permission_hint);
+        volumePage.sync(s, p, accent, active, permHint);
+        eqPage.sync(s, p, accent, active, permHint);
+        presetsPage.sync(s, p, accent);
+    }
+
+    /** Search typing: rebuild only the preset lists, not the whole screen. */
+    void resyncPresets() {
+        EqStore.EqPreset p = store.getActivePreset();
+        if (p == null || presetsPage == null) return;
+        EqStore.Settings s = store.getSettings();
+        presetsPage.sync(s, p, s.uiAccent);
+    }
+
+    /** Engine status changed: update only the header line. */
+    void refreshStatus() {
+        if (header != null) header.setStatus(headerStatus(store.getSettings()));
+    }
+
+    private String headerStatus(EqStore.Settings s) {
+        if (!s.eqEnabled) return act.getString(R.string.pro_status_eq_off);
+        if (engine.isAbFlatCompare()) return act.getString(R.string.pro_status_bypass);
+        if (!engine.isEngineActive()) {
+            String t = engine.getStatusText();
+            return (t == null || t.trim().isEmpty()) ? null : t;
+        }
+        return null;
+    }
+
+    /** Called on the visualizer thread. */
+    void onAudioFrame(float[] bars, float vuL, float vuR) {
+        if (!wantsVisualizer()) return;
+        int tab = currentTab();
+        if (tab == EqStore.PRO_TAB_VOLUME) volumePage.onAudioFrame(bars, vuL, vuR);
+        else if (tab == EqStore.PRO_TAB_EQ) eqPage.onAudioFrame(bars);
+    }
+
+    boolean hasAudioPermission() {
+        return act.checkSelfPermission(Manifest.permission.RECORD_AUDIO) == PackageManager.PERMISSION_GRANTED;
+    }
+
+    // ---------------------------------------------------------------------------------------------
+    // Shared edit helpers (same order the deck uses)
+    // ---------------------------------------------------------------------------------------------
+
+    interface Edit { void apply(EqStore.EqPreset p); }
+
+    /** One-shot change: undo point, mutate, save, push to the service, redraw. */
+    boolean clickEdit(Edit e) {
+        EqStore.EqPreset p = store.getActivePreset();
+        if (p == null) return false;
+        if (store.getSettings().presetLocked) {
+            host.showLockedToast();
+            host.refreshAllUi(false);
+            return false;
+        }
+        host.pushUndo(p);
+        e.apply(p);
+        host.resetMorphPadBase();
+        store.addOrUpdatePreset(p);
+        EqService.startOrRefresh(act);
+        host.refreshAllUi(true);
+        return true;
+    }
+
+    /** Live step of a drag. Returns the preset, or null when locked. */
+    EqStore.EqPreset dragStep(Edit e) {
+        EqStore.EqPreset p = store.getActivePreset();
+        if (p == null) return null;
+        if (store.getSettings().presetLocked) {
+            host.showLockedToast();
+            return null;
+        }
+        host.beginDrag(p);
+        e.apply(p);
+        engine.applyCurrent();
+        return p;
+    }
+
+    void dragFinished() {
+        host.commitDrag();
+        host.refreshAllUi(false);
+    }
+
+    void pickPreset(EqStore.EqPreset item) {
+        EqStore.EqPreset cur = store.getActivePreset();
+        if (cur != null && cur.id.equals(item.id)) return;
+        host.clearUndo();
+        host.resetMorphPadBase();
+        store.setActivePreset(item.id);
+        engine.setAbFlatCompare(false);
+        engine.triggerSmoothRamp();
+        EqService.startOrRefresh(act);
+        host.refreshAllUi(true);
+    }
+
+    void toggleFavorite(EqStore.EqPreset item) {
+        item.favorite = !item.favorite;
+        if (!store.addOrUpdatePreset(item)) host.showLockedToast();
+        host.refreshAllUi(false);
+    }
+
+    void togglePower() {
+        store.updateSettings(s -> s.eqEnabled = !s.eqEnabled);
+        engine.triggerSmoothRamp();
+        EqService.startOrRefresh(act);
+        host.refreshAllUi(false);
+    }
+
+    // ---------------------------------------------------------------------------------------------
+    // Menus and dialogs
+    // ---------------------------------------------------------------------------------------------
+
+    private static final int M_POWER = 1, M_UNDO = 2, M_REDO = 3, M_AB = 4, M_ACCENT = 5,
+            M_ADVANCED = 6, M_TOOLS = 7;
+
+    private void showOverflow(View anchor) {
+        PopupMenu pm = new PopupMenu(act, anchor, Gravity.END);
+        Menu m = pm.getMenu();
+        EqStore.Settings s = store.getSettings();
+        m.add(0, M_POWER, 0, s.eqEnabled ? R.string.pro_menu_eq_off : R.string.pro_menu_eq_on);
+        m.add(0, M_UNDO, 1, R.string.pro_menu_undo).setEnabled(host.canUndo());
+        m.add(0, M_REDO, 2, R.string.pro_menu_redo).setEnabled(host.canRedo());
+        m.add(0, M_AB, 3, R.string.pro_menu_ab);
+        m.add(0, M_ACCENT, 4, R.string.pro_menu_accent);
+        m.add(0, M_ADVANCED, 5, R.string.pro_menu_advanced);
+        m.add(0, M_TOOLS, 6, R.string.pro_menu_tools);
+        pm.setOnMenuItemClickListener(item -> {
+            switch (item.getItemId()) {
+                case M_POWER: togglePower(); return true;
+                case M_UNDO: host.undo(); return true;
+                case M_REDO: host.redo(); return true;
+                case M_AB:
+                    engine.cycleCompareMode();
+                    EqService.startOrRefresh(act);
+                    host.refreshAllUi(false);
+                    return true;
+                case M_ACCENT: showAccentPicker(); return true;
+                case M_ADVANCED: host.setAdvancedShown(true); return true;
+                case M_TOOLS: host.openDrawer(); return true;
+                default: return false;
+            }
+        });
+        pm.show();
+    }
+
+    void showAccentPicker() {
+        final AlertDialog[] dlg = new AlertDialog[1];
+        LinearLayout grid = new LinearLayout(act);
+        grid.setOrientation(LinearLayout.VERTICAL);
+        int pad = ProTheme.dpi(act, 18);
+        grid.setPadding(pad, pad, pad, pad / 2);
+        int cur = store.getSettings().uiAccent;
+        LinearLayout row = null;
+        for (int i = 0; i < ProTheme.ACCENTS.length; i++) {
+            if (i % 5 == 0) {
+                row = new LinearLayout(act);
+                row.setOrientation(LinearLayout.HORIZONTAL);
+                row.setGravity(Gravity.CENTER);
+                grid.addView(row);
+            }
+            final int color = ProTheme.ACCENTS[i];
+            View sw = new View(act);
+            GradientDrawable gd = new GradientDrawable();
+            gd.setShape(GradientDrawable.OVAL);
+            gd.setColor(color);
+            gd.setStroke(ProTheme.dpi(act, color == cur ? 3 : 1), color == cur ? 0xFFFFFFFF : 0x55FFFFFF);
+            sw.setBackground(gd);
+            sw.setContentDescription(ProTheme.ACCENT_NAMES[i]);
+            sw.setOnClickListener(v -> {
+                UiStyle.hapticTick(v, act);
+                store.updateSettings(st -> st.uiAccent = color);
+                host.refreshAllUi(false);
+                if (dlg[0] != null) dlg[0].dismiss();
+            });
+            int size = ProTheme.dpi(act, 40);
+            LinearLayout.LayoutParams lp = new LinearLayout.LayoutParams(size, size);
+            int m = ProTheme.dpi(act, 7);
+            lp.setMargins(m, m, m, m);
+            row.addView(sw, lp);
+        }
+        dlg[0] = new AlertDialog.Builder(act)
+                .setTitle(R.string.pro_menu_accent)
+                .setView(grid)
+                .setNegativeButton(R.string.dialog_cancel, null)
+                .show();
+    }
+
+    interface FloatSink { void accept(float v); }
+
+    /** Small dialog with a slider, used by the Bass, Treble and Compressor card values. */
+    void showValueDialog(String title, float min, float max, float step, float current,
+                         final boolean dbUnits, final FloatSink sink) {
+        LinearLayout box = new LinearLayout(act);
+        box.setOrientation(LinearLayout.VERTICAL);
+        int pad = ProTheme.dpi(act, 20);
+        box.setPadding(pad, pad / 2, pad, 0);
+        final TextView val = new TextView(act);
+        val.setTextSize(22f);
+        val.setGravity(Gravity.CENTER);
+        val.setTextColor(ProTheme.lighten(store.getSettings().uiAccent, 0.3f));
+        box.addView(val);
+        final SeekBar sb = new SeekBar(act);
+        final int steps = Math.round((max - min) / step);
+        sb.setMax(steps);
+        sb.setProgress(Math.round((Math.max(min, Math.min(max, current)) - min) / step));
+        final float[] out = new float[]{current};
+        SeekBar.OnSeekBarChangeListener l = new SeekBar.OnSeekBarChangeListener() {
+            @Override public void onProgressChanged(SeekBar s, int prog, boolean fromUser) {
+                out[0] = min + prog * step;
+                val.setText(dbUnits ? String.format(Locale.US, "%+.1f dB", out[0])
+                        : String.format(Locale.US, "%d%%", Math.round(out[0])));
+            }
+            @Override public void onStartTrackingTouch(SeekBar s) {}
+            @Override public void onStopTrackingTouch(SeekBar s) {}
+        };
+        sb.setOnSeekBarChangeListener(l);
+        l.onProgressChanged(sb, sb.getProgress(), false);
+        box.addView(sb);
+        new AlertDialog.Builder(act)
+                .setTitle(title)
+                .setView(box)
+                .setPositiveButton(R.string.pro_dialog_set, (d, w) -> sink.accept(out[0]))
+                .setNegativeButton(R.string.dialog_cancel, null)
+                .show();
+    }
+
+    // ---------------------------------------------------------------------------------------------
+    // Background: near-black with a faint brushed grain, as in the mockups
+    // ---------------------------------------------------------------------------------------------
+
+    private static final class ShellBackground extends Drawable {
+        private final Paint grain = new Paint(Paint.ANTI_ALIAS_FLAG | Paint.FILTER_BITMAP_FLAG);
+
+        ShellBackground() {
+            grain.setShader(ProTheme.brushedShader());
+            grain.setAlpha(70);
+        }
+
+        @Override
+        public void draw(Canvas c) {
+            c.drawColor(ProTheme.BG);
+            c.drawRect(getBounds(), grain);
+        }
+
+        @Override public void setAlpha(int a) {}
+        @Override public void setColorFilter(ColorFilter cf) {}
+        @Override public int getOpacity() { return PixelFormat.OPAQUE; }
+    }
+}

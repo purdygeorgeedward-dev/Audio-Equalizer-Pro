@@ -39,7 +39,11 @@ class MainKnobRackController {
     private RotaryKnobView knobBass, knobPunch, knobPreamp, knobLimiter, knobVirt, knobBalance;
     private final TextView[] bassStyleBtns = new TextView[3];
     private final TextView[] reverbBtns = new TextView[5];
-    private final TextView[] limCeilingBtns = new TextView[3];
+    // private final TextView[] limCeilingBtns = new TextView[3];
+    private final TextView[] limCeilingBtns = new TextView[4];
+    /** Pill order, left to right. Stored modes keep their old numbers; -0.5 dB was added as 3. */
+    private static final int[] LIM_PILL_MODES = new int[]{
+            EqStore.LIM_LOUD, EqStore.LIM_HALF, EqStore.LIM_SAFE, EqStore.LIM_STUDIO};
     private TextView autoGainPill, loudnessPill, monoPill, subCutPill, warmthPill, xfeedPill, nightPill;
 
     /**
@@ -223,10 +227,13 @@ class MainKnobRackController {
         lclLp.rightMargin = UiStyle.dp(ctx, 6);
         limRow.addView(lcLbl, lclLp);
 
-        String[] lcNames = new String[]{"-0.1 Loud", "-1.0 Safe", "-3.0 Studio"};
-        for (int i = 0; i < 3; i++) {
-            final int cm = i;
-            limCeilingBtns[i] = UiStyle.makePill(ctx, lcNames[i], i == 1, EqStore.DEFAULT_ACCENT);
+        // String[] lcNames = new String[]{"-0.1 Loud", "-1.0 Safe", "-3.0 Studio"};
+        // for (int i = 0; i < 3; i++) {
+        //     final int cm = i;
+        String[] lcNames = new String[]{"-0.1 Loud", "-0.5 Pro", "-1.0 Safe", "-3.0 Studio"};
+        for (int i = 0; i < LIM_PILL_MODES.length; i++) {
+            final int cm = LIM_PILL_MODES[i];
+            limCeilingBtns[i] = UiStyle.makePill(ctx, lcNames[i], cm == EqStore.LIM_SAFE, EqStore.DEFAULT_ACCENT);
             limCeilingBtns[i].setTextSize(10f);
             limCeilingBtns[i].setPadding(UiStyle.dp(ctx, 6), UiStyle.dp(ctx, 4), UiStyle.dp(ctx, 6), UiStyle.dp(ctx, 4));
             limCeilingBtns[i].setOnClickListener(v -> {
@@ -241,7 +248,8 @@ class MainKnobRackController {
                 host.refreshAllUi(false);
             });
             LinearLayout.LayoutParams lp = new LinearLayout.LayoutParams(0, LinearLayout.LayoutParams.WRAP_CONTENT, 1f);
-            if (i < 2) lp.rightMargin = UiStyle.dp(ctx, 5);
+            // if (i < 2) lp.rightMargin = UiStyle.dp(ctx, 5);
+            if (i < LIM_PILL_MODES.length - 1) lp.rightMargin = UiStyle.dp(ctx, 5);
             limRow.addView(limCeilingBtns[i], lp);
         }
         card.addView(limRow, lmrLp);
@@ -376,8 +384,11 @@ class MainKnobRackController {
         UiStyle.stylePill(ctx, warmthPill, p.analogWarmth, 0xFFFF6D00);
         UiStyle.stylePill(ctx, xfeedPill, p.crossfeed, 0xFF00E5FF);
         UiStyle.stylePill(ctx, nightPill, p.nightWhisper, 0xFFB388FF);
-        for (int i = 0; i < 3; i++) {
-            UiStyle.stylePill(ctx, limCeilingBtns[i], p.limiterCeilingMode == i, accent);
+        // for (int i = 0; i < 3; i++) {
+        //     UiStyle.stylePill(ctx, limCeilingBtns[i], p.limiterCeilingMode == i, accent);
+        // }
+        for (int i = 0; i < LIM_PILL_MODES.length; i++) {
+            UiStyle.stylePill(ctx, limCeilingBtns[i], p.limiterCeilingMode == LIM_PILL_MODES[i], accent);
         }
         for (int i = 0; i < 3; i++) {
             UiStyle.stylePill(ctx, bassStyleBtns[i], p.bassStyle == i, accent);

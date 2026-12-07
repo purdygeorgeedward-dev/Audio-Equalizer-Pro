@@ -51,6 +51,12 @@ class MainVisualizerController {
     private TextView micHintBtn;
     private final TextView[] modeBtns = new TextView[4];
     private long lastGlowMs = 0L;
+    /** Second consumer of each frame (the Pro screen's spectrum and VU meters). */
+    private volatile EqEngine.VisualizerListener extraSink;
+
+    void setExtraSink(EqEngine.VisualizerListener sink) {
+        extraSink = sink;
+    }
 
     MainVisualizerController(Activity act, EqStore store, EqEngine engine, Host host) {
         this.act = act;
@@ -151,6 +157,8 @@ class MainVisualizerController {
         lastGlowMs = 0L;
         engine.setVisualizerListener((bars, wave, l, r, clip, bassEnergy) -> {
             visualizerView.updateAudio(bars, wave, l, r, clip);
+            EqEngine.VisualizerListener extra = extraSink;
+            if (extra != null) extra.onAudioData(bars, wave, l, r, clip, bassEnergy);
             long now = System.currentTimeMillis();
             boolean wantGlow = store.getSettings().reactiveGlow || store.getSettings().bottomBarPulse;
             if (now - lastGlowMs > (wantGlow ? 50 : 200)) {

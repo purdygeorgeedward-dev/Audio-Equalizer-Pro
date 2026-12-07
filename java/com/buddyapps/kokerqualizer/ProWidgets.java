@@ -1,0 +1,640 @@
+package com.buddyapps.kokerqualizer;
+
+import android.content.Context;
+import android.graphics.Bitmap;
+import android.graphics.BlurMaskFilter;
+import android.graphics.Canvas;
+import android.graphics.Paint;
+import android.graphics.RadialGradient;
+import android.graphics.RectF;
+import android.graphics.Shader;
+import android.text.TextUtils;
+import android.view.Gravity;
+import android.view.MotionEvent;
+import android.view.View;
+import android.view.accessibility.AccessibilityNodeInfo;
+import android.widget.TextView;
+
+/** Small drawn widgets for the Pro UI: header, tab bar, toggle cards, preset cards and rows. */
+final class ProWidgets {
+    private ProWidgets() {}
+
+    // =====================================================================================
+    // Header: logo, AUDIO EQUALIZER / PRO, gear and overflow
+    // =====================================================================================
+    static class Header extends View {
+        interface Listener {
+            void onGear(View anchor);
+            void onMore(View anchor);
+        }
+
+        private final float d;
+        private int accent = EqStore.DEFAULT_UI_ACCENT;
+        private Listener listener;
+        private String status;      // shown under the title only when the engine needs attention
+        private final Paint title;
+        private final Paint sub;
+        private final Paint statusPaint;
+        private final Paint logoGlow = new Paint(Paint.ANTI_ALIAS_FLAG);
+
+        Header(Context ctx) {
+            super(ctx);
+            d = ProTheme.dp(ctx, 1f);
+            title = ProTheme.textPaint(ctx, 15f, ProTheme.TEXT, ProTheme.FACE_MEDIUM, 0.26f);
+            title.setTextAlign(Paint.Align.CENTER);
+            sub = ProTheme.textPaint(ctx, 10.5f, ProTheme.TEXT_DIM, ProTheme.FACE, 0.9f);
+            sub.setTextAlign(Paint.Align.CENTER);
+            statusPaint = ProTheme.textPaint(ctx, 11f, 0xFFFFB74D, ProTheme.FACE_MEDIUM, 0.06f);
+            statusPaint.setTextAlign(Paint.Align.CENTER);
+            setClickable(true);
+        }
+
+        void setListener(Listener l) { listener = l; }
+
+        void setAccent(int c) {
+            if (accent != c) { accent = c; invalidate(); }
+        }
+
+        /** Null hides the line. */
+        void setStatus(String s) {
+            if (!TextUtils.equals(status, s)) { status = s; requestLayout(); invalidate(); }
+        }
+
+        @Override
+        protected void onMeasure(int wSpec, int hSpec) {
+            int h = Math.round((status != null ? 84 : 70) * d) + getPaddingTop() + getPaddingBottom();
+            setMeasuredDimension(MeasureSpec.getSize(wSpec), h);
+        }
+
+        private float rowY() { return getPaddingTop() + 34 * d; }
+        private float gearX() { return getWidth() - 66 * d; }
+        private float moreX() { return getWidth() - 24 * d; }
+
+        @Override
+        protected void onDraw(Canvas c) {
+            float y = rowY();
+            float cx = getWidth() / 2f;
+            // Logo + title block, centred in the space left of the gear (narrow phones shrink it).
+            float logo = 40 * d, gap = 12 * d;
+            float baseSize = title.getTextSize();
+            float titleW = title.measureText("AUDIO EQUALIZER");
+            float avail = gearX() - 26 * d - 12 * d;
+            float scale = Math.min(1f, (avail - logo - gap) / Math.max(1f, titleW));
+            if (scale < 1f) { title.setTextSize(baseSize * scale); titleW = title.measureText("AUDIO EQUALIZER"); }
+            float block = logo + gap + titleW;
+            float x0 = Math.max(12 * d, Math.min(cx - block / 2f, gearX() - 26 * d - block));
+            float tx = x0 + logo + gap + titleW / 2f;
+            c.drawText("AUDIO EQUALIZER", tx, y - 1 * d, title);
+            c.drawText("PRO", tx, y + 18 * d, sub);
+            float half = titleW / 2f;
+            float subHalf = sub.measureText("PRO") / 2f + 12 * d;
+            ProTheme.fadeLine(c, tx - half, tx - subHalf, y + 14 * d, 0x88FFFFFF, d);
+            ProTheme.fadeLine(c, tx + subHalf, tx + half, y + 14 * d, 0x88FFFFFF, d);
+            title.setTextSize(baseSize);
+            // logo with a soft glow
+            float lx = x0 + logo / 2f;
+            logoGlow.setShader(new RadialGradient(lx, y + 4 * d, 28 * d,
+                    ProTheme.alpha(accent, 80), ProTheme.alpha(accent, 0), Shader.TileMode.CLAMP));
+            c.drawCircle(lx, y + 4 * d, 28 * d, logoGlow);
+            ProIcons.draw(c, "logo", lx, y + 2 * d, logo, accent);
+            // actions
+            ProIcons.draw(c, "settings", gearX(), y, 26 * d, ProTheme.TEXT);
+            ProIcons.draw(c, "more_vert", moreX(), y, 26 * d, ProTheme.TEXT);
+            if (status != null) c.drawText(status, cx, y + 40 * d, statusPaint);
+        }
+
+        @Override
+        public boolean onTouchEvent(MotionEvent e) {
+            if (e.getActionMasked() == MotionEvent.ACTION_DOWN) return true;
+            if (e.getActionMasked() != MotionEvent.ACTION_UP || listener == null) return true;
+            float y = rowY();
+            if (Math.abs(e.getY() - y) > 30 * d) return true;
+            if (Math.abs(e.getX() - gearX()) < 24 * d) {
+                UiStyle.hapticTick(this, getContext());
+                listener.onGear(this);
+            } else if (Math.abs(e.getX() - moreX()) < 22 * d) {
+                UiStyle.hapticTick(this, getContext());
+                listener.onMore(this);
+            }
+            return true;
+        }
+
+        @Override
+        public void onInitializeAccessibilityNodeInfo(AccessibilityNodeInfo info) {
+            super.onInitializeAccessibilityNodeInfo(info);
+            info.setText("Audio Equalizer Pro" + (status != null ? ". " + status : ""));
+        }
+    }
+
+    // =====================================================================================
+    // Tabs: VOLUME | EQUALIZER | PRESETS with a glowing underline
+    // =====================================================================================
+    static class TabBar extends View {
+        interface Listener { void onTab(int index); }
+
+        static final String[] LABELS = new String[]{"VOLUME", "EQUALIZER", "PRESETS"};
+        static final String[] ICONS = new String[]{"volume_up", "eq_sliders", "layers"};
+
+        private final float d;
+        private int accent = EqStore.DEFAULT_UI_ACCENT;
+        private int selected;
+        private Listener listener;
+        private final Paint txt;
+        private final Paint sep = new Paint(Paint.ANTI_ALIAS_FLAG);
+        private final Paint line = new Paint(Paint.ANTI_ALIAS_FLAG);
+
+        TabBar(Context ctx) {
+            super(ctx);
+            d = ProTheme.dp(ctx, 1f);
+            txt = ProTheme.textPaint(ctx, 15f, ProTheme.TEXT, ProTheme.FACE_MEDIUM, 0.14f);
+            sep.setColor(0x33FFFFFF);
+            sep.setStrokeWidth(d);
+            line.setStrokeCap(Paint.Cap.ROUND);
+            setClickable(true);
+        }
+
+        void setListener(Listener l) { listener = l; }
+
+        void setAccent(int c) {
+            if (accent != c) { accent = c; invalidate(); }
+        }
+
+        void setSelected(int i) {
+            if (selected != i) { selected = i; invalidate(); }
+        }
+
+        int getSelectedTab() { return selected; }
+
+        @Override
+        protected void onMeasure(int wSpec, int hSpec) {
+            setMeasuredDimension(MeasureSpec.getSize(wSpec), Math.round(58 * d));
+        }
+
+        @Override
+        protected void onDraw(Canvas c) {
+            float w = getWidth() / 3f;
+            float y = getHeight() / 2f - 2 * d;
+            // scale the label down on narrow screens so icon + label always fit a third
+            float base = txt.getTextSize();
+            float fit = 1f;
+            for (String s : LABELS) {
+                float need = 30 * d + txt.measureText(s);
+                fit = Math.min(fit, (w - 14 * d) / need);
+            }
+            txt.setTextSize(base * Math.max(0.6f, fit));
+            float icon = 24 * d * Math.max(0.7f, fit);
+            for (int i = 0; i < 3; i++) {
+                boolean on = i == selected;
+                int col = on ? ProTheme.lighten(accent, 0.2f) : ProTheme.TEXT_DIM;
+                float tw = txt.measureText(LABELS[i]);
+                float total = icon + 10 * d + tw;
+                float x0 = w * i + (w - total) / 2f;
+                ProIcons.draw(c, ICONS[i], x0 + icon / 2f, y, icon, on ? accent : ProTheme.TEXT_DIM);
+                txt.setColor(col);
+                c.drawText(LABELS[i], x0 + icon + 10 * d, y + txt.getTextSize() * 0.36f, txt);
+                if (i > 0) c.drawLine(w * i, y - 14 * d, w * i, y + 14 * d, sep);
+                if (on) {
+                    float lx0 = w * i + w * 0.12f, lx1 = w * (i + 1) - w * 0.12f, ly = getHeight() - 5 * d;
+                    line.setColor(ProTheme.alpha(accent, 170));
+                    line.setStrokeWidth(6 * d);
+                    line.setMaskFilter(new BlurMaskFilter(6 * d, BlurMaskFilter.Blur.NORMAL));
+                    c.drawLine(lx0, ly, lx1, ly, line);
+                    line.setMaskFilter(null);
+                    line.setColor(ProTheme.lighten(accent, 0.3f));
+                    line.setStrokeWidth(3 * d);
+                    c.drawLine(lx0, ly, lx1, ly, line);
+                }
+            }
+            txt.setTextSize(base);
+        }
+
+        @Override
+        public boolean onTouchEvent(MotionEvent e) {
+            if (e.getActionMasked() == MotionEvent.ACTION_DOWN) return true;
+            if (e.getActionMasked() == MotionEvent.ACTION_UP) {
+                int i = Math.max(0, Math.min(2, (int) (e.getX() / (getWidth() / 3f))));
+                if (i != selected) {
+                    UiStyle.hapticTick(this, getContext());
+                    selected = i;
+                    invalidate();
+                    if (listener != null) listener.onTab(i);
+                }
+            }
+            return true;
+        }
+
+        @Override
+        public void onInitializeAccessibilityNodeInfo(AccessibilityNodeInfo info) {
+            super.onInitializeAccessibilityNodeInfo(info);
+            info.setText("Tabs, " + LABELS[selected].toLowerCase(java.util.Locale.US) + " selected");
+        }
+    }
+
+    // =====================================================================================
+    // Toggle card: icon + title, steel switch, value line (Bass / Treble / Compressor / Limiter)
+    // =====================================================================================
+    static class ToggleCard extends android.widget.LinearLayout {
+        final SteelSwitchView toggle;
+        private final TextView value;
+        private final TitleRow titleRow;
+        private final MetalPanelDrawable bg;
+
+        ToggleCard(Context ctx, String icon, String title) {
+            super(ctx);
+            setOrientation(VERTICAL);
+            setGravity(Gravity.CENTER_HORIZONTAL);
+            float d = ProTheme.dp(ctx, 1f);
+            bg = new MetalPanelDrawable(ctx, MetalPanelDrawable.RAISED, 12, EqStore.DEFAULT_UI_ACCENT);
+            setBackground(bg);
+            int p = Math.round(8 * d);
+            setPadding(p, Math.round(10 * d), p, Math.round(10 * d));
+            titleRow = new TitleRow(ctx, icon, title);
+            addView(titleRow, new LayoutParams(LayoutParams.MATCH_PARENT, Math.round(26 * d)));
+            toggle = new SteelSwitchView(ctx);
+            LayoutParams tlp = new LayoutParams(Math.round(66 * d), Math.round(34 * d));
+            tlp.topMargin = Math.round(6 * d);
+            addView(toggle, tlp);
+            value = new TextView(ctx);
+            value.setTextColor(ProTheme.lighten(EqStore.DEFAULT_UI_ACCENT, 0.3f));
+            value.setTextSize(15f);
+            value.setGravity(Gravity.CENTER);
+            value.setTypeface(ProTheme.FACE);
+            int vp = Math.round(4 * d);
+            value.setPadding(vp, vp, vp, 0);
+            addView(value, new LayoutParams(LayoutParams.MATCH_PARENT, LayoutParams.WRAP_CONTENT));
+            setContentDescription(title);
+        }
+
+        void setAccent(int accent, boolean on) {
+            bg.setAccent(accent);
+            toggle.setAccent(accent);
+            titleRow.setAccent(accent);
+            value.setTextColor(on ? ProTheme.lighten(accent, 0.3f) : ProTheme.TEXT_DIM);
+        }
+
+        void setValueText(String s) { value.setText(s); }
+
+        TextView getValueView() { return value; }
+
+        private static class TitleRow extends View {
+            private final String icon;
+            private final String title;
+            private final Paint p;
+            private int accent = EqStore.DEFAULT_UI_ACCENT;
+            private final float d;
+
+            TitleRow(Context ctx, String icon, String title) {
+                super(ctx);
+                this.icon = icon;
+                this.title = title;
+                d = ProTheme.dp(ctx, 1f);
+                p = ProTheme.textPaint(ctx, 12f, ProTheme.TEXT, ProTheme.FACE, 0.04f);
+            }
+
+            void setAccent(int c) { accent = c; invalidate(); }
+
+            @Override
+            protected void onDraw(Canvas c) {
+                float ic = 18 * d;
+                float size = p.getTextSize();
+                // shrink to fit narrow cards ("COMPRESSOR"); past 20 % the icon gives up its room
+                float tw = p.measureText(title);
+                float avail = getWidth() - ic - 6 * d;
+                boolean showIcon = tw * 0.8f <= avail;
+                if (!showIcon) { ic = 0f; avail = getWidth(); }
+                if (tw > avail) p.setTextSize(size * avail / tw);
+                tw = p.measureText(title);
+                float gap = showIcon ? 6 * d : 0f;
+                float total = ic + gap + tw;
+                float x0 = (getWidth() - total) / 2f;
+                float cy = getHeight() / 2f;
+                if (showIcon) ProIcons.draw(c, icon, x0 + ic / 2f, cy, ic, ProTheme.lighten(accent, 0.25f));
+                c.drawText(title, x0 + ic + gap, cy + p.getTextSize() * 0.36f, p);
+                p.setTextSize(size);
+            }
+        }
+    }
+
+    // =====================================================================================
+    // Genre card (Presets tab): medallion icon, title, favorite star, mini preset curve
+    // =====================================================================================
+    static class GenreCard extends View {
+        interface Listener {
+            void onPick(EqStore.EqPreset p);
+            void onStar(EqStore.EqPreset p);
+            void onLong(EqStore.EqPreset p, View anchor);
+        }
+
+        private EqStore.EqPreset preset;
+        private String icon;
+        private Bitmap art;
+        private boolean selected;
+        private int accent = EqStore.DEFAULT_UI_ACCENT;
+        private Listener listener;
+        private final float d;
+        private final MetalPanelDrawable bg;
+        private final Paint title;
+        private final Paint medal = new Paint(Paint.ANTI_ALIAS_FLAG | Paint.FILTER_BITMAP_FLAG);
+        private final Paint sep = new Paint(Paint.ANTI_ALIAS_FLAG);
+        private final RectF box = new RectF();
+        private boolean longFired;
+        private final Runnable longPress = () -> {
+            longFired = true;
+            if (listener != null && preset != null) listener.onLong(preset, this);
+        };
+
+        GenreCard(Context ctx) {
+            super(ctx);
+            d = ProTheme.dp(ctx, 1f);
+            bg = new MetalPanelDrawable(ctx, MetalPanelDrawable.RAISED, 12, accent, 4);
+            setBackground(bg);
+            title = ProTheme.textPaint(ctx, 13f, ProTheme.TEXT, ProTheme.FACE_MEDIUM, 0.14f);
+            sep.setColor(0x30FFFFFF);
+            sep.setStrokeWidth(d);
+            setClickable(true);
+        }
+
+        void bind(EqStore.EqPreset p, String iconName, Bitmap painted, boolean isSelected, int accentColor) {
+            preset = p;
+            icon = iconName;
+            art = painted;
+            selected = isSelected;
+            accent = accentColor;
+            bg.setAccent(accentColor);
+            bg.glow(isSelected ? 1f : 0f);
+            setContentDescription(p.name + (p.favorite ? ", favorite" : "") + (isSelected ? ", active" : ""));
+            invalidate();
+        }
+
+        void setListener(Listener l) { listener = l; }
+
+        @Override
+        protected void onMeasure(int wSpec, int hSpec) {
+            setMeasuredDimension(MeasureSpec.getSize(wSpec), Math.round(76 * d));
+        }
+
+        private float starX() { return getWidth() - 20 * d; }
+        private float starY() { return 24 * d; }
+
+        @Override
+        protected void onDraw(Canvas c) {
+            if (preset == null) return;
+            float pad = 4 * d;
+            float h = getHeight() - pad * 2;
+            float mr = Math.min(h * 0.34f, 24 * d);
+            float mx = pad + 10 * d + mr, my = getHeight() / 2f;
+            // medallion: dark steel disc with a bronze-lit rim in the accent color
+            medal.setShader(new RadialGradient(mx - mr * 0.3f, my - mr * 0.35f, mr * 1.3f,
+                    new int[]{0xFF4A4540, 0xFF1E1C1A, 0xFF0E0D0C}, null, Shader.TileMode.CLAMP));
+            c.drawCircle(mx, my, mr, medal);
+            medal.setShader(null);
+            medal.setStyle(Paint.Style.STROKE);
+            medal.setStrokeWidth(1.6f * d);
+            medal.setColor(ProTheme.alpha(ProTheme.lighten(accent, 0.2f), 170));
+            c.drawCircle(mx, my, mr - d, medal);
+            medal.setStyle(Paint.Style.FILL);
+            if (art != null) {
+                box.set(mx - mr * 0.86f, my - mr * 0.86f, mx + mr * 0.86f, my + mr * 0.86f);
+                c.drawBitmap(art, null, box, medal);
+            } else if (icon != null) {
+                ProIcons.draw(c, icon, mx, my, mr * 1.25f, ProTheme.lighten(accent, 0.35f));
+            }
+            float sx = mx + mr + 9 * d;
+            c.drawLine(sx, my - h * 0.32f, sx, my + h * 0.32f, sep);
+            // title and star
+            float tx = sx + 10 * d;
+            float avail = starX() - 14 * d - tx;
+            float size = title.getTextSize();
+            float tw = title.measureText(preset.name.toUpperCase(java.util.Locale.US));
+            if (tw > avail && avail > 0) title.setTextSize(size * avail / tw);
+            c.drawText(preset.name.toUpperCase(java.util.Locale.US), tx, starY() + title.getTextSize() * 0.36f, title);
+            title.setTextSize(size);
+            ProIcons.draw(c, preset.favorite ? "star_fill" : "star", starX(), starY(), 19 * d,
+                    preset.favorite ? accent : ProTheme.TEXT_DIM);
+            box.set(tx, my - 2 * d, getWidth() - pad - 10 * d, getHeight() - pad - 10 * d);
+            SpectrumBarsView.drawMini(c, box, preset.bands10, accent, d);
+        }
+
+        @Override
+        public boolean onTouchEvent(MotionEvent e) {
+            switch (e.getActionMasked()) {
+                case MotionEvent.ACTION_DOWN:
+                    longFired = false;
+                    setPressed(true);
+                    postDelayed(longPress, 500);
+                    return true;
+                case MotionEvent.ACTION_UP:
+                    removeCallbacks(longPress);
+                    setPressed(false);
+                    if (longFired || listener == null || preset == null) return true;
+                    UiStyle.hapticTick(this, getContext());
+                    if (Math.abs(e.getX() - starX()) < 24 * d && e.getY() < starY() + 22 * d) {
+                        listener.onStar(preset);
+                    } else {
+                        listener.onPick(preset);
+                    }
+                    performClick();
+                    return true;
+                case MotionEvent.ACTION_CANCEL:
+                    removeCallbacks(longPress);
+                    setPressed(false);
+                    return true;
+                case MotionEvent.ACTION_MOVE:
+                    if (e.getX() < 0 || e.getY() < 0 || e.getX() > getWidth() || e.getY() > getHeight()) {
+                        removeCallbacks(longPress);
+                    }
+                    return true;
+                default:
+                    return true;
+            }
+        }
+
+        @Override
+        public boolean performClick() { return super.performClick(); }
+    }
+
+    // =====================================================================================
+    // Preset row (USER PRESETS & FAVORITES): star, name, subtitle, mini curve, overflow
+    // =====================================================================================
+    static class PresetRow extends View {
+        interface Listener {
+            void onPick(EqStore.EqPreset p);
+            void onStar(EqStore.EqPreset p);
+            void onMore(EqStore.EqPreset p, View anchor);
+        }
+
+        private EqStore.EqPreset preset;
+        private String subtitle = "";
+        private boolean selected;
+        private int accent = EqStore.DEFAULT_UI_ACCENT;
+        private Listener listener;
+        private final float d;
+        private final MetalPanelDrawable bg;
+        private final Paint name;
+        private final Paint sub;
+        private final RectF box = new RectF();
+
+        PresetRow(Context ctx) {
+            super(ctx);
+            d = ProTheme.dp(ctx, 1f);
+            bg = new MetalPanelDrawable(ctx, MetalPanelDrawable.RAISED, 12, accent, 3);
+            setBackground(bg);
+            name = ProTheme.textPaint(ctx, 15.5f, ProTheme.TEXT, ProTheme.FACE_ITALIC, 0f);
+            sub = ProTheme.textPaint(ctx, 11.5f, ProTheme.TEXT_DIM, ProTheme.FACE_ITALIC, 0f);
+            setClickable(true);
+        }
+
+        void bind(EqStore.EqPreset p, String subtitleText, boolean isSelected, int accentColor) {
+            preset = p;
+            subtitle = subtitleText != null ? subtitleText : "";
+            selected = isSelected;
+            accent = accentColor;
+            bg.setAccent(accentColor);
+            bg.glow(isSelected ? 0.9f : 0f);
+            setContentDescription(p.name + ", " + subtitle + (isSelected ? ", active" : ""));
+            invalidate();
+        }
+
+        void setListener(Listener l) { listener = l; }
+
+        @Override
+        protected void onMeasure(int wSpec, int hSpec) {
+            setMeasuredDimension(MeasureSpec.getSize(wSpec), Math.round(62 * d));
+        }
+
+        private float moreX() { return getWidth() - 26 * d; }
+
+        @Override
+        protected void onDraw(Canvas c) {
+            if (preset == null) return;
+            float cy = getHeight() / 2f;
+            ProIcons.draw(c, preset.favorite ? "star_fill" : "star", 32 * d, cy, 24 * d,
+                    preset.favorite ? accent : ProTheme.TEXT_DIM);
+            float tx = 60 * d;
+            float curveL = getWidth() * 0.56f;
+            String n = TextUtils.ellipsize(preset.name, new android.text.TextPaint(name),
+                    curveL - tx - 8 * d, TextUtils.TruncateAt.END).toString();
+            c.drawText(n, tx, cy - 1 * d, name);
+            String s = TextUtils.ellipsize(subtitle, new android.text.TextPaint(sub),
+                    curveL - tx - 8 * d, TextUtils.TruncateAt.END).toString();
+            c.drawText(s, tx, cy + sub.getTextSize() + 2 * d, sub);
+            box.set(curveL, cy - 9 * d, moreX() - 22 * d, cy + 11 * d);
+            SpectrumBarsView.drawMini(c, box, preset.bands10, accent, d);
+            ProIcons.draw(c, "more_vert", moreX(), cy, 24 * d, ProTheme.TEXT);
+        }
+
+        @Override
+        public boolean onTouchEvent(MotionEvent e) {
+            if (e.getActionMasked() == MotionEvent.ACTION_DOWN) { setPressed(true); return true; }
+            if (e.getActionMasked() == MotionEvent.ACTION_CANCEL) { setPressed(false); return true; }
+            if (e.getActionMasked() != MotionEvent.ACTION_UP) return true;
+            setPressed(false);
+            if (listener == null || preset == null) return true;
+            UiStyle.hapticTick(this, getContext());
+            if (e.getX() < 54 * d) listener.onStar(preset);
+            else if (e.getX() > moreX() - 26 * d) listener.onMore(preset, this);
+            else listener.onPick(preset);
+            performClick();
+            return true;
+        }
+
+        @Override
+        public boolean performClick() { return super.performClick(); }
+    }
+
+    // =====================================================================================
+    // Metal button with an icon and a spaced label (SAVE, RESET, ADD PRESET, A-Z, filter)
+    // =====================================================================================
+    static TextView metalButton(Context ctx, String icon, String label, int accent, float textSp, float radiusDp) {
+        TextView b = new TextView(ctx);
+        float d = ProTheme.dp(ctx, 1f);
+        b.setText(label);
+        b.setAllCaps(true);
+        b.setTextSize(textSp);
+        b.setLetterSpacing(0.16f);
+        b.setTypeface(ProTheme.FACE_MEDIUM);
+        b.setTextColor(ProTheme.TEXT);
+        b.setGravity(Gravity.CENTER);
+        b.setSingleLine(true);
+        b.setBackground(new MetalPanelDrawable(ctx, MetalPanelDrawable.RAISED, radiusDp, accent));
+        int px = Math.round(14 * d), py = Math.round(10 * d);
+        b.setPadding(px, py, px, py);
+        if (icon != null) {
+            android.graphics.drawable.Drawable ic = ProIcons.drawable(icon, ProTheme.TEXT, Math.round(22 * d));
+            ic.setBounds(0, 0, Math.round(22 * d), Math.round(22 * d));
+            b.setCompoundDrawables(ic, null, null, null);
+            b.setCompoundDrawablePadding(Math.round((label == null || label.isEmpty()) ? 0 : 10 * d));
+        }
+        b.setClickable(true);
+        b.setFocusable(true);
+        return b;
+    }
+
+    /** Re-tint a metal button made by {@link #metalButton}. */
+    static void tintButton(TextView b, int accent, float glow) {
+        if (b.getBackground() instanceof MetalPanelDrawable) {
+            MetalPanelDrawable m = (MetalPanelDrawable) b.getBackground();
+            m.setAccent(accent);
+            m.glow(glow);
+        }
+    }
+
+    // =====================================================================================
+    // Section title with fading flourish lines: "PRESET LIBRARY", "USER PRESETS & FAVORITES"
+    // =====================================================================================
+    static class SectionTitle extends View {
+        private final String title;
+        private final String subtitle;
+        private final Paint t;
+        private final Paint s;
+        private final float d;
+        private int accent = EqStore.DEFAULT_UI_ACCENT;
+        private final boolean accentLines;
+
+        SectionTitle(Context ctx, String title, String subtitle, float sizeSp, boolean accentLines) {
+            super(ctx);
+            this.title = title;
+            this.subtitle = subtitle;
+            this.accentLines = accentLines;
+            d = ProTheme.dp(ctx, 1f);
+            t = ProTheme.textPaint(ctx, sizeSp, ProTheme.TEXT, ProTheme.FACE_MEDIUM, 0.38f);
+            t.setTextAlign(Paint.Align.CENTER);
+            s = ProTheme.textPaint(ctx, 10.5f, ProTheme.TEXT_DIM, ProTheme.FACE, 0.5f);
+            s.setTextAlign(Paint.Align.CENTER);
+            setContentDescription(title);
+        }
+
+        void setAccent(int c) { accent = c; invalidate(); }
+
+        @Override
+        protected void onMeasure(int wSpec, int hSpec) {
+            float h = t.getTextSize() + 18 * d + (subtitle != null ? s.getTextSize() + 8 * d : 0);
+            setMeasuredDimension(MeasureSpec.getSize(wSpec), Math.round(h));
+        }
+
+        @Override
+        protected void onDraw(Canvas c) {
+            float cx = getWidth() / 2f;
+            float size = t.getTextSize();
+            float tw = t.measureText(title);
+            float maxW = getWidth() - 80 * d;
+            if (tw > maxW) { t.setTextSize(size * maxW / tw); tw = t.measureText(title); }
+            float y = 8 * d + t.getTextSize();
+            c.drawText(title, cx, y, t);
+            float ly = y - t.getTextSize() * 0.35f;
+            int lc = accentLines ? ProTheme.lighten(accent, 0.2f) : 0x66FFFFFF;
+            float gap = 18 * d, len = Math.min(110 * d, (getWidth() - tw) / 2f - gap - 6 * d);
+            if (len > 8 * d) {
+                if (accentLines) {
+                    ProTheme.edgeGlow(c, cx - tw / 2f - gap - len / 2f, ly, len / 2f, accent, 0.9f, d);
+                    ProTheme.edgeGlow(c, cx + tw / 2f + gap + len / 2f, ly, len / 2f, accent, 0.9f, d);
+                } else {
+                    ProTheme.fadeLine(c, cx - tw / 2f - gap - len, cx - tw / 2f - gap, ly, lc, d);
+                    ProTheme.fadeLine(c, cx + tw / 2f + gap, cx + tw / 2f + gap + len, ly, lc, d);
+                }
+            }
+            t.setTextSize(size);
+            if (subtitle != null) c.drawText(subtitle, cx, y + s.getTextSize() + 10 * d, s);
+        }
+    }
+}
