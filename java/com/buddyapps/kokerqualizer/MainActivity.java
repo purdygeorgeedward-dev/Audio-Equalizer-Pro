@@ -64,6 +64,10 @@ public class MainActivity extends Activity implements DrawerPanels.Host {
     private MainMorphPadController morphCtrl;
     // Pro UI from the mockups. The original screen (legacyCol) stays as "Advanced controls".
     private ProUiController proCtrl;
+    // 2026-12-07: music player tab. The notification's tap opens the PLAYER tab with this extra.
+    static final String EXTRA_OPEN_PLAYER = "com.buddyapps.kokerqualizer.OPEN_PLAYER";
+    private static final int REQ_MUSIC_PERM = 104;
+    private static final int REQ_PICK_AUDIO = 205;
     private LinearLayout legacyCol;
     private boolean advancedShown = false;
 
@@ -180,6 +184,60 @@ public class MainActivity extends Activity implements DrawerPanels.Host {
         refreshAllUi(false);
         // 2026-12-07: in-app YouTube player removed (YouTube developer policies; equalizer only).
         // ytCtrl.initializePlaybackAndBridge();
+        handlePlayerIntent(getIntent());
+    }
+
+    // 2026-12-07: the player's notification brings the app forward on the PLAYER tab.
+    @Override
+    protected void onNewIntent(Intent intent) {
+        super.onNewIntent(intent);
+        setIntent(intent);
+        handlePlayerIntent(intent);
+    }
+
+    private void handlePlayerIntent(Intent intent) {
+        if (intent == null || !intent.getBooleanExtra(EXTRA_OPEN_PLAYER, false) || proCtrl == null) return;
+        intent.removeExtra(EXTRA_OPEN_PLAYER);
+        if (advancedShown) setAdvancedShown(false);
+        proCtrl.openPlayer();
+    }
+
+    private void requestMusicPermission() {
+        String perm = PlayerLibrary.audioPermission();
+        if (checkSelfPermission(perm) == PackageManager.PERMISSION_GRANTED) {
+            proCtrl.onMusicPermission(true);
+            return;
+        }
+        requestPermissions(new String[]{perm}, REQ_MUSIC_PERM);
+    }
+
+    private void pickAudioFiles() {
+        Intent i = new Intent(Intent.ACTION_OPEN_DOCUMENT);
+        i.addCategory(Intent.CATEGORY_OPENABLE);
+        i.setType("audio/*");
+        i.putExtra(Intent.EXTRA_ALLOW_MULTIPLE, true);
+        i.addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION | Intent.FLAG_GRANT_PERSISTABLE_URI_PERMISSION);
+        try {
+            startActivityForResult(i, REQ_PICK_AUDIO);
+        } catch (Exception e) {
+            KokerStatus.show(this, getString(R.string.player_no_picker));
+        }
+    }
+
+    private void handlePickedAudio(int resultCode, Intent data) {
+        if (resultCode != RESULT_OK || data == null) return;
+        java.util.List<Uri> uris = new java.util.ArrayList<>();
+        if (data.getClipData() != null) {
+            for (int i = 0; i < data.getClipData().getItemCount(); i++) uris.add(data.getClipData().getItemAt(i).getUri());
+        } else if (data.getData() != null) {
+            uris.add(data.getData());
+        }
+        for (Uri u : uris) {
+            // Keep access after a restart so a saved playlist still plays.
+            try { getContentResolver().takePersistableUriPermission(u, Intent.FLAG_GRANT_READ_URI_PERMISSION); }
+            catch (Exception ignored) {}
+        }
+        proCtrl.onAudioPicked(uris);
     }
 
     private void initControllers() {
@@ -343,6 +401,9 @@ public class MainActivity extends Activity implements DrawerPanels.Host {
             @Override public void setAdvancedShown(boolean shown) { MainActivity.this.setAdvancedShown(shown); }
             @Override public void requestAudioPermission() { MainActivity.this.requestAudioPermission(); }
             @Override public DrawerPanels.Host dialogHost() { return MainActivity.this; }
+            // 2026-12-07: music player tab
+            @Override public void requestMusicPermission() { MainActivity.this.requestMusicPermission(); }
+            @Override public void pickAudioFiles() { MainActivity.this.pickAudioFiles(); }
         });
         vizCtrl.setExtraSink((bars, wave, l, r, clip, bass) -> proCtrl.onAudioFrame(bars, l, r));
     }
@@ -407,6 +468,8 @@ public class MainActivity extends Activity implements DrawerPanels.Host {
         try { unregisterReceiver(shutdownReceiver); } catch (Throwable ignored) {}
         // 2026-12-07: in-app YouTube player removed (YouTube developer policies; equalizer only).
         // if (ytCtrl != null) ytCtrl.destroy();
+        // 2026-12-07: the player page stops listening; playback itself keeps going in PlayerService.
+        if (proCtrl != null) proCtrl.destroy();
         soundTestEngine.clearCallbacks();
         soundTestEngine.stop();
         stopMicMeasurement();
@@ -762,12 +825,18 @@ public class MainActivity extends Activity implements DrawerPanels.Host {
                 && grantResults.length > 0 && grantResults[0] == PackageManager.PERMISSION_GRANTED) {
             engine.startVisualizerIfPermitted();
         }
+        // 2026-12-07: music library access for the player tab
+        if (requestCode == REQ_MUSIC_PERM) {
+            proCtrl.onMusicPermission(grantResults.length > 0 && grantResults[0] == PackageManager.PERMISSION_GRANTED);
+        }
         refreshAllUi(false);
     }
 
     @Override
     protected void onActivityResult(int requestCode, int resultCode, Intent data) {
         super.onActivityResult(requestCode, resultCode, data);
+        // 2026-12-07: audio files picked for the player tab
+        if (requestCode == REQ_PICK_AUDIO) { handlePickedAudio(resultCode, data); return; }
         backupCtrl.handleActivityResult(requestCode, resultCode, data);
     }
 }

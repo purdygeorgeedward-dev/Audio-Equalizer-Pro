@@ -127,6 +127,9 @@ public class EqService extends Service {
         // if (yt != null) {
             // try { yt.stopAll(); } catch (Throwable ignored) {}
         // }
+        // 2026-12-07: stop the app's own music player (it lives in PlayerService).
+        PlayerEngine player = PlayerEngine.peek();
+        if (player != null) player.shutdown();
         // 2. Pause all active external music apps (Spotify, YouTube, YT Music, etc.)
         KokerMediaListenerService.pauseAllMedia(app);
         // 3. Tear down DSP engine & visualizer immediately

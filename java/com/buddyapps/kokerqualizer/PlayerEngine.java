@@ -1,0 +1,673 @@
+package com.buddyapps.kokerqualizer;
+
+import android.content.BroadcastReceiver;
+import android.content.Context;
+import android.content.Intent;
+import android.content.IntentFilter;
+import android.graphics.Bitmap;
+import android.media.AudioAttributes;
+import android.media.AudioFocusRequest;
+import android.media.AudioManager;
+import android.media.MediaMetadata;
+import android.media.MediaPlayer;
+import android.media.session.MediaSession;
+import android.media.session.PlaybackState;
+import android.net.Uri;
+import android.os.Handler;
+import android.os.Looper;
+
+import java.util.ArrayList;
+import java.util.HashMap;
+import java.util.List;
+import java.util.Map;
+import java.util.concurrent.ExecutorService;
+import java.util.concurrent.Executors;
+
+/**
+ * The music player's playback (2026-12-07), built only on Android's own MediaPlayer and
+ * MediaSession. Its audio session is handed to {@link EqEngine}, so the equalizer shapes what
+ * it plays. One instance for the app; every method runs on the main thread.
+ */
+final class PlayerEngine {
+
+    static final int IDLE = 0;
+    static final int PREPARING = 1;
+    static final int PLAYING = 2;
+    static final int PAUSED = 3;
+    static final int ERROR = 4;
+
+    interface Listener { void onPlayerChanged(); }
+
+    private static PlayerEngine instance;
+
+    private final Context app;
+    private final Handler main = new Handler(Looper.getMainLooper());
+    private final ExecutorService io = Executors.newSingleThreadExecutor();
+    private final PlayerStore store;
+    private final PlayerQueue queue = new PlayerQueue();
+    private final List<Listener> listeners = new ArrayList<>();
+    private final AudioManager am;
+
+    private MediaPlayer mp;
+    /** The station playing, if radio is on; the music queue is left as it was. */
+    private PlayerQueue.Track station;
+    private List<PlayerQueue.Track> stationList;
+    private int stationIndex;
+    private int sessionId;
+    private int state = IDLE;
+    private String error;
+    private boolean prepared;
+    private long pendingSeekMs = -1;
+    private int loadGen;
+    private Bitmap art;
+    private String artFor;
+    private String formatLine = "";
+    private MediaSession session;
+    private AudioFocusRequest focusRequest;
+    private boolean resumeOnFocus;
+    private boolean noisyRegistered;
+    private boolean playWhenReady;
+
+    private final BroadcastReceiver noisy = new BroadcastReceiver() {
+        @Override public void onReceive(Context c, Intent i) {
+            if (AudioManager.ACTION_AUDIO_BECOMING_NOISY.equals(i.getAction()) && store.pauseOnUnplug) pause();
+        }
+    };
+
+    private final AudioManager.OnAudioFocusChangeListener focusListener = change -> {
+        if (change == AudioManager.AUDIOFOCUS_LOSS) {
+            resumeOnFocus = false;
+            pause();
+        } else if (change == AudioManager.AUDIOFOCUS_LOSS_TRANSIENT) {
+            boolean was = state == PLAYING;
+            pause();
+            resumeOnFocus = was;
+        } else if (change == AudioManager.AUDIOFOCUS_GAIN) {
+            if (resumeOnFocus) { resumeOnFocus = false; play(); }
+        }
+    };
+
+    static synchronized PlayerEngine get(Context ctx) {
+        if (instance == null) instance = new PlayerEngine(ctx.getApplicationContext());
+        return instance;
+    }
+
+    /** The instance if one exists, without creating it (for shutdown paths). */
+    static synchronized PlayerEngine peek() { return instance; }
+
+    private PlayerEngine(Context app) {
+        this.app = app;
+        this.store = PlayerStore.get(app);
+        am = (AudioManager) app.getSystemService(Context.AUDIO_SERVICE);
+        queue.setAll(store.loadPlaylist(), store.lastIndex);
+        queue.setShuffle(store.shuffle);
+        queue.setRepeat(store.repeat);
+        if (store.resume && queue.current() != null) pendingSeekMs = store.lastPositionMs;
+        loadArtAndFormat();
+    }
+
+    // ---------------------------------------------------------------------------------------------
+    // Listeners
+    // ---------------------------------------------------------------------------------------------
+
+    void addListener(Listener l) { if (!listeners.contains(l)) listeners.add(l); }
+
+    void removeListener(Listener l) { listeners.remove(l); }
+
+    private void changed() {
+        updateSession();
+        for (Listener l : new ArrayList<>(listeners)) {
+            try { l.onPlayerChanged(); } catch (Throwable ignored) {}
+        }
+    }
+
+    // ---------------------------------------------------------------------------------------------
+    // State
+    // ---------------------------------------------------------------------------------------------
+
+    PlayerQueue queue() { return queue; }
+
+    PlayerStore store() { return store; }
+
+    int state() { return state; }
+
+    boolean isPlaying() { return state == PLAYING; }
+
+    boolean hasTrack() { return current() != null; }
+
+    PlayerQueue.Track current() { return station != null ? station : queue.current(); }
+
+    String error() { return error; }
+
+    Bitmap art() { return art; }
+
+    String formatLine() { return formatLine; }
+
+    int audioSessionId() { return sessionId; }
+
+    long positionMs() {
+        if (mp != null && prepared) {
+            try { return mp.getCurrentPosition(); } catch (Throwable ignored) {}
+        }
+        return pendingSeekMs > 0 ? pendingSeekMs : 0;
+    }
+
+    /** Length of the current track, or -1 for live radio. */
+    long durationMs() {
+        PlayerQueue.Track t = current();
+        if (t == null) return 0;
+        if (t.radio) return -1;
+        if (mp != null && prepared) {
+            try {
+                int d = mp.getDuration();
+                if (d > 0) return d;
+            } catch (Throwable ignored) {}
+        }
+        return t.durationMs;
+    }
+
+    // ---------------------------------------------------------------------------------------------
+    // Playlist edits
+    // ---------------------------------------------------------------------------------------------
+
+    void setPlaylist(List<PlayerQueue.Track> list, int playIndex, boolean start) {
+        boolean wasPlayingMusic = station == null && state != IDLE;
+        queue.setAll(list, playIndex);
+        persistPlaylist();
+        if (start && queue.current() != null) playIndex(queue.currentIndex());
+        else {
+            if (wasPlayingMusic) { release(); state = IDLE; onStopped(true); }
+            loadArtAndFormat();
+            changed();
+        }
+    }
+
+    int addTracks(List<PlayerQueue.Track> list) {
+        boolean empty = queue.size() == 0;
+        int n = queue.addAll(list);
+        persistPlaylist();
+        if (empty && station == null && queue.current() != null) loadArtAndFormat();
+        changed();
+        return n;
+    }
+
+    void removeAt(int i) {
+        boolean wasCurrent = station == null && i == queue.currentIndex();
+        queue.remove(i);
+        persistPlaylist();
+        if (wasCurrent) {
+            boolean go = state == PLAYING;
+            release();
+            state = IDLE;
+            if (go && queue.current() != null) { playIndex(queue.currentIndex()); return; }
+            loadArtAndFormat();
+        }
+        changed();
+    }
+
+    void clearPlaylist() {
+        if (station == null) stop();
+        queue.clear();
+        persistPlaylist();
+        loadArtAndFormat();
+        changed();
+    }
+
+    void playNext(int i) {
+        queue.moveToNext(i);
+        persistPlaylist();
+        changed();
+    }
+
+    void sort(int key, boolean desc) {
+        queue.sort(key, desc);
+        store.sortKey = key;
+        store.sortDesc = desc;
+        persistPlaylist();
+        changed();
+    }
+
+    void setShuffle(boolean on) {
+        queue.setShuffle(on);
+        store.shuffle = on;
+        store.saveSettings();
+        changed();
+    }
+
+    int cycleRepeat() {
+        int r = queue.cycleRepeat();
+        store.repeat = r;
+        store.saveSettings();
+        changed();
+        return r;
+    }
+
+    void setVolume(float v) {
+        store.volume = Math.max(0f, Math.min(1f, v));
+        if (mp != null) {
+            try { mp.setVolume(store.volume, store.volume); } catch (Throwable ignored) {}
+        }
+    }
+
+    void saveVolume() { store.saveSettings(); }
+
+    private void persistPlaylist() {
+        store.savePlaylist(queue.items());
+        store.lastIndex = queue.currentIndex();
+        store.saveSettings();
+    }
+
+    // ---------------------------------------------------------------------------------------------
+    // Transport
+    // ---------------------------------------------------------------------------------------------
+
+    void playIndex(int i) {
+        if (queue.get(i) == null) return;
+        station = null;
+        stationList = null;
+        queue.setCurrent(i);
+        store.lastIndex = i;
+        store.lastPositionMs = 0;
+        store.saveSettings();
+        pendingSeekMs = -1;
+        start(true);
+    }
+
+    /**
+     * Plays one station from {@code stations} without touching the music playlist. Next and
+     * Previous then move through that station list.
+     */
+    void playStation(List<PlayerQueue.Track> stations, int index) {
+        if (stations == null || index < 0 || index >= stations.size()) return;
+        stationList = new ArrayList<>();
+        for (PlayerQueue.Track t : stations) stationList.add(t.copy());
+        stationIndex = index;
+        station = stationList.get(index);
+        pendingSeekMs = -1;
+        start(true);
+    }
+
+    /** Leaves radio and goes back to the music playlist, without playing. */
+    void leaveRadio() {
+        if (station == null) return;
+        release();
+        state = IDLE;
+        station = null;
+        stationList = null;
+        onStopped(true);
+        loadArtAndFormat();
+        changed();
+    }
+
+    boolean onRadio() { return station != null; }
+
+        void togglePlay() {
+        if (state == PLAYING) pause();
+        else play();
+    }
+
+    void play() {
+        if (current() == null) {
+            if (queue.size() > 0) playIndex(0);
+            return;
+        }
+        if (mp != null && prepared && state != ERROR) {
+            if (!requestFocus()) return;
+            try { mp.start(); } catch (Throwable t) { fail(t); return; }
+            state = PLAYING;
+            onStarted();
+            changed();
+        } else if (state != PREPARING) {
+            start(true);
+        } else {
+            playWhenReady = true;
+        }
+    }
+
+    void pause() {
+        playWhenReady = false;
+        if (state == PLAYING && mp != null) {
+            try { mp.pause(); } catch (Throwable ignored) {}
+            if (onRadio()) {
+                // Live radio has nothing to resume into; release the stream.
+                release();
+                state = IDLE;
+            } else {
+                state = PAUSED;
+            }
+            savePosition();
+            onStopped(false);
+            changed();
+        } else if (state == PREPARING) {
+            release();
+            state = IDLE;
+            onStopped(false);
+            changed();
+        }
+    }
+
+    void stop() {
+        playWhenReady = false;
+        if (mp == null && state == IDLE) return;
+        release();
+        state = IDLE;
+        store.lastPositionMs = 0;
+        pendingSeekMs = -1;
+        store.saveSettings();
+        onStopped(true);
+        changed();
+    }
+
+    void next() {
+        if (station != null) { stepStation(1); return; }
+        int n = queue.next();
+        if (n < 0) { stop(); return; }
+        playIndex(n);
+    }
+
+    void previous() {
+        // Past 3 seconds in, Previous restarts the track, like most players.
+        if (station != null) { stepStation(-1); return; }
+        if (positionMs() > 3000) { seekTo(0); return; }
+        int p = queue.previous();
+        if (p >= 0) playIndex(p);
+    }
+
+    private void stepStation(int dir) {
+        if (stationList == null || stationList.isEmpty()) return;
+        stationIndex = (stationIndex + dir + stationList.size()) % stationList.size();
+        station = stationList.get(stationIndex);
+        start(true);
+    }
+
+    void seekTo(long ms) {
+        if (onRadio()) return;
+        if (mp != null && prepared) {
+            try { mp.seekTo((int) Math.max(0, ms)); } catch (Throwable ignored) {}
+        } else {
+            pendingSeekMs = Math.max(0, ms);
+        }
+        store.lastPositionMs = ms;
+        changed();
+    }
+
+    void savePosition() {
+        if (onRadio()) return;
+        store.lastPositionMs = positionMs();
+        store.lastIndex = queue.currentIndex();
+        store.saveSettings();
+    }
+
+    // ---------------------------------------------------------------------------------------------
+    // MediaPlayer
+    // ---------------------------------------------------------------------------------------------
+
+    private void start(boolean play) {
+        final PlayerQueue.Track t = current();
+        if (t == null) return;
+        release();
+        error = null;
+        state = PREPARING;
+        playWhenReady = play;
+        final int gen = ++loadGen;
+        loadArtAndFormat();
+        changed();
+        if (t.radio) {
+            // Ask the directory for the stream (its requested practice) off the main thread.
+            io.execute(() -> {
+                String fresh = RadioDirectory.click(app, t.stationUuid);
+                final String url = fresh != null ? fresh : t.uri;
+                main.post(() -> { if (gen == loadGen) open(t, url, gen); });
+            });
+        } else {
+            open(t, t.uri, gen);
+        }
+    }
+
+    private void open(PlayerQueue.Track t, String url, int gen) {
+        MediaPlayer p = new MediaPlayer();
+        mp = p;
+        prepared = false;
+        try {
+            p.setAudioAttributes(new AudioAttributes.Builder()
+                    .setUsage(AudioAttributes.USAGE_MEDIA)
+                    .setContentType(AudioAttributes.CONTENT_TYPE_MUSIC)
+                    .build());
+            p.setOnPreparedListener(x -> {
+                if (gen != loadGen || mp != x) return;
+                prepared = true;
+                sessionId = x.getAudioSessionId();
+                if (sessionId > 0) {
+                    try { EqEngine.get(app).onExternalSessionOpened(sessionId); } catch (Throwable ignored) {}
+                }
+                try { x.setVolume(store.volume, store.volume); } catch (Throwable ignored) {}
+                if (pendingSeekMs > 0 && !t.radio) {
+                    try { x.seekTo((int) pendingSeekMs); } catch (Throwable ignored) {}
+                }
+                pendingSeekMs = -1;
+                if (playWhenReady) {
+                    playWhenReady = false;
+                    if (!requestFocus()) { state = PAUSED; changed(); return; }
+                    try { x.start(); } catch (Throwable e) { fail(e); return; }
+                    state = PLAYING;
+                    onStarted();
+                } else {
+                    state = PAUSED;
+                }
+                changed();
+            });
+            p.setOnCompletionListener(x -> {
+                if (gen != loadGen) return;
+                onCompleted();
+            });
+            p.setOnErrorListener((x, what, extra) -> {
+                if (gen != loadGen) return true;
+                fail(null);
+                return true;
+            });
+            Uri uri = Uri.parse(url);
+            String scheme = uri.getScheme() == null ? "" : uri.getScheme();
+            if (scheme.startsWith("http")) {
+                Map<String, String> h = new HashMap<>();
+                h.put("User-Agent", RadioDirectory.userAgent(app));
+                p.setDataSource(app, uri, h);
+            } else {
+                p.setDataSource(app, uri);
+            }
+            p.prepareAsync();
+        } catch (Throwable e) {
+            fail(e);
+        }
+    }
+
+    private void fail(Throwable t) {
+        PlayerQueue.Track cur = current();
+        release();
+        state = ERROR;
+        error = app.getString(cur != null && cur.radio ? R.string.player_error_station : R.string.player_error_track);
+        onStopped(false);
+        changed();
+    }
+
+    private void onCompleted() {
+        if (station != null) {
+            // A live stream that ends has dropped; show it as stopped.
+            release();
+            state = IDLE;
+            onStopped(true);
+            changed();
+            return;
+        }
+        savePositionZero();
+        // The sleep timer's "Stop After Current Track" ends everything here.
+        try {
+            if (SleepTimerManager.get(app).onTrackFinished()) {
+                release();
+                state = IDLE;
+                onStopped(true);
+                changed();
+                return;
+            }
+        } catch (Throwable ignored) {}
+        int n = queue.afterCompletion();
+        if (n < 0) {
+            release();
+            state = IDLE;
+            queue.setCurrent(queue.currentIndex());
+            onStopped(true);
+            changed();
+            return;
+        }
+        playIndex(n);
+    }
+
+    private void savePositionZero() {
+        store.lastPositionMs = 0;
+        store.saveSettings();
+    }
+
+    private void release() {
+        loadGen++;
+        if (mp != null) {
+            final MediaPlayer old = mp;
+            mp = null;
+            prepared = false;
+            try { old.setOnPreparedListener(null); old.setOnCompletionListener(null); old.setOnErrorListener(null); } catch (Throwable ignored) {}
+            try { old.reset(); } catch (Throwable ignored) {}
+            try { old.release(); } catch (Throwable ignored) {}
+        }
+        if (sessionId > 0) {
+            try { EqEngine.get(app).onExternalSessionClosed(sessionId); } catch (Throwable ignored) {}
+            sessionId = 0;
+        }
+    }
+
+    // ---------------------------------------------------------------------------------------------
+    // Focus, noisy, service
+    // ---------------------------------------------------------------------------------------------
+
+    private boolean requestFocus() {
+        if (am == null) return true;
+        if (focusRequest == null) {
+            focusRequest = new AudioFocusRequest.Builder(AudioManager.AUDIOFOCUS_GAIN)
+                    .setAudioAttributes(new AudioAttributes.Builder()
+                            .setUsage(AudioAttributes.USAGE_MEDIA)
+                            .setContentType(AudioAttributes.CONTENT_TYPE_MUSIC)
+                            .build())
+                    .setOnAudioFocusChangeListener(focusListener, main)
+                    .build();
+        }
+        int r = am.requestAudioFocus(focusRequest);
+        return r == AudioManager.AUDIOFOCUS_REQUEST_GRANTED;
+    }
+
+    private void onStarted() {
+        if (!noisyRegistered) {
+            try {
+                app.registerReceiver(noisy, new IntentFilter(AudioManager.ACTION_AUDIO_BECOMING_NOISY));
+                noisyRegistered = true;
+            } catch (Throwable ignored) {}
+        }
+        // Make sure the equalizer is running for what we play.
+        try { EqService.startOrRefresh(app); } catch (Throwable ignored) {}
+        PlayerService.update(app, true);
+    }
+
+    private void onStopped(boolean dropFocus) {
+        if (noisyRegistered) {
+            try { app.unregisterReceiver(noisy); } catch (Throwable ignored) {}
+            noisyRegistered = false;
+        }
+        if (dropFocus && am != null && focusRequest != null && !resumeOnFocus) {
+            try { am.abandonAudioFocusRequest(focusRequest); } catch (Throwable ignored) {}
+        }
+        PlayerService.update(app, false);
+    }
+
+    /** Full stop for app shutdown: release everything and drop the notification. */
+    void shutdown() {
+        savePosition();
+        stop();
+        PlayerService.update(app, false);
+        if (session != null) {
+            try { session.setActive(false); session.release(); } catch (Throwable ignored) {}
+            session = null;
+        }
+    }
+
+    // ---------------------------------------------------------------------------------------------
+    // Art and format line (read from the file itself, off the main thread)
+    // ---------------------------------------------------------------------------------------------
+
+    private void loadArtAndFormat() {
+        final PlayerQueue.Track t = current();
+        final String key = t == null ? null : t.key();
+        if (key != null && key.equals(artFor)) return;
+        artFor = key;
+        art = null;
+        formatLine = "";
+        if (t == null) return;
+        io.execute(() -> {
+            final Bitmap b = t.radio ? RadioDirectory.loadLogo(app, t.favicon, 512)
+                    : PlayerLibrary.embeddedArt(app, t, 640);
+            final String line = PlayerLibrary.readFormat(app, t).line();
+            main.post(() -> {
+                if (!key.equals(artFor)) return;
+                art = b;
+                formatLine = line;
+                changed();
+            });
+        });
+    }
+
+    // ---------------------------------------------------------------------------------------------
+    // MediaSession (lock screen, headset buttons, notification)
+    // ---------------------------------------------------------------------------------------------
+
+    MediaSession session() {
+        if (session == null) {
+            session = new MediaSession(app, "player");
+            session.setCallback(new MediaSession.Callback() {
+                @Override public void onPlay() { play(); }
+                @Override public void onPause() { pause(); }
+                @Override public void onStop() { stop(); }
+                @Override public void onSkipToNext() { next(); }
+                @Override public void onSkipToPrevious() { previous(); }
+                @Override public void onSeekTo(long pos) { seekTo(pos); }
+            }, main);
+        }
+        return session;
+    }
+
+    private void updateSession() {
+        PlayerQueue.Track t = current();
+        if (t == null || (state == IDLE && session == null)) {
+            if (session != null && t == null) session.setActive(false);
+            return;
+        }
+        MediaSession s = session();
+        int ps;
+        switch (state) {
+            case PLAYING: ps = PlaybackState.STATE_PLAYING; break;
+            case PREPARING: ps = PlaybackState.STATE_BUFFERING; break;
+            case PAUSED: ps = PlaybackState.STATE_PAUSED; break;
+            case ERROR: ps = PlaybackState.STATE_ERROR; break;
+            default: ps = PlaybackState.STATE_STOPPED;
+        }
+        long actions = PlaybackState.ACTION_PLAY | PlaybackState.ACTION_PAUSE | PlaybackState.ACTION_PLAY_PAUSE
+                | PlaybackState.ACTION_STOP | PlaybackState.ACTION_SKIP_TO_NEXT | PlaybackState.ACTION_SKIP_TO_PREVIOUS;
+        if (!t.radio) actions |= PlaybackState.ACTION_SEEK_TO;
+        s.setPlaybackState(new PlaybackState.Builder()
+                .setActions(actions)
+                .setState(ps, positionMs(), state == PLAYING ? 1f : 0f)
+                .build());
+        MediaMetadata.Builder m = new MediaMetadata.Builder()
+                .putString(MediaMetadata.METADATA_KEY_TITLE, t.title)
+                .putString(MediaMetadata.METADATA_KEY_ARTIST, t.radio ? t.genre : t.artist)
+                .putString(MediaMetadata.METADATA_KEY_ALBUM, t.album)
+                .putLong(MediaMetadata.METADATA_KEY_DURATION, t.radio ? -1 : durationMs());
+        if (art != null) m.putBitmap(MediaMetadata.METADATA_KEY_ALBUM_ART, art);
+        s.setMetadata(m.build());
+        s.setActive(state != IDLE || hasTrack());
+    }
+}

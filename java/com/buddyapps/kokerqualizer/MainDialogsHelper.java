@@ -141,7 +141,8 @@ class MainDialogsHelper {
                 ctx.getString(R.string.dialog_sleep_60),
                 // 2026-12-07: "Stop After Current Track" only worked with the in-app YouTube player,
                 // which was removed, so the option is hidden.
-                // ctx.getString(R.string.dialog_sleep_after_track),
+                // 2026-12-07 (later): back, for the app's own music player, which reports each track end.
+                ctx.getString(R.string.dialog_sleep_after_track),
                 ctx.getString(R.string.dialog_sleep_cancel)
         };
         new AlertDialog.Builder(ctx)
@@ -152,6 +153,7 @@ class MainDialogsHelper {
                     else if (which == 1) { stm.startMinutes(30); KokerStatus.show(ctx, R.string.status_sleep_30); }
                     else if (which == 2) { stm.startMinutes(60); KokerStatus.show(ctx, R.string.status_sleep_60); }
                     // else if (which == 3) { stm.setStopAfterCurrentTrack(); KokerStatus.show(ctx, R.string.status_sleep_after_track); }
+                    else if (which == 3) { stm.setStopAfterCurrentTrack(); KokerStatus.show(ctx, R.string.status_sleep_after_track); }
                     else { stm.cancel(); KokerStatus.show(ctx, R.string.status_sleep_cancelled); }
                     onChanged.run();
                 })

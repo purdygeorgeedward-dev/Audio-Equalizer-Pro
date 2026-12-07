@@ -6,6 +6,12 @@
          network users, and they were removed (equalizer only).
     <uses-permission android:name="android.permission.INTERNET" />
     -->
+    <!-- 2026-12-07 (later): back for the music player's Radio tab only: the Radio Browser station
+         directory, each station's own logo and the station stream. Nothing is uploaded. -->
+    <uses-permission android:name="android.permission.INTERNET" />
+    <!-- 2026-12-07: the music player reads the device's music library (read only). -->
+    <uses-permission android:name="android.permission.READ_MEDIA_AUDIO" />
+    <uses-permission android:name="android.permission.READ_EXTERNAL_STORAGE" android:maxSdkVersion="32" />
     <uses-permission android:name="android.permission.MODIFY_AUDIO_SETTINGS" />
     <uses-permission android:name="android.permission.RECORD_AUDIO" />
     <uses-permission android:name="android.permission.FOREGROUND_SERVICE" />
@@ -27,7 +33,10 @@
         android:icon="@mipmap/ic_launcher"
         android:roundIcon="@mipmap/ic_launcher_round"
         android:allowBackup="false"
+        android:networkSecurityConfig="@xml/network_security_config"
         android:theme="@style/KokerTheme">
+        <!-- 2026-12-07: networkSecurityConfig allows plain http, because many radio stations only
+             stream over http. See res/xml/network_security_config.xml. -->
 
         <!-- configChanges is deliberate (audit P5-3): the canvas deck and Car Mode own re-layout for
              orientation/size/keyboard, and MainActivity.onConfigurationChanged re-applies insets and
@@ -54,6 +63,12 @@
             android:name=".EqService"
             android:exported="false"
             android:stopWithTask="false"
+            android:foregroundServiceType="mediaPlayback" />
+
+        <!-- 2026-12-07: the music player's playback and its media notification. -->
+        <service
+            android:name=".PlayerService"
+            android:exported="false"
             android:foregroundServiceType="mediaPlayback" />
 
         <service

@@ -1,0 +1,1419 @@
+package com.buddyapps.kokerqualizer;
+
+import android.app.AlertDialog;
+import android.content.Context;
+import android.graphics.Canvas;
+import android.graphics.RectF;
+import android.net.Uri;
+import android.os.Handler;
+import android.os.Looper;
+import android.text.InputType;
+import android.view.Gravity;
+import android.view.View;
+import android.view.ViewGroup;
+import android.view.inputmethod.EditorInfo;
+import android.view.inputmethod.InputMethodManager;
+import android.widget.AdapterView;
+import android.widget.BaseAdapter;
+import android.widget.EditText;
+import android.widget.FrameLayout;
+import android.widget.LinearLayout;
+import android.widget.ListView;
+import android.widget.PopupMenu;
+import android.widget.ScrollView;
+import android.widget.TextView;
+
+import java.util.ArrayList;
+import java.util.HashSet;
+import java.util.List;
+import java.util.Locale;
+import java.util.Map;
+import java.util.Set;
+import java.util.concurrent.ExecutorService;
+import java.util.concurrent.Executors;
+
+/**
+ * The PLAYER tab (2026-12-07). Layout follows the "Audio Player Pro" phone mockup (now playing,
+ * transport, Playlist / Folders / Radio / EQ / Settings, a one-line-per-track table with separate
+ * Title / Artist / Dur columns and labeled buttons). A button switches to a big now-playing view
+ * (large art, VU meters, spectrum) after the "Music Player" mockup. Styling is the EQ screens'.
+ */
+final class ProPlayerPage implements PlayerEngine.Listener {
+
+    private static final int ASK_NONE = 0;
+    private static final int ASK_ADD_LIBRARY = 1;
+    private static final int ASK_FOLDERS = 2;
+
+    private final ProUiController c;
+    private final Context ctx;
+    private final PlayerEngine engine;
+    private final PlayerStore ps;
+    private final Handler main = new Handler(Looper.getMainLooper());
+    private final ExecutorService io = Executors.newSingleThreadExecutor();
+    private final float d;
+
+    private FrameLayout root;
+    private LinearLayout listMode;
+    private ScrollView bigScroll;
+    private LinearLayout bigCol;
+    private NowViews small;
+    private NowViews big;
+
+    private ProPlayerViews.SubTabBar subTabs;
+    private FrameLayout content;
+    private LinearLayout tableBox;
+    private EditText radioSearch;
+    private ProPlayerViews.TableHeader header;
+    private ListView list;
+    private TextView empty;
+    private LinearLayout buttons;
+    private final List<ProPlayerViews.ToolButton> toolButtons = new ArrayList<>();
+    private View eqBox;
+    private View settingsBox;
+    private EqMiniView eqMini;
+    private TextView eqName;
+    private SteelSwitchView eqSwitch;
+    private ProPlayerViews.IconButton eqPrev;
+    private ProPlayerViews.IconButton eqNext;
+    private TextView eqOpen;
+    private MetalPanelDrawable eqPanel;
+    private SteelSwitchView setResume;
+    private SteelSwitchView setUnplug;
+    private TextView setRescan;
+    private TextView setClearLogos;
+    private MetalPanelDrawable setPanel;
+
+    private final Adapter adapter = new Adapter();
+    private int selected = -1;
+    private int accent = EqStore.DEFAULT_UI_ACCENT;
+    private boolean visible;
+    private int askAfterPermission = ASK_NONE;
+
+    // Library / folders
+    private List<PlayerQueue.Track> library;
+    private List<Map.Entry<String, List<PlayerQueue.Track>>> folders = new ArrayList<>();
+    private boolean scanning;
+
+    // Radio
+    private List<PlayerQueue.Track> directory = new ArrayList<>();
+    private List<PlayerQueue.Track> saved = new ArrayList<>();
+    private boolean radioLoading;
+    private boolean radioLoadedOnce;
+    private String radioError;
+    private final Set<String> logoPending = new HashSet<>();
+    private boolean logoRefreshQueued;
+
+    private final Runnable ticker = new Runnable() {
+        @Override public void run() {
+            updateTime();
+            if (visible && engine.isPlaying()) main.postDelayed(this, 500);
+        }
+    };
+
+    ProPlayerPage(ProUiController c) {
+        this.c = c;
+        this.ctx = c.act;
+        this.engine = PlayerEngine.get(ctx);
+        this.ps = engine.store();
+        d = ProTheme.dp(ctx, 1f);
+        saved = ps.loadStations();
+    }
+
+    // =============================================================================================
+    // Build
+    // =============================================================================================
+
+    View build() {
+        root = new FrameLayout(ctx);
+
+        // ---- List (detailed) mode -------------------------------------------------------------
+        listMode = ProPages.column(ctx);
+        small = new NowViews(false);
+        listMode.addView(small.panel, ProPages.fullWidth(ctx, 4));
+        listMode.addView(small.transport, ProPages.fullWidth(ctx, 10));
+        listMode.addView(small.volumeRow, ProPages.fullWidth(ctx, 6));
+
+        subTabs = new ProPlayerViews.SubTabBar(ctx,
+                new String[]{s(R.string.player_sub_playlist), s(R.string.player_sub_folders), s(R.string.player_sub_radio),
+                        s(R.string.player_sub_eq), s(R.string.player_sub_settings)},
+                new String[]{"queue_music", "folder", "radio", "eq_sliders", "settings"});
+        subTabs.setListener(this::selectSub);
+        listMode.addView(subTabs, ProPages.fullWidth(ctx, 10));
+
+        content = new FrameLayout(ctx);
+        LinearLayout.LayoutParams clp = new LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, 0, 1f);
+        clp.topMargin = ProTheme.dpi(ctx, 8);
+        content.setMinimumHeight(ProTheme.dpi(ctx, 150));
+        listMode.addView(content, clp);
+        buildTable();
+        eqBox = buildEqBox();
+        settingsBox = buildSettingsBox();
+        content.addView(tableBox, match());
+        content.addView(eqBox, match());
+        content.addView(settingsBox, match());
+
+        buttons = new LinearLayout(ctx);
+        buttons.setOrientation(LinearLayout.HORIZONTAL);
+        listMode.addView(buttons, ProPages.fullWidth(ctx, 8));
+        root.addView(listMode, match());
+
+        // ---- Big now-playing mode ---------------------------------------------------------------
+        bigScroll = new ScrollView(ctx);
+        bigScroll.setVerticalScrollBarEnabled(false);
+        bigScroll.setFillViewport(true);
+        bigCol = ProPages.column(ctx);
+        big = new NowViews(true);
+        bigCol.addView(big.panel, ProPages.fullWidth(ctx, 0));
+        bigCol.addView(big.vuRow, ProPages.fullWidth(ctx, 12));
+        bigCol.addView(big.spectrum, ProPages.fullWidth(ctx, 12));
+        bigCol.addView(big.seekBlock, ProPages.fullWidth(ctx, 8));
+        bigCol.addView(big.transport, ProPages.fullWidth(ctx, 8));
+        bigCol.addView(big.volumeRow, ProPages.fullWidth(ctx, 10));
+        bigScroll.addView(bigCol);
+        root.addView(bigScroll, match());
+
+        subTabs.setSelected(ps.subTab);
+        applySub();
+        applyMode();
+        engine.addListener(this);
+        return root;
+    }
+
+    private static FrameLayout.LayoutParams match() {
+        return new FrameLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.MATCH_PARENT);
+    }
+
+    private String s(int id) { return ctx.getString(id); }
+
+    // ---------------------------------------------------------------------------------------------
+    // Now-playing block: built twice (list mode and big mode) from the same parts
+    // ---------------------------------------------------------------------------------------------
+
+    private final class NowViews {
+        final boolean isBig;
+        final LinearLayout panel;
+        final MetalPanelDrawable panelBg;
+        final ProPlayerViews.ArtView art;
+        final TextView title;
+        final TextView artist;
+        final TextView format;
+        final TextView time;
+        final TextView timeEnd;
+        final ProPlayerViews.IconButton modeBtn;
+        final SpectrumBarsView spectrum;
+        final ProPlayerViews.SteelSlider seek;
+        final LinearLayout seekBlock;
+        final LinearLayout transport;
+        final ProPlayerViews.IconButton prev, pause, play, next, stop;
+        final LinearLayout volumeRow;
+        final ProPages.IconView volIcon;
+        final ProPlayerViews.SteelSlider volume;
+        final ProPlayerViews.IconButton shuffle, repeat;
+        final LinearLayout vuRow;
+        final MetalPanelDrawable vuPanel;
+        final AnalogVuView vuL, vuR;
+
+        NowViews(boolean isBig) {
+            this.isBig = isBig;
+            panel = new LinearLayout(ctx);
+            panel.setOrientation(LinearLayout.VERTICAL);
+            panelBg = new MetalPanelDrawable(ctx, MetalPanelDrawable.FRAME, 14, accent).screws(true);
+            panel.setBackground(panelBg);
+            int p = ProTheme.dpi(ctx, isBig ? 18 : 14);
+            panel.setPadding(p, ProTheme.dpi(ctx, 14), p, ProTheme.dpi(ctx, 12));
+
+            art = new ProPlayerViews.ArtView(ctx, isBig ? 18 : 12);
+            title = ProPages.label(ctx, "", isBig ? 21f : 17f, accent, 0.02f);
+            title.setEllipsize(android.text.TextUtils.TruncateAt.END);
+            artist = ProPages.label(ctx, "", isBig ? 15f : 13.5f, ProTheme.TEXT, 0.02f);
+            artist.setTypeface(ProTheme.FACE);
+            artist.setEllipsize(android.text.TextUtils.TruncateAt.END);
+            format = ProPages.label(ctx, "", isBig ? 12f : 11.5f, ProTheme.TEXT_DIM, 0.08f);
+            format.setTypeface(ProTheme.FACE);
+            format.setEllipsize(android.text.TextUtils.TruncateAt.END);
+            time = ProPages.label(ctx, "", isBig ? 12.5f : 13f, ProTheme.TEXT, 0.04f);
+            time.setTypeface(ProTheme.FACE);
+            timeEnd = ProPages.label(ctx, "", 12.5f, ProTheme.TEXT_DIM, 0.04f);
+            timeEnd.setTypeface(ProTheme.FACE);
+            timeEnd.setGravity(Gravity.END);
+            modeBtn = new ProPlayerViews.IconButton(ctx, isBig ? "view_list" : "open_in_full", 38, 20,
+                    s(isBig ? R.string.player_list_view : R.string.player_big_view));
+            modeBtn.setOnClickListener(v -> {
+                ps.bigView = !ps.bigView;
+                ps.saveSettings();
+                applyMode();
+            });
+            spectrum = new SpectrumBarsView(ctx);
+            spectrum.setOnClickListener(v -> { if (!c.hasAudioPermission()) c.host.requestAudioPermission(); });
+            seek = new ProPlayerViews.SteelSlider(ctx, s(R.string.player_seek));
+            seek.setListener(new ProPlayerViews.SteelSlider.Listener() {
+                @Override public void onSliding(float v) {
+                    long dur = engine.durationMs();
+                    if (dur > 0) setTimeText(NowViews.this, (long) (v * dur), dur);
+                }
+                @Override public void onSlid(float v) {
+                    long dur = engine.durationMs();
+                    if (dur > 0) engine.seekTo((long) (v * dur));
+                }
+            });
+
+            if (isBig) {
+                // Title row with the switch at the right, then a big centred cover.
+                FrameLayout top = new FrameLayout(ctx);
+                top.addView(new ProWidgets.SectionTitle(ctx, s(R.string.player_now_playing), null, 13f, true),
+                        new FrameLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT,
+                                Gravity.CENTER_VERTICAL));
+                top.addView(modeBtn, new FrameLayout.LayoutParams(ViewGroup.LayoutParams.WRAP_CONTENT,
+                        ViewGroup.LayoutParams.WRAP_CONTENT, Gravity.END | Gravity.CENTER_VERTICAL));
+                panel.addView(top, ProPages.fullWidth(ctx, 0));
+                // Big, but small enough that the VU meters show without scrolling on a phone.
+                android.util.DisplayMetrics dm = ctx.getResources().getDisplayMetrics();
+                int side = Math.min(Math.min(ProTheme.dpi(ctx, 300), dm.widthPixels - ProTheme.dpi(ctx, 110)),
+                        (int) (dm.heightPixels * 0.27f));
+                LinearLayout.LayoutParams alp = new LinearLayout.LayoutParams(side, side);
+                alp.gravity = Gravity.CENTER_HORIZONTAL;
+                alp.topMargin = ProTheme.dpi(ctx, 10);
+                panel.addView(art, alp);
+                title.setGravity(Gravity.CENTER);
+                artist.setGravity(Gravity.CENTER);
+                format.setGravity(Gravity.CENTER);
+                panel.addView(title, ProPages.fullWidth(ctx, 14));
+                panel.addView(artist, ProPages.fullWidth(ctx, 2));
+                panel.addView(format, ProPages.fullWidth(ctx, 4));
+
+                vuRow = new LinearLayout(ctx);
+                vuRow.setOrientation(LinearLayout.HORIZONTAL);
+                vuPanel = new MetalPanelDrawable(ctx, MetalPanelDrawable.FRAME, 14, accent).screws(true);
+                vuRow.setBackground(vuPanel);
+                int vp = ProTheme.dpi(ctx, 16);
+                vuRow.setPadding(vp, ProTheme.dpi(ctx, 14), vp, ProTheme.dpi(ctx, 14));
+                vuL = new AnalogVuView(ctx, "L");
+                vuR = new AnalogVuView(ctx, "R");
+                LinearLayout.LayoutParams vl = new LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.WRAP_CONTENT, 1f);
+                vl.rightMargin = ProTheme.dpi(ctx, 8);
+                LinearLayout.LayoutParams vr = new LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.WRAP_CONTENT, 1f);
+                vr.leftMargin = ProTheme.dpi(ctx, 8);
+                vuRow.addView(vuL, vl);
+                vuRow.addView(vuR, vr);
+
+                seekBlock = new LinearLayout(ctx);
+                seekBlock.setOrientation(LinearLayout.VERTICAL);
+                seekBlock.addView(seek, ProPages.fullWidth(ctx, 0));
+                LinearLayout times = new LinearLayout(ctx);
+                times.setOrientation(LinearLayout.HORIZONTAL);
+                times.setPadding(ProTheme.dpi(ctx, 6), 0, ProTheme.dpi(ctx, 6), 0);
+                times.addView(time, new LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.WRAP_CONTENT, 1f));
+                times.addView(timeEnd, new LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.WRAP_CONTENT, 1f));
+                seekBlock.addView(times, ProPages.fullWidth(ctx, -4));
+            } else {
+                // Art left; title, artist, format and time right; switch in the corner.
+                LinearLayout row = new LinearLayout(ctx);
+                row.setOrientation(LinearLayout.HORIZONTAL);
+                int a = ProTheme.dpi(ctx, 96);
+                row.addView(art, new LinearLayout.LayoutParams(a, a));
+                LinearLayout info = new LinearLayout(ctx);
+                info.setOrientation(LinearLayout.VERTICAL);
+                info.setPadding(ProTheme.dpi(ctx, 12), 0, 0, 0);
+                LinearLayout titleRow = new LinearLayout(ctx);
+                titleRow.setOrientation(LinearLayout.HORIZONTAL);
+                titleRow.setGravity(Gravity.TOP);
+                LinearLayout texts = new LinearLayout(ctx);
+                texts.setOrientation(LinearLayout.VERTICAL);
+                texts.addView(title);
+                texts.addView(artist);
+                titleRow.addView(texts, new LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.WRAP_CONTENT, 1f));
+                titleRow.addView(modeBtn);
+                info.addView(titleRow);
+                info.addView(format, ProPages.fullWidth(ctx, 4));
+                info.addView(time, ProPages.fullWidth(ctx, 6));
+                row.addView(info, new LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.WRAP_CONTENT, 1f));
+                panel.addView(row);
+                LinearLayout.LayoutParams sp = new LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT,
+                        ProTheme.dpi(ctx, 48));
+                sp.topMargin = ProTheme.dpi(ctx, 10);
+                panel.addView(spectrum, sp);
+                panel.addView(seek, ProPages.fullWidth(ctx, 4));
+                vuRow = null;
+                vuPanel = null;
+                vuL = null;
+                vuR = null;
+                seekBlock = null;
+            }
+
+            // Transport: prev, pause, play, next, stop (as in the mockup)
+            transport = new LinearLayout(ctx);
+            transport.setOrientation(LinearLayout.HORIZONTAL);
+            transport.setGravity(Gravity.CENTER);
+            int bs = isBig ? 54 : 48, ps2 = isBig ? 66 : 58;
+            prev = new ProPlayerViews.IconButton(ctx, "skip_previous", bs, 26, s(R.string.player_prev));
+            pause = new ProPlayerViews.IconButton(ctx, "pause", bs, 26, s(R.string.player_pause));
+            play = new ProPlayerViews.IconButton(ctx, "play_arrow", ps2, 34, s(R.string.player_play));
+            next = new ProPlayerViews.IconButton(ctx, "skip_next", bs, 26, s(R.string.player_next));
+            stop = new ProPlayerViews.IconButton(ctx, "stop", bs, 24, s(R.string.player_stop));
+            prev.setOnClickListener(v -> engine.previous());
+            pause.setOnClickListener(v -> engine.pause());
+            play.setOnClickListener(v -> playPressed());
+            next.setOnClickListener(v -> engine.next());
+            stop.setOnClickListener(v -> engine.stop());
+            for (View b : new View[]{prev, pause, play, next, stop}) {
+                LinearLayout.LayoutParams lp = new LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.WRAP_CONTENT, 1f);
+                lp.gravity = Gravity.CENTER_VERTICAL;
+                FrameLayout cell = new FrameLayout(ctx);
+                cell.addView(b, new FrameLayout.LayoutParams(ViewGroup.LayoutParams.WRAP_CONTENT,
+                        ViewGroup.LayoutParams.WRAP_CONTENT, Gravity.CENTER));
+                transport.addView(cell, lp);
+            }
+
+            // Volume, shuffle, repeat
+            volumeRow = new LinearLayout(ctx);
+            volumeRow.setOrientation(LinearLayout.HORIZONTAL);
+            volumeRow.setGravity(Gravity.CENTER_VERTICAL);
+            volIcon = new ProPages.IconView(ctx, "volume_up", 22);
+            volumeRow.addView(volIcon, new LinearLayout.LayoutParams(ProTheme.dpi(ctx, 30), ProTheme.dpi(ctx, 30)));
+            volume = new ProPlayerViews.SteelSlider(ctx, s(R.string.player_volume));
+            volume.setListener(new ProPlayerViews.SteelSlider.Listener() {
+                @Override public void onSliding(float v) { engine.setVolume(v); syncVolume(); }
+                @Override public void onSlid(float v) { engine.setVolume(v); engine.saveVolume(); syncVolume(); }
+            });
+            LinearLayout.LayoutParams vlp = new LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.WRAP_CONTENT, 1f);
+            vlp.leftMargin = ProTheme.dpi(ctx, 4);
+            vlp.rightMargin = ProTheme.dpi(ctx, 10);
+            volumeRow.addView(volume, vlp);
+            shuffle = new ProPlayerViews.IconButton(ctx, "shuffle", 42, 22, s(R.string.player_shuffle));
+            repeat = new ProPlayerViews.IconButton(ctx, "repeat", 42, 22, s(R.string.player_repeat_off));
+            shuffle.setOnClickListener(v -> {
+                engine.setShuffle(!engine.queue().shuffle());
+                KokerStatus.show(ctx, s(engine.queue().shuffle() ? R.string.player_shuffle_on : R.string.player_shuffle_off));
+            });
+            repeat.setOnClickListener(v -> {
+                int r = engine.cycleRepeat();
+                KokerStatus.show(ctx, s(repeatLabel(r)));
+            });
+            volumeRow.addView(shuffle);
+            LinearLayout.LayoutParams rlp = new LinearLayout.LayoutParams(ViewGroup.LayoutParams.WRAP_CONTENT,
+                    ViewGroup.LayoutParams.WRAP_CONTENT);
+            rlp.leftMargin = ProTheme.dpi(ctx, 8);
+            volumeRow.addView(repeat, rlp);
+        }
+    }
+
+    private static int repeatLabel(int r) {
+        if (r == PlayerQueue.REPEAT_ALL) return R.string.player_repeat_all;
+        if (r == PlayerQueue.REPEAT_ONE) return R.string.player_repeat_one;
+        return R.string.player_repeat_off;
+    }
+
+    private void playPressed() {
+        if (engine.hasTrack()) { engine.play(); return; }
+        // Nothing loaded yet: offer the music library.
+        if (engine.queue().size() > 0) engine.playIndex(0);
+        else addLibrary();
+    }
+
+    // ---------------------------------------------------------------------------------------------
+    // Table (playlist / folders / radio)
+    // ---------------------------------------------------------------------------------------------
+
+    private void buildTable() {
+        tableBox = new LinearLayout(ctx);
+        tableBox.setOrientation(LinearLayout.VERTICAL);
+        tableBox.setBackground(new MetalPanelDrawable(ctx, MetalPanelDrawable.SUNKEN, 12, accent));
+        int p = ProTheme.dpi(ctx, 4);
+        tableBox.setPadding(p, p, p, p);
+
+        radioSearch = new EditText(ctx);
+        radioSearch.setSingleLine(true);
+        radioSearch.setHint(R.string.player_radio_search_hint);
+        radioSearch.setTextColor(ProTheme.TEXT);
+        radioSearch.setHintTextColor(ProTheme.TEXT_MUTED);
+        radioSearch.setTextSize(14f);
+        radioSearch.setInputType(InputType.TYPE_CLASS_TEXT | InputType.TYPE_TEXT_FLAG_NO_SUGGESTIONS);
+        radioSearch.setImeOptions(EditorInfo.IME_ACTION_SEARCH);
+        radioSearch.setBackground(new MetalPanelDrawable(ctx, MetalPanelDrawable.RAISED, 10, accent));
+        int sp = ProTheme.dpi(ctx, 10);
+        radioSearch.setPadding(sp, sp, sp, sp);
+        android.graphics.drawable.Drawable si = ProIcons.drawable("search", ProTheme.TEXT_DIM, ProTheme.dpi(ctx, 20));
+        si.setBounds(0, 0, ProTheme.dpi(ctx, 20), ProTheme.dpi(ctx, 20));
+        radioSearch.setCompoundDrawables(si, null, null, null);
+        radioSearch.setCompoundDrawablePadding(ProTheme.dpi(ctx, 8));
+        radioSearch.setText(ps.radioQuery);
+        radioSearch.setOnEditorActionListener((v, id, ev) -> {
+            hideKeyboard();
+            ps.radioQuery = radioSearch.getText().toString().trim();
+            ps.radioFavoritesOnly = false;
+            ps.saveSettings();
+            loadRadio();
+            return true;
+        });
+        LinearLayout.LayoutParams rlp = new LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT,
+                ViewGroup.LayoutParams.WRAP_CONTENT);
+        rlp.bottomMargin = ProTheme.dpi(ctx, 4);
+        tableBox.addView(radioSearch, rlp);
+
+        header = new ProPlayerViews.TableHeader(ctx);
+        header.setListener(this::onHeader);
+        tableBox.addView(header);
+
+        FrameLayout listHolder = new FrameLayout(ctx);
+        list = new ListView(ctx);
+        list.setDivider(null);
+        list.setDividerHeight(0);
+        list.setSelector(new android.graphics.drawable.ColorDrawable(0x00000000));
+        list.setCacheColorHint(0x00000000);
+        list.setVerticalScrollBarEnabled(true);
+        list.setFastScrollEnabled(false);
+        list.setAdapter(adapter);
+        list.setOnItemClickListener(this::onRowClick);
+        list.setOnItemLongClickListener((AdapterView<?> parent, View view, int pos, long id) -> {
+            selected = pos;
+            adapter.notifyDataSetChanged();
+            UiStyle.hapticTick(view, ctx);
+            return true;
+        });
+        listHolder.addView(list, match());
+        empty = ProPages.label(ctx, "", 13.5f, ProTheme.TEXT_DIM, 0.02f);
+        empty.setSingleLine(false);
+        empty.setTypeface(ProTheme.FACE);
+        empty.setGravity(Gravity.CENTER);
+        int ep = ProTheme.dpi(ctx, 22);
+        empty.setPadding(ep, ep, ep, ep);
+        empty.setOnClickListener(v -> onEmptyTapped());
+        listHolder.addView(empty, match());
+        tableBox.addView(listHolder, new LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, 0, 1f));
+    }
+
+    private static final ProPlayerViews.Columns COLS_PLAYLIST = new ProPlayerViews.Columns(
+            new float[]{34, 0, 0, 52}, new float[]{0, 0.56f, 0.44f, 0});
+    private static final ProPlayerViews.Columns COLS_FOLDERS = new ProPlayerViews.Columns(
+            new float[]{34, 0, 64}, new float[]{0, 1f, 0});
+    private static final ProPlayerViews.Columns COLS_RADIO = new ProPlayerViews.Columns(
+            new float[]{32, 40, 0, 0, 0}, new float[]{0, 0, 0.48f, 0.28f, 0.24f});
+
+    private void onHeader(int col) {
+        if (ps.subTab != PlayerStore.SUB_PLAYLIST) return;
+        int key = col == 1 ? PlayerQueue.SORT_TITLE : col == 2 ? PlayerQueue.SORT_ARTIST : PlayerQueue.SORT_NONE;
+        if (key == PlayerQueue.SORT_NONE) return;
+        boolean desc = ps.sortKey == key && !ps.sortDesc;
+        engine.sort(key, desc);
+        selected = -1;
+        KokerStatus.show(ctx, ctx.getString(R.string.player_sorted,
+                s(key == PlayerQueue.SORT_TITLE ? R.string.player_col_title : R.string.player_col_artist)));
+    }
+
+    private void onRowClick(AdapterView<?> parent, View view, int pos, long id) {
+        selected = pos;
+        switch (ps.subTab) {
+            case PlayerStore.SUB_PLAYLIST:
+                if (pos == engine.queue().currentIndex() && !engine.onRadio()) engine.togglePlay();
+                else engine.playIndex(pos);
+                break;
+            case PlayerStore.SUB_FOLDERS:
+                playFolder(pos);
+                break;
+            case PlayerStore.SUB_RADIO: {
+                List<PlayerQueue.Track> st = radioRows();
+                if (pos >= st.size()) return;
+                // The star column toggles a favorite; anywhere else plays the station.
+                ProPlayerViews.TableRow row = (ProPlayerViews.TableRow) view;
+                float[][] l = COLS_RADIO.layout(row.getWidth(), 10 * d, d);
+                float x = lastTouchX(view);
+                if (x >= 0 && x < l[0][1]) toggleFavorite(st.get(pos));
+                else engine.playStation(st, pos);
+                break;
+            }
+            default:
+        }
+        adapter.notifyDataSetChanged();
+    }
+
+    private float lastRowTouchX = -1;
+
+    private float lastTouchX(View row) { return lastRowTouchX; }
+
+    private void onEmptyTapped() {
+        if (ps.subTab == PlayerStore.SUB_PLAYLIST) addLibrary();
+        else if (ps.subTab == PlayerStore.SUB_FOLDERS) loadFolders(true);
+        else if (ps.subTab == PlayerStore.SUB_RADIO && !ps.radioFavoritesOnly) loadRadio();
+    }
+
+    private final class Adapter extends BaseAdapter {
+        @Override public int getCount() {
+            switch (ps.subTab) {
+                case PlayerStore.SUB_PLAYLIST: return engine.queue().size();
+                case PlayerStore.SUB_FOLDERS: return folders.size();
+                case PlayerStore.SUB_RADIO: return radioRows().size();
+                default: return 0;
+            }
+        }
+
+        @Override public Object getItem(int i) { return i; }
+
+        @Override public long getItemId(int i) { return i; }
+
+        @Override public View getView(int i, View convert, ViewGroup parent) {
+            ProPlayerViews.TableRow row;
+            if (convert instanceof ProPlayerViews.TableRow) row = (ProPlayerViews.TableRow) convert;
+            else {
+                row = new ProPlayerViews.TableRow(ctx);
+                row.setOnTouchListener((v, e) -> {
+                    if (e.getActionMasked() == android.view.MotionEvent.ACTION_DOWN) lastRowTouchX = e.getX();
+                    return false;
+                });
+            }
+            row.setAccent(accent);
+            for (int k = 0; k < row.cells.length; k++) row.cells[k] = null;
+            row.logo = null;
+            row.selected = i == selected;
+            switch (ps.subTab) {
+                case PlayerStore.SUB_PLAYLIST: {
+                    PlayerQueue.Track t = engine.queue().get(i);
+                    row.cols = COLS_PLAYLIST;
+                    row.align = new int[]{1, 0, 0, 1};
+                    row.titleCol = 1;
+                    row.logoCol = -1;
+                    boolean cur = !engine.onRadio() && i == engine.queue().currentIndex();
+                    row.playing = cur && engine.hasTrack();
+                    row.markCol = 0;
+                    row.mark = row.playing ? 1 : 0;
+                    row.cells[0] = String.valueOf(i + 1);
+                    row.cells[1] = t == null ? "" : t.title;
+                    row.cells[2] = t == null || t.artist.isEmpty() ? "—" : t.artist;
+                    row.cells[3] = t == null || t.durationMs <= 0 ? "" : PlayerQueue.time(t.durationMs);
+                    break;
+                }
+                case PlayerStore.SUB_FOLDERS: {
+                    Map.Entry<String, List<PlayerQueue.Track>> f = folders.get(i);
+                    row.cols = COLS_FOLDERS;
+                    row.align = new int[]{0, 0, 1};
+                    row.titleCol = 1;
+                    row.logoCol = -1;
+                    row.playing = false;
+                    row.markCol = 0;
+                    row.mark = 4;
+                    row.cells[1] = f.getKey();
+                    row.cells[2] = ctx.getResources().getQuantityString(R.plurals.player_tracks, f.getValue().size(),
+                            f.getValue().size());
+                    break;
+                }
+                case PlayerStore.SUB_RADIO: {
+                    List<PlayerQueue.Track> st = radioRows();
+                    PlayerQueue.Track t = st.get(i);
+                    row.cols = COLS_RADIO;
+                    row.align = new int[]{0, 0, 0, 0, 0};
+                    row.titleCol = 2;
+                    row.markCol = 0;
+                    row.mark = isSaved(t) ? 3 : 2;
+                    row.logoCol = 1;
+                    row.logo = RadioDirectory.cachedLogo(t.favicon);
+                    if (row.logo == null) requestLogo(t.favicon);
+                    PlayerQueue.Track cur = engine.current();
+                    row.playing = engine.onRadio() && cur != null && cur.key().equals(t.key());
+                    row.cells[2] = t.title;
+                    row.cells[3] = t.genre.isEmpty() ? "—" : t.genre;
+                    row.cells[4] = t.location;
+                    break;
+                }
+                default:
+            }
+            row.invalidate();
+            return row;
+        }
+    }
+
+    // =============================================================================================
+    // Sub-tabs and buttons
+    // =============================================================================================
+
+    private void selectSub(int i) {
+        hideKeyboard();
+        ps.subTab = i;
+        ps.saveSettings();
+        selected = -1;
+        applySub();
+    }
+
+    private void applySub() {
+        int sub = ps.subTab;
+        boolean table = sub == PlayerStore.SUB_PLAYLIST || sub == PlayerStore.SUB_FOLDERS || sub == PlayerStore.SUB_RADIO;
+        tableBox.setVisibility(table ? View.VISIBLE : View.GONE);
+        eqBox.setVisibility(sub == PlayerStore.SUB_EQ ? View.VISIBLE : View.GONE);
+        settingsBox.setVisibility(sub == PlayerStore.SUB_SETTINGS ? View.VISIBLE : View.GONE);
+        radioSearch.setVisibility(sub == PlayerStore.SUB_RADIO && !ps.radioFavoritesOnly ? View.VISIBLE : View.GONE);
+        if (sub == PlayerStore.SUB_PLAYLIST) {
+            header.set(COLS_PLAYLIST, new String[]{"#", up(R.string.player_col_title), up(R.string.player_col_artist),
+                    up(R.string.player_col_dur)}, new boolean[]{false, true, true, false});
+            header.setSort(ps.sortKey == PlayerQueue.SORT_TITLE ? 1 : ps.sortKey == PlayerQueue.SORT_ARTIST ? 2 : -1, ps.sortDesc);
+        } else if (sub == PlayerStore.SUB_FOLDERS) {
+            header.set(COLS_FOLDERS, new String[]{"", up(R.string.player_col_folder), up(R.string.player_col_tracks)},
+                    new boolean[]{false, false, false});
+            header.setSort(-1, false);
+            if (library == null) loadFolders(false);
+        } else if (sub == PlayerStore.SUB_RADIO) {
+            header.set(COLS_RADIO, new String[]{"", "", up(R.string.player_col_station), up(R.string.player_col_genre),
+                    up(R.string.player_col_location)}, new boolean[]{false, false, false, false, false});
+            header.setSort(-1, false);
+            if (!radioLoadedOnce && !ps.radioFavoritesOnly) loadRadio();
+        }
+        rebuildButtons();
+        adapter.notifyDataSetChanged();
+        updateEmpty();
+        if (sub == PlayerStore.SUB_EQ) syncEq();
+    }
+
+    private String up(int id) { return s(id).toUpperCase(Locale.getDefault()); }
+
+    private void rebuildButtons() {
+        buttons.removeAllViews();
+        toolButtons.clear();
+        switch (ps.subTab) {
+            case PlayerStore.SUB_PLAYLIST:
+                tool("add_circle", R.string.player_add, this::onAdd);
+                tool("remove", R.string.player_remove, this::onRemove);
+                tool("save", R.string.player_save, v -> onSave());
+                tool("folder_open", R.string.player_load, this::onLoad);
+                tool("playlist_add", R.string.player_queue, v -> onQueue());
+                break;
+            case PlayerStore.SUB_FOLDERS:
+                tool("play_arrow", R.string.player_play_folder, v -> {
+                    if (selected >= 0) playFolder(selected); else hint(R.string.player_select_folder);
+                });
+                tool("playlist_add", R.string.player_add_folder, v -> addFolder());
+                tool("refresh", R.string.player_rescan, v -> loadFolders(true));
+                break;
+            case PlayerStore.SUB_RADIO:
+                tool("add_circle", R.string.player_add, v -> editStation(null));
+                tool("edit", R.string.player_edit, v -> onEditStation());
+                tool("delete", R.string.player_delete, v -> onDeleteStation());
+                ProPlayerViews.ToolButton fav = tool("star_fill", R.string.player_favorites, v -> {
+                    ps.radioFavoritesOnly = !ps.radioFavoritesOnly;
+                    ps.saveSettings();
+                    selected = -1;
+                    applySub();
+                });
+                fav.setLit(ps.radioFavoritesOnly);
+                tool("refresh", R.string.player_refresh, v -> {
+                    if (ps.radioFavoritesOnly) { ps.radioFavoritesOnly = false; ps.saveSettings(); applySub(); }
+                    loadRadio();
+                });
+                break;
+            default:
+                buttons.setVisibility(View.GONE);
+                return;
+        }
+        buttons.setVisibility(View.VISIBLE);
+    }
+
+    private ProPlayerViews.ToolButton tool(String icon, int label, View.OnClickListener l) {
+        ProPlayerViews.ToolButton b = new ProPlayerViews.ToolButton(ctx, icon, s(label));
+        b.setAccent(accent);
+        b.setOnClickListener(l);
+        LinearLayout.LayoutParams lp = new LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.WRAP_CONTENT, 1f);
+        int m = ProTheme.dpi(ctx, 3);
+        lp.leftMargin = m;
+        lp.rightMargin = m;
+        buttons.addView(b, lp);
+        toolButtons.add(b);
+        return b;
+    }
+
+    private void hint(int id) { KokerStatus.show(ctx, s(id)); }
+
+    // ---------------------------------------------------------------------------------------------
+    // Playlist actions
+    // ---------------------------------------------------------------------------------------------
+
+    private void onAdd(View anchor) {
+        PopupMenu pm = new PopupMenu(ctx, anchor, Gravity.START);
+        pm.getMenu().add(0, 1, 0, R.string.player_add_library);
+        pm.getMenu().add(0, 2, 1, R.string.player_add_files);
+        pm.setOnMenuItemClickListener(it -> {
+            if (it.getItemId() == 1) addLibrary();
+            else c.host.pickAudioFiles();
+            return true;
+        });
+        pm.show();
+    }
+
+    private void addLibrary() {
+        if (!PlayerLibrary.hasPermission(ctx)) {
+            askAfterPermission = ASK_ADD_LIBRARY;
+            c.host.requestMusicPermission();
+            return;
+        }
+        scanLibrary(() -> {
+            if (library == null || library.isEmpty()) { hint(R.string.player_library_empty); return; }
+            int n = engine.addTracks(library);
+            KokerStatus.show(ctx, ctx.getResources().getQuantityString(R.plurals.player_added, n, n));
+            if (ps.subTab != PlayerStore.SUB_PLAYLIST) { subTabs.setSelected(PlayerStore.SUB_PLAYLIST); selectSub(PlayerStore.SUB_PLAYLIST); }
+        });
+    }
+
+    private void onRemove(View anchor) {
+        if (engine.queue().size() == 0) return;
+        PopupMenu pm = new PopupMenu(ctx, anchor, Gravity.START);
+        if (selected >= 0 && selected < engine.queue().size()) pm.getMenu().add(0, 1, 0, R.string.player_remove_selected);
+        pm.getMenu().add(0, 2, 1, R.string.player_clear);
+        pm.setOnMenuItemClickListener(it -> {
+            if (it.getItemId() == 1) {
+                engine.removeAt(selected);
+                selected = Math.min(selected, engine.queue().size() - 1);
+            } else {
+                new AlertDialog.Builder(c.act)
+                        .setTitle(R.string.player_clear_confirm)
+                        .setPositiveButton(R.string.player_clear, (dd, w) -> { engine.clearPlaylist(); selected = -1; })
+                        .setNegativeButton(android.R.string.cancel, null)
+                        .show();
+            }
+            return true;
+        });
+        pm.show();
+    }
+
+    private void onSave() {
+        if (engine.queue().size() == 0) { hint(R.string.player_nothing_to_save); return; }
+        final EditText name = dialogField(s(R.string.player_save_hint), "");
+        new AlertDialog.Builder(c.act)
+                .setTitle(R.string.player_save_title)
+                .setView(pad(name))
+                .setPositiveButton(R.string.player_save, (dd, w) -> {
+                    String n = name.getText().toString().trim();
+                    if (n.isEmpty()) return;
+                    ps.saveNamed(n, engine.queue().items());
+                    KokerStatus.show(ctx, ctx.getString(R.string.player_saved, n));
+                })
+                .setNegativeButton(android.R.string.cancel, null)
+                .show();
+    }
+
+    private void onLoad(View anchor) {
+        final Map<String, List<PlayerQueue.Track>> all = ps.loadSaved();
+        if (all.isEmpty()) { hint(R.string.player_load_none); return; }
+        final String[] names = all.keySet().toArray(new String[0]);
+        new AlertDialog.Builder(c.act)
+                .setTitle(R.string.player_load_title)
+                .setItems(names, (dd, which) -> {
+                    engine.setPlaylist(all.get(names[which]), 0, false);
+                    selected = -1;
+                    KokerStatus.show(ctx, ctx.getString(R.string.player_loaded, names[which]));
+                })
+                .setNeutralButton(R.string.player_load_delete, (dd, w) -> {
+                    new AlertDialog.Builder(c.act)
+                            .setTitle(R.string.player_load_delete)
+                            .setItems(names, (d2, which) -> {
+                                ps.deleteNamed(names[which]);
+                                KokerStatus.show(ctx, ctx.getString(R.string.player_deleted, names[which]));
+                            })
+                            .setNegativeButton(android.R.string.cancel, null)
+                            .show();
+                })
+                .setNegativeButton(android.R.string.cancel, null)
+                .show();
+    }
+
+    private void onQueue() {
+        PlayerQueue q = engine.queue();
+        if (selected < 0 || selected >= q.size()) { hint(R.string.player_select_first); return; }
+        PlayerQueue.Track t = q.get(selected);
+        if (selected == q.currentIndex()) return;
+        int at = q.currentIndex() < 0 ? selected : -1;
+        engine.playNext(selected);
+        selected = at >= 0 ? at : q.currentIndex() + 1;
+        KokerStatus.show(ctx, ctx.getString(R.string.player_queued, t.title));
+    }
+
+    // ---------------------------------------------------------------------------------------------
+    // Folders
+    // ---------------------------------------------------------------------------------------------
+
+    private void loadFolders(boolean rescan) {
+        if (!PlayerLibrary.hasPermission(ctx)) {
+            if (rescan) {
+                askAfterPermission = ASK_FOLDERS;
+                c.host.requestMusicPermission();
+            }
+            updateEmpty();
+            return;
+        }
+        if (rescan) library = null;
+        scanLibrary(() -> {
+            if (rescan && library != null) {
+                KokerStatus.show(ctx, ctx.getResources().getQuantityString(R.plurals.player_scan_done,
+                        library.size(), library.size()));
+            }
+        });
+    }
+
+    private void scanLibrary(Runnable then) {
+        if (library != null) { if (then != null) then.run(); return; }
+        if (scanning) return;
+        scanning = true;
+        updateEmpty();
+        io.execute(() -> {
+            List<PlayerQueue.Track> all = PlayerLibrary.scan(ctx);
+            Map<String, List<PlayerQueue.Track>> byF = PlayerLibrary.byFolder(all);
+            main.post(() -> {
+                scanning = false;
+                library = all;
+                folders = new ArrayList<>(byF.entrySet());
+                adapter.notifyDataSetChanged();
+                updateEmpty();
+                if (then != null) then.run();
+            });
+        });
+    }
+
+    private void playFolder(int i) {
+        if (i < 0 || i >= folders.size()) return;
+        engine.setPlaylist(new ArrayList<>(folders.get(i).getValue()), 0, true);
+        selected = -1;
+        subTabs.setSelected(PlayerStore.SUB_PLAYLIST);
+        selectSub(PlayerStore.SUB_PLAYLIST);
+    }
+
+    private void addFolder() {
+        if (selected < 0 || selected >= folders.size()) { hint(R.string.player_select_folder); return; }
+        int n = engine.addTracks(new ArrayList<>(folders.get(selected).getValue()));
+        KokerStatus.show(ctx, ctx.getResources().getQuantityString(R.plurals.player_added, n, n));
+    }
+
+    // ---------------------------------------------------------------------------------------------
+    // Radio
+    // ---------------------------------------------------------------------------------------------
+
+    private List<PlayerQueue.Track> radioRows() {
+        return ps.radioFavoritesOnly ? saved : directory;
+    }
+
+    private boolean isSaved(PlayerQueue.Track t) {
+        for (PlayerQueue.Track s : saved) if (s.key().equals(t.key())) return true;
+        return false;
+    }
+
+    private void toggleFavorite(PlayerQueue.Track t) {
+        for (int i = 0; i < saved.size(); i++) {
+            if (saved.get(i).key().equals(t.key())) {
+                saved.remove(i);
+                ps.saveStations(saved);
+                if (ps.radioFavoritesOnly) selected = -1;
+                adapter.notifyDataSetChanged();
+                updateEmpty();
+                return;
+            }
+        }
+        saved.add(t.copy());
+        ps.saveStations(saved);
+        KokerStatus.show(ctx, ctx.getString(R.string.player_fav_added, t.title));
+        adapter.notifyDataSetChanged();
+    }
+
+    private void loadRadio() {
+        if (radioLoading) return;
+        radioLoading = true;
+        radioError = null;
+        updateEmpty();
+        final String q = ps.radioQuery;
+        io.execute(() -> {
+            List<PlayerQueue.Track> res = null;
+            String err = null;
+            try {
+                res = RadioDirectory.search(ctx, q, 120);
+            } catch (Exception e) {
+                err = s(R.string.player_radio_error);
+            }
+            final List<PlayerQueue.Track> fr = res;
+            final String fe = err;
+            main.post(() -> {
+                radioLoading = false;
+                radioLoadedOnce = true;
+                radioError = fe;
+                if (fr != null) directory = fr;
+                selected = -1;
+                adapter.notifyDataSetChanged();
+                updateEmpty();
+            });
+        });
+    }
+
+    private void requestLogo(final String url) {
+        if (RadioDirectory.logoFailed(url) || logoPending.contains(url)) return;
+        logoPending.add(url);
+        final int px = ProTheme.dpi(ctx, 64);
+        io.execute(() -> {
+            RadioDirectory.loadLogo(ctx, url, px);
+            main.post(() -> {
+                logoPending.remove(url);
+                if (logoRefreshQueued) return;
+                logoRefreshQueued = true;
+                main.postDelayed(() -> { logoRefreshQueued = false; adapter.notifyDataSetChanged(); }, 250);
+            });
+        });
+    }
+
+    private PlayerQueue.Track selectedStation() {
+        List<PlayerQueue.Track> st = radioRows();
+        return selected >= 0 && selected < st.size() ? st.get(selected) : null;
+    }
+
+    private void onEditStation() {
+        PlayerQueue.Track t = selectedStation();
+        if (t == null) { hint(R.string.player_select_station); return; }
+        editStation(t);
+    }
+
+    private void onDeleteStation() {
+        PlayerQueue.Track t = selectedStation();
+        if (t == null) { hint(R.string.player_select_station); return; }
+        if (!isSaved(t)) { hint(R.string.player_delete_only_saved); return; }
+        new AlertDialog.Builder(c.act)
+                .setTitle(ctx.getString(R.string.player_delete_station, t.title))
+                .setPositiveButton(R.string.player_delete, (dd, w) -> {
+                    for (int i = 0; i < saved.size(); i++) {
+                        if (saved.get(i).key().equals(t.key())) { saved.remove(i); break; }
+                    }
+                    ps.saveStations(saved);
+                    selected = -1;
+                    adapter.notifyDataSetChanged();
+                    updateEmpty();
+                })
+                .setNegativeButton(android.R.string.cancel, null)
+                .show();
+    }
+
+    /** Add (t == null) or edit a station. Edited or added stations are kept in favorites. */
+    private void editStation(final PlayerQueue.Track t) {
+        LinearLayout box = new LinearLayout(c.act);
+        box.setOrientation(LinearLayout.VERTICAL);
+        final EditText name = dialogField(s(R.string.player_station_name), t == null ? "" : t.title);
+        final EditText url = dialogField(s(R.string.player_station_url), t == null ? "" : t.uri);
+        url.setInputType(InputType.TYPE_CLASS_TEXT | InputType.TYPE_TEXT_VARIATION_URI);
+        final EditText genre = dialogField(s(R.string.player_station_genre), t == null ? "" : t.genre);
+        box.addView(name);
+        box.addView(url);
+        box.addView(genre);
+        // A directory station's stream address comes from the directory; only hand-added ones edit it.
+        if (t != null && !t.stationUuid.isEmpty()) url.setEnabled(false);
+        new AlertDialog.Builder(c.act)
+                .setTitle(t == null ? R.string.player_station_add_title : R.string.player_station_edit_title)
+                .setView(pad(box))
+                .setPositiveButton(R.string.player_save, (dd, w) -> {
+                    String n = name.getText().toString().trim();
+                    String u = url.getText().toString().trim();
+                    String g = genre.getText().toString().trim();
+                    String lu = u.toLowerCase(Locale.ROOT);
+                    if (n.isEmpty() || !(lu.startsWith("http://") || lu.startsWith("https://")) || Uri.parse(u).getHost() == null) {
+                        hint(R.string.player_station_bad);
+                        return;
+                    }
+                    PlayerQueue.Track nt = t == null ? new PlayerQueue.Track() : t.copy();
+                    nt.radio = true;
+                    nt.title = n;
+                    if (t == null || t.stationUuid.isEmpty()) nt.uri = u;
+                    nt.genre = g;
+                    nt.artist = g;
+                    int at = -1;
+                    if (t != null) {
+                        for (int i = 0; i < saved.size(); i++) if (saved.get(i).key().equals(t.key())) { at = i; break; }
+                    }
+                    if (at >= 0) saved.set(at, nt); else saved.add(nt);
+                    ps.saveStations(saved);
+                    if (t == null) {
+                        ps.radioFavoritesOnly = true;
+                        ps.saveSettings();
+                        applySub();
+                    }
+                    adapter.notifyDataSetChanged();
+                    updateEmpty();
+                })
+                .setNegativeButton(android.R.string.cancel, null)
+                .show();
+    }
+
+    private EditText dialogField(String hint, String value) {
+        EditText e = new EditText(c.act);
+        e.setSingleLine(true);
+        e.setHint(hint);
+        e.setText(value);
+        e.setInputType(InputType.TYPE_CLASS_TEXT | InputType.TYPE_TEXT_FLAG_CAP_WORDS);
+        return e;
+    }
+
+    private View pad(View v) {
+        FrameLayout f = new FrameLayout(c.act);
+        int p = ProTheme.dpi(ctx, 20);
+        f.setPadding(p, ProTheme.dpi(ctx, 8), p, 0);
+        f.addView(v);
+        return f;
+    }
+
+    // ---------------------------------------------------------------------------------------------
+    // Empty states
+    // ---------------------------------------------------------------------------------------------
+
+    private void updateEmpty() {
+        String msg = null;
+        switch (ps.subTab) {
+            case PlayerStore.SUB_PLAYLIST:
+                if (engine.queue().size() == 0) msg = s(R.string.player_empty_playlist);
+                break;
+            case PlayerStore.SUB_FOLDERS:
+                if (!PlayerLibrary.hasPermission(ctx)) msg = s(R.string.player_no_permission);
+                else if (scanning) msg = s(R.string.player_scanning);
+                else if (folders.isEmpty()) msg = s(R.string.player_empty_folders);
+                break;
+            case PlayerStore.SUB_RADIO:
+                if (ps.radioFavoritesOnly) { if (saved.isEmpty()) msg = s(R.string.player_fav_empty); }
+                else if (radioLoading) msg = s(R.string.player_radio_loading);
+                else if (radioError != null && directory.isEmpty()) msg = radioError;
+                else if (directory.isEmpty()) msg = s(R.string.player_radio_empty);
+                break;
+            default:
+        }
+        empty.setText(msg == null ? "" : msg);
+        empty.setVisibility(msg == null ? View.GONE : View.VISIBLE);
+        list.setVisibility(msg == null ? View.VISIBLE : View.INVISIBLE);
+    }
+
+    // =============================================================================================
+    // EQ and Settings sub-tabs
+    // =============================================================================================
+
+    /** The active preset's curve as mini bars, like the preset cards. */
+    private static final class EqMiniView extends View {
+        float[] bands;
+        int accent = EqStore.DEFAULT_UI_ACCENT;
+        private final RectF box = new RectF();
+
+        EqMiniView(Context ctx) { super(ctx); setImportantForAccessibility(IMPORTANT_FOR_ACCESSIBILITY_NO); }
+
+        @Override protected void onDraw(Canvas c) {
+            float d = ProTheme.dp(getContext(), 1f);
+            box.set(10 * d, 6 * d, getWidth() - 10 * d, getHeight() - 6 * d);
+            SpectrumBarsView.drawMini(c, box, bands, accent, d);
+        }
+    }
+
+    private View buildEqBox() {
+        ScrollView sv = new ScrollView(ctx);
+        sv.setVerticalScrollBarEnabled(false);
+        LinearLayout col = new LinearLayout(ctx);
+        col.setOrientation(LinearLayout.VERTICAL);
+        eqPanel = new MetalPanelDrawable(ctx, MetalPanelDrawable.RAISED, 14, accent, 3);
+        col.setBackground(eqPanel);
+        int p = ProTheme.dpi(ctx, 14);
+        col.setPadding(p, ProTheme.dpi(ctx, 8), p, p);
+        col.addView(new ProWidgets.SectionTitle(ctx, up(R.string.player_eq_title), null, 12f, true), ProPages.fullWidth(ctx, 0));
+        eqName = ProPages.label(ctx, "", 18f, accent, 0.04f);
+        eqName.setGravity(Gravity.CENTER);
+        eqName.setEllipsize(android.text.TextUtils.TruncateAt.END);
+        col.addView(eqName, ProPages.fullWidth(ctx, 0));
+        eqMini = new EqMiniView(ctx);
+        LinearLayout.LayoutParams mlp = new LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ProTheme.dpi(ctx, 64));
+        mlp.topMargin = ProTheme.dpi(ctx, 6);
+        col.addView(eqMini, mlp);
+
+        LinearLayout row = new LinearLayout(ctx);
+        row.setOrientation(LinearLayout.HORIZONTAL);
+        row.setGravity(Gravity.CENTER_VERTICAL);
+        eqPrev = new ProPlayerViews.IconButton(ctx, "skip_previous", 44, 22, s(R.string.player_eq_prev));
+        eqNext = new ProPlayerViews.IconButton(ctx, "skip_next", 44, 22, s(R.string.player_eq_next));
+        eqPrev.setOnClickListener(v -> stepPreset(-1));
+        eqNext.setOnClickListener(v -> stepPreset(1));
+        row.addView(eqPrev);
+        LinearLayout mid = new LinearLayout(ctx);
+        mid.setOrientation(LinearLayout.HORIZONTAL);
+        mid.setGravity(Gravity.CENTER);
+        TextView onLabel = ProPages.label(ctx, up(R.string.player_eq_on), 12f, ProTheme.TEXT, 0.14f);
+        onLabel.setPadding(0, 0, ProTheme.dpi(ctx, 10), 0);
+        mid.addView(onLabel);
+        eqSwitch = new SteelSwitchView(ctx);
+        eqSwitch.setContentDescription(s(R.string.player_eq_on));
+        eqSwitch.setListener((v, on) -> {
+            c.store.updateSettings(st -> st.eqEnabled = on);
+            c.engine.triggerSmoothRamp();
+            EqService.startOrRefresh(ctx);
+            c.host.refreshAllUi(false);
+        });
+        mid.addView(eqSwitch, new LinearLayout.LayoutParams(ProTheme.dpi(ctx, 62), ProTheme.dpi(ctx, 32)));
+        row.addView(mid, new LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.WRAP_CONTENT, 1f));
+        row.addView(eqNext);
+        col.addView(row, ProPages.fullWidth(ctx, 10));
+
+        eqOpen = ProWidgets.metalButton(ctx, "eq_sliders", s(R.string.player_eq_open), accent, 12f, 12);
+        eqOpen.setOnClickListener(v -> c.openTab(EqStore.PRO_TAB_EQ));
+        col.addView(eqOpen, ProPages.fullWidth(ctx, 14));
+        sv.addView(col);
+        return sv;
+    }
+
+    private void stepPreset(int dir) {
+        if (c.store.getSettings().presetLocked) { c.host.showLockedToast(); return; }
+        c.host.clearUndo();
+        c.host.resetMorphPadBase();
+        c.store.cyclePreset(dir);
+        c.engine.setAbFlatCompare(false);
+        c.engine.triggerSmoothRamp();
+        c.engine.applyCurrent();
+        EqService.startOrRefresh(ctx);
+        c.host.refreshAllUi(false);
+    }
+
+    private void syncEq() {
+        EqStore.EqPreset p = c.store.getActivePreset();
+        EqStore.Settings st = c.store.getSettings();
+        eqName.setText(p == null ? "" : p.name);
+        eqName.setTextColor(ProTheme.lighten(accent, 0.15f));
+        eqMini.bands = p == null ? null : p.bands10;
+        eqMini.accent = accent;
+        eqMini.invalidate();
+        eqPanel.setAccent(accent);
+        eqSwitch.setAccent(accent);
+        if (eqSwitch.isChecked() != st.eqEnabled) eqSwitch.setChecked(st.eqEnabled, false);
+        eqPrev.setAccent(accent);
+        eqNext.setAccent(accent);
+        ProWidgets.tintButton(eqOpen, accent, 0.4f);
+    }
+
+    private View buildSettingsBox() {
+        ScrollView sv = new ScrollView(ctx);
+        sv.setVerticalScrollBarEnabled(false);
+        LinearLayout col = new LinearLayout(ctx);
+        col.setOrientation(LinearLayout.VERTICAL);
+        setPanel = new MetalPanelDrawable(ctx, MetalPanelDrawable.RAISED, 14, accent, 3);
+        col.setBackground(setPanel);
+        int p = ProTheme.dpi(ctx, 14);
+        col.setPadding(p, ProTheme.dpi(ctx, 8), p, p);
+        col.addView(new ProWidgets.SectionTitle(ctx, up(R.string.player_sub_settings), null, 12f, true), ProPages.fullWidth(ctx, 0));
+        setResume = switchRow(col, R.string.player_set_resume, (v, on) -> { ps.resume = on; ps.saveSettings(); });
+        setUnplug = switchRow(col, R.string.player_set_unplug, (v, on) -> { ps.pauseOnUnplug = on; ps.saveSettings(); });
+        setRescan = ProWidgets.metalButton(ctx, "refresh", s(R.string.player_set_rescan), accent, 11.5f, 12);
+        setRescan.setOnClickListener(v -> loadFolders(true));
+        col.addView(setRescan, ProPages.fullWidth(ctx, 12));
+        setClearLogos = ProWidgets.metalButton(ctx, "delete", s(R.string.player_set_clear_logos), accent, 11.5f, 12);
+        setClearLogos.setOnClickListener(v -> {
+            RadioDirectory.clearLogoCache();
+            adapter.notifyDataSetChanged();
+            hint(R.string.player_logos_cleared);
+        });
+        col.addView(setClearLogos, ProPages.fullWidth(ctx, 8));
+        TextView credit = ProPages.label(ctx, s(R.string.player_radio_credit), 11.5f, ProTheme.TEXT_MUTED, 0.02f);
+        credit.setSingleLine(false);
+        credit.setTypeface(ProTheme.FACE);
+        col.addView(credit, ProPages.fullWidth(ctx, 12));
+        sv.addView(col);
+        return sv;
+    }
+
+    private SteelSwitchView switchRow(LinearLayout col, int label, SteelSwitchView.Listener l) {
+        LinearLayout row = new LinearLayout(ctx);
+        row.setOrientation(LinearLayout.HORIZONTAL);
+        row.setGravity(Gravity.CENTER_VERTICAL);
+        TextView t = ProPages.label(ctx, s(label), 14f, ProTheme.TEXT, 0.02f);
+        t.setSingleLine(false);
+        t.setTypeface(ProTheme.FACE);
+        row.addView(t, new LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.WRAP_CONTENT, 1f));
+        SteelSwitchView sw = new SteelSwitchView(ctx);
+        sw.setContentDescription(s(label));
+        sw.setListener(l);
+        row.addView(sw, new LinearLayout.LayoutParams(ProTheme.dpi(ctx, 62), ProTheme.dpi(ctx, 32)));
+        col.addView(row, ProPages.fullWidth(ctx, 10));
+        return sw;
+    }
+
+    // =============================================================================================
+    // Sync
+    // =============================================================================================
+
+    private void applyMode() {
+        listMode.setVisibility(ps.bigView ? View.GONE : View.VISIBLE);
+        bigScroll.setVisibility(ps.bigView ? View.VISIBLE : View.GONE);
+        if (ps.bigView) hideKeyboard();
+        syncNow();
+    }
+
+    /** Store or accent changed (called with every app refresh). */
+    void sync(EqStore.Settings s, int accent, boolean active, String permHint) {
+        this.accent = accent;
+        ProPages.tintFrame(listMode, accent);
+        ProPages.tintFrame(bigCol, accent);
+        subTabs.setAccent(accent);
+        header.setAccent(accent);
+        if (tableBox.getBackground() instanceof MetalPanelDrawable) ((MetalPanelDrawable) tableBox.getBackground()).setAccent(accent);
+        if (radioSearch.getBackground() instanceof MetalPanelDrawable) ((MetalPanelDrawable) radioSearch.getBackground()).setAccent(accent);
+        for (ProPlayerViews.ToolButton b : toolButtons) b.setAccent(accent);
+        for (NowViews n : new NowViews[]{small, big}) {
+            n.spectrum.setAccent(accent);
+            n.spectrum.setActive(active);
+            n.spectrum.setHint(permHint);
+        }
+        setPanel.setAccent(accent);
+        setResume.setAccent(accent);
+        setUnplug.setAccent(accent);
+        if (setResume.isChecked() != ps.resume) setResume.setChecked(ps.resume, false);
+        if (setUnplug.isChecked() != ps.pauseOnUnplug) setUnplug.setChecked(ps.pauseOnUnplug, false);
+        ProWidgets.tintButton(setRescan, accent, 0f);
+        ProWidgets.tintButton(setClearLogos, accent, 0f);
+        syncEq();
+        syncNow();
+        adapter.notifyDataSetChanged();
+    }
+
+    @Override
+    public void onPlayerChanged() {
+        syncNow();
+        adapter.notifyDataSetChanged();
+        updateEmpty();
+        if (ps.subTab == PlayerStore.SUB_PLAYLIST) {
+            header.setSort(ps.sortKey == PlayerQueue.SORT_TITLE ? 1 : ps.sortKey == PlayerQueue.SORT_ARTIST ? 2 : -1, ps.sortDesc);
+        }
+        c.onPlayerChanged();
+        main.removeCallbacks(ticker);
+        if (visible && engine.isPlaying()) main.post(ticker);
+    }
+
+    private void syncNow() {
+        if (small == null) return;
+        PlayerQueue.Track t = engine.current();
+        int st = engine.state();
+        for (NowViews n : new NowViews[]{small, big}) {
+            n.panelBg.setAccent(accent);
+            n.art.setAccent(accent);
+            n.art.setArt(engine.art(), t != null && t.radio);
+            if (t == null) {
+                n.title.setText(R.string.player_now_nothing);
+                n.artist.setText(engine.queue().size() == 0 ? s(R.string.player_tap_add) : "");
+                n.format.setText("");
+            } else {
+                n.title.setText(t.title.isEmpty() ? "—" : t.title);
+                String sub = t.radio ? join(t.genre, t.location) : join(t.artist, t.album);
+                n.artist.setText(sub);
+                String f = engine.formatLine();
+                if (st == PlayerEngine.ERROR && engine.error() != null) f = engine.error();
+                else if (st == PlayerEngine.PREPARING) f = s(t.radio ? R.string.player_connecting : R.string.player_loading);
+                n.format.setText(f);
+            }
+            n.title.setTextColor(ProTheme.lighten(accent, 0.15f));
+            n.format.setTextColor(st == PlayerEngine.ERROR ? ProTheme.lighten(accent, 0.35f) : ProTheme.TEXT_DIM);
+            n.modeBtn.setAccent(accent);
+            for (ProPlayerViews.IconButton b : new ProPlayerViews.IconButton[]{n.prev, n.pause, n.play, n.next, n.stop, n.shuffle, n.repeat}) {
+                b.setAccent(accent);
+            }
+            n.play.setLit(st == PlayerEngine.PLAYING || st == PlayerEngine.PREPARING);
+            n.pause.setLit(st == PlayerEngine.PAUSED);
+            n.shuffle.setLit(engine.queue().shuffle());
+            int r = engine.queue().repeat();
+            n.repeat.setIcon(r == PlayerQueue.REPEAT_ONE ? "repeat_one" : "repeat", s(repeatLabel(r)));
+            n.repeat.setLit(r != PlayerQueue.REPEAT_OFF);
+            n.seek.setAccent(accent);
+            n.seek.setLive(t != null && t.radio);
+            n.volume.setAccent(accent);
+            if (!n.volume.isDragging()) n.volume.setValue(ps.volume);
+            if (n.vuPanel != null) {
+                n.vuPanel.setAccent(accent);
+                n.vuL.setAccent(accent);
+                n.vuR.setAccent(accent);
+            }
+        }
+        syncVolume();
+        updateTime();
+    }
+
+    private static String join(String a, String b) {
+        boolean ea = a == null || a.isEmpty(), eb = b == null || b.isEmpty();
+        if (ea && eb) return "";
+        if (ea) return b;
+        if (eb) return a;
+        return a + "  •  " + b;
+    }
+
+    private void syncVolume() {
+        for (NowViews n : new NowViews[]{small, big}) {
+            if (n == null) continue;
+            n.volIcon.setColor(ps.volume > 0.001f ? ProTheme.lighten(accent, 0.1f) : ProTheme.TEXT_MUTED);
+        }
+    }
+
+    private void updateTime() {
+        if (small == null) return;
+        long pos = engine.positionMs();
+        long dur = engine.durationMs();
+        for (NowViews n : new NowViews[]{small, big}) {
+            setTimeText(n, pos, dur);
+            if (dur > 0) n.seek.setValue(pos / (float) dur);
+            else n.seek.setValue(0f);
+        }
+    }
+
+    private void setTimeText(NowViews n, long pos, long dur) {
+        PlayerQueue.Track t = engine.current();
+        if (t == null) { n.time.setText(""); n.timeEnd.setText(""); return; }
+        if (dur < 0) {
+            n.time.setText(PlayerQueue.time(pos) + (n.isBig ? "" : "  •  " + s(R.string.player_live)));
+            n.timeEnd.setText(s(R.string.player_live));
+            return;
+        }
+        if (n.isBig) {
+            n.time.setText(PlayerQueue.time(pos));
+            n.timeEnd.setText(dur > 0 ? PlayerQueue.time(dur) : "");
+        } else {
+            n.time.setText(PlayerQueue.time(pos) + " / " + (dur > 0 ? PlayerQueue.time(dur) : "--:--"));
+        }
+    }
+
+    // =============================================================================================
+    // Visibility, audio frames, results from the activity
+    // =============================================================================================
+
+    void setVisible(boolean on) {
+        visible = on;
+        main.removeCallbacks(ticker);
+        if (on) {
+            syncNow();
+            if (engine.isPlaying()) main.post(ticker);
+        } else {
+            hideKeyboard();
+        }
+    }
+
+    void onAudioFrame(float[] bars, float l, float r) {
+        if (ps.bigView) {
+            big.spectrum.setBars(bars);
+            if (big.vuL != null) { big.vuL.setLevel(l); big.vuR.setLevel(r); }
+        } else {
+            small.spectrum.setBars(bars);
+        }
+    }
+
+    void onMusicPermission(boolean granted) {
+        int ask = askAfterPermission;
+        askAfterPermission = ASK_NONE;
+        if (!granted) { updateEmpty(); hint(R.string.player_permission_denied); return; }
+        if (ask == ASK_ADD_LIBRARY) addLibrary();
+        else loadFolders(ask == ASK_FOLDERS);
+    }
+
+    void onAudioPicked(final List<Uri> uris) {
+        if (uris == null || uris.isEmpty()) return;
+        io.execute(() -> {
+            final List<PlayerQueue.Track> got = new ArrayList<>();
+            for (Uri u : uris) got.add(PlayerLibrary.fromDocument(ctx, u));
+            main.post(() -> {
+                int n = engine.addTracks(got);
+                KokerStatus.show(ctx, ctx.getResources().getQuantityString(R.plurals.player_added, n, n));
+                if (ps.subTab != PlayerStore.SUB_PLAYLIST) { subTabs.setSelected(PlayerStore.SUB_PLAYLIST); selectSub(PlayerStore.SUB_PLAYLIST); }
+            });
+        });
+    }
+
+    void hideKeyboard() {
+        if (radioSearch == null) return;
+        InputMethodManager imm = (InputMethodManager) ctx.getSystemService(Context.INPUT_METHOD_SERVICE);
+        if (imm != null) imm.hideSoftInputFromWindow(radioSearch.getWindowToken(), 0);
+        radioSearch.clearFocus();
+    }
+
+    void destroy() {
+        engine.removeListener(this);
+        main.removeCallbacksAndMessages(null);
+        io.shutdownNow();
+    }
+}

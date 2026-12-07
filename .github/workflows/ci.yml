@@ -68,6 +68,7 @@ jobs:
             java/com/buddyapps/kokerqualizer/MeasurementAnalyzer.java \
             java/com/buddyapps/kokerqualizer/AudioSessionGate.java \
             java/com/buddyapps/kokerqualizer/KokerWork.java \
+            java/com/buddyapps/kokerqualizer/PlayerQueue.java \
             tests/android/util/Base64.java tests/KokerUnitTests.java
           java -cp "build/test:$PLATFORM" com.buddyapps.kokerqualizer.KokerUnitTests
 

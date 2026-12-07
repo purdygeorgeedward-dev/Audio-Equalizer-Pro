@@ -49,3 +49,11 @@ Most Pro UI icons in ProIcons.java are path data converted from Google's
 Material Symbols (https://github.com/google/material-design-icons), licensed
 under the Apache License, Version 2.0. The guitar, saxophone, piano, treble
 clef, slider and logo glyphs are drawn for this project.
+
+Internet radio directory (music player, Dec 2026)
+--------------------------------------------------
+Station lists come from Radio Browser (https://www.radio-browser.info/), a
+free, open community directory whose API page says it may be used "in free and
+non free software" (read Dec 7, 2026). Station names, logos and streams belong
+to the stations; the app only displays and plays them and does not record or
+store streams.

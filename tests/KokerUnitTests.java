@@ -111,6 +111,8 @@ public class KokerUnitTests {
         runCase("SoundTestEngine handles focus loss and KokerStatus owns Toasts", KokerUnitTests::soundTestFocusAndToastHygiene);
         runCase("widgets, sleep timer and Car Mode avoid cross-thread races", KokerUnitTests::widgetAndBridgeSafety);
         runCase("Pro UI preset toggles, settings and genre presets", KokerUnitTests::proUiModel);
+        // 2026-12-07: music player tab
+        runCase("player queue: order, shuffle, repeat, sort and text", KokerUnitTests::playerQueue);
 
         System.out.println("KokerUnitTests: " + passed + " assertions passed, " + failed + " failed.");
         if (failed > 0) System.exit(1);
@@ -825,7 +827,9 @@ public class KokerUnitTests {
         bad.put("presetSort", -4);
         bad.put("uiAccent", 0x123456);
         EqStore.Settings sc = EqStore.Settings.fromJson(bad);
-        check("bad Pro settings clamp", sc.proTab >= 0 && sc.proTab <= 2 && sc.presetSort >= 0 && sc.presetSort <= 2
+        // 2026-12-07: four tabs now (PLAYER is 3).
+        // check("bad Pro settings clamp", sc.proTab >= 0 && sc.proTab <= 2 && sc.presetSort
+        check("bad Pro settings clamp", sc.proTab >= 0 && sc.proTab <= EqStore.PRO_TAB_PLAYER && sc.presetSort >= 0 && sc.presetSort <= 2
                 && (sc.uiAccent >>> 24) == 0xFF);
 
         java.util.List<EqStore.EqPreset> list = new java.util.ArrayList<>();
@@ -840,5 +844,77 @@ public class KokerUnitTests {
         }
         check("genre ids recognised and curves within +/-12 dB", allOk);
         check("non-genre id rejected", !EqStore.isGenrePreset("usr_1234") && !EqStore.isGenrePreset(null));
+    }
+
+    // 2026-12-07: music player tab. Pure logic only (PlayerQueue has no Android imports).
+    private static PlayerQueue.Track track(String title, String artist) {
+        PlayerQueue.Track t = new PlayerQueue.Track();
+        t.uri = "content://t/" + title;
+        t.title = title;
+        t.artist = artist;
+        return t;
+    }
+
+    private static void playerQueue() {
+        PlayerQueue q = new PlayerQueue(new java.util.Random(7));
+        java.util.List<PlayerQueue.Track> list = new java.util.ArrayList<>();
+        list.add(track("Bravo", "The Zebras"));
+        list.add(track("alpha", "Aardvark"));
+        list.add(track("Charlie", ""));
+        q.setAll(list, 0);
+        check("player: current is the requested index", q.currentIndex() == 0);
+        check("player: next steps forward", q.next() == 1);
+        q.setCurrent(2);
+        check("player: next at the end stops with repeat off", q.next() == -1);
+        check("player: completion at the end stops with repeat off", q.afterCompletion() == -1);
+        q.setRepeat(PlayerQueue.REPEAT_ALL);
+        check("player: repeat all wraps", q.next() == 0 && q.afterCompletion() == 0);
+        q.setRepeat(PlayerQueue.REPEAT_ONE);
+        check("player: repeat one replays on completion", q.afterCompletion() == 2);
+        check("player: repeat one still lets Next move on", q.next() == 0);
+        q.setRepeat(PlayerQueue.REPEAT_OFF);
+        q.setCurrent(0);
+        check("player: previous on the first track stays", q.previous() == 0);
+        check("player: adding a duplicate is ignored", q.addAll(java.util.Collections.singletonList(track("alpha", "x"))) == 0);
+
+        // Sorting keeps the playing track current; "The " and case are ignored; blanks sort last.
+        q.setCurrent(0); // Bravo
+        q.sort(PlayerQueue.SORT_TITLE, false);
+        check("player: title sort is case-folded", "alpha".equals(q.get(0).title) && "Bravo".equals(q.get(1).title));
+        check("player: sort keeps the playing track", "Bravo".equals(q.current().title));
+        q.sort(PlayerQueue.SORT_ARTIST, false);
+        check("player: artist sort ignores a leading The", "Aardvark".equals(q.get(0).artist) && "The Zebras".equals(q.get(1).artist));
+        check("player: blank artist sorts last", "".equals(q.get(2).artist));
+        q.sort(PlayerQueue.SORT_TITLE, true);
+        check("player: descending title sort", "Charlie".equals(q.get(0).title));
+
+        // Shuffle plays the current track first and visits every track once.
+        java.util.List<PlayerQueue.Track> many = new java.util.ArrayList<>();
+        for (int i = 0; i < 12; i++) many.add(track("T" + i, "A"));
+        PlayerQueue sq = new PlayerQueue(new java.util.Random(3));
+        sq.setAll(many, 5);
+        sq.setShuffle(true);
+        java.util.Set<Integer> seen = new java.util.HashSet<>();
+        seen.add(sq.currentIndex());
+        int idx;
+        while ((idx = sq.next()) >= 0) {
+            if (!seen.add(idx)) break;
+            sq.setCurrent(idx);
+        }
+        check("player: shuffle starts at the current track and visits all", seen.size() == 12);
+        check("player: shuffle reaches the end with repeat off", sq.next() == -1);
+
+        q.remove(0);
+        check("player: remove shrinks the list", q.size() == 2);
+
+        // Text helpers
+        check("player: time m:ss", "4:36".equals(PlayerQueue.time(276_000)));
+        check("player: time h:mm:ss", "1:02:03".equals(PlayerQueue.time(3_723_000)));
+        check("player: unknown time", "--:--".equals(PlayerQueue.time(-1)));
+        check("player: codec from mime", "FLAC".equals(PlayerQueue.codecName("audio/flac"))
+                && "MP3".equals(PlayerQueue.codecName("audio/mpeg")));
+        check("player: lossless format line", "FLAC 44.1 kHz 16-bit".equals(PlayerQueue.formatLine("FLAC", 44100, 16, 0)));
+        check("player: lossy format line", "MP3 48 kHz 320 kbps".equals(PlayerQueue.formatLine("MP3", 48000, 0, 320000)));
+        check("player: unknown parts are left out", "AAC".equals(PlayerQueue.formatLine("AAC", 0, 0, 0)));
     }
 }

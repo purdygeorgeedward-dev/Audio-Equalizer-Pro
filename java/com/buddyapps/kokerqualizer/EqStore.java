@@ -62,6 +62,7 @@ public class EqStore {
     public static final int PRO_TAB_VOLUME = 0;
     public static final int PRO_TAB_EQ = 1;
     public static final int PRO_TAB_PRESETS = 2;
+    public static final int PRO_TAB_PLAYER = 3;  // 2026-12-07: music player tab
 
     /** Pro preset library sort order. */
     public static final int SORT_DEFAULT = 0;
@@ -627,7 +628,9 @@ public class EqStore {
             s.phonePresetId = optStr(o, "phonePresetId", "phone_speaker");
             s.uiAccent = 0xFF000000 | o.optInt("uiAccent", DEFAULT_UI_ACCENT);
             s.volumeBoost = o.optBoolean("volumeBoost", false);
-            s.proTab = Math.max(PRO_TAB_VOLUME, Math.min(PRO_TAB_PRESETS, o.optInt("proTab", PRO_TAB_VOLUME)));
+            // 2026-12-07: allow the PLAYER tab.
+            // s.proTab = Math.max(PRO_TAB_VOLUME, Math.min(PRO_TAB_PRESETS, o.optInt("proTab", PRO_TAB_VOLUME)));
+            s.proTab = Math.max(PRO_TAB_VOLUME, Math.min(PRO_TAB_PLAYER, o.optInt("proTab", PRO_TAB_VOLUME)));
             s.presetSort = Math.max(SORT_DEFAULT, Math.min(SORT_ZA, o.optInt("presetSort", SORT_DEFAULT)));
             s.presetFavOnly = o.optBoolean("presetFavOnly", false);
             return s;

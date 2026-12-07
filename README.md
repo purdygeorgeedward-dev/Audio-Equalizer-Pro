@@ -66,10 +66,12 @@ and what has not been verified yet.
 | `FOREGROUND_SERVICE_MEDIA_PLAYBACK` | Keeps DSP processing active reliably in the background |
 | `RECEIVE_BOOT_COMPLETED` | Optional start-on-boot |
 | `ACCESS_COARSE_LOCATION` / `ACCESS_FINE_LOCATION` *(optional)* | Car Mode GPS speed pill and speed-linked highway boost only; never stored or sent |
+| `INTERNET` | Music player Radio tab only: the Radio Browser station directory, station logos and the stream (added back 2026-12-07) |
+| `READ_MEDIA_AUDIO` / `READ_EXTERNAL_STORAGE` (≤ Android 12) *(optional)* | Music player: lists the music on the device, read only |
 
 Each permission is optional unless marked otherwise, and decline paths are documented in
 [docs/PRIVACY.md](docs/PRIVACY.md#everything-else-the-app-can-see-and-why). The list above is exactly
-what `AndroidManifest.xml` declares (2026-12-07: `INTERNET` and `REQUEST_IGNORE_BATTERY_OPTIMIZATIONS` were removed; the app has no network access) — `ACCESS_NETWORK_STATE` was removed in the audit response
+what `AndroidManifest.xml` declares (2026-12-07: `REQUEST_IGNORE_BATTERY_OPTIMIZATIONS` was removed; `INTERNET` was removed and then added back for the music player's Radio tab) — `ACCESS_NETWORK_STATE` was removed in the audit response
 ([P1-5](docs/AUDIT-2026-12-04.md#p1-5)).
 
 <a id="support-matrix"></a>

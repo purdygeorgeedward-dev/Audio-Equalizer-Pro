@@ -132,8 +132,12 @@ final class ProWidgets {
     static class TabBar extends View {
         interface Listener { void onTab(int index); }
 
-        static final String[] LABELS = new String[]{"VOLUME", "EQUALIZER", "PRESETS"};
-        static final String[] ICONS = new String[]{"volume_up", "eq_sliders", "layers"};
+        // 2026-12-07: fourth tab, PLAYER.
+        // static final String[] LABELS = new String[]{"VOLUME", "EQUALIZER", "PRESETS"};
+        // static final String[] ICONS = new String[]{"volume_up", "eq_sliders", "layers"};
+        static final String[] LABELS = new String[]{"VOLUME", "EQUALIZER", "PRESETS", "PLAYER"};
+        static final String[] ICONS = new String[]{"volume_up", "eq_sliders", "layers", "library_music"};
+        static final int COUNT = LABELS.length;
 
         private final float d;
         private int accent = EqStore.DEFAULT_UI_ACCENT;
@@ -172,7 +176,9 @@ final class ProWidgets {
 
         @Override
         protected void onDraw(Canvas c) {
-            float w = getWidth() / 3f;
+            // 2026-12-07: four tabs; when icon + label no longer fit side by side, stack them.
+            // float w = getWidth() / 3f;
+            float w = getWidth() / (float) COUNT;
             float y = getHeight() / 2f - 2 * d;
             // scale the label down on narrow screens so icon + label always fit a third
             float base = txt.getTextSize();
@@ -181,17 +187,31 @@ final class ProWidgets {
                 float need = 30 * d + txt.measureText(s);
                 fit = Math.min(fit, (w - 14 * d) / need);
             }
-            txt.setTextSize(base * Math.max(0.6f, fit));
-            float icon = 24 * d * Math.max(0.7f, fit);
-            for (int i = 0; i < 3; i++) {
+            boolean stacked = fit < 0.8f;
+            float sfit = 1f;
+            if (stacked) {
+                for (String s : LABELS) sfit = Math.min(sfit, (w - 10 * d) / (txt.measureText(s) * 0.8f));
+                txt.setTextSize(base * 0.8f * Math.min(1f, sfit));
+            } else {
+                txt.setTextSize(base * Math.max(0.6f, fit));
+            }
+            float icon = stacked ? 21 * d : 24 * d * Math.max(0.7f, fit);
+            // for (int i = 0; i < 3; i++) {
+            for (int i = 0; i < COUNT; i++) {
                 boolean on = i == selected;
                 int col = on ? ProTheme.lighten(accent, 0.2f) : ProTheme.TEXT_DIM;
                 float tw = txt.measureText(LABELS[i]);
-                float total = icon + 10 * d + tw;
-                float x0 = w * i + (w - total) / 2f;
-                ProIcons.draw(c, ICONS[i], x0 + icon / 2f, y, icon, on ? accent : ProTheme.TEXT_DIM);
                 txt.setColor(col);
-                c.drawText(LABELS[i], x0 + icon + 10 * d, y + txt.getTextSize() * 0.36f, txt);
+                if (stacked) {
+                    float cx = w * i + w / 2f;
+                    ProIcons.draw(c, ICONS[i], cx, y - 8 * d, icon, on ? accent : ProTheme.TEXT_DIM);
+                    c.drawText(LABELS[i], cx - tw / 2f, y + 12 * d + txt.getTextSize() * 0.36f, txt);
+                } else {
+                    float total = icon + 10 * d + tw;
+                    float x0 = w * i + (w - total) / 2f;
+                    ProIcons.draw(c, ICONS[i], x0 + icon / 2f, y, icon, on ? accent : ProTheme.TEXT_DIM);
+                    c.drawText(LABELS[i], x0 + icon + 10 * d, y + txt.getTextSize() * 0.36f, txt);
+                }
                 if (i > 0) c.drawLine(w * i, y - 14 * d, w * i, y + 14 * d, sep);
                 if (on) {
                     float lx0 = w * i + w * 0.12f, lx1 = w * (i + 1) - w * 0.12f, ly = getHeight() - 5 * d;
@@ -212,7 +232,8 @@ final class ProWidgets {
         public boolean onTouchEvent(MotionEvent e) {
             if (e.getActionMasked() == MotionEvent.ACTION_DOWN) return true;
             if (e.getActionMasked() == MotionEvent.ACTION_UP) {
-                int i = Math.max(0, Math.min(2, (int) (e.getX() / (getWidth() / 3f))));
+                // int i = Math.max(0, Math.min(2, (int) (e.getX() / (getWidth() / 3f))));
+                int i = Math.max(0, Math.min(COUNT - 1, (int) (e.getX() / (getWidth() / (float) COUNT))));
                 if (i != selected) {
                     UiStyle.hapticTick(this, getContext());
                     selected = i;

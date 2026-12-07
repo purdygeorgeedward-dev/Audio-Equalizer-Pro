@@ -53,6 +53,11 @@ class ProUiController {
         void setAdvancedShown(boolean shown);
         void requestAudioPermission();
         DrawerPanels.Host dialogHost();
+        // 2026-12-07: music player tab
+        /** Ask for read access to the music library; answer comes back via onMusicPermission. */
+        void requestMusicPermission();
+        /** Open the system file picker for audio; answer comes back via onAudioPicked. */
+        void pickAudioFiles();
     }
 
     final Activity act;
@@ -63,8 +68,18 @@ class ProUiController {
     private LinearLayout shell;
     private ProWidgets.Header header;
     private ProWidgets.TabBar tabs;
-    private final View[] pageViews = new View[3];
-    private final ScrollView[] pageScrolls = new ScrollView[3];
+    // 2026-12-07: four pages (PLAYER added). The player page is not in a ScrollView: its list scrolls.
+    // private final View[] pageViews = new View[3];
+    // private final ScrollView[] pageScrolls = new ScrollView[3];
+    private final View[] pageViews = new View[4];
+    private final ScrollView[] pageScrolls = new ScrollView[4];
+    private ProPlayerPage playerPage;
+    private LinearLayout miniStrip;
+    private MetalPanelDrawable miniBg;
+    private ProPlayerViews.ArtView miniArt;
+    private TextView miniText;
+    private ProPlayerViews.IconButton miniPlay;
+    private ProPlayerViews.IconButton miniNext;
     private ProPages.VolumePage volumePage;
     private ProPages.EqPage eqPage;
     private ProPages.PresetsPage presetsPage;
@@ -106,6 +121,7 @@ class ProUiController {
         tlp.leftMargin = side;
         tlp.rightMargin = side;
         shell.addView(tabs, tlp);
+        buildMiniStrip(side);
 
         FrameLayout pages = new FrameLayout(act);
         volumePage = new ProPages.VolumePage(this);
@@ -124,6 +140,10 @@ class ProUiController {
             pages.addView(sv, new FrameLayout.LayoutParams(
                     ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.MATCH_PARENT));
         }
+        playerPage = new ProPlayerPage(this);
+        pageViews[EqStore.PRO_TAB_PLAYER] = playerPage.build();
+        pages.addView(pageViews[EqStore.PRO_TAB_PLAYER], new FrameLayout.LayoutParams(
+                ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.MATCH_PARENT));
         shell.addView(pages, new LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, 0, 1f));
 
         // Own inset handling: the root listener returns the insets unconsumed, so they reach here.
@@ -173,6 +193,25 @@ class ProUiController {
             if (pageScrolls[i] != null) pageScrolls[i].setVisibility(i == index ? View.VISIBLE : View.GONE);
         }
         if (index != EqStore.PRO_TAB_PRESETS) presetsPage.hideKeyboard();
+        // 2026-12-07: player tab
+        if (pageViews[EqStore.PRO_TAB_PLAYER] != null) {
+            pageViews[EqStore.PRO_TAB_PLAYER].setVisibility(index == EqStore.PRO_TAB_PLAYER ? View.VISIBLE : View.GONE);
+            playerPage.setVisible(index == EqStore.PRO_TAB_PLAYER && isShown());
+        }
+        syncMiniStrip();
+    }
+
+    /** Switch to a tab from inside a page (the player's "Open equalizer", the mini strip). */
+    void openTab(int index) {
+        if (tabs == null) return;
+        tabs.setSelected(index);
+        selectTab(index);
+    }
+
+    /** Notification tap or the mini strip: show the PLAYER tab. */
+    void openPlayer() {
+        setShown(true);
+        openTab(EqStore.PRO_TAB_PLAYER);
     }
 
     /** True when the visible Pro page shows live audio (spectrum or VU meters). */
@@ -202,6 +241,8 @@ class ProUiController {
         volumePage.sync(s, p, accent, active, permHint);
         eqPage.sync(s, p, accent, active, permHint);
         presetsPage.sync(s, p, accent);
+        playerPage.sync(s, accent, active, permHint);
+        syncMiniStrip();
     }
 
     /** Search typing: rebuild only the preset lists, not the whole screen. */
@@ -233,6 +274,79 @@ class ProUiController {
         int tab = currentTab();
         if (tab == EqStore.PRO_TAB_VOLUME) volumePage.onAudioFrame(bars, vuL, vuR);
         else if (tab == EqStore.PRO_TAB_EQ) eqPage.onAudioFrame(bars);
+        else if (tab == EqStore.PRO_TAB_PLAYER) playerPage.onAudioFrame(bars, vuL, vuR);
+    }
+
+    // ---------------------------------------------------------------------------------------------
+    // Player (2026-12-07)
+    // ---------------------------------------------------------------------------------------------
+
+    void onMusicPermission(boolean granted) { if (playerPage != null) playerPage.onMusicPermission(granted); }
+
+    void onAudioPicked(java.util.List<android.net.Uri> uris) { if (playerPage != null) playerPage.onAudioPicked(uris); }
+
+    /** The player changed track or state: keep the mini strip current. */
+    void onPlayerChanged() { syncMiniStrip(); }
+
+    void destroy() { if (playerPage != null) playerPage.destroy(); }
+
+    /** The small now-playing strip shown under the tabs on the other three tabs while music is loaded. */
+    private void buildMiniStrip(int side) {
+        miniStrip = new LinearLayout(act);
+        miniStrip.setOrientation(LinearLayout.HORIZONTAL);
+        miniStrip.setGravity(Gravity.CENTER_VERTICAL);
+        miniBg = new MetalPanelDrawable(act, MetalPanelDrawable.RAISED, 12, store.getSettings().uiAccent);
+        miniStrip.setBackground(miniBg);
+        int p = ProTheme.dpi(act, 6);
+        miniStrip.setPadding(p, p, p, p);
+        miniStrip.setContentDescription(act.getString(R.string.player_mini_open));
+        miniStrip.setOnClickListener(v -> openTab(EqStore.PRO_TAB_PLAYER));
+        miniArt = new ProPlayerViews.ArtView(act, 8);
+        int a = ProTheme.dpi(act, 38);
+        miniStrip.addView(miniArt, new LinearLayout.LayoutParams(a, a));
+        miniText = ProPages.label(act, "", 13.5f, ProTheme.TEXT, 0.02f);
+        miniText.setEllipsize(android.text.TextUtils.TruncateAt.END);
+        miniText.setPadding(ProTheme.dpi(act, 10), 0, ProTheme.dpi(act, 6), 0);
+        miniStrip.addView(miniText, new LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.WRAP_CONTENT, 1f));
+        miniPlay = new ProPlayerViews.IconButton(act, "play_arrow", 38, 22, act.getString(R.string.player_play));
+        miniNext = new ProPlayerViews.IconButton(act, "skip_next", 38, 20, act.getString(R.string.player_next));
+        miniPlay.setOnClickListener(v -> PlayerEngine.get(act).togglePlay());
+        miniNext.setOnClickListener(v -> PlayerEngine.get(act).next());
+        miniStrip.addView(miniPlay);
+        LinearLayout.LayoutParams nlp = new LinearLayout.LayoutParams(ViewGroup.LayoutParams.WRAP_CONTENT,
+                ViewGroup.LayoutParams.WRAP_CONTENT);
+        nlp.leftMargin = ProTheme.dpi(act, 6);
+        miniStrip.addView(miniNext, nlp);
+        LinearLayout.LayoutParams lp = new LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT,
+                ViewGroup.LayoutParams.WRAP_CONTENT);
+        lp.leftMargin = side + ProTheme.dpi(act, 4);
+        lp.rightMargin = side + ProTheme.dpi(act, 4);
+        lp.topMargin = ProTheme.dpi(act, 2);
+        lp.bottomMargin = ProTheme.dpi(act, 2);
+        miniStrip.setVisibility(View.GONE);
+        shell.addView(miniStrip, lp);
+    }
+
+    private void syncMiniStrip() {
+        if (miniStrip == null || tabs == null) return;
+        PlayerEngine pe = PlayerEngine.peek();
+        boolean show = pe != null && pe.hasTrack() && currentTab() != EqStore.PRO_TAB_PLAYER;
+        miniStrip.setVisibility(show ? View.VISIBLE : View.GONE);
+        if (!show) return;
+        int accent = store.getSettings().uiAccent;
+        PlayerQueue.Track t = pe.current();
+        miniBg.setAccent(accent);
+        miniArt.setAccent(accent);
+        miniArt.setArt(pe.art(), t != null && t.radio);
+        String title = t == null ? "" : t.title;
+        String who = t == null ? "" : (t.radio ? t.genre : t.artist);
+        miniText.setText(who == null || who.isEmpty() ? title : title + "  —  " + who);
+        boolean playing = pe.isPlaying() || pe.state() == PlayerEngine.PREPARING;
+        miniPlay.setIcon(playing ? "pause" : "play_arrow",
+                act.getString(playing ? R.string.player_pause : R.string.player_play));
+        miniPlay.setAccent(accent);
+        miniPlay.setLit(playing);
+        miniNext.setAccent(accent);
     }
 
     boolean hasAudioPermission() {

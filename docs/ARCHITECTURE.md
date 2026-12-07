@@ -81,6 +81,19 @@ The dependency rule is one-way: **entry points → controllers → state → eng
 | `YouTubeDrawerPanel.java` | 329 | Playlist manager, track browser, queue, history |
 | `MainDialogsHelper.java` | 155 | Fine tune, A/B slot picker, sleep timer dialogs |
 
+### Music player (2026-12-07)
+
+| File | Responsibility |
+|---|---|
+| `PlayerEngine.java` | Main-thread singleton around `MediaPlayer`: queue and radio slot, audio focus, unplug pause, `MediaSession`, art and format line; hands its audio session to `EqEngine` |
+| `PlayerService.java` | Foreground `mediaPlayback` service and the media-style notification |
+| `PlayerQueue.java` | Pure-Java play order, shuffle, repeat, sort and text helpers (unit tested) |
+| `PlayerStore.java` | Player settings, the playlist, saved playlists and radio stations (`SharedPreferences`, JSON) |
+| `PlayerLibrary.java` | MediaStore scan, folders, picked files, format and embedded art |
+| `RadioDirectory.java` | Radio Browser client (DNS server list, search, play count) and the station-logo cache |
+| `ProPlayerPage.java` | The PLAYER tab: list view, big now-playing view and the five sub-tabs |
+| `ProPlayerViews.java` | Steel sliders, art, round and labelled buttons, sub-tab bar, table header and rows |
+
 ### Custom views
 
 `EqDeckView` (701) draws the sliders/spline deck, `VisualizerView` (396) the spectrum/wave/VU,

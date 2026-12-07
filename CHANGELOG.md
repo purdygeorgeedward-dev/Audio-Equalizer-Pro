@@ -26,6 +26,15 @@ All notable changes to **Kokerqualizer** are documented in this file.
 - **In-app YouTube player removed** (2026-12-07): player, playlist sync, drawer panel, card, Car Mode/orb/notification hooks and the "Stop After Current Track" sleep option (it only worked with that player). Files kept in `retired/youtube/`, not compiled. The `INTERNET` permission is gone too, so the app makes no network requests. 32 YouTube test assertions retired with it (171 remain, all pass).
 - **Data model:** presets gain `bassTiltOn`, `trebleTiltOn`, `compressorOn`, `limiterOn` (default on, so old presets sound the same) and a -0.5 dB limiter ceiling. Settings gain `uiAccent`, `volumeBoost`, `proTab`, `presetSort`, `presetFavOnly`. Ten genre presets are added once on upgrade (sources in NOTICE).
 - **Fix:** "Restore factory presets" put missing presets back in reverse order.
+- **Music player: fourth tab, PLAYER** (2026-12-07). Built on Android's own `MediaPlayer`, `MediaSession` and media notification; no new libraries. Styled like the EQ screens and follows the accent colour.
+  - Now playing (art, title, artist, format line such as "FLAC 44.1 kHz 16-bit", time, spectrum, seek), transport (previous, pause, play, next, stop), player volume, shuffle and repeat (off / all / one).
+  - A button switches between this list view and a big now-playing view (large art, VU meters, spectrum, transport).
+  - Sub-tabs: **Playlist** (one line per track; separate #, Title, Artist and Dur columns; tap Title or Artist to sort, again to reverse; Add / Remove / Save / Load / Queue), **Folders**, **Radio**, **EQ** (preset name and curve, previous/next preset, EQ on/off, Open equalizer) and **Settings** (resume, pause on unplug, rescan, clear station logos).
+  - **Radio:** stations from the Radio Browser directory (search by name or genre), favourite stars, your own stations (Add / Edit / Delete), Favorites filter, Refresh. Logos come only from each station's own listed logo. Play only; nothing is recorded or saved. `INTERNET` is back for this tab only.
+  - The other tabs show a small now-playing strip while something is loaded; tapping it opens PLAYER. The notification has previous / play-pause / next / stop and opens PLAYER.
+  - The EQ is applied to the player's own audio session. The sleep timer's "Stop After Current Track" option is back, because the player reports each track end.
+  - Not added: an online cover-art lookup. None of the sources checked clearly allows use in a paid app, so tracks without embedded art show an accent-coloured placeholder.
+  - Classes: `PlayerEngine`, `PlayerService`, `PlayerQueue`, `PlayerStore`, `PlayerLibrary`, `RadioDirectory`, `ProPlayerPage`, `ProPlayerViews`. New test case for the queue (order, shuffle, repeat, sort, time and format text).
 - **Harness:** new case covers the toggles, JSON round-trips and clamps, ceilings and the one-time genre install (203 assertions).
 
 ### Review fixes (2026-12-06, not yet in a build)
