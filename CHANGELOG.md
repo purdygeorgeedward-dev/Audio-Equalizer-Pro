@@ -16,7 +16,7 @@ All notable changes to **Kokerqualizer** are documented in this file.
 - **2.0.5 (versionCode 36)** reports AudioTrack initialization and write failures in the Sound Test Suite instead of silently leaving its UI in a playing state.
 - **2.0.4 (versionCode 35)** packages the audit fixes below for install. It is signed with the debug keystore when no release keystore is set, same as 2.0.3, so an update can replace that build.
 
-### Pro UI from the mockups (2026-12-07, not yet in a build)
+### Pro UI from the mockups (2026-12-06, not yet in a build)
 - **New main screen with three tabs.** VOLUME (stereo-labelled analog VU meters, a brushed-steel volume knob on the media volume, Volume Boost +10 dB, live spectrum, balance), EQUALIZER (preset menu, Save, Reset, ±12 dB curve with draggable nodes, ten sliders 31 Hz-16 kHz, Bass / Treble / Compressor / Limiter cards) and PRESETS (search, favourites filter, sort, ten genre cards, user presets and favourites, Add preset). Classes: `ProUiController`, `ProPages`, `ProWidgets` and the views beside them.
 - **Nothing removed.** The original screen is still there as ⋮ › Advanced controls (Back returns). Settings (gear), the drawer (⋮ › All tools), Undo/Redo, A/B and the EQ power switch are in the ⋮ menu.
 - **One accent colour for the whole Pro screen,** picked in ⋮ › Accent color; every glow follows it. Default is the mockups' orange.
