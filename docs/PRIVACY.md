@@ -104,7 +104,9 @@ every page load, after [audit P1-4](AUDIT-2026-12-04.md#p1-4).
 | Bluetooth | List paired car stereos for automation | Yes |
 | Location (coarse + fine) | GPS speed pill and speed-linked highway boost in Car Mode | Yes; Car Mode works without it |
 | Display over other apps | Floating 3D orb | Yes |
+<!-- 2026-12-07: permission removed; row kept for history:
 | Ignore battery optimizations | Keep DSP alive in the background | Yes |
+-->
 | Boot completed | Restore the effect after reboot | Yes — no automation set, no action |
 
 Location is the one worth calling out: it is used for speed only, never stored, never sent anywhere,

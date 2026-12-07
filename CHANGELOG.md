@@ -21,6 +21,8 @@ All notable changes to **Kokerqualizer** are documented in this file.
 - **Nothing removed.** The original screen is still there as ⋮ › Advanced controls (Back returns). Settings (gear), the drawer (⋮ › All tools), Undo/Redo, A/B and the EQ power switch are in the ⋮ menu.
 - **One accent colour for the whole Pro screen,** picked in ⋮ › Accent color; every glow follows it. Default is the mockups' orange.
 - **Hue slider in the accent picker** (under the ten swatches): any hue, at the orange's saturation and brightness so it still glows. Saved when the finger lifts; the dialog button now reads Done.
+- **Play: battery-exemption permission removed** (2026-12-07). The Health Check's battery button now opens the system battery optimization list; the app no longer asks for the exemption directly.
+- **Builds no longer start on push** (2026-12-07); start one with Run workflow in the Actions tab.
 - **Data model:** presets gain `bassTiltOn`, `trebleTiltOn`, `compressorOn`, `limiterOn` (default on, so old presets sound the same) and a -0.5 dB limiter ceiling. Settings gain `uiAccent`, `volumeBoost`, `proTab`, `presetSort`, `presetFavOnly`. Ten genre presets are added once on upgrade (sources in NOTICE).
 - **Fix:** "Restore factory presets" put missing presets back in reverse order.
 - **Harness:** new case covers the toggles, JSON round-trips and clamps, ceilings and the one-time genre install (203 assertions).

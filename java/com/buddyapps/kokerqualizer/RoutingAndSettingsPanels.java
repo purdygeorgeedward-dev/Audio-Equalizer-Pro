@@ -414,14 +414,16 @@ class RoutingAndSettingsPanels {
                 batOk ? "Unrestricted — Android will keep Kokerqualizer running smoothly."
                         : "Battery optimization may sleep the EQ after a few minutes.",
                 batOk, "Allow Unrestricted", accent, v -> {
-                    try {
-                        Intent i = new Intent(Settings.ACTION_REQUEST_IGNORE_BATTERY_OPTIMIZATIONS);
-                        i.setData(Uri.parse("package:" + ctx.getPackageName()));
-                        ctx.startActivity(i);
-                    } catch (Throwable t) {
+                    // 2026-12-07: the direct exemption request is off (its permission was removed for
+                    // Google Play). The button opens the system battery optimization list instead.
+                    // try {
+                    //     Intent i = new Intent(Settings.ACTION_REQUEST_IGNORE_BATTERY_OPTIMIZATIONS);
+                    //     i.setData(Uri.parse("package:" + ctx.getPackageName()));
+                    //     ctx.startActivity(i);
+                    // } catch (Throwable t) {
                         try { ctx.startActivity(new Intent(Settings.ACTION_IGNORE_BATTERY_OPTIMIZATION_SETTINGS)); }
                         catch (Throwable ignored) {}
-                    }
+                    // }
                 });
 
         addHealthRow(ctx, wrap,
