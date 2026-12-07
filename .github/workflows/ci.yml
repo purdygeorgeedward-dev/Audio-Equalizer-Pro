@@ -1,9 +1,11 @@
 name: CI
 
 on:
-  push:
-    branches: ["**"]
-    tags: ["v*"]
+  # 2026-12-07: automatic build on push turned off at the owner's request.
+  # Start a build from the Actions tab with "Run workflow" (workflow_dispatch below).
+  # push:
+  #   branches: ["**"]
+  #   tags: ["v*"]
   pull_request:
   workflow_dispatch:
 
