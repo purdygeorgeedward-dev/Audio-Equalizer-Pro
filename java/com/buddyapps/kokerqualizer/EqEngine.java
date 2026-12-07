@@ -635,7 +635,12 @@ public class EqEngine {
             }
         }
 
-        boolean useRev = p.reverbMode != EqStore.REVERB_OFF;
+        // Fix 2026-12-07 (bug 4): PresetReverb is an output-mix AUXILIARY effect (AOSP docs). On
+        // session 0 it only hears players that call attachAuxEffect() with a send level, which
+        // other music apps never do, so in global mode it did nothing while using a DSP slot.
+        // Reverb now runs only when attached to a real per-app session (activeSessionId != 0).
+        // boolean useRev = p.reverbMode != EqStore.REVERB_OFF;
+        boolean useRev = p.reverbMode != EqStore.REVERB_OFF && activeSessionId != 0;
         if (useRev) {
             if (reverbFx == null) {
                 try { reverbFx = new PresetReverb(0, activeSessionId); } catch (Throwable t) { reverbFx = null; }
@@ -711,6 +716,14 @@ public class EqEngine {
             int[] range = Visualizer.getCaptureSizeRange();
             int size = Math.min(512, Math.max(range[0], Math.min(256, range[1])));
             visualizer.setCaptureSize(size);
+            // Fix 2026-12-07 (bug 1): the default SCALING_MODE_NORMALIZED amplifies the capture
+            // based on its content, so quiet audio read as near full scale and tripped the clip
+            // warning and Tap Trim. AS_PLAYED keeps the captured level true to what is playing.
+            try {
+                visualizer.setScalingMode(Visualizer.SCALING_MODE_AS_PLAYED);
+            } catch (Throwable t) {
+                KokerLog.w(TAG, "Visualizer scaling mode unavailable", t);
+            }
             int rate = Math.min(Visualizer.getMaxCaptureRate(), 18000);
             visualizer.setDataCaptureListener(new Visualizer.OnDataCaptureListener() {
                 @Override
@@ -735,21 +748,39 @@ public class EqEngine {
         if (raw == null || raw.length == 0) return;
         int n = waveBuf.length;
         float step = (float) raw.length / n;
-        float peakL = 0f, peakR = 0f, sumSqL = 0f, sumSqR = 0f;
-        int cnt = 0;
-
+        // Fix 2026-12-07 (bug 2): Visualizer waveform capture is 8-bit unsigned MONO. The old code
+        // split alternate samples into "left" and "right", so the two VU meters never showed real
+        // channels, and it measured only the 64 decimated samples, missing peaks in between.
+        // Now one mono level is measured over every captured sample and drives both meters.
+        // float peakL = 0f, peakR = 0f, sumSqL = 0f, sumSqR = 0f;
+        // int cnt = 0;
+        //
+        // for (int i = 0; i < n; i++) {
+        //     int idx = Math.min(raw.length - 1, (int) (i * step));
+        //     float s = ((raw[idx] & 0xFF) - 128) / 128f;
+        //     waveBuf[i] = s;
+        //     float a = Math.abs(s);
+        //     if ((i & 1) == 0) { sumSqL += s * s; if (a > peakL) peakL = a; }
+        //     else { sumSqR += s * s; if (a > peakR) peakR = a; }
+        //     cnt++;
+        // }
+        //
+        // float rmsL = (float) Math.sqrt(sumSqL / Math.max(1, cnt / 2));
+        // float rmsR = (float) Math.sqrt(sumSqR / Math.max(1, cnt / 2));
         for (int i = 0; i < n; i++) {
             int idx = Math.min(raw.length - 1, (int) (i * step));
-            float s = ((raw[idx] & 0xFF) - 128) / 128f;
-            waveBuf[i] = s;
-            float a = Math.abs(s);
-            if ((i & 1) == 0) { sumSqL += s * s; if (a > peakL) peakL = a; }
-            else { sumSqR += s * s; if (a > peakR) peakR = a; }
-            cnt++;
+            waveBuf[i] = ((raw[idx] & 0xFF) - 128) / 128f;
         }
-
-        float rmsL = (float) Math.sqrt(sumSqL / Math.max(1, cnt / 2));
-        float rmsR = (float) Math.sqrt(sumSqR / Math.max(1, cnt / 2));
+        float peakMono = 0f, sumSqMono = 0f;
+        for (byte b : raw) {
+            float s = ((b & 0xFF) - 128) / 128f;
+            sumSqMono += s * s;
+            float a = Math.abs(s);
+            if (a > peakMono) peakMono = a;
+        }
+        float rmsMono = (float) Math.sqrt(sumSqMono / raw.length);
+        float peakL = peakMono, peakR = peakMono;
+        float rmsL = rmsMono, rmsR = rmsMono;
 
         EqStore.Settings st = EqStore.get(appCtx).getSettingsSnapshot();
         EqStore.EqPreset p = EqStore.get(appCtx).getActivePreset();

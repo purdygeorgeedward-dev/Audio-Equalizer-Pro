@@ -16,6 +16,13 @@ All notable changes to **Kokerqualizer** are documented in this file.
 - **2.0.5 (versionCode 36)** reports AudioTrack initialization and write failures in the Sound Test Suite instead of silently leaving its UI in a playing state.
 - **2.0.4 (versionCode 35)** packages the audit fixes below for install. It is signed with the debug keystore when no release keystore is set, same as 2.0.3, so an update can replace that build.
 
+### Review fixes (2026-12-06, not yet in a build)
+- **Clip warning and meters read the real level.** The spectrum analyzer now uses `SCALING_MODE_AS_PLAYED` instead of the default normalized mode, which amplified quiet audio and tripped "CLIPS (Tap Trim)" falsely. Spectrum bars and meters now follow playback volume.
+- **VU meters no longer fake stereo.** Android's waveform capture is mono; alternate samples were being shown as left and right. Both meters now show one mono level measured over every captured sample.
+- **Start on boot on Android 15+.** Android 15 forbids a boot receiver from starting a media-playback foreground service, so the engine never started. On Android 15+ boot now posts a "Tap to turn the equalizer on" notification; older Android starts as before.
+- **Reverb only where it can work.** PresetReverb is an auxiliary effect that other apps' players never feed in global mode, so it now runs only on a per-app audio session.
+- **Spectrum view thread safety.** Analyzer updates and drawing now share a lock, so a frame can't be drawn half-updated.
+
 ### Orb toggle crash fix (2026-12-05)
 - **Tapping the 🫧 pill no longer kills the app.** `KokerStatus` used `View.generateViewId()` values as keyed-tag keys. `View.setTag(int, …)` / `getTag(int)` require an application-specific resource id, so the status banner raised `IllegalArgumentException`, Android force-finished `MainActivity`, and the user saw the app minimize with no orb on screen. Two `type="id"` resources in `res/values/ids.xml` now supply valid keys; no other keyed-tag uses exist in the tree. The banner also cancels an in-flight fade before showing a new message and keeps its hide end action from hiding a newer one.
 - **"Enable Live Viz" no longer overflows the stack.** The visualizer host override called itself (`requestAudioPermission()`) instead of `MainActivity.this.requestAudioPermission()`, so the mic-rationale path recursed until `StackOverflowError`. A scan of all sources found no other self-recursive overrides.

@@ -1,10 +1,17 @@
 package com.buddyapps.kokerqualizer;
 
+import android.Manifest;
+import android.app.Notification;
+import android.app.NotificationChannel;
+import android.app.NotificationManager;
+import android.app.PendingIntent;
 import android.bluetooth.BluetoothA2dp;
 import android.bluetooth.BluetoothDevice;
 import android.content.BroadcastReceiver;
 import android.content.Context;
 import android.content.Intent;
+import android.content.pm.PackageManager;
+import android.os.Build;
 import android.os.SystemClock;
 
 /**
@@ -42,7 +49,17 @@ public class BluetoothAndBootReceiver extends BroadcastReceiver {
 
         if (Intent.ACTION_BOOT_COMPLETED.equals(action)) {
             if (store.getSettings().startOnBoot) {
-                EqService.startOrRefresh(context);
+                // Fix 2026-12-07 (bug 3): apps targeting Android 15+ may not start a mediaPlayback
+                // foreground service from BOOT_COMPLETED (ForegroundServiceStartNotAllowedException),
+                // so EqService's startForeground failed and the service stopped itself. On Android
+                // 15+ the boot path now posts a one-tap "turn the EQ on" notification instead; the
+                // tap opens the app, which starts the engine from the foreground as usual.
+                // EqService.startOrRefresh(context);
+                if (Build.VERSION.SDK_INT >= 35) {
+                    postBootStartPrompt(context);
+                } else {
+                    EqService.startOrRefresh(context);
+                }
             }
             return;
         }
@@ -63,6 +80,47 @@ public class BluetoothAndBootReceiver extends BroadcastReceiver {
                     forwardBt(context, EqService.ACTION_BT_DISCONNECTED, dev);
                 }
             }
+        }
+    }
+
+    /**
+     * Bug 3 fix: shown at boot on Android 15+, where the engine can't start itself. Uses the
+     * service's own channel and notification id, so the service notification replaces it once the
+     * engine is running.
+     */
+    private static void postBootStartPrompt(Context context) {
+        try {
+            if (Build.VERSION.SDK_INT >= 33
+                    && context.checkSelfPermission(Manifest.permission.POST_NOTIFICATIONS)
+                    != PackageManager.PERMISSION_GRANTED) {
+                return;
+            }
+            NotificationManager nm = (NotificationManager) context.getSystemService(Context.NOTIFICATION_SERVICE);
+            if (nm == null) return;
+            NotificationChannel ch = new NotificationChannel(
+                    EqService.CHANNEL_ID,
+                    context.getString(R.string.channel_name),
+                    NotificationManager.IMPORTANCE_LOW);
+            ch.setDescription(context.getString(R.string.channel_description));
+            ch.setShowBadge(false);
+            nm.createNotificationChannel(ch);
+
+            Intent open = new Intent(context, MainActivity.class);
+            open.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK | Intent.FLAG_ACTIVITY_SINGLE_TOP);
+            PendingIntent openPi = PendingIntent.getActivity(context, 7, open,
+                    PendingIntent.FLAG_UPDATE_CURRENT | PendingIntent.FLAG_IMMUTABLE);
+
+            Notification n = new Notification.Builder(context, EqService.CHANNEL_ID)
+                    .setSmallIcon(R.drawable.ic_tile)
+                    .setContentTitle(context.getString(R.string.app_name))
+                    .setContentText("Tap to turn the equalizer on")
+                    .setContentIntent(openPi)
+                    .setAutoCancel(true)
+                    .setOnlyAlertOnce(true)
+                    .build();
+            nm.notify(EqService.NOTIF_ID, n);
+        } catch (Throwable t) {
+            KokerLog.w("KokerBootReceiver", "Boot start prompt failed", t);
         }
     }
 

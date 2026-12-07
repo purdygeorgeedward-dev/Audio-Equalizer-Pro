@@ -28,6 +28,8 @@ public class VisualizerView extends View {
     private float peakVuL = 0f;
     private float peakVuR = 0f;
     private long lastClipMs = 0;
+    /** Guards bars, peaks, wave and the VU fields across the capture and UI threads (bug 7). */
+    private final Object frameLock = new Object();
 
     private final Paint gridPaint = new Paint(Paint.ANTI_ALIAS_FLAG);
     private final Paint barPaint = new Paint(Paint.ANTI_ALIAS_FLAG);
@@ -117,7 +119,18 @@ public class VisualizerView extends View {
         invalidate();
     }
 
+    /**
+     * Fix 2026-12-07 (bug 7): the engine calls this on the Visualizer capture thread, while onDraw
+     * reads the same arrays on the UI thread, so a frame could be drawn half-updated. Writes here
+     * and reads in onDraw now share {@link #frameLock}.
+     */
     public void updateAudio(float[] newBars, float[] newWave, float l, float r, boolean clip) {
+        synchronized (frameLock) {
+            updateAudioLocked(newBars, newWave, l, r, clip);
+        }
+    }
+
+    private void updateAudioLocked(float[] newBars, float[] newWave, float l, float r, boolean clip) {
         float peakStep = decaySpeed == 0 ? 0.007f : (decaySpeed == 2 ? 0.030f : 0.015f);
         float barFall = decaySpeed == 0 ? 0.88f : (decaySpeed == 2 ? 0.52f : 0.72f);
         if (newBars != null) {
@@ -144,16 +157,25 @@ public class VisualizerView extends View {
     }
 
     public void clearData() {
-        Arrays.fill(bars, 0f);
-        Arrays.fill(peaks, 0f);
-        Arrays.fill(wave, 0f);
-        vuL = vuR = peakVuL = peakVuR = 0f;
+        synchronized (frameLock) {
+            Arrays.fill(bars, 0f);
+            Arrays.fill(peaks, 0f);
+            Arrays.fill(wave, 0f);
+            vuL = vuR = peakVuL = peakVuR = 0f;
+        }
         postInvalidate();
     }
 
     @Override
     protected void onDraw(Canvas canvas) {
         super.onDraw(canvas);
+        // Bug 7 fix: hold the frame lock so audio updates can't change the arrays mid-draw.
+        synchronized (frameLock) {
+            drawFrameLocked(canvas);
+        }
+    }
+
+    private void drawFrameLocked(Canvas canvas) {
         float w = getWidth();
         float h = getHeight();
         if (w <= 0 || h <= 0) return;
