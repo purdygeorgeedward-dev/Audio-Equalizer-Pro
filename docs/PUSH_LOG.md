@@ -42,3 +42,14 @@ Play review item 5: battery-exemption permission removed, at the owner's request
 2. `RoutingAndSettingsPanels.java` (Audio Health Check, "Unrestricted Background Battery" row): the direct exemption request is commented out; the button opens the system battery optimization list (`ACTION_IGNORE_BATTERY_OPTIMIZATION_SETTINGS`), which was already the fallback. The row's status check (`isIgnoringBatteryOptimizations`) is unchanged.
 3. `docs/PRIVACY.md` permission table row commented out; CHANGELOG notes this and the push-trigger change.
 Nothing else calls the removed request. Car Mode, orb and YouTube unchanged. Checked before push: compiles, unit harness 203/203 pass. Not tested on a device. No build started.
+
+## 2026-12-07 05:52 AM MST — commit 868a972 (branch main)
+In-app YouTube player removed and INTERNET permission dropped, at the owner's request ("We don't want to do anything but be a great equalizer"). Old code commented out or moved, not deleted. Commit marked [skip ci].
+1. `MainYouTubeController`, `YouTubeDrawerPanel`, `YouTubePlayerView`, `YouTubePlaylistSync`, `YouTubeStore`, `YouTubeUrls` moved to `retired/youtube/*.java.txt` (not compiled; see `retired/README.md`).
+2. Calls commented out in MainActivity (card, controller, cookie flushes, drawer host methods), MainNavigationController (drawer item and panel), DrawerPanels (host methods, panel builders), CarModeActivity and BubblePopupController (in-app media bridge; controls now always go to the music app's media session), AudioToolsPanels and MainActivity (pause before tone/measurement), EqService (shutdown).
+3. Sleep timer: "Stop After Current Track" hidden (only the in-app player could signal a track end).
+4. `AndroidManifest.xml`: `INTERNET` commented out; nothing else uses the network.
+5. Strings used only by the player commented out; Car Mode media warning no longer says "or play YouTube in-app".
+6. Tests: three YouTube cases and one Car Mode bridge check retired (32 assertions); 171 remain. CI test file list drops the three YouTube files.
+7. README, docs/PRIVACY.md (no data leaves the device), docs/ARCHITECTURE.md, CHANGELOG updated.
+Checked before push: whole app compiles, -Xlint compile clean of errors, unit harness 171/171 pass, README version check passes. Not tested on a device. No build started.
