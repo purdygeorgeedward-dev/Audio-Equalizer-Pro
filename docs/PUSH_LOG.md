@@ -10,4 +10,7 @@ Review fixes, no version bump. Old code commented out, not deleted.
 4. Reverb: `EqEngine.applyCurrent` runs PresetReverb only on a per-app audio session; skipped in global mode where it did nothing.
 7. `VisualizerView.java`: capture-thread updates and `onDraw` share a lock.
 Checked before push: compiles (Android 16 framework jar stand-in), unit harness 185/185 pass, README version check passes. Not tested on a device.
-Note: the repo's CI workflow runs on every push, so this push triggered a GitHub Actions run.
+Note: the repo's CI workflow is set to run on every push, but GitHub showed 0 Actions runs for this fork after the push (Actions likely not enabled on the fork). No build started.
+
+## 2026-12-06 10:37 PM MST — commit 39729c7 (branch main)
+Added this push log. Commit marked [skip ci].
