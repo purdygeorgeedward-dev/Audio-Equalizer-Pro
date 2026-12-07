@@ -23,3 +23,10 @@ Pro UI built from the three mockups. Old code commented out, not deleted. No ver
 4. Data: per-preset Bass/Treble/Compressor/Limiter toggles (default on), Pro settings, ten genre presets added once on upgrade (curve sources in NOTICE).
 5. Fix: Restore factory presets put missing presets back in reverse order.
 Checked before push: compiles (Android 16 framework jar stand-in), unit harness 203/203 pass, screens rendered in Robolectric at 411 dp and 360 dp. Not tested on a device. No build started.
+
+## 2026-12-07 04:39 AM MST — commit 25f43f7 (branch main)
+Accent picker hue slider. Old code commented out, not deleted. Commit marked [skip ci].
+1. New `HueSliderView` under the ten swatches in ⋮ › Accent color: rainbow bar, thumb shows the colour, "Custom hue N°" label and preview dot follow the finger. Saturation 0.88 and brightness 1.0 are fixed (the mockup orange's), so every hue glows.
+2. Lifting the finger saves `uiAccent` and refreshes the screen, so the knob, VU, sliders and every other glow follow it. The white ring leaves the old swatch.
+3. Dialog button reads Done instead of Cancel (the old line is commented out).
+Checked before push: compiles, unit harness 203/203 pass, dialog rendered in Robolectric, new Pro code compiles against the API 28 (minSdk) framework except one call already behind an API 30 check. Not tested on a device. No build started.
