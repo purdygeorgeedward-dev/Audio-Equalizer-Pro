@@ -53,3 +53,15 @@ In-app YouTube player removed and INTERNET permission dropped, at the owner's re
 6. Tests: three YouTube cases and one Car Mode bridge check retired (32 assertions); 171 remain. CI test file list drops the three YouTube files.
 7. README, docs/PRIVACY.md (no data leaves the device), docs/ARCHITECTURE.md, CHANGELOG updated.
 Checked before push: whole app compiles, -Xlint compile clean of errors, unit harness 171/171 pass, README version check passes. Not tested on a device. No build started.
+
+## 2026-12-07 06:53 AM MST — commit 8f1d0bc (branch main)
+Music player as a fourth tab, PLAYER, at the owner's request ("4th tab makes sense. Make it work." / "The EQ is the king here. Make the player match the EQ."), plus the big now-playing view ("Add it."). Old code commented out, not deleted. Commit marked [skip ci].
+1. New classes: `PlayerEngine` (MediaPlayer, audio focus, unplug pause, MediaSession, EQ on the player's session), `PlayerService` (media notification, foreground mediaPlayback), `PlayerQueue`, `PlayerStore`, `PlayerLibrary` (MediaStore scan, picked files, format line, embedded art), `RadioDirectory` (Radio Browser), `ProPlayerPage`, `ProPlayerViews`.
+2. Tab bar has four tabs (stacks icon over label when narrow); `EqStore.PRO_TAB_PLAYER` = 3 and the saved-tab clamp allows it. Mini now-playing strip on the other tabs.
+3. MainActivity: notification opens PLAYER (`EXTRA_OPEN_PLAYER`, `onNewIntent`), music-library permission request, audio file picker with persisted read access.
+4. Manifest: `INTERNET` back (Radio tab only), `READ_MEDIA_AUDIO` and `READ_EXTERNAL_STORAGE` (max SDK 32), `PlayerService`, network security config allowing http radio streams.
+5. Sleep timer "Stop After Current Track" restored; shutdown stops the player.
+6. Online cover-art lookup not added: Cover Art Archive states no licence ("at your own risk"), Discogs bars commercial use of images, TheAudioDB gives no commercial licence, Last.fm's terms page could not be read. Tracks without embedded art show an accent placeholder.
+7. 19 Material Symbols icons added to ProIcons. Player strings added. Tests: new queue case; the tab clamp check now allows 3. CI test list adds PlayerQueue.java.
+8. README, CHANGELOG, NOTICE (Radio Browser), docs/PRIVACY.md (radio network use, music library), docs/ARCHITECTURE.md updated.
+Checked before push: whole app compiles, new code compiles against API 28 apart from calls already behind version checks, unit harness 195/195 pass, player screens rendered in Robolectric. Not tested on a device; playback, radio streams, notification, permissions and the file picker are untested. No build started.
