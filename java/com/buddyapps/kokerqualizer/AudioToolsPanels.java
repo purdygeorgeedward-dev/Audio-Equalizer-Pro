@@ -235,8 +235,9 @@ class AudioToolsPanels {
                 ste.stop();
                 syncStoppedUi.run();
             } else {
-                YouTubePlayerView.RemoteBridge yt = YouTubePlayerView.getActiveRemoteBridge();
-                if (yt != null && yt.isPlaying()) yt.togglePlayPause();
+                // 2026-12-07: in-app YouTube player removed (YouTube developer policies; equalizer only).
+                // YouTubePlayerView.RemoteBridge yt = YouTubePlayerView.getActiveRemoteBridge();
+                // if (yt != null && yt.isPlaying()) yt.togglePlayPause();
                 if (ste.start()) {
                     DrawerPanels.stylePlayBtn(ctx, playBtn, true, accent);
                 }
@@ -730,8 +731,9 @@ class AudioToolsPanels {
                 DrawerPanels.stylePlayBtn(ctx, toneBtn, false, accent);
                 toneBtn.setText("▶  PLAY " + (int) hz + " Hz TONE");
             } else {
-                YouTubePlayerView.RemoteBridge yt = YouTubePlayerView.getActiveRemoteBridge();
-                if (yt != null && yt.isPlaying()) yt.togglePlayPause();
+                // 2026-12-07: in-app YouTube player removed (YouTube developer policies; equalizer only).
+                // YouTubePlayerView.RemoteBridge yt = YouTubePlayerView.getActiveRemoteBridge();
+                // if (yt != null && yt.isPlaying()) yt.togglePlayPause();
                 ste.setMode(SoundTestEngine.MODE_SINE);
                 ste.setChannelMode(SoundTestEngine.CH_BOTH);
                 ste.setTargetFreqHz(hz);

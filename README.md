@@ -1,6 +1,7 @@
 # Kokerqualizer
 
-A standalone, zero-bloat Android graphic equalizer, mastering DSP deck, floating 3D orb companion, Car Mode dash, and live-synced YouTube playlist player (`com.buddyapps.kokerqualizer`). Built in pure Java against the Android Framework (API 28 minimum, API 36 target / Android 9–16) with zero third-party SDKs, zero ads, and zero trackers.
+<!-- 2026-12-07: in-app YouTube player removed (equalizer only). Old text: "...Car Mode dash, and live-synced YouTube playlist player" -->
+A standalone, zero-bloat Android graphic equalizer, mastering DSP deck, floating 3D orb companion and Car Mode dash (`com.buddyapps.kokerqualizer`). Built in pure Java against the Android Framework (API 28 minimum, API 36 target / Android 9–16) with zero third-party SDKs, zero ads, and zero trackers.
 
 ## Project status
 
@@ -36,8 +37,11 @@ and what has not been verified yet.
   - Per-Bluetooth-device **Auto-Start**, assigned preset, optional **connect media volume**, and auto-launch Car Mode
   - **Wired & USB-C headphone/DAC** auto-switching + automatic return to your **Phone Speaker** preset on disconnect
   - Quick Settings Tile, interactive persistent notification, and Home Screen widget
+<!-- 2026-12-07: in-app YouTube player removed.
 - **In-App YouTube Playlists & Calibration Tools**
   - Multi-playlist live YouTube sync on startup & every 15 minutes, built-in player with auto-fallback for embed-restricted tracks, persistent Google sign-in cookies, and Car Mode sync
+-->
+- **Calibration Tools**
   - Built-in **Sound Test Suite** (20 Hz – 20 kHz sine tones, quick sub buttons, auto sub/full sweeps, Pink noise, and L/R speaker check)
   - One-tap **Audio Health Check** for DSP, permissions, battery keepalive, and Samsung Dolby/SoundAlive settings
   - **JSON Preset Backup, Restore & Android Share**
@@ -60,13 +64,12 @@ and what has not been verified yet.
 | `SYSTEM_ALERT_WINDOW` *(optional)* | Displays the floating 3D Orb companion over other apps |
 | `POST_NOTIFICATIONS` *(optional)* | Persistent preset/bypass notification controls |
 | `FOREGROUND_SERVICE_MEDIA_PLAYBACK` | Keeps DSP processing active reliably in the background |
-| `INTERNET` | Syncs and plays user-added YouTube playlists inside the app |
-| `RECEIVE_BOOT_COMPLETED` / `REQUEST_IGNORE_BATTERY_OPTIMIZATIONS` | Optional start-on-boot and background keepalive |
+| `RECEIVE_BOOT_COMPLETED` | Optional start-on-boot |
 | `ACCESS_COARSE_LOCATION` / `ACCESS_FINE_LOCATION` *(optional)* | Car Mode GPS speed pill and speed-linked highway boost only; never stored or sent |
 
 Each permission is optional unless marked otherwise, and decline paths are documented in
 [docs/PRIVACY.md](docs/PRIVACY.md#everything-else-the-app-can-see-and-why). The list above is exactly
-what `AndroidManifest.xml` declares — `ACCESS_NETWORK_STATE` was removed in the audit response
+what `AndroidManifest.xml` declares (2026-12-07: `INTERNET` and `REQUEST_IGNORE_BATTERY_OPTIMIZATIONS` were removed; the app has no network access) — `ACCESS_NETWORK_STATE` was removed in the audit response
 ([P1-5](docs/AUDIT-2026-12-04.md#p1-5)).
 
 <a id="support-matrix"></a>

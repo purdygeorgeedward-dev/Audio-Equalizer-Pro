@@ -25,8 +25,8 @@ import java.util.List;
 /**
  * Facade & shared UI helper kit for all slide-out drawer sub-panels.
  * Individual panel implementations live in {@link PresetPanels},
- * {@link RoutingAndSettingsPanels}, {@link AudioToolsPanels}, and
- * {@link YouTubeDrawerPanel}.
+ * {@link RoutingAndSettingsPanels} and {@link AudioToolsPanels}.
+ * (2026-12-07: the YouTubeDrawerPanel was removed with the in-app YouTube player.)
  */
 public class DrawerPanels {
     public interface Host {
@@ -47,11 +47,12 @@ public class DrawerPanels {
 
         boolean isMicMeasurementRunning();
 
-        void onYtPlayTrack(int index);
-        void onYtPlayDirectTrack(YouTubeStore.Track track);
-        void onYtSyncNow();
-        void onYtPlaylistChanged();
-        void onYtFullWebChanged(boolean fullWeb);
+        // 2026-12-07: in-app YouTube player removed (YouTube developer policies; equalizer only).
+        // void onYtPlayTrack(int index);
+        // void onYtPlayDirectTrack(YouTubeStore.Track track);
+        // void onYtSyncNow();
+        // void onYtPlaylistChanged();
+        // void onYtFullWebChanged(boolean fullWeb);
     }
 
     interface PresetPickCb { void onPick(String id); }
@@ -104,13 +105,14 @@ public class DrawerPanels {
         return AudioToolsPanels.buildMeasurementPanel(ctx, host);
     }
 
-    public static View buildYouTubePanel(Context ctx, Host host, String[] filterRef) {
-        return YouTubeDrawerPanel.buildYouTubePanel(ctx, host, filterRef);
-    }
+    // 2026-12-07: in-app YouTube player removed (YouTube developer policies; equalizer only).
+    // public static View buildYouTubePanel(Context ctx, Host host, String[] filterRef) {
+        // return YouTubeDrawerPanel.buildYouTubePanel(ctx, host, filterRef);
+    // }
 
-    public static void showAddYouTubePlaylistDialog(Context ctx, Host host) {
-        YouTubeDrawerPanel.showAddYouTubePlaylistDialog(ctx, host);
-    }
+    // public static void showAddYouTubePlaylistDialog(Context ctx, Host host) {
+        // YouTubeDrawerPanel.showAddYouTubePlaylistDialog(ctx, host);
+    // }
 
     // -------------------------------------------------------------------------
     // Shared Panel Helpers & Backup/Restore Actions

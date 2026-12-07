@@ -102,6 +102,8 @@ do it.
 
 ### YouTube subsystem
 
+> 2026-12-07: retired. These files moved to `retired/youtube/` and are no longer compiled; the app has no network access. The table is kept for history.
+
 | File | Lines | Responsibility |
 |---|---|---|
 | `YouTubePlayerView.java` | 706 | `WebView` player, HTTPS host allowlist, `KokerYT` JS bridge, embed fallback |
@@ -288,7 +290,7 @@ Do not "fix" these without understanding the cost:
 | Add a preset field | `EqStore.EqPreset`, its JSON, `copy()`, import/export | Bump `formatVersion`; default missing keys on read |
 | Add a widget button | Provider + `widget_koker.xml` | Must pass `WidgetActionAuth`; ≥48 dp target |
 | Add automation | `EqService` + `BluetoothAndBootReceiver` | Guard every extra; no new exported receiver without a permission |
-| Touch the player | `YouTubePlayerView` / `MainYouTubeController` | Keep the HTTPS host allowlist and file/content access off |
+| ~~Touch the player~~ | Retired 2026-12-07 (`retired/youtube/`) | Don't bring it back: YouTube's developer policies forbid background playback and scraping |
 | Change measurement analysis | `MeasurementAnalyzer` (pure) → harness case → `MicMeasurementSession` | No `android.*` in the analyzer; keep the trust window, deadband and boost budget |
 | Change the main (Pro) screen | `ProUiController` (shell, tabs, dialogs) → `ProPages` (Volume / Equalizer / Presets) → `ProWidgets` and the `*View` classes | Edits go through `clickEdit`/`dragStep` so undo, locks and the service refresh stay shared with the Advanced screen; colours come from `ProTheme` and the user accent |
 

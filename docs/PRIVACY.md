@@ -13,8 +13,8 @@ Related: [Security policy](../SECURITY.md) · [Architecture](ARCHITECTURE.md) ·
 | Server operated by the project | **None** |
 | Telemetry, analytics, crash reporting | **None** — no SDKs of any kind are linked |
 | Data sold or shared | **Nothing** |
-| Data leaving the device | Only requests to YouTube/Google made by the in-app player and playlist sync, when you use them |
-| Data stored | Presets, settings, automation rules, playlists — in private app storage, excluded from backup |
+| Data leaving the device | **None** — the app has no network permission (2026-12-07: the in-app YouTube player and playlist sync were removed) |
+| Data stored | Presets, settings, automation rules — in private app storage, excluded from backup |
 | Account required | No |
 | Ads | No |
 
@@ -29,7 +29,9 @@ debug build). `android:allowBackup="false"` means it is **not** included in clou
 | Global DSP settings | `kokerqualizer_prefs` → `settings_json` | Last-used configuration |
 | Bluetooth device rules | `kokerqualizer_prefs` → `bt_rules_json` | Auto-start per car/stereo |
 | Per-app preset rules | `kokerqualizer_prefs` → `app_rules_json` | Switch presets per music app |
+<!-- 2026-12-07 removed with the YouTube player:
 | YouTube playlists, playback state, history, queue | `kokerqualizer_yt_prefs` → `*_json` | Resume and recent tracks |
+-->
 | Widget authentication token | `koker_widget_auth_prefs` → `token` | Proves widget broadcasts came from this app ([WidgetActionAuth](../java/com/buddyapps/kokerqualizer/WidgetActionAuth.java)) |
 | Measurement history | `kokerqualizer_measure_prefs` → `history_json` | Last five applied measurements: preset id/name, the preset active before measuring, cut/boost summary and time. No audio. Rows are reconciled with the preset library when shown, so a rename is picked up and a deleted preset's row is removed ([MeasurementHistory](../java/com/buddyapps/kokerqualizer/MeasurementHistory.java)) |
 
@@ -72,6 +74,13 @@ one.
 
 ## Network
 
+The app makes no network requests and declares no network permission (2026-12-07). The in-app
+YouTube player and playlist sync, which were the only network users, were removed along with the
+`INTERNET` permission. There is no server owned by the project and no telemetry.
+
+<!-- 2026-12-07: previous Network and Cookies sections, kept for history:
+## Network
+
 The app makes network requests in exactly two situations, both user-initiated or user-configured:
 
 1. **In-app YouTube player** — a `WebView` loads YouTube/Google pages over HTTPS. Those pages are
@@ -95,7 +104,8 @@ the device.
 Cookies are written to disk on lifecycle boundaries only (activity pause/stop, app shutdown), not on
 every page load, after [audit P1-4](AUDIT-2026-12-04.md#p1-4).
 
-<a id="everything-else-the-app-can-see-and-why"></a>
+<a id="everything-else-the-app-can-see-and-why"></a>-->
+
 ## Everything else the app can see, and why
 
 | Capability | Why it exists | Can you turn it off |

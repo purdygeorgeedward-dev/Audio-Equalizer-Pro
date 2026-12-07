@@ -120,12 +120,13 @@ public class EqService extends Service {
 
     public static void shutdownAppAndMusic(Context ctx) {
         Context app = ctx.getApplicationContext();
-        // 1. Preserve YouTube sign-in cookies & immediately stop in-app playback
-        YouTubePlayerView.flushCookiesNow();
-        YouTubePlayerView.RemoteBridge yt = YouTubePlayerView.getActiveRemoteBridge();
-        if (yt != null) {
-            try { yt.stopAll(); } catch (Throwable ignored) {}
-        }
+        // 2026-12-07: in-app YouTube player removed (YouTube developer policies; equalizer only).
+        // // 1. Preserve YouTube sign-in cookies & immediately stop in-app playback
+        // YouTubePlayerView.flushCookiesNow();
+        // YouTubePlayerView.RemoteBridge yt = YouTubePlayerView.getActiveRemoteBridge();
+        // if (yt != null) {
+            // try { yt.stopAll(); } catch (Throwable ignored) {}
+        // }
         // 2. Pause all active external music apps (Spotify, YouTube, YT Music, etc.)
         KokerMediaListenerService.pauseAllMedia(app);
         // 3. Tear down DSP engine & visualizer immediately

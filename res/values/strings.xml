@@ -64,19 +64,19 @@
     <string name="dialog_color_title">Neon Glow Color • %1$s</string>
     <string name="dialog_monogram_title">Custom Orb Monogram</string>
     <string name="dialog_monogram_hint">1 letter or symbol (e.g. K, S, ⚡, ★)</string>
-    <string name="dialog_playlist_title">Add YouTube Playlist</string>
-    <string name="dialog_playlist_url_hint">Paste YouTube / YT Music playlist URL or ID</string>
-    <string name="dialog_playlist_name_hint">Optional name (auto-detected if blank)</string>
-    <string name="dialog_add_sync">Add &amp; Sync</string>
+    <!-- 2026-12-07 retired with the in-app YouTube player: <string name="dialog_playlist_title">Add YouTube Playlist</string> -->
+    <!-- 2026-12-07 retired with the in-app YouTube player: <string name="dialog_playlist_url_hint">Paste YouTube / YT Music playlist URL or ID</string> -->
+    <!-- 2026-12-07 retired with the in-app YouTube player: <string name="dialog_playlist_name_hint">Optional name (auto-detected if blank)</string> -->
+    <!-- 2026-12-07 retired with the in-app YouTube player: <string name="dialog_add_sync">Add &amp; Sync</string> -->
     <string name="dialog_sleep_15">15 Minutes (fade out &amp; shut down)</string>
     <string name="dialog_sleep_30">30 Minutes (fade out &amp; shut down)</string>
     <string name="dialog_sleep_60">60 Minutes (fade out &amp; shut down)</string>
-    <string name="dialog_sleep_after_track">Stop After Current Track</string>
+    <!-- 2026-12-07 retired with the in-app YouTube player: <string name="dialog_sleep_after_track">Stop After Current Track</string> -->
     <string name="dialog_sleep_cancel">Cancel Sleep Timer</string>
     <string name="status_sleep_15">Sleep timer set for 15 minutes</string>
     <string name="status_sleep_30">Sleep timer set for 30 minutes</string>
     <string name="status_sleep_60">Sleep timer set for 60 minutes</string>
-    <string name="status_sleep_after_track">Will stop &amp; exit after current track</string>
+    <!-- 2026-12-07 retired with the in-app YouTube player: <string name="status_sleep_after_track">Will stop &amp; exit after current track</string> -->
     <string name="status_sleep_cancelled">Sleep timer cancelled</string>
 
     <!-- Car Mode -->
@@ -104,7 +104,8 @@
     <string name="car_hwy_short">🛣 HWY</string>
     <string name="car_bass_boost">BASS BOOST (%1$s)  •  %2$d%%</string>
     <string name="car_bass_knob">BASS • %1$s</string>
-    <string name="car_media_warning">⚠ Tap to enable Media Access for external apps (or play YouTube in-app)</string>
+    <!-- 2026-12-07: "(or play YouTube in-app)" dropped with the in-app player. <string name="car_media_warning">⚠ Tap to enable Media Access for external apps (or play YouTube in-app)</string> -->
+    <string name="car_media_warning">⚠ Tap to enable Media Access for your music apps</string>
     <string name="car_media_ready">♪  Ready — Play music in Kokerqualizer or your app</string>
     <string name="car_pause">⏸  PAUSE</string>
     <string name="car_play">▶  PLAY</string>
@@ -168,7 +169,7 @@
     <!-- Panel search hints -->
     <string name="preset_search_hint">Search presets or tags (#Car, #Bass)...</string>
     <string name="autoeq_search_hint">Search Galaxy Buds, Sony XM, AirPods, JBL, Car...</string>
-    <string name="yt_track_search_hint">Filter tracks in %1$s...</string>
+    <!-- 2026-12-07 retired with the in-app YouTube player: <string name="yt_track_search_hint">Filter tracks in %1$s...</string> -->
 
     <!-- Status messages -->
     <string name="status_export_saved_to">Saved to Downloads/Kokerqualizer/%1$s</string>
@@ -189,9 +190,9 @@
     <string name="status_bubble_on">Floating bubble companion ON</string>
     <string name="status_bubble_off">Floating bubble hidden</string>
     <string name="status_preset_locked">Preset locked — tap 🔒 Locked to unlock</string>
-    <string name="status_track_unavailable">Track unavailable — auto-skipping to next...</string>
-    <string name="status_sync_first">Tap ↻ Sync to load tracks first</string>
-    <string name="status_sync_done">Synced %1$d tracks!</string>
+    <!-- 2026-12-07 retired with the in-app YouTube player: <string name="status_track_unavailable">Track unavailable — auto-skipping to next...</string> -->
+    <!-- 2026-12-07 retired with the in-app YouTube player: <string name="status_sync_first">Tap ↻ Sync to load tracks first</string> -->
+    <!-- 2026-12-07 retired with the in-app YouTube player: <string name="status_sync_done">Synced %1$d tracks!</string> -->
     <string name="status_preset_copied">Copied 1-line preset code for %1$s!</string>
     <string name="status_slot_b_cleared">Cleared A/B/C Slot B</string>
     <string name="status_slot_b_set">Slot B set to %1$s (tap A/B to compare!)</string>
@@ -200,8 +201,8 @@
     <string name="status_preset_code_invalid">Invalid preset code (needs KOKER1:...)</string>
     <string name="status_autoeq_applied">Added &amp; applied Auto-EQ: %1$s</string>
     <string name="status_rule_applied">Applied rule for %1$s</string>
-    <string name="status_playlist_id_missing">Couldn\'t find a playlist ID (needs ?list=...)</string>
-    <string name="status_queued_next">Queued next: %1$s (%2$d in queue)</string>
+    <!-- 2026-12-07 retired with the in-app YouTube player: <string name="status_playlist_id_missing">Couldn\'t find a playlist ID (needs ?list=...)</string> -->
+    <!-- 2026-12-07 retired with the in-app YouTube player: <string name="status_queued_next">Queued next: %1$s (%2$d in queue)</string> -->
     <string name="status_overlay_enable">Enable Appear on top in Settings → Apps → Kokerqualizer</string>
     <string name="status_media_control_enable">Turn on Kokerqualizer Media Control</string>
     <string name="status_notification_access">Open Settings → Notification access → Kokerqualizer</string>
@@ -217,15 +218,15 @@
     <string name="routing_hook_mode_desc">Dual Mode automatically hooks active music apps and falls back to Global Mix so YouTube, Spotify &amp; Chrome all stay tuned.</string>
     <string name="calibration_guide">Play the reference tone on your car stereo, portable speaker, or headphones, then tap how loud it sounds compared to normal music. Kokerqualizer will auto-build a compensated preset.</string>
     <string name="calibration_question">How does this frequency sound on your speakers?</string>
-    <string name="yt_empty_playlists">No YouTube playlists added yet. Tap \'+ Add YouTube Playlist\' above and paste any YouTube or YouTube Music playlist link (Public or Unlisted for live track sync, or turn on Full YouTube Web Mode to sign in for private playlists).</string>
-    <string name="yt_empty_tracks">No tracks synced yet. Tap \'↻ Sync Now\' above (make sure your playlist is Public or Unlisted).</string>
-    <string name="yt_recent_header">RECENTLY PLAYED (%1$d)  •  Long-press playlist tracks to Queue Next</string>
+    <!-- 2026-12-07 retired with the in-app YouTube player: <string name="yt_empty_playlists">No YouTube playlists added yet. Tap \'+ Add YouTube Playlist\' above and paste any YouTube or YouTube Music playlist link (Public or Unlisted for live track sync, or turn on Full YouTube Web Mode to sign in for private playlists).</string> -->
+    <!-- 2026-12-07 retired with the in-app YouTube player: <string name="yt_empty_tracks">No tracks synced yet. Tap \'↻ Sync Now\' above (make sure your playlist is Public or Unlisted).</string> -->
+    <!-- 2026-12-07 retired with the in-app YouTube player: <string name="yt_recent_header">RECENTLY PLAYED (%1$d)  •  Long-press playlist tracks to Queue Next</string> -->
 
     <!-- YouTube sync and playback status -->
-    <string name="status_sync_no_tracks">No tracks found. Make sure the playlist is Public or Unlisted (or use Full YT Mode to sign in).</string>
-    <string name="status_sync_failed">Sync failed: %1$s</string>
-    <string name="status_sync_network_error">Network error</string>
-    <string name="status_youtube_fallback_full_web">Label blocked embed — switched seamlessly to in-app YouTube view</string>
+    <!-- 2026-12-07 retired with the in-app YouTube player: <string name="status_sync_no_tracks">No tracks found. Make sure the playlist is Public or Unlisted (or use Full YT Mode to sign in).</string> -->
+    <!-- 2026-12-07 retired with the in-app YouTube player: <string name="status_sync_failed">Sync failed: %1$s</string> -->
+    <!-- 2026-12-07 retired with the in-app YouTube player: <string name="status_sync_network_error">Network error</string> -->
+    <!-- 2026-12-07 retired with the in-app YouTube player: <string name="status_youtube_fallback_full_web">Label blocked embed — switched seamlessly to in-app YouTube view</string> -->
 
     <!-- Widgets -->
     <string name="widget_label">Kokerqualizer</string>

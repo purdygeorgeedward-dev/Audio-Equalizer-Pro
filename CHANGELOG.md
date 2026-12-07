@@ -23,6 +23,7 @@ All notable changes to **Kokerqualizer** are documented in this file.
 - **Hue slider in the accent picker** (under the ten swatches): any hue, at the orange's saturation and brightness so it still glows. Saved when the finger lifts; the dialog button now reads Done.
 - **Play: battery-exemption permission removed** (2026-12-07). The Health Check's battery button now opens the system battery optimization list; the app no longer asks for the exemption directly.
 - **Builds no longer start on push** (2026-12-07); start one with Run workflow in the Actions tab.
+- **In-app YouTube player removed** (2026-12-07): player, playlist sync, drawer panel, card, Car Mode/orb/notification hooks and the "Stop After Current Track" sleep option (it only worked with that player). Files kept in `retired/youtube/`, not compiled. The `INTERNET` permission is gone too, so the app makes no network requests. 32 YouTube test assertions retired with it (171 remain, all pass).
 - **Data model:** presets gain `bassTiltOn`, `trebleTiltOn`, `compressorOn`, `limiterOn` (default on, so old presets sound the same) and a -0.5 dB limiter ceiling. Settings gain `uiAccent`, `volumeBoost`, `proTab`, `presetSort`, `presetFavOnly`. Ten genre presets are added once on upgrade (sources in NOTICE).
 - **Fix:** "Restore factory presets" put missing presets back in reverse order.
 - **Harness:** new case covers the toggles, JSON round-trips and clamps, ceilings and the one-time genre install (203 assertions).

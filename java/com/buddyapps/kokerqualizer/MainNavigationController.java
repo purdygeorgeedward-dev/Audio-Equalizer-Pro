@@ -14,7 +14,8 @@ import android.widget.TextView;
 
 /**
  * Owns the slide-out navigation drawer and full-screen sub-panel overlay
- * (Presets, Auto-EQ, Calibration, Measurement, YouTube, Devices, Sound Test, Health, Settings).
+ * (Presets, Auto-EQ, Calibration, Measurement, Devices, Sound Test, Health, Settings).
+ * (2026-12-07: the YouTube panel was removed; PANEL_YOUTUBE is kept only so the numbering stays.)
  */
 class MainNavigationController {
     static final int PANEL_NONE = 0;
@@ -54,7 +55,8 @@ class MainNavigationController {
     private final float[] calOffsetsRef = new float[7];
     private final String[] presetSearchRef = new String[]{""};
     private final String[] autoEqFilterRef = new String[]{""};
-    private final String[] ytFilterRef = new String[]{""};
+    // 2026-12-07: in-app YouTube player removed.
+    // private final String[] ytFilterRef = new String[]{""};
 
     MainNavigationController(Activity activity, DrawerPanels.Host drawerHost, Callbacks callbacks) {
         this.activity = activity;
@@ -136,9 +138,10 @@ class MainNavigationController {
         } else if (openSubPanel == PANEL_HEALTH) {
             subPanelTitle.setText("Audio Health Check");
             subPanelScroll.addView(DrawerPanels.buildHealthPanel(activity, drawerHost));
-        } else if (openSubPanel == PANEL_YOUTUBE) {
-            subPanelTitle.setText("YouTube Playlists");
-            subPanelScroll.addView(DrawerPanels.buildYouTubePanel(activity, drawerHost, ytFilterRef));
+        // 2026-12-07: in-app YouTube player removed (YouTube developer policies; equalizer only).
+        // } else if (openSubPanel == PANEL_YOUTUBE) {
+        //     subPanelTitle.setText("YouTube Playlists");
+        //     subPanelScroll.addView(DrawerPanels.buildYouTubePanel(activity, drawerHost, ytFilterRef));
         } else if (openSubPanel == PANEL_CALIBRATE) {
             subPanelTitle.setText("Speaker Calibration");
             subPanelScroll.addView(DrawerPanels.buildCalibrationPanel(activity, drawerHost, calStepRef, calOffsetsRef));
@@ -236,7 +239,8 @@ class MainNavigationController {
         addDrawerItem(drawerContent, "🎧  Auto-EQ Headphone & Speaker Library", () -> { closeDrawer(); openPanel(PANEL_AUTOEQ); });
         addDrawerItem(drawerContent, "🎯  Speaker Calibration Wizard", () -> { closeDrawer(); openPanel(PANEL_CALIBRATE); });
         addDrawerItem(drawerContent, "🎚  Mic Measurement Assistant", () -> { closeDrawer(); openPanel(PANEL_MEASURE); });
-        addDrawerItem(drawerContent, "🎵  YouTube Playlists & History", () -> { closeDrawer(); openPanel(PANEL_YOUTUBE); });
+        // 2026-12-07: in-app YouTube player removed (YouTube developer policies; equalizer only).
+        // addDrawerItem(drawerContent, "🎵  YouTube Playlists & History", () -> { closeDrawer(); openPanel(PANEL_YOUTUBE); });
         addDrawerItem(drawerContent, "⏰  Sleep Timer (Fade & Exit)", () -> { closeDrawer(); callbacks.onShowSleepTimer(); });
         addDrawerItem(drawerContent, "⭐  Preset Library, Tags & Share Codes", () -> { closeDrawer(); openPanel(PANEL_PRESETS); });
         addDrawerItem(drawerContent, "📡  Bluetooth, Wired & Per-App Profiles", () -> { closeDrawer(); openPanel(PANEL_BT); });

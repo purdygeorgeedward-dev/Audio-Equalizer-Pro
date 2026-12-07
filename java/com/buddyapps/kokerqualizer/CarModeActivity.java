@@ -252,12 +252,13 @@ public class CarModeActivity extends Activity {
                 float thresh = UiStyle.dpf(this, 92f);
                 if (Math.abs(dx) > thresh && Math.abs(dx) > Math.abs(dy) * 1.9f) {
                     boolean next = dx < 0;
-                    YouTubePlayerView.RemoteBridge inApp = preferredBridge();
-                    if (inApp != null) {
-                        if (next) inApp.playNext(); else inApp.playPrev();
-                    } else {
+                    // 2026-12-07: in-app YouTube player removed (YouTube developer policies; equalizer only).
+                    // YouTubePlayerView.RemoteBridge inApp = preferredBridge();
+                    // if (inApp != null) {
+                    //     if (next) inApp.playNext(); else inApp.playPrev();
+                    // } else {
                         if (next) KokerMediaListenerService.skipNext(this); else KokerMediaListenerService.skipPrev(this);
-                    }
+                    // }
                     KokerStatus.show(this, next ? R.string.car_track_next : R.string.car_track_prev);
                     uiHandler.postDelayed(this::refreshNowPlayingStrip, 350);
                     MotionEvent cancel = MotionEvent.obtain(ev);
@@ -745,29 +746,31 @@ public class CarModeActivity extends Activity {
         return nowPlayingTv;
     }
 
-    private YouTubePlayerView.RemoteBridge preferredBridge() {
-        YouTubePlayerView.RemoteBridge inApp = YouTubePlayerView.getActiveRemoteBridge();
-        if (inApp == null || inApp.getNowPlayingLabel() == null) return null;
-        if (inApp.isPlaying()) return inApp;
-        return !KokerMediaListenerService.isPlayingNow(this) ? inApp : null;
-    }
+    // 2026-12-07: in-app YouTube player removed (YouTube developer policies; equalizer only).
+    // private YouTubePlayerView.RemoteBridge preferredBridge() {
+        // YouTubePlayerView.RemoteBridge inApp = YouTubePlayerView.getActiveRemoteBridge();
+        // if (inApp == null || inApp.getNowPlayingLabel() == null) return null;
+        // if (inApp.isPlaying()) return inApp;
+        // return !KokerMediaListenerService.isPlayingNow(this) ? inApp : null;
+    // }
 
     private void refreshNowPlayingStrip() {
         if (nowPlayingTv == null) return;
         EqStore.EqPreset active = store.getActivePreset();
         int accent = active != null ? active.accentColor : UiStyle.ACCENT_GREEN;
 
-        YouTubePlayerView.RemoteBridge inApp = preferredBridge();
-        String inAppLabel = inApp != null ? inApp.getNowPlayingLabel() : null;
-        if (inApp != null && inAppLabel != null) {
-            nowPlayingTv.setText(inAppLabel);
-            nowPlayingTv.setTextColor(accent);
-            nowPlayingTv.setBackground(UiStyle.roundRect(0xCC0E1118, EqStore.withAlpha(accent, 110), UiStyle.dp(this, 1), UiStyle.dp(this, 12)));
-            if (playPauseBtn != null) {
-                playPauseBtn.setText(inApp.isPlaying() ? R.string.car_pause : R.string.car_play);
-            }
-            return;
-        }
+        // 2026-12-07: in-app YouTube player removed (YouTube developer policies; equalizer only).
+        // YouTubePlayerView.RemoteBridge inApp = preferredBridge();
+        // String inAppLabel = inApp != null ? inApp.getNowPlayingLabel() : null;
+        // if (inApp != null && inAppLabel != null) {
+            // nowPlayingTv.setText(inAppLabel);
+            // nowPlayingTv.setTextColor(accent);
+            // nowPlayingTv.setBackground(UiStyle.roundRect(0xCC0E1118, EqStore.withAlpha(accent, 110), UiStyle.dp(this, 1), UiStyle.dp(this, 12)));
+            // if (playPauseBtn != null) {
+                // playPauseBtn.setText(inApp.isPlaying() ? R.string.car_pause : R.string.car_play);
+            // }
+            // return;
+        // }
 
         if (!KokerMediaListenerService.hasMediaAccess(this)) {
             nowPlayingTv.setText(R.string.car_media_warning);
@@ -803,12 +806,13 @@ public class CarModeActivity extends Activity {
         prev.setContentDescription(getString(R.string.car_prev_desc));
         prev.setOnClickListener(v -> {
             UiStyle.hapticTick(v, this);
-            YouTubePlayerView.RemoteBridge inApp = preferredBridge();
-            if (inApp != null) {
-                inApp.playPrev();
-            } else {
+            // 2026-12-07: in-app YouTube player removed (YouTube developer policies; equalizer only).
+            // YouTubePlayerView.RemoteBridge inApp = preferredBridge();
+            // if (inApp != null) {
+            //     inApp.playPrev();
+            // } else {
                 KokerMediaListenerService.skipPrev(this);
-            }
+            // }
             uiHandler.postDelayed(this::refreshNowPlayingStrip, 350);
         });
 
@@ -816,12 +820,13 @@ public class CarModeActivity extends Activity {
         playPauseBtn.setContentDescription(getString(R.string.car_play_pause_desc));
         playPauseBtn.setOnClickListener(v -> {
             UiStyle.hapticTick(v, this);
-            YouTubePlayerView.RemoteBridge inApp = preferredBridge();
-            if (inApp != null) {
-                inApp.togglePlayPause();
-            } else {
+            // 2026-12-07: in-app YouTube player removed (YouTube developer policies; equalizer only).
+            // YouTubePlayerView.RemoteBridge inApp = preferredBridge();
+            // if (inApp != null) {
+            //     inApp.togglePlayPause();
+            // } else {
                 KokerMediaListenerService.playPause(this);
-            }
+            // }
             uiHandler.postDelayed(this::refreshNowPlayingStrip, 250);
         });
 
@@ -829,12 +834,13 @@ public class CarModeActivity extends Activity {
         next.setContentDescription(getString(R.string.car_next_desc));
         next.setOnClickListener(v -> {
             UiStyle.hapticTick(v, this);
-            YouTubePlayerView.RemoteBridge inApp = preferredBridge();
-            if (inApp != null) {
-                inApp.playNext();
-            } else {
+            // 2026-12-07: in-app YouTube player removed (YouTube developer policies; equalizer only).
+            // YouTubePlayerView.RemoteBridge inApp = preferredBridge();
+            // if (inApp != null) {
+            //     inApp.playNext();
+            // } else {
                 KokerMediaListenerService.skipNext(this);
-            }
+            // }
             uiHandler.postDelayed(this::refreshNowPlayingStrip, 350);
         });
 

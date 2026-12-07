@@ -53,6 +53,8 @@ jobs:
       - name: Verify README support matrix
         run: ./tools/readme-versions.sh --check
 
+      # 2026-12-07: YouTubeStore.java, YouTubePlaylistSync.java and YouTubeUrls.java were dropped
+      # from the javac list below (moved to retired/youtube/ with the in-app YouTube player).
       - name: Run unit test harness
         run: |
           SDK_ROOT="${ANDROID_HOME:-${ANDROID_SDK_ROOT:-$HOME/android-sdk}}"
@@ -64,9 +66,6 @@ jobs:
             java/com/buddyapps/kokerqualizer/KokerLog.java \
             java/com/buddyapps/kokerqualizer/AutoEqCatalog.java \
             java/com/buddyapps/kokerqualizer/MeasurementAnalyzer.java \
-            java/com/buddyapps/kokerqualizer/YouTubeStore.java \
-            java/com/buddyapps/kokerqualizer/YouTubePlaylistSync.java \
-            java/com/buddyapps/kokerqualizer/YouTubeUrls.java \
             java/com/buddyapps/kokerqualizer/AudioSessionGate.java \
             java/com/buddyapps/kokerqualizer/KokerWork.java \
             tests/android/util/Base64.java tests/KokerUnitTests.java

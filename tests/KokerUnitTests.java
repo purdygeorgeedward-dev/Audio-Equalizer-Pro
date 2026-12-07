@@ -24,9 +24,6 @@ import java.util.regex.Pattern;
  *     java/com/buddyapps/kokerqualizer/KokerLog.java \
  *     java/com/buddyapps/kokerqualizer/AutoEqCatalog.java \
  *     java/com/buddyapps/kokerqualizer/MeasurementAnalyzer.java \
- *     java/com/buddyapps/kokerqualizer/YouTubeStore.java \
- *     java/com/buddyapps/kokerqualizer/YouTubePlaylistSync.java \
- *     java/com/buddyapps/kokerqualizer/YouTubeUrls.java \
  *     java/com/buddyapps/kokerqualizer/AudioSessionGate.java \
  *     java/com/buddyapps/kokerqualizer/KokerWork.java \
  *     tests/android/util/Base64.java tests/KokerUnitTests.java &amp;&amp; \
@@ -84,7 +81,8 @@ public class KokerUnitTests {
         runCase("AutoEq catalog caching and immutability", KokerUnitTests::catalog);
         runCase("KOKER1 share code round-trip", KokerUnitTests::shareCode);
         runCase("share code rejects invalid input", KokerUnitTests::shareCodeRejectsGarbage);
-        runCase("YouTube playlist and watch URL parsing", KokerUnitTests::youTubeUrls);
+        // 2026-12-07: in-app YouTube player removed (moved to retired/youtube/); its tests are retired with it.
+        // runCase("YouTube playlist and watch URL parsing", KokerUnitTests::youTubeUrls);
         runCase("preset copy, normalisation and labels", KokerUnitTests::presetCopyAndLabels);
         runCase("gain curve is flat for a flat preset", KokerUnitTests::flatCurve);
         runCase("gain curve clamps at +/-18 dB", KokerUnitTests::curveClamp);
@@ -102,11 +100,13 @@ public class KokerUnitTests {
         runCase("no self-recursive @Override overrides in app sources", KokerUnitTests::noSelfRecursiveOverride);
         runCase("drawer version label is read at runtime", KokerUnitTests::dynamicVersionLabel);
         runCase("clip warning expires after clean audio", KokerUnitTests::clipWarningExpires);
-        runCase("transient focus loss resumes on gain", KokerUnitTests::transientFocusResumes);
+        // 2026-12-07: in-app YouTube player removed (moved to retired/youtube/); its tests are retired with it.
+        // runCase("transient focus loss resumes on gain", KokerUnitTests::transientFocusResumes);
         runCase("clip count is bounded during sustained clipping", KokerUnitTests::clipCountBounded);
         runCase("cancelled measurement delivers no result", KokerUnitTests::cancelledMeasurementSilent);
         runCase("health status can be re-checked in place", KokerUnitTests::healthStatusRecheck);
-        runCase("YouTube track stepping clamps stale indices and wraps safely", KokerUnitTests::youTubeStepBoundsAndShuffle);
+        // 2026-12-07: in-app YouTube player removed (moved to retired/youtube/); its tests are retired with it.
+        // runCase("YouTube track stepping clamps stale indices and wraps safely", KokerUnitTests::youTubeStepBoundsAndShuffle);
         runCase("MainActivity watches PLAY_AUDIO with a stable listener field", KokerUnitTests::playAudioWatcherLifecycle);
         runCase("SoundTestEngine handles focus loss and KokerStatus owns Toasts", KokerUnitTests::soundTestFocusAndToastHygiene);
         runCase("widgets, sleep timer and Car Mode avoid cross-thread races", KokerUnitTests::widgetAndBridgeSafety);
@@ -208,52 +208,53 @@ public class KokerUnitTests {
         check("share code rejects invalid input", threwBadCode);
     }
 
-    // 7./8. YouTube playlist ID extraction and player URLs
-    private static void youTubeUrls() {
-        check("extract YT playlist URL", "PL1234567890abcdef".equals(
-                YouTubePlaylistSync.extractPlaylistId("https://www.youtube.com/playlist?list=PL1234567890abcdef&si=xyz")));
-        check("extract YT Music share text", "OLAK5uy_abc123456789".equals(
-                YouTubePlaylistSync.extractPlaylistId("Listen here: https://music.youtube.com/watch?v=dQw4w9WgXcQ&list=OLAK5uy_abc123456789")));
-        check("extract raw playlist ID", "PLabcdefghij1234".equals(
-                YouTubePlaylistSync.extractPlaylistId("PLabcdefghij1234")));
-        check("reject garbage playlist ID", YouTubePlaylistSync.extractPlaylistId("hello world") == null);
+    // 2026-12-07: in-app YouTube player removed (moved to retired/youtube/); its tests are retired with it.
+    // // 7./8. YouTube playlist ID extraction and player URLs
+    // private static void youTubeUrls() {
+        // check("extract YT playlist URL", "PL1234567890abcdef".equals(
+                // YouTubePlaylistSync.extractPlaylistId("https://www.youtube.com/playlist?list=PL1234567890abcdef&si=xyz")));
+        // check("extract YT Music share text", "OLAK5uy_abc123456789".equals(
+                // YouTubePlaylistSync.extractPlaylistId("Listen here: https://music.youtube.com/watch?v=dQw4w9WgXcQ&list=OLAK5uy_abc123456789")));
+        // check("extract raw playlist ID", "PLabcdefghij1234".equals(
+                // YouTubePlaylistSync.extractPlaylistId("PLabcdefghij1234")));
+        // check("reject garbage playlist ID", YouTubePlaylistSync.extractPlaylistId("hello world") == null);
 
-        String withList = YouTubeUrls.watchUrl("dQw4w9WgXcQ", "PLabcdefghij1234", false);
-        check("watch url keeps list", "https://m.youtube.com/watch?v=dQw4w9WgXcQ&list=PLabcdefghij1234".equals(withList));
-        String videoOnly = YouTubeUrls.watchUrl("dQw4w9WgXcQ", "PLabcdefghij1234", true);
-        check("watch url video-only omits list", "https://m.youtube.com/watch?v=dQw4w9WgXcQ".equals(videoOnly));
-        check("watch url strips junk", "https://m.youtube.com/watch?v=abc_DEF-1".equals(
-                YouTubeUrls.watchUrl("abc_DEF-1 !@#", "PL x'y", true)));
-        check("watch url keeps sanitized list", "https://m.youtube.com/watch?v=abc&list=PLxy".equals(
-                YouTubeUrls.watchUrl("abc", "PL x'y", false)));
-        check("watch url empty video is playlist page",
-                "https://m.youtube.com/playlist?list=PLabcdefghij1234".equals(
-                        YouTubeUrls.watchUrl("", "PLabcdefghij1234", false)));
-        check("watch url video-only empty video is blank",
-                "".equals(YouTubeUrls.watchUrl(null, "PLabcdefghij1234", true)));
+        // String withList = YouTubeUrls.watchUrl("dQw4w9WgXcQ", "PLabcdefghij1234", false);
+        // check("watch url keeps list", "https://m.youtube.com/watch?v=dQw4w9WgXcQ&list=PLabcdefghij1234".equals(withList));
+        // String videoOnly = YouTubeUrls.watchUrl("dQw4w9WgXcQ", "PLabcdefghij1234", true);
+        // check("watch url video-only omits list", "https://m.youtube.com/watch?v=dQw4w9WgXcQ".equals(videoOnly));
+        // check("watch url strips junk", "https://m.youtube.com/watch?v=abc_DEF-1".equals(
+                // YouTubeUrls.watchUrl("abc_DEF-1 !@#", "PL x'y", true)));
+        // check("watch url keeps sanitized list", "https://m.youtube.com/watch?v=abc&list=PLxy".equals(
+                // YouTubeUrls.watchUrl("abc", "PL x'y", false)));
+        // check("watch url empty video is playlist page",
+                // "https://m.youtube.com/playlist?list=PLabcdefghij1234".equals(
+                        // YouTubeUrls.watchUrl("", "PLabcdefghij1234", false)));
+        // check("watch url video-only empty video is blank",
+                // "".equals(YouTubeUrls.watchUrl(null, "PLabcdefghij1234", true)));
 
-        check("youtube.com is a document host", YouTubeUrls.isYouTubeDocumentHost("www.youtube.com"));
-        check("music.youtube.com is a document host", YouTubeUrls.isYouTubeDocumentHost("music.youtube.com"));
-        check("youtu.be is a document host", YouTubeUrls.isYouTubeDocumentHost("youtu.be"));
-        check("a lookalike youtube host is not a document",
-                !YouTubeUrls.isYouTubeDocumentHost("evilyoutube.com")
-                        && !YouTubeUrls.isYouTubeDocumentHost("youtube.com.evil.com"));
-        check("accounts.google.com may be navigated to", YouTubeUrls.isTrustedNavigationHost("accounts.google.com"));
-        check("myaccount.google.com may be navigated to", YouTubeUrls.isTrustedNavigationHost("myaccount.google.com"));
-        check("googlevideo may be navigated to", YouTubeUrls.isTrustedNavigationHost("rr1---sn.googlevideo.com"));
-        check("player googleapis hosts may be navigated to",
-                YouTubeUrls.isTrustedNavigationHost("youtubei.googleapis.com")
-                        && YouTubeUrls.isTrustedNavigationHost("www.googleapis.com"));
-        check("sites.google.com is not trusted", !YouTubeUrls.isTrustedNavigationHost("sites.google.com"));
-        check("script.google.com is not trusted", !YouTubeUrls.isTrustedNavigationHost("script.google.com"));
-        check("storage.googleapis.com is not trusted", !YouTubeUrls.isTrustedNavigationHost("storage.googleapis.com"));
-        check("google.com itself is not trusted", !YouTubeUrls.isTrustedNavigationHost("google.com")
-                && !YouTubeUrls.isTrustedNavigationHost("www.google.com"));
-        check("a null host is not trusted", !YouTubeUrls.isTrustedNavigationHost(null)
-                && !YouTubeUrls.isYouTubeDocumentHost(null));
-        check("sign-in hosts are not document hosts",
-                !YouTubeUrls.isYouTubeDocumentHost("accounts.google.com"));
-    }
+        // check("youtube.com is a document host", YouTubeUrls.isYouTubeDocumentHost("www.youtube.com"));
+        // check("music.youtube.com is a document host", YouTubeUrls.isYouTubeDocumentHost("music.youtube.com"));
+        // check("youtu.be is a document host", YouTubeUrls.isYouTubeDocumentHost("youtu.be"));
+        // check("a lookalike youtube host is not a document",
+                // !YouTubeUrls.isYouTubeDocumentHost("evilyoutube.com")
+                        // && !YouTubeUrls.isYouTubeDocumentHost("youtube.com.evil.com"));
+        // check("accounts.google.com may be navigated to", YouTubeUrls.isTrustedNavigationHost("accounts.google.com"));
+        // check("myaccount.google.com may be navigated to", YouTubeUrls.isTrustedNavigationHost("myaccount.google.com"));
+        // check("googlevideo may be navigated to", YouTubeUrls.isTrustedNavigationHost("rr1---sn.googlevideo.com"));
+        // check("player googleapis hosts may be navigated to",
+                // YouTubeUrls.isTrustedNavigationHost("youtubei.googleapis.com")
+                        // && YouTubeUrls.isTrustedNavigationHost("www.googleapis.com"));
+        // check("sites.google.com is not trusted", !YouTubeUrls.isTrustedNavigationHost("sites.google.com"));
+        // check("script.google.com is not trusted", !YouTubeUrls.isTrustedNavigationHost("script.google.com"));
+        // check("storage.googleapis.com is not trusted", !YouTubeUrls.isTrustedNavigationHost("storage.googleapis.com"));
+        // check("google.com itself is not trusted", !YouTubeUrls.isTrustedNavigationHost("google.com")
+                // && !YouTubeUrls.isTrustedNavigationHost("www.google.com"));
+        // check("a null host is not trusted", !YouTubeUrls.isTrustedNavigationHost(null)
+                // && !YouTubeUrls.isYouTubeDocumentHost(null));
+        // check("sign-in hosts are not document hosts",
+                // !YouTubeUrls.isYouTubeDocumentHost("accounts.google.com"));
+    // }
 
     // 9. Preset copy purity, band normalization and label defaults
     private static void presetCopyAndLabels() {
@@ -644,13 +645,14 @@ public class KokerUnitTests {
         check("clip counter is cleared after a clean interval", src.contains("clipCount = 0;"));
     }
 
-    // 22. Regression: the audio-focus change paused on transient loss but abandoned focus,
-    //     so AUDIOFOCUS_GAIN was never delivered and playback stayed paused forever.
-    private static void transientFocusResumes() throws Exception {
-        String src = readSource(new File("java/com/buddyapps/kokerqualizer/YouTubePlayerView.java"));
-        check("transient focus loss is distinguished from permanent loss", src.contains("pausedByFocusLoss"));
-        check("focus gain resumes a focus-paused player", src.contains("AUDIOFOCUS_GAIN"));
-    }
+    // 2026-12-07: in-app YouTube player removed (moved to retired/youtube/); its tests are retired with it.
+    // // 22. Regression: the audio-focus change paused on transient loss but abandoned focus,
+    // //     so AUDIOFOCUS_GAIN was never delivered and playback stayed paused forever.
+    // private static void transientFocusResumes() throws Exception {
+        // String src = readSource(new File("java/com/buddyapps/kokerqualizer/YouTubePlayerView.java"));
+        // check("transient focus loss is distinguished from permanent loss", src.contains("pausedByFocusLoss"));
+        // check("focus gain resumes a focus-paused player", src.contains("AUDIOFOCUS_GAIN"));
+    // }
 
     // 23. Regression: a long loud passage grew clipCount forever (~2/sec, 42 in 21s).
     private static void clipCountBounded() throws Exception {
@@ -678,21 +680,22 @@ public class KokerUnitTests {
                         .matcher(src).find());
     }
 
-    // 26. Pure index math for YouTubeStore.advanceTrack: must survive a shrunk playlist
-    //     (currentIndex >= trackCount), negative Prev wraps, and shuffle collision with current.
-    private static void youTubeStepBoundsAndShuffle() {
-        check("empty playlist steps to 0", YouTubeStore.computeSteppedIndex(5, 0, 1, false, null) == 0);
-        check("single-track playlist stays on 0", YouTubeStore.computeSteppedIndex(0, 1, 1, true, new Random(1L)) == 0);
-        check("stale high index clamps to last before stepping forward",
-                YouTubeStore.computeSteppedIndex(99, 3, 1, false, null) == 0);
-        check("negative index clamps to 0 before stepping back to end",
-                YouTubeStore.computeSteppedIndex(-4, 4, -1, false, null) == 3);
-        Random fixedZero = new Random() {
-            @Override public int nextInt(int bound) { return 0; }
-        };
-        check("shuffle avoids repeating current track when n > 1",
-                YouTubeStore.computeSteppedIndex(0, 3, 1, true, fixedZero) == 1);
-    }
+    // 2026-12-07: in-app YouTube player removed (moved to retired/youtube/); its tests are retired with it.
+    // // 26. Pure index math for YouTubeStore.advanceTrack: must survive a shrunk playlist
+    // //     (currentIndex >= trackCount), negative Prev wraps, and shuffle collision with current.
+    // private static void youTubeStepBoundsAndShuffle() {
+        // check("empty playlist steps to 0", YouTubeStore.computeSteppedIndex(5, 0, 1, false, null) == 0);
+        // check("single-track playlist stays on 0", YouTubeStore.computeSteppedIndex(0, 1, 1, true, new Random(1L)) == 0);
+        // check("stale high index clamps to last before stepping forward",
+                // YouTubeStore.computeSteppedIndex(99, 3, 1, false, null) == 0);
+        // check("negative index clamps to 0 before stepping back to end",
+                // YouTubeStore.computeSteppedIndex(-4, 4, -1, false, null) == 3);
+        // Random fixedZero = new Random() {
+            // @Override public int nextInt(int bound) { return 0; }
+        // };
+        // check("shuffle avoids repeating current track when n > 1",
+                // YouTubeStore.computeSteppedIndex(0, 3, 1, true, fixedZero) == 1);
+    // }
 
     // 27. Live PLAY_AUDIO app-op watcher must hold a stable field reference so stopWatchingMode
     //     unregisters the exact Binder stub registered in onResume.
@@ -740,9 +743,10 @@ public class KokerUnitTests {
         check("expired sleep timer resets fade via cancelSilent()",
                 Pattern.compile("if\\s*\\(deadline <= System\\.currentTimeMillis\\(\\)\\)[\\s\\S]{0,320}cancelSilent\\(\\);")
                         .matcher(stm).find());
-        check("Car Mode resolves RemoteBridge once via preferredBridge()",
-                car.contains("private YouTubePlayerView.RemoteBridge preferredBridge()")
-                        && !car.contains("shouldControlInAppYouTube"));
+        // 2026-12-07: in-app YouTube player removed (moved to retired/youtube/); its tests are retired with it.
+        // check("Car Mode resolves RemoteBridge once via preferredBridge()",
+        //         car.contains("private YouTubePlayerView.RemoteBridge preferredBridge()")
+        //                 && !car.contains("shouldControlInAppYouTube"));
     }
 
     private static List<String> readLines(File sourceFile) throws Exception {

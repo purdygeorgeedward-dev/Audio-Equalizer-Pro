@@ -34,13 +34,15 @@ import java.util.Locale;
 
 public class MainActivity extends Activity implements DrawerPanels.Host {
     private EqStore store;
-    private YouTubeStore ytStore;
+    // 2026-12-07: in-app YouTube player removed (YouTube developer policies; equalizer only).
+    // private YouTubeStore ytStore;
     private EqEngine engine;
     private SoundTestEngine soundTestEngine;
     private MicMeasurementSession measurementSession;
     private Boolean measurementRestoreEqEnabled;
 
-    private MainYouTubeController ytCtrl;
+    // 2026-12-07: in-app YouTube player removed (YouTube developer policies; equalizer only).
+    // private MainYouTubeController ytCtrl;
     private MainKnobRackController knobRackCtrl;
     private MainNavigationController navCtrl;
     private MainBottomBarController bottomBarCtrl;
@@ -131,7 +133,8 @@ public class MainActivity extends Activity implements DrawerPanels.Host {
         public void onReceive(Context context, Intent intent) {
             soundTestEngine.clearCallbacks();
             soundTestEngine.stop();
-            if (ytCtrl != null) ytCtrl.stopAndReset();
+            // 2026-12-07: in-app YouTube player removed (YouTube developer policies; equalizer only).
+            // if (ytCtrl != null) ytCtrl.stopAndReset();
             finishAndRemoveTask();
         }
     };
@@ -140,7 +143,8 @@ public class MainActivity extends Activity implements DrawerPanels.Host {
     protected void onCreate(Bundle savedInstanceState) {
         super.onCreate(savedInstanceState);
         store = EqStore.get(this);
-        ytStore = YouTubeStore.get(this);
+        // 2026-12-07: in-app YouTube player removed (YouTube developer policies; equalizer only).
+        // ytStore = YouTubeStore.get(this);
         engine = EqEngine.get(this);
         soundTestEngine = new SoundTestEngine(this);
         measurementSession = new MicMeasurementSession(this);
@@ -174,27 +178,29 @@ public class MainActivity extends Activity implements DrawerPanels.Host {
 
         EqService.startOrRefresh(this);
         refreshAllUi(false);
-        ytCtrl.initializePlaybackAndBridge();
+        // 2026-12-07: in-app YouTube player removed (YouTube developer policies; equalizer only).
+        // ytCtrl.initializePlaybackAndBridge();
     }
 
     private void initControllers() {
-        ytCtrl = new MainYouTubeController(this, store, ytStore, new MainYouTubeController.Host() {
-            @Override public void openYouTubePanel() { navCtrl.openPanel(MainNavigationController.PANEL_YOUTUBE); }
-            @Override public void showSleepTimerDialog() {
-                MainDialogsHelper.showSleepTimerDialog(MainActivity.this, () -> ytCtrl.refreshCard());
-            }
-            @Override public void onRefreshDeckRequested() { refreshAllUi(false); }
-            @Override public void onRefreshYouTubeSubPanelIfOpen() {
-                if (navCtrl.getOpenSubPanel() == MainNavigationController.PANEL_YOUTUBE) {
-                    navCtrl.renderOpenSubPanel();
-                }
-            }
-            @Override public void onStopSoundTest() {
-                soundTestEngine.stop();
-            }
-            @Override public boolean isHostDestroyed() { return isFinishing() || isDestroyed(); }
-            @Override public DrawerPanels.Host getDrawerHost() { return MainActivity.this; }
-        });
+        // 2026-12-07: in-app YouTube player removed (YouTube developer policies; equalizer only).
+        // ytCtrl = new MainYouTubeController(this, store, ytStore, new MainYouTubeController.Host() {
+            // @Override public void openYouTubePanel() { navCtrl.openPanel(MainNavigationController.PANEL_YOUTUBE); }
+            // @Override public void showSleepTimerDialog() {
+                // MainDialogsHelper.showSleepTimerDialog(MainActivity.this, () -> ytCtrl.refreshCard());
+            // }
+            // @Override public void onRefreshDeckRequested() { refreshAllUi(false); }
+            // @Override public void onRefreshYouTubeSubPanelIfOpen() {
+                // if (navCtrl.getOpenSubPanel() == MainNavigationController.PANEL_YOUTUBE) {
+                    // navCtrl.renderOpenSubPanel();
+                // }
+            // }
+            // @Override public void onStopSoundTest() {
+                // soundTestEngine.stop();
+            // }
+            // @Override public boolean isHostDestroyed() { return isFinishing() || isDestroyed(); }
+            // @Override public DrawerPanels.Host getDrawerHost() { return MainActivity.this; }
+        // });
 
         knobRackCtrl = new MainKnobRackController(this, store, engine, new MainKnobRackController.Host() {
             @Override public void ensureDragSnapshot() { undoCtrl.beginDrag(store.getActivePreset()); }
@@ -216,7 +222,9 @@ public class MainActivity extends Activity implements DrawerPanels.Host {
                 refreshAllUi(false);
             }
             @Override public void onShowSleepTimer() {
-                MainDialogsHelper.showSleepTimerDialog(MainActivity.this, () -> ytCtrl.refreshCard());
+                // 2026-12-07: the YouTube card that showed the timer is gone, so nothing to refresh.
+                // MainDialogsHelper.showSleepTimerDialog(MainActivity.this, () -> ytCtrl.refreshCard());
+                MainDialogsHelper.showSleepTimerDialog(MainActivity.this, () -> { });
             }
             @Override public void onStopSoundTest() {
                 soundTestEngine.clearCallbacks();
@@ -355,7 +363,8 @@ public class MainActivity extends Activity implements DrawerPanels.Host {
         if (store.getSettings().bubbleEnabled && BubbleOverlayManager.canDraw(this)) {
             EqService.startOrRefresh(this);
         }
-        SleepTimerManager.get(this).setListener(() -> ytCtrl.refreshCard());
+        // 2026-12-07: in-app YouTube player removed (YouTube developer policies; equalizer only).
+        // SleepTimerManager.get(this).setListener(() -> ytCtrl.refreshCard());
         registerPlayAudioWatcher();
         vizCtrl.attach();
         refreshAllUi(false);
@@ -368,7 +377,8 @@ public class MainActivity extends Activity implements DrawerPanels.Host {
         stateRefreshHandler.removeCallbacks(playAudioCheckTask);
         stateRefreshPending = false;
         unregisterPlayAudioWatcher();
-        YouTubePlayerView.flushCookiesNow();
+        // 2026-12-07: in-app YouTube player removed (YouTube developer policies; equalizer only).
+        // YouTubePlayerView.flushCookiesNow();
         try { unregisterReceiver(stateReceiver); } catch (Throwable ignored) {}
         SleepTimerManager.get(this).setListener(null);
         engine.setStatusListener(null);
@@ -382,7 +392,8 @@ public class MainActivity extends Activity implements DrawerPanels.Host {
     @Override
     protected void onStop() {
         super.onStop();
-        YouTubePlayerView.flushCookiesNow();
+        // 2026-12-07: in-app YouTube player removed (YouTube developer policies; equalizer only).
+        // YouTubePlayerView.flushCookiesNow();
     }
 
     @Override
@@ -391,9 +402,11 @@ public class MainActivity extends Activity implements DrawerPanels.Host {
         stateRefreshHandler.removeCallbacks(playAudioCheckTask);
         stateRefreshPending = false;
         unregisterPlayAudioWatcher();
-        YouTubePlayerView.flushCookiesNow();
+        // 2026-12-07: in-app YouTube player removed (YouTube developer policies; equalizer only).
+        // YouTubePlayerView.flushCookiesNow();
         try { unregisterReceiver(shutdownReceiver); } catch (Throwable ignored) {}
-        if (ytCtrl != null) ytCtrl.destroy();
+        // 2026-12-07: in-app YouTube player removed (YouTube developer policies; equalizer only).
+        // if (ytCtrl != null) ytCtrl.destroy();
         soundTestEngine.clearCallbacks();
         soundTestEngine.stop();
         stopMicMeasurement();
@@ -443,7 +456,8 @@ public class MainActivity extends Activity implements DrawerPanels.Host {
             setAdvancedShown(false);
         } else {
             // Don't webView.goBack(): each song is its own page, so Back was starting the previous song.
-            YouTubePlayerView.flushCookiesNow();
+            // 2026-12-07: in-app YouTube player removed (YouTube developer policies; equalizer only).
+            // YouTubePlayerView.flushCookiesNow();
             moveTaskToBack(true);
         }
     }
@@ -504,7 +518,8 @@ public class MainActivity extends Activity implements DrawerPanels.Host {
         body.setPadding(pad, UiStyle.dp(this, 4), pad, UiStyle.dp(this, 16));
 
         body.addView(vizCtrl.build());
-        body.addView(ytCtrl.buildCard());
+        // 2026-12-07: in-app YouTube player removed (YouTube developer policies; equalizer only).
+        // body.addView(ytCtrl.buildCard());
         body.addView(presetBarCtrl.buildBanner());
         body.addView(presetBarCtrl.buildStrip());
         body.addView(tiltCtrl.buildCard());
@@ -579,7 +594,8 @@ public class MainActivity extends Activity implements DrawerPanels.Host {
         headerCtrl.setBubble(s.bubbleEnabled);
         updateStatusBadge(engine.getStatusText(), engine.isEngineActive());
         vizCtrl.refreshTelemetry();
-        ytCtrl.refreshCard();
+        // 2026-12-07: in-app YouTube player removed (YouTube developer policies; equalizer only).
+        // ytCtrl.refreshCard();
 
         vizCtrl.sync(s, p, active);
         bottomBarCtrl.setPulseVisible(s.bottomBarPulse, active);
@@ -673,8 +689,9 @@ public class MainActivity extends Activity implements DrawerPanels.Host {
         }
         soundTestEngine.setFreqCallback(null);
         soundTestEngine.stop();
-        YouTubePlayerView.RemoteBridge yt = YouTubePlayerView.getActiveRemoteBridge();
-        if (yt != null && yt.isPlaying()) yt.togglePlayPause();
+        // 2026-12-07: in-app YouTube player removed (YouTube developer policies; equalizer only).
+        // YouTubePlayerView.RemoteBridge yt = YouTubePlayerView.getActiveRemoteBridge();
+        // if (yt != null && yt.isPlaying()) yt.togglePlayPause();
 
         if (flattenFirst && store.getSettingsSnapshot().eqEnabled) {
             measurementRestoreEqEnabled = Boolean.TRUE;
@@ -724,11 +741,12 @@ public class MainActivity extends Activity implements DrawerPanels.Host {
         if (!isFinishing() && !isDestroyed()) EqService.startOrRefresh(this);
     }
 
-    @Override public void onYtPlayTrack(int index) { ytCtrl.onPlayTrack(index); }
-    @Override public void onYtPlayDirectTrack(YouTubeStore.Track track) { ytCtrl.onPlayDirectTrack(track); }
-    @Override public void onYtSyncNow() { ytCtrl.syncActiveYouTubePlaylist(true); }
-    @Override public void onYtPlaylistChanged() { ytCtrl.onPlaylistChanged(); }
-    @Override public void onYtFullWebChanged(boolean fullWeb) { ytCtrl.onFullWebChanged(fullWeb); }
+    // 2026-12-07: in-app YouTube player removed (YouTube developer policies; equalizer only).
+    // @Override public void onYtPlayTrack(int index) { ytCtrl.onPlayTrack(index); }
+    // @Override public void onYtPlayDirectTrack(YouTubeStore.Track track) { ytCtrl.onPlayDirectTrack(track); }
+    // @Override public void onYtSyncNow() { ytCtrl.syncActiveYouTubePlaylist(true); }
+    // @Override public void onYtPlaylistChanged() { ytCtrl.onPlaylistChanged(); }
+    // @Override public void onYtFullWebChanged(boolean fullWeb) { ytCtrl.onFullWebChanged(fullWeb); }
 
     @Override public void requestExportJson() { backupCtrl.requestExport(); }
     @Override public void requestImportJson() { backupCtrl.requestImport(); }

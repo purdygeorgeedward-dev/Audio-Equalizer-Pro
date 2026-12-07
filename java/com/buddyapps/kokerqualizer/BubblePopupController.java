@@ -474,25 +474,27 @@ class BubblePopupController {
         refreshNowPlaying();
     }
 
-    /** Resolve the bridge once: the app can clear it (shutdown) between two reads. */
-    private YouTubePlayerView.RemoteBridge preferredBridge() {
-        YouTubePlayerView.RemoteBridge inApp = YouTubePlayerView.getActiveRemoteBridge();
-        if (inApp == null || inApp.getNowPlayingLabel() == null) return null;
-        if (inApp.isPlaying()) return inApp;
-        return KokerMediaListenerService.isPlayingNow(ctx) ? null : inApp;
-    }
+    // 2026-12-07: in-app YouTube player removed (YouTube developer policies; equalizer only).
+    // /** Resolve the bridge once: the app can clear it (shutdown) between two reads. */
+    // private YouTubePlayerView.RemoteBridge preferredBridge() {
+        // YouTubePlayerView.RemoteBridge inApp = YouTubePlayerView.getActiveRemoteBridge();
+        // if (inApp == null || inApp.getNowPlayingLabel() == null) return null;
+        // if (inApp.isPlaying()) return inApp;
+        // return KokerMediaListenerService.isPlayingNow(ctx) ? null : inApp;
+    // }
 
     void dispatchMediaControl(int dir) {
-        YouTubePlayerView.RemoteBridge inApp = preferredBridge();
-        if (inApp != null) {
-            if (dir < 0) inApp.playPrev();
-            else if (dir > 0) inApp.playNext();
-            else inApp.togglePlayPause();
-        } else {
+        // 2026-12-07: in-app YouTube player removed (YouTube developer policies; equalizer only).
+        // YouTubePlayerView.RemoteBridge inApp = preferredBridge();
+        // if (inApp != null) {
+        //     if (dir < 0) inApp.playPrev();
+        //     else if (dir > 0) inApp.playNext();
+        //     else inApp.togglePlayPause();
+        // } else {
             if (dir < 0) KokerMediaListenerService.skipPrev(ctx);
             else if (dir > 0) KokerMediaListenerService.skipNext(ctx);
             else KokerMediaListenerService.playPause(ctx);
-        }
+        // }
         handler.postDelayed(this::refreshNowPlaying, 300);
     }
 
@@ -500,13 +502,15 @@ class BubblePopupController {
         if (popNowPlayingTv == null || popPlayBtn == null) return;
         EqStore.EqPreset p = EqStore.get(ctx).getActivePreset();
         int accent = p != null ? p.accentColor : UiStyle.ACCENT_GREEN;
-        YouTubePlayerView.RemoteBridge inApp = preferredBridge();
-        if (inApp != null) {
-            popNowPlayingTv.setText(inApp.getNowPlayingLabel());
-            popNowPlayingTv.setTextColor(accent);
-            popPlayBtn.setText(inApp.isPlaying() ? "⏸ Pause" : "▶ Play");
-            UiStyle.stylePill(ctx, popPlayBtn, inApp.isPlaying(), accent);
-        } else {
+        // 2026-12-07: in-app YouTube player removed (YouTube developer policies; equalizer only).
+        // YouTubePlayerView.RemoteBridge inApp = preferredBridge();
+        // if (inApp != null) {
+        //     popNowPlayingTv.setText(inApp.getNowPlayingLabel());
+        //     popNowPlayingTv.setTextColor(accent);
+        //     popPlayBtn.setText(inApp.isPlaying() ? "⏸ Pause" : "▶ Play");
+        //     UiStyle.stylePill(ctx, popPlayBtn, inApp.isPlaying(), accent);
+        // } else {
+        {
             String np = KokerMediaListenerService.getNowPlayingLabel(ctx);
             boolean playing = KokerMediaListenerService.isPlayingNow(ctx);
             popNowPlayingTv.setText(np != null ? np : "♪  Ready — Media Controls");
