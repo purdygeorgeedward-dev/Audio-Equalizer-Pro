@@ -352,6 +352,7 @@ class ProUiController {
         grid.setPadding(pad, pad, pad, pad / 2);
         int cur = store.getSettings().uiAccent;
         LinearLayout row = null;
+        final GradientDrawable[] rings = new GradientDrawable[ProTheme.ACCENTS.length];
         for (int i = 0; i < ProTheme.ACCENTS.length; i++) {
             if (i % 5 == 0) {
                 row = new LinearLayout(act);
@@ -366,6 +367,7 @@ class ProUiController {
             gd.setColor(color);
             gd.setStroke(ProTheme.dpi(act, color == cur ? 3 : 1), color == cur ? 0xFFFFFFFF : 0x55FFFFFF);
             sw.setBackground(gd);
+            rings[i] = gd;
             sw.setContentDescription(ProTheme.ACCENT_NAMES[i]);
             sw.setOnClickListener(v -> {
                 UiStyle.hapticTick(v, act);
@@ -379,10 +381,60 @@ class ProUiController {
             lp.setMargins(m, m, m, m);
             row.addView(sw, lp);
         }
+
+        // Hue slider under the swatches (2026-12-06). Saturation and brightness are fixed
+        // (HueSliderView.SAT / VAL), so any hue glows like the mockups. The preview dot and
+        // label follow the finger; the accent is saved when the finger lifts.
+        LinearLayout hueHead = new LinearLayout(act);
+        hueHead.setOrientation(LinearLayout.HORIZONTAL);
+        hueHead.setGravity(Gravity.CENTER_VERTICAL);
+        hueHead.setPadding(ProTheme.dpi(act, 7), ProTheme.dpi(act, 14), ProTheme.dpi(act, 7), 0);
+        final View hueDot = new View(act);
+        final GradientDrawable hueDotBg = new GradientDrawable();
+        hueDotBg.setShape(GradientDrawable.OVAL);
+        hueDotBg.setColor(cur);
+        hueDotBg.setStroke(ProTheme.dpi(act, 1), 0x55FFFFFF);
+        hueDot.setBackground(hueDotBg);
+        int dot = ProTheme.dpi(act, 22);
+        hueHead.addView(hueDot, new LinearLayout.LayoutParams(dot, dot));
+        final TextView hueLabel = new TextView(act);
+        hueLabel.setTextSize(15f);
+        hueLabel.setTextColor(0xFFE0E0E0);
+        hueLabel.setPadding(ProTheme.dpi(act, 10), 0, 0, 0);
+        hueHead.addView(hueLabel);
+        grid.addView(hueHead);
+
+        final HueSliderView hue = new HueSliderView(act);
+        hue.setHue(HueSliderView.hueOf(cur));
+        hueLabel.setText(act.getString(R.string.pro_accent_hue, Math.round(hue.getHue())));
+        hue.setListener(new HueSliderView.Listener() {
+            @Override public void onHueChanging(float h, int color) {
+                hueDotBg.setColor(color);
+                hueLabel.setText(act.getString(R.string.pro_accent_hue, Math.round(h)));
+            }
+            @Override public void onHueChosen(float h, int color) {
+                onHueChanging(h, color);
+                UiStyle.hapticTick(hue, act);
+                store.updateSettings(st -> st.uiAccent = color);
+                host.refreshAllUi(false);
+                // The white ring moves off the old swatch (on to one only if the hue lands on it exactly).
+                for (int i = 0; i < rings.length; i++) {
+                    boolean on = ProTheme.ACCENTS[i] == color;
+                    rings[i].setStroke(ProTheme.dpi(act, on ? 3 : 1), on ? 0xFFFFFFFF : 0x55FFFFFF);
+                }
+            }
+        });
+        LinearLayout.LayoutParams hlp = new LinearLayout.LayoutParams(
+                ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT);
+        hlp.topMargin = ProTheme.dpi(act, 4);
+        grid.addView(hue, hlp);
+
         dlg[0] = new AlertDialog.Builder(act)
                 .setTitle(R.string.pro_menu_accent)
                 .setView(grid)
-                .setNegativeButton(R.string.dialog_cancel, null)
+                // .setNegativeButton(R.string.dialog_cancel, null)
+                // "Cancel" read wrong once the hue slider saves on release; the button only closes.
+                .setNegativeButton(R.string.pro_dialog_done, null)
                 .show();
     }
 

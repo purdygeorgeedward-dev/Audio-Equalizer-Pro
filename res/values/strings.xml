@@ -255,6 +255,8 @@
     <string name="pro_menu_advanced">Advanced controls</string>
     <string name="pro_menu_tools">All tools</string>
     <string name="pro_dialog_set">Set</string>
+    <string name="pro_dialog_done">Done</string>
+    <string name="pro_accent_hue">Custom hue %1$d°</string>
     <string name="pro_volume_boost">VOLUME BOOST</string>
     <string name="pro_boost_on_note">Boost on. The limiter stays engaged to stop clipping.</string>
     <string name="pro_volume_refused">Android blocked the volume change (Do Not Disturb?)</string>
