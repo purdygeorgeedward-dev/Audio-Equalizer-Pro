@@ -35,3 +35,10 @@ Checked before push: compiles, unit harness 203/203 pass, dialog rendered in Rob
 No automatic build on push, at the owner's request. Commit marked [skip ci].
 1. `.github/workflows/ci.yml`: the `push` trigger (all branches and `v*` tags) is commented out with a dated note, not deleted. Builds start only from the Actions tab with Run workflow (`workflow_dispatch`). The `pull_request` trigger is unchanged.
 No build started.
+
+## 2026-12-07 05:46 AM MST — commit 286dfe1 (branch main)
+Play review item 5: battery-exemption permission removed, at the owner's request. Old code commented out, not deleted. Commit marked [skip ci].
+1. `AndroidManifest.xml`: `REQUEST_IGNORE_BATTERY_OPTIMIZATIONS` commented out with a dated note.
+2. `RoutingAndSettingsPanels.java` (Audio Health Check, "Unrestricted Background Battery" row): the direct exemption request is commented out; the button opens the system battery optimization list (`ACTION_IGNORE_BATTERY_OPTIMIZATION_SETTINGS`), which was already the fallback. The row's status check (`isIgnoringBatteryOptimizations`) is unchanged.
+3. `docs/PRIVACY.md` permission table row commented out; CHANGELOG notes this and the push-trigger change.
+Nothing else calls the removed request. Car Mode, orb and YouTube unchanged. Checked before push: compiles, unit harness 203/203 pass. Not tested on a device. No build started.
