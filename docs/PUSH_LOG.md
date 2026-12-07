@@ -30,3 +30,8 @@ Accent picker hue slider. Old code commented out, not deleted. Commit marked [sk
 2. Lifting the finger saves `uiAccent` and refreshes the screen, so the knob, VU, sliders and every other glow follow it. The white ring leaves the old swatch.
 3. Dialog button reads Done instead of Cancel (the old line is commented out).
 Checked before push: compiles, unit harness 203/203 pass, dialog rendered in Robolectric, new Pro code compiles against the API 28 (minSdk) framework except one call already behind an API 30 check. Not tested on a device. No build started.
+
+## 2026-12-07 05:44 AM MST — commit e549fdb (branch main)
+No automatic build on push, at the owner's request. Commit marked [skip ci].
+1. `.github/workflows/ci.yml`: the `push` trigger (all branches and `v*` tags) is commented out with a dated note, not deleted. Builds start only from the Actions tab with Run workflow (`workflow_dispatch`). The `pull_request` trigger is unchanged.
+No build started.
