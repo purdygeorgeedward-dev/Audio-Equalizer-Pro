@@ -806,6 +806,12 @@ public class KokerUnitTests {
         checkClose("ceiling -0.5", EqStore.limiterCeilingDb(EqStore.LIM_HALF), -0.5f, 0.001f);
         checkClose("ceiling -1.0", EqStore.limiterCeilingDb(EqStore.LIM_SAFE), -1.0f, 0.001f);
         checkClose("ceiling -3.0", EqStore.limiterCeilingDb(EqStore.LIM_STUDIO), -3.0f, 0.001f);
+        // 2026-12-08: Volume knob in-app trim
+        checkClose("knob trim none when phone took it", EqStore.knobTrimDb(9, 9, 15), 0f, 0.001f);
+        checkClose("knob trim makes up capped steps", EqStore.knobTrimDb(15, 10, 15), 12f, 0.001f);
+        checkClose("knob trim one step", EqStore.knobTrimDb(11, 10, 15), 40f / 15f, 0.001f);
+        checkClose("knob trim lowers when phone refuses", EqStore.knobTrimDb(5, 15, 15), -26.667f, 0.01f);
+        checkClose("knob at zero mutes", EqStore.knobTrimDb(0, 15, 15), -48f, 0.001f);
         int m = EqStore.LIM_LOUD;
         java.util.Set<Integer> seen = new java.util.HashSet<>();
         for (int i = 0; i < 4; i++) { seen.add(m); m = EqStore.nextLimiterCeilingMode(m); }

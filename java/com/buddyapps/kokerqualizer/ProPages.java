@@ -204,35 +204,75 @@ final class ProPages {
         //         readout.setText(pctText(Math.round(idx * 100f / max)));
         //     }
         // }
-        /**
-         * Sets media volume from the knob. While turning it sets the volume quietly at each step;
-         * on release it sets it again with the system volume panel shown, so a hearing-safety
-         * prompt can appear and the user sees the change. It then reads the real volume back and
-         * puts the knob there, and says so when the phone kept a different level.
-         */
+        // /**
+        //  * Sets media volume from the knob. While turning it sets the volume quietly at each step;
+        //  * on release it sets it again with the system volume panel shown, so a hearing-safety
+        //  * prompt can appear and the user sees the change. It then reads the real volume back and
+        //  * puts the knob there, and says so when the phone kept a different level.
+        //  */
+        // private void setSystemVolume(float v, boolean snap) {
+        //     if (am == null) return;
+        //     int max = Math.max(1, am.getStreamMaxVolume(AudioManager.STREAM_MUSIC));
+        //     int idx = Math.round(v * max);
+        //     try {
+        //         if (snap) {
+        //             am.setStreamVolume(AudioManager.STREAM_MUSIC, idx, AudioManager.FLAG_SHOW_UI);
+        //         } else if (am.getStreamVolume(AudioManager.STREAM_MUSIC) != idx) {
+        //             am.setStreamVolume(AudioManager.STREAM_MUSIC, idx, 0);
+        //         }
+        //     } catch (SecurityException se) {
+        //         // Do Not Disturb can refuse volume changes.
+        //         KokerStatus.show(ctx, R.string.pro_volume_refused);
+        //     }
+        //     readout.setText(pctText(Math.round(v * 100f)));
+        //     if (snap) {
+        //         int cur = am.getStreamVolume(AudioManager.STREAM_MUSIC);
+        //         knob.setValue(cur / (float) max);
+        //         readout.setText(pctText(Math.round(cur * 100f / max)));
+        //         if (cur != idx) {
+        //             KokerStatus.show(ctx, ctx.getString(R.string.pro_volume_limited, Math.round(cur * 100f / max)));
+        //         }
+        //     }
+        // }
+        // 2026-12-08 (second fix): the owner does not want the phone's volume panel, so the version
+        // above (016a369, FLAG_SHOW_UI on release) is retired. The knob now sets media volume
+        // silently, reads back the step the phone really kept, and makes up any difference with
+        // in-app gain (EqEngine.setVolumeTrimDb), so what you hear follows the knob even when the
+        // phone refuses or caps a silent change.
+        private int lastKeptIdx = -1;     // step the phone kept after the knob's own last change
+        private float knobTarget = -1f;   // knob position while the in-app trim is in use, else -1
+
         private void setSystemVolume(float v, boolean snap) {
             if (am == null) return;
             int max = Math.max(1, am.getStreamMaxVolume(AudioManager.STREAM_MUSIC));
             int idx = Math.round(v * max);
             try {
-                if (snap) {
-                    am.setStreamVolume(AudioManager.STREAM_MUSIC, idx, AudioManager.FLAG_SHOW_UI);
-                } else if (am.getStreamVolume(AudioManager.STREAM_MUSIC) != idx) {
+                if (am.getStreamVolume(AudioManager.STREAM_MUSIC) != idx) {
                     am.setStreamVolume(AudioManager.STREAM_MUSIC, idx, 0);
                 }
             } catch (SecurityException se) {
-                // Do Not Disturb can refuse volume changes.
-                KokerStatus.show(ctx, R.string.pro_volume_refused);
+                // Do Not Disturb can refuse it; the in-app trim below covers the difference.
+                // KokerStatus.show(ctx, R.string.pro_volume_refused);
             }
+            applyKnobTrim(v, idx, am.getStreamVolume(AudioManager.STREAM_MUSIC), max);
             readout.setText(pctText(Math.round(v * 100f)));
             if (snap) {
-                int cur = am.getStreamVolume(AudioManager.STREAM_MUSIC);
-                knob.setValue(cur / (float) max);
-                readout.setText(pctText(Math.round(cur * 100f / max)));
-                if (cur != idx) {
-                    KokerStatus.show(ctx, ctx.getString(R.string.pro_volume_limited, Math.round(cur * 100f / max)));
-                }
+                // The phone can apply or undo a change a moment later, so check once more.
+                knob.postDelayed(() -> recheckKnob(v), 400);
             }
+        }
+
+        private void applyKnobTrim(float v, int idx, int kept, int max) {
+            lastKeptIdx = kept;
+            float trim = EqStore.knobTrimDb(idx, kept, max);
+            knobTarget = trim != 0f ? v : -1f;
+            EqEngine.get(ctx).setVolumeTrimDb(trim);
+        }
+
+        private void recheckKnob(float v) {
+            if (am == null || knob == null || knob.isDragging()) return;
+            int max = Math.max(1, am.getStreamMaxVolume(AudioManager.STREAM_MUSIC));
+            applyKnobTrim(v, Math.round(v * max), am.getStreamVolume(AudioManager.STREAM_MUSIC), max);
         }
 
         // 2026-12-08: keep the knob on the real media volume when it changes outside the app, for
@@ -259,12 +299,37 @@ final class ProPages {
             volumeObserver = null;
         }
 
-        private void syncKnobFromSystem() {
-            if (am == null || knob == null || knob.isDragging()) return;
+        // 2026-12-08: old version, which always moved the knob to the phone's step and so undid the
+        // in-app trim the moment our own change was written:
+        // private void syncKnobFromSystem() {
+        //     if (am == null || knob == null || knob.isDragging()) return;
+        //     int max = Math.max(1, am.getStreamMaxVolume(AudioManager.STREAM_MUSIC));
+        //     int cur = am.getStreamVolume(AudioManager.STREAM_MUSIC);
+        //     knob.setValue(cur / (float) max);
+        //     readout.setText(pctText(Math.round(cur * 100f / max)));
+        // }
+        /** Puts the knob on the level you hear; returns that level in percent, or -1. */
+        private int syncKnobFromSystem() {
+            if (am == null || knob == null || knob.isDragging()) return -1;
             int max = Math.max(1, am.getStreamMaxVolume(AudioManager.STREAM_MUSIC));
             int cur = am.getStreamVolume(AudioManager.STREAM_MUSIC);
+            if (knobTarget >= 0f && cur == lastKeptIdx) {
+                // Nothing changed outside the knob: keep the knob where the user put it.
+                int pct = Math.round(knobTarget * 100f);
+                knob.setValue(knobTarget);
+                readout.setText(pctText(pct));
+                return pct;
+            }
+            if (knobTarget >= 0f) {
+                // Volume keys or another app changed the volume: follow it and drop the trim.
+                knobTarget = -1f;
+                EqEngine.get(ctx).setVolumeTrimDb(0f);
+            }
+            lastKeptIdx = cur;
+            int pct = Math.round(cur * 100f / max);
             knob.setValue(cur / (float) max);
-            readout.setText(pctText(Math.round(cur * 100f / max)));
+            readout.setText(pctText(pct));
+            return pct;
         }
 
         private String pctText(int pct) {
@@ -288,13 +353,16 @@ final class ProPages {
             balance.setAccent(accent);
             balance.setValue(p.balance);
             balanceValue.setText(BalanceSliderView.label(p.balance));
-            if (am != null && !knob.isDragging()) {
-                int max = Math.max(1, am.getStreamMaxVolume(AudioManager.STREAM_MUSIC));
-                int cur = am.getStreamVolume(AudioManager.STREAM_MUSIC);
-                knob.setValue(cur / (float) max);
-                readout.setText(pctText(Math.round(cur * 100f / max)));
-                readout.setContentDescription(ctx.getString(R.string.pro_volume_readout, Math.round(cur * 100f / max)));
-            }
+            // 2026-12-08: shared with the volume-key watch so the in-app trim is respected. Old lines:
+            // if (am != null && !knob.isDragging()) {
+            //     int max = Math.max(1, am.getStreamMaxVolume(AudioManager.STREAM_MUSIC));
+            //     int cur = am.getStreamVolume(AudioManager.STREAM_MUSIC);
+            //     knob.setValue(cur / (float) max);
+            //     readout.setText(pctText(Math.round(cur * 100f / max)));
+            //     readout.setContentDescription(ctx.getString(R.string.pro_volume_readout, Math.round(cur * 100f / max)));
+            // }
+            int shownPct = syncKnobFromSystem();
+            if (shownPct >= 0) readout.setContentDescription(ctx.getString(R.string.pro_volume_readout, shownPct));
             readout.setTextColor(ProTheme.TEXT);
             boostDb.setTextColor(s.volumeBoost ? ProTheme.lighten(accent, 0.3f) : ProTheme.TEXT_DIM);
             tintFrame(root, accent);

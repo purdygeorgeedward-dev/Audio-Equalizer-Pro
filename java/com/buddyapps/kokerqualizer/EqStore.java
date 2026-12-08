@@ -919,6 +919,23 @@ public class EqStore {
         }
     }
 
+    /**
+     * 2026-12-08: in-app gain for the Volume knob. {@code requestedIdx} is the media-volume step the
+     * knob asked for and {@code actualIdx} the step the phone kept. When they differ (hearing-safety
+     * limit, a maker's volume limiter, fixed-volume outputs) the difference is made up in the app,
+     * at an estimated {@link #knobStepDb} per step. Knob at zero with the phone above zero mutes.
+     */
+    public static float knobTrimDb(int requestedIdx, int actualIdx, int maxIdx) {
+        if (requestedIdx == actualIdx) return 0f;
+        if (requestedIdx <= 0) return -48f;
+        return clamp((requestedIdx - actualIdx) * knobStepDb(maxIdx), -48f, 12f);
+    }
+
+    /** Rough loudness of one media-volume step; phones spread about 40 dB over the top of the range. */
+    public static float knobStepDb(int maxIdx) {
+        return clamp(40f / Math.max(1, maxIdx), 1f, 4f);
+    }
+
     /** Limiter ceiling in dBFS for a stored ceiling mode. */
     public static float limiterCeilingDb(int mode) {
         if (mode == LIM_LOUD) return -0.1f;

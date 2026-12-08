@@ -53,6 +53,10 @@ public class EqEngine {
     private int soloSpan = 1; // #19: -1=off, 0..14=solo audition band
     private float sleepFadeDb = 0f; // #32: sleep timer smooth fade-out (-32..0 dB)
     private float rampGainOffsetDb = 0f; // #7: smooth gain ramp on switch
+    // 2026-12-08: Volume knob trim. When the phone refuses or caps a silent media-volume change
+    // (hearing-safety limit, a maker's volume limiter, fixed-volume outputs), the knob makes up the
+    // difference here so the level you hear still follows the knob. 0 when the phone took the change.
+    private float volumeTrimDb = 0f;
     private final Handler rampHandler = new Handler(Looper.getMainLooper());
     private int rampStepsLeft = 0;
     private boolean visualizerListening = false;
@@ -168,6 +172,21 @@ public class EqEngine {
     public synchronized void setSleepFadeDb(float db) { this.sleepFadeDb = EqStore.clamp(db, -36f, 0f); }
 
     public synchronized float getSleepFadeDb() { return sleepFadeDb; }
+
+    /** 2026-12-08: in-app gain for the part of a Volume knob move the phone would not apply. */
+    public void setVolumeTrimDb(float db) {
+        float v = EqStore.clamp(db, VOLUME_TRIM_MIN_DB, VOLUME_TRIM_MAX_DB);
+        synchronized (this) {
+            if (Math.abs(v - volumeTrimDb) < 0.25f) return;
+            volumeTrimDb = v;
+        }
+        applyCurrent();
+    }
+
+    public synchronized float getVolumeTrimDb() { return volumeTrimDb; }
+
+    static final float VOLUME_TRIM_MIN_DB = -48f;
+    static final float VOLUME_TRIM_MAX_DB = 12f;
     public float getLiveBassEnergy() { return smoothBassEnergy; }
     public float getLastPeakDbfs() { return lastPeakDbfs; }
     public int getClipCount() { return clipCount; }
@@ -530,8 +549,12 @@ public class EqEngine {
         float boostDb = s.volumeBoost ? EqStore.VOLUME_BOOST_DB : 0f;
         // float baseGainL = EqStore.clamp(p.preampDb + hwyPre + autoCompDb + leftBalDb + dynRamp, -48f, 15f);
         // float baseGainR = EqStore.clamp(p.preampDb + hwyPre + autoCompDb + rightBalDb + dynRamp, -48f, 15f);
-        float baseGainL = EqStore.clamp(p.preampDb + hwyPre + autoCompDb + leftBalDb + dynRamp + boostDb, -48f, 15f);
-        float baseGainR = EqStore.clamp(p.preampDb + hwyPre + autoCompDb + rightBalDb + dynRamp + boostDb, -48f, 15f);
+        // 2026-12-08: the Volume knob trim joins the input gain. Old lines:
+        // float baseGainL = EqStore.clamp(p.preampDb + hwyPre + autoCompDb + leftBalDb + dynRamp + boostDb, -48f, 15f);
+        // float baseGainR = EqStore.clamp(p.preampDb + hwyPre + autoCompDb + rightBalDb + dynRamp + boostDb, -48f, 15f);
+        float knobTrim = volumeTrimDb;
+        float baseGainL = EqStore.clamp(p.preampDb + hwyPre + autoCompDb + leftBalDb + dynRamp + boostDb + knobTrim, -48f, 15f);
+        float baseGainR = EqStore.clamp(p.preampDb + hwyPre + autoCompDb + rightBalDb + dynRamp + boostDb + knobTrim, -48f, 15f);
 
         // float mbcAmt = EqStore.clamp(p.punchMbc + (s.highwayBoost ? 18f : 0f) + (p.analogWarmth ? 15f : 0f) + (p.nightWhisper ? 38f : 0f), 0f, 100f);
         // The Compressor card switches off the user's punch amount only; Highway, Warmth and
@@ -554,6 +577,8 @@ public class EqEngine {
                 float limFrac = Math.max(userLim, p.nightWhisper ? 0.85f : 0f);
                 // +10 dB of boost without a limiter would clip on loud masters, so hold it on.
                 if (s.volumeBoost) limFrac = Math.max(limFrac, 0.6f);
+                // 2026-12-08: same for knob trim above 0 dB.
+                if (knobTrim > 0.5f) limFrac = Math.max(limFrac, 0.6f);
                 // #8 Selectable Limiter Ceiling (-0.1 dB Loud, -0.5 dB Pro, -1.0 dB Safe, -3.0 dB Studio)
                 // float ceilingBase = p.limiterCeilingMode == EqStore.LIM_LOUD ? -0.1f
                 //         : (p.limiterCeilingMode == EqStore.LIM_STUDIO ? -3.0f : -1.0f);
