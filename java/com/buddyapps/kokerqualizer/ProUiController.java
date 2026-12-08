@@ -288,7 +288,12 @@ class ProUiController {
     /** The player changed track or state: keep the mini strip current. */
     void onPlayerChanged() { syncMiniStrip(); }
 
-    void destroy() { if (playerPage != null) playerPage.destroy(); }
+    // 2026-12-08: also stop the Volume page's volume watch.
+    // void destroy() { if (playerPage != null) playerPage.destroy(); }
+    void destroy() {
+        if (playerPage != null) playerPage.destroy();
+        if (volumePage != null) volumePage.stopVolumeWatch();
+    }
 
     /** The small now-playing strip shown under the tabs on the other three tabs while music is loaded. */
     private void buildMiniStrip(int side) {

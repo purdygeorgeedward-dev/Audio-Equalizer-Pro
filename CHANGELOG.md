@@ -21,6 +21,7 @@ All notable changes to **Audio Equalizer Pro** (formerly **Kokerqualizer**, rena
 ### Fixes from the 1.0.0-beta phone test (2026-12-08)
 - **Controls now reach the sound.** Every effect is created at the highest priority instead of the lowest, so the phone's own sound effects or another EQ app can no longer keep control while the knobs and sliders move. When another app still holds the effect, the status line says "Blocked by another audio app".
 - **Music apps are picked up again.** A player that announces its audio session before it starts playing is now checked again for up to about 5 seconds instead of being ignored. Session ids come from methods outside the public SDK that current phones refuse.
+- **Volume knob sets the real media volume.** On release it sets the volume with the phone's volume panel showing, so a hearing-safety prompt can appear, then reads the real volume back and moves the knob there, with a note when the phone held a different level. The knob now follows the phone's volume keys.
 - **The PLAYER tab opens on the track list.** On first open with an empty playlist it asks for music access and fills the list with the whole library.
 - **Build zip holds one APK.** CI uploads only audio-equalizer-pro-<version>.apk and its checksum, not the unsigned in-between files.
 

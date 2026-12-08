@@ -121,6 +121,7 @@ final class ProPages {
                 @Override public void onKnobChanged(float v) { setSystemVolume(v, true); }
             });
             col.addView(knob, fullWidth(ctx, 12));
+            startVolumeWatch(); // 2026-12-08: follow the volume keys
             col.addView(new ProWidgets.SectionTitle(ctx, ctx.getString(R.string.pro_volume), null, 12f, false),
                     fullWidth(ctx, 0));
             readout = label(ctx, "0%", 28f, ProTheme.TEXT, 0.02f);
@@ -181,23 +182,89 @@ final class ProPages {
             return col;
         }
 
+        // 2026-12-08: the knob changed nothing on the owner's phone (1.0.0-beta test). The volume was set
+        // with no flags, so the phone could refuse or clamp it without a word (for example the
+        // hearing-safety limit, which needs the system volume panel to confirm), and the knob then
+        // showed the value it asked for, not the real volume. Old version:
+        // private void setSystemVolume(float v, boolean snap) {
+        //     if (am == null) return;
+        //     int max = Math.max(1, am.getStreamMaxVolume(AudioManager.STREAM_MUSIC));
+        //     int idx = Math.round(v * max);
+        //     try {
+        //         if (am.getStreamVolume(AudioManager.STREAM_MUSIC) != idx) {
+        //             am.setStreamVolume(AudioManager.STREAM_MUSIC, idx, 0);
+        //         }
+        //     } catch (SecurityException se) {
+        //         // Do Not Disturb can refuse volume changes; the next sync puts the knob back.
+        //         KokerStatus.show(ctx, R.string.pro_volume_refused);
+        //     }
+        //     readout.setText(pctText(Math.round(v * 100f)));
+        //     if (snap) {
+        //         knob.setValue(idx / (float) max);
+        //         readout.setText(pctText(Math.round(idx * 100f / max)));
+        //     }
+        // }
+        /**
+         * Sets media volume from the knob. While turning it sets the volume quietly at each step;
+         * on release it sets it again with the system volume panel shown, so a hearing-safety
+         * prompt can appear and the user sees the change. It then reads the real volume back and
+         * puts the knob there, and says so when the phone kept a different level.
+         */
         private void setSystemVolume(float v, boolean snap) {
             if (am == null) return;
             int max = Math.max(1, am.getStreamMaxVolume(AudioManager.STREAM_MUSIC));
             int idx = Math.round(v * max);
             try {
-                if (am.getStreamVolume(AudioManager.STREAM_MUSIC) != idx) {
+                if (snap) {
+                    am.setStreamVolume(AudioManager.STREAM_MUSIC, idx, AudioManager.FLAG_SHOW_UI);
+                } else if (am.getStreamVolume(AudioManager.STREAM_MUSIC) != idx) {
                     am.setStreamVolume(AudioManager.STREAM_MUSIC, idx, 0);
                 }
             } catch (SecurityException se) {
-                // Do Not Disturb can refuse volume changes; the next sync puts the knob back.
+                // Do Not Disturb can refuse volume changes.
                 KokerStatus.show(ctx, R.string.pro_volume_refused);
             }
             readout.setText(pctText(Math.round(v * 100f)));
             if (snap) {
-                knob.setValue(idx / (float) max);
-                readout.setText(pctText(Math.round(idx * 100f / max)));
+                int cur = am.getStreamVolume(AudioManager.STREAM_MUSIC);
+                knob.setValue(cur / (float) max);
+                readout.setText(pctText(Math.round(cur * 100f / max)));
+                if (cur != idx) {
+                    KokerStatus.show(ctx, ctx.getString(R.string.pro_volume_limited, Math.round(cur * 100f / max)));
+                }
             }
+        }
+
+        // 2026-12-08: keep the knob on the real media volume when it changes outside the app, for
+        // example with the phone's volume keys. Volume changes are written to system settings, so
+        // watching them is enough; no hidden broadcast is needed.
+        private android.database.ContentObserver volumeObserver;
+
+        void startVolumeWatch() {
+            if (volumeObserver != null || am == null) return;
+            volumeObserver = new android.database.ContentObserver(new android.os.Handler(android.os.Looper.getMainLooper())) {
+                @Override public void onChange(boolean selfChange) { syncKnobFromSystem(); }
+            };
+            try {
+                ctx.getContentResolver().registerContentObserver(
+                        android.provider.Settings.System.CONTENT_URI, true, volumeObserver);
+            } catch (Throwable t) {
+                volumeObserver = null;
+            }
+        }
+
+        void stopVolumeWatch() {
+            if (volumeObserver == null) return;
+            try { ctx.getContentResolver().unregisterContentObserver(volumeObserver); } catch (Throwable ignored) {}
+            volumeObserver = null;
+        }
+
+        private void syncKnobFromSystem() {
+            if (am == null || knob == null || knob.isDragging()) return;
+            int max = Math.max(1, am.getStreamMaxVolume(AudioManager.STREAM_MUSIC));
+            int cur = am.getStreamVolume(AudioManager.STREAM_MUSIC);
+            knob.setValue(cur / (float) max);
+            readout.setText(pctText(Math.round(cur * 100f / max)));
         }
 
         private String pctText(int pct) {

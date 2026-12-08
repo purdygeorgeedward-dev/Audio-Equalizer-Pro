@@ -293,6 +293,8 @@
     <string name="pro_volume_boost">VOLUME BOOST</string>
     <string name="pro_boost_on_note">Boost on. The limiter stays engaged to stop clipping.</string>
     <string name="pro_volume_refused">Android blocked the volume change (Do Not Disturb?)</string>
+    <!-- 2026-12-08: shown when the phone keeps a different media volume than the knob asked for. -->
+    <string name="pro_volume_limited">The phone kept media volume at %1$d%%. Its volume limit or hearing-safety warning may be holding it.</string>
     <string name="pro_volume_readout">Volume %1$d percent</string>
     <string name="pro_balance">BALANCE</string>
     <string name="pro_preset">PRESET</string>
