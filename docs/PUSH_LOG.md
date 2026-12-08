@@ -106,3 +106,11 @@ Fixes from the owner's phone test of 1.0.0-beta ("There are three APK files in t
 3. No file list: the PLAYER tab opened on an empty playlist; the list only filled after Add > Whole music library. Now, the first time the tab shows in an app run with an empty playlist, it switches to the list view and Playlist sub-tab, asks for music access if needed, and loads the whole library (ProPlayerPage.autoLoadLibraryOnce).
 4. CHANGELOG updated.
 Checked before push: whole app compiles, 198 unit checks pass. Not tested on a phone. No build started.
+
+## 2026-12-08 07:58 AM MST — commit 016a369 (branch main)
+Volume knob fix, from the owner's phone test of 1.0.0-beta ("The volume knob controls nothing."). Old code commented out, not deleted. Commit marked [skip ci].
+1. Cause: the Volume tab's knob sets Android media volume (STREAM_MUSIC) and nothing else; it does not go through the EQ effects, so ca9787f's priority fix does not touch it. It called setStreamVolume with no flags, so the phone could refuse or clamp the change silently (the hearing-safety limit on headphones needs the system volume panel to confirm). The knob then showed the level it asked for, not the real one, so it looked like it worked while the volume stayed put.
+2. Fix (ProPages.VolumePage.setSystemVolume): quiet steps while turning; on release the volume is set again with FLAG_SHOW_UI, so the phone's volume panel shows and a safety prompt can appear. The real volume is then read back, the knob and readout move to it, and a note (new string pro_volume_limited) says when the phone kept a different level.
+3. The knob now follows the volume keys: a ContentObserver on system settings resyncs it (startVolumeWatch / stopVolumeWatch, stopped from ProUiController.destroy).
+4. CHANGELOG updated.
+Checked before push: whole app compiles, 198 unit checks pass. Not tested on a phone. No build started.
