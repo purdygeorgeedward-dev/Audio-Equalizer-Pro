@@ -62,6 +62,8 @@ public class CarExtrasHelper {
     }
 
     public boolean hasLocationPermission() {
+        // 2026-12-08: GPS speed is off (location permissions removed); see Features.
+        if (!Features.CAR_GPS_SPEED) return false;
         return appCtx.checkSelfPermission(Manifest.permission.ACCESS_FINE_LOCATION) == PackageManager.PERMISSION_GRANTED
                 || appCtx.checkSelfPermission(Manifest.permission.ACCESS_COARSE_LOCATION) == PackageManager.PERMISSION_GRANTED;
     }

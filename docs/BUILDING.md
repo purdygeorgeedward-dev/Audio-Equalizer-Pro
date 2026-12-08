@@ -71,7 +71,13 @@ and the dex never disagree with `app.properties` ([audit P0-1](AUDIT-2026-12-04.
 ./build-apk.sh --unsigned               # aligned, unsigned APK in build/ (inspection only)
 ```
 
-The script writes `build/kokerqualizer-<versionName>.apk` and `build/SHA256SUMS.txt`. It exits
+<!-- 2026-12-08 old: The script writes `build/kokerqualizer-<versionName>.apk` and `build/SHA256SUMS.txt`. -->
+The script writes `build/audio-equalizer-pro-<versionName>.apk` and `build/SHA256SUMS.txt`.
+
+**Package ID (2026-12-08).** `applicationId` in `app.properties` (`com.purdydesign.audioequalizerpro`)
+is the installed package ID. The script passes it to `aapt2 link --rename-manifest-package` and keeps
+`R` in the manifest's own package with `--custom-package`, so the Java code and resources stay in
+`com.buddyapps.kokerqualizer`. Leave `applicationId` empty to install under the manifest package. It exits
 non-zero on the first failing step, so it is safe to gate a release on it.
 
 The default output is **installable**. With no `KEYSTORE` set it signs with
@@ -195,12 +201,21 @@ javac --release 8 -classpath "$PLATFORM" -d build/test \
     java/com/buddyapps/kokerqualizer/KokerLog.java \
     java/com/buddyapps/kokerqualizer/AutoEqCatalog.java \
     java/com/buddyapps/kokerqualizer/MeasurementAnalyzer.java \
+    java/com/buddyapps/kokerqualizer/AudioSessionGate.java \
+    java/com/buddyapps/kokerqualizer/KokerWork.java \
+    java/com/buddyapps/kokerqualizer/PlayerQueue.java \
+    tests/android/util/Base64.java tests/org/json/*.java tests/KokerUnitTests.java
+java -cp "build/test:$PLATFORM" com.buddyapps.kokerqualizer.KokerUnitTests
+```
+
+<!-- 2026-12-08: list updated to match .github/workflows/ci.yml. Old list ended:
     java/com/buddyapps/kokerqualizer/YouTubeStore.java \
     java/com/buddyapps/kokerqualizer/YouTubePlaylistSync.java \
     java/com/buddyapps/kokerqualizer/YouTubePlayerView.java \
     tests/android/util/Base64.java tests/KokerUnitTests.java
-java -cp "build/test:$PLATFORM" com.buddyapps.kokerqualizer.KokerUnitTests
-```
+-->
+`tests/org/json/` holds test-only copies of `org.json`: the SDK's `android.jar` has only stubs for
+it, which throw `RuntimeException("Stub!")` when the harness runs on a plain JVM.
 
 Exit status 1 means at least one check failed. Wire this into the build script so a release cannot be
 produced from a red tree ([P4-2](AUDIT-2026-12-04.md#p4-2)).
@@ -221,6 +236,23 @@ The release contract, in order:
 6. **Tag** `vX.Y.Z`, attach the APK and `SHA256SUMS.txt` to the GitHub release.
 7. **Confirm** the published artifact's `versionCode` matches what you built — never publish an APK
    you did not just produce.
+
+<a id="release-signing-in-ci"></a>
+## Release signing in CI (2026-12-08)
+
+The CI workflow signs with a release key when the repository has these Actions secrets
+(Settings → Secrets and variables → Actions → New repository secret), and with the debug key when it
+does not:
+
+| Secret | Value |
+|---|---|
+| `RELEASE_KEYSTORE_BASE64` | the keystore file (`.jks`), base64-encoded on one line (`base64 -w0 release.jks`) |
+| `RELEASE_KEYSTORE_PASSWORD` | the keystore password |
+| `RELEASE_KEY_ALIAS` | the key alias inside the keystore |
+| `RELEASE_KEY_PASSWORD` | the key password (optional; the keystore password is used when it is missing) |
+
+The workflow decodes the keystore into the runner's temp folder, passes it to `build-apk.sh` through
+`KEYSTORE`, `KEYSTORE_PASS`, `KEY_ALIAS` and `KEY_PASS`, and deletes it after the build.
 
 ## Troubleshooting
 

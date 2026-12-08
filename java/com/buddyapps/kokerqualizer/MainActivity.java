@@ -701,6 +701,8 @@ public class MainActivity extends Activity implements DrawerPanels.Host {
     }
 
     private void toggleFloatingBubble() {
+        // 2026-12-08: the floating orb is off (SYSTEM_ALERT_WINDOW removed); see Features.
+        if (!Features.FLOATING_ORB) return;
         if (!BubbleOverlayManager.canDraw(this)) {
             store.updateSettings(st -> st.bubbleEnabled = true);
             try {

@@ -1,6 +1,7 @@
 # Privacy
 
-Kokerqualizer is a local audio tool. It has no backend, no account, no analytics and no advertising
+<!-- 2026-12-08 renamed; old: "Kokerqualizer is a local audio tool." -->
+Audio Equalizer Pro is a local audio tool. It has no backend, no account, no analytics and no advertising
 identifier. This page states exactly what is touched, so the claim is checkable against the source
 rather than taken on trust.
 
@@ -13,11 +14,12 @@ Related: [Security policy](../SECURITY.md) · [Architecture](ARCHITECTURE.md) ·
 | Server operated by the project | **None** |
 | Telemetry, analytics, crash reporting | **None** — no SDKs of any kind are linked |
 | Data sold or shared | **Nothing** |
-<!-- 2026-12-07 (later), superseded by the row below: | Data leaving the device | **None** — the app has no network permission (2026-12-07: the in-app YouTube player and playlist sync were removed) | -->
 | Data leaving the device | **None of yours.** Only the music player's Radio tab goes online: it asks the Radio Browser directory for stations and plays the station you pick (see [Network](#network)) |
 | Data stored | Presets, settings, automation rules — in private app storage, excluded from backup |
 | Account required | No |
 | Ads | No |
+
+<!-- 2026-12-07 (later), superseded by the row below: | Data leaving the device | **None** — the app has no network permission (2026-12-07: the in-app YouTube player and playlist sync were removed) | -->
 
 ## What is stored, and where
 
@@ -30,11 +32,12 @@ debug build). `android:allowBackup="false"` means it is **not** included in clou
 | Global DSP settings | `kokerqualizer_prefs` → `settings_json` | Last-used configuration |
 | Bluetooth device rules | `kokerqualizer_prefs` → `bt_rules_json` | Auto-start per car/stereo |
 | Per-app preset rules | `kokerqualizer_prefs` → `app_rules_json` | Switch presets per music app |
+| Widget authentication token | `koker_widget_auth_prefs` → `token` | Proves widget broadcasts came from this app ([WidgetActionAuth](../java/com/buddyapps/kokerqualizer/WidgetActionAuth.java)) |
+| Measurement history | `kokerqualizer_measure_prefs` → `history_json` | Last five applied measurements: preset id/name, the preset active before measuring, cut/boost summary and time. No audio. Rows are reconciled with the preset library when shown, so a rename is picked up and a deleted preset's row is removed ([MeasurementHistory](../java/com/buddyapps/kokerqualizer/MeasurementHistory.java)) |
+
 <!-- 2026-12-07 removed with the YouTube player:
 | YouTube playlists, playback state, history, queue | `kokerqualizer_yt_prefs` → `*_json` | Resume and recent tracks |
 -->
-| Widget authentication token | `koker_widget_auth_prefs` → `token` | Proves widget broadcasts came from this app ([WidgetActionAuth](../java/com/buddyapps/kokerqualizer/WidgetActionAuth.java)) |
-| Measurement history | `kokerqualizer_measure_prefs` → `history_json` | Last five applied measurements: preset id/name, the preset active before measuring, cut/boost summary and time. No audio. Rows are reconciled with the preset library when shown, so a rename is picked up and a deleted preset's row is removed ([MeasurementHistory](../java/com/buddyapps/kokerqualizer/MeasurementHistory.java)) |
 
 Bluetooth **MAC addresses** are stored in the rules so the app can recognise your car. Downloads
 backups deliberately omit raw MACs (2.0.2 changelog). Deleting app data or uninstalling removes
@@ -141,19 +144,23 @@ every page load, after [audit P1-4](AUDIT-2026-12-04.md#p1-4).
 |---|---|---|
 | Notification access | Read the current media session for Now Playing / skip controls | Yes — permission never granted |
 | Bluetooth | List paired car stereos for automation | Yes |
-| Location (coarse + fine) | GPS speed pill and speed-linked highway boost in Car Mode | Yes; Car Mode works without it |
-| Display over other apps | Floating 3D orb | Yes |
+| Boot completed | Restore the effect after reboot | Yes — no automation set, no action |
+
+<!-- 2026-12-08: removed (Car Mode GPS speed switched off). | Location (coarse + fine) | GPS speed pill and speed-linked highway boost in Car Mode | Yes; Car Mode works without it | -->
+<!-- 2026-12-08: removed (floating orb switched off). | Display over other apps | Floating 3D orb | Yes | -->
 <!-- 2026-12-07: permission removed; row kept for history:
 | Ignore battery optimizations | Keep DSP alive in the background | Yes |
 -->
-| Boot completed | Restore the effect after reboot | Yes — no automation set, no action |
 
+<!-- 2026-12-08 old (location permissions removed; Car Mode GPS speed switched off in Features.java):
 Location is the one worth calling out: it is used for speed only, never stored, never sent anywhere,
 and only while Car Mode is open ([`CarExtrasHelper`](../java/com/buddyapps/kokerqualizer/CarExtrasHelper.java)).
+-->
+Since 2026-12-08 the app asks for no location permission: Car Mode's GPS speed feature is switched off.
 
 ## Exports and sharing
 
-- **JSON backup / share** writes presets to a file you pick (typically `Downloads/Kokerqualizer/`) or
+- **JSON backup / share** writes presets to a file you pick (typically `Downloads/Audio Equalizer Pro/` (`Downloads/Kokerqualizer/` before 2026-12-08)) or
   hands them to another app via the share sheet. That file leaves the app's sandbox and is no longer
   protected by `MODE_PRIVATE` — treat it as public once exported.
 - **Share codes** (`KOKER1:…`) encode a preset into a string. Anyone you send it to gets the preset;

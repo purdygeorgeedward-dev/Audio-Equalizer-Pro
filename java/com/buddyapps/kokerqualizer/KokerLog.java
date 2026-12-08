@@ -19,7 +19,8 @@ import java.util.List;
  * and release builds show nothing anyway. Set verbose to force it while debugging.
  */
 public final class KokerLog {
-    private static final String TAG = "Kokerqualizer";
+    // 2026-12-08 renamed; old: private static final String TAG = "Kokerqualizer";
+    private static final String TAG = "AudioEqualizerPro";
     private static final int CAPACITY = 40;
 
     /** A single recorded failure, kept small on purpose: it lives in memory for one session. */

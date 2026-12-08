@@ -588,7 +588,8 @@ public class EqService extends Service {
 
         Notification.Builder nb = new Notification.Builder(this, CHANNEL_ID)
                 .setSmallIcon(R.drawable.ic_tile)
-                .setContentTitle("Kokerqualizer • " + presetName)
+                // 2026-12-08 renamed to Audio Equalizer Pro; old: .setContentTitle("Kokerqualizer • " + presetName)
+                .setContentTitle("Audio Equalizer Pro • " + presetName)
                 .setContentText(s.eqEnabled ? status : "Bypassed — Tap to resume")
                 .setOngoing(true)
                 .setOnlyAlertOnce(true)

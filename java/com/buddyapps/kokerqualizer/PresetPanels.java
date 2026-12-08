@@ -115,7 +115,8 @@ class PresetPanels {
             try {
                 ClipboardManager cm = (ClipboardManager) ctx.getSystemService(Context.CLIPBOARD_SERVICE);
                 if (cm != null) {
-                    cm.setPrimaryClip(ClipData.newPlainText("Kokerqualizer Preset", code));
+                    // 2026-12-08 renamed to Audio Equalizer Pro; old: cm.setPrimaryClip(ClipData.newPlainText("Kokerqualizer Preset", code));
+                    cm.setPrimaryClip(ClipData.newPlainText("Audio Equalizer Pro Preset", code));
                     KokerStatus.show(ctx, ctx.getString(R.string.status_preset_copied, active.name));
                 }
             } catch (Throwable ignored) {}
@@ -232,8 +233,10 @@ class PresetPanels {
                 try {
                     Intent share = new Intent(Intent.ACTION_SEND);
                     share.setType("text/plain");
-                    share.putExtra(Intent.EXTRA_SUBJECT, "Kokerqualizer: " + p.name);
-                    share.putExtra(Intent.EXTRA_TEXT, "Kokerqualizer Preset (" + p.name + "):\n" + AutoEqCatalog.encodeShareCode(p));
+                    // 2026-12-08 renamed to Audio Equalizer Pro; old: share.putExtra(Intent.EXTRA_SUBJECT, "Kokerqualizer: " + p.name);
+                    share.putExtra(Intent.EXTRA_SUBJECT, "Audio Equalizer Pro: " + p.name);
+                    // 2026-12-08 renamed to Audio Equalizer Pro; old: share.putExtra(Intent.EXTRA_TEXT, "Kokerqualizer Preset (" + p.name + "):\n" + AutoEqCatalog.encodeShareCode(p));
+                    share.putExtra(Intent.EXTRA_TEXT, "Audio Equalizer Pro Preset (" + p.name + "):\n" + AutoEqCatalog.encodeShareCode(p));
                     ctx.startActivity(Intent.createChooser(share, "Share Preset"));
                 } catch (Throwable t) {
                     KokerStatus.show(ctx, R.string.status_no_share_target);

@@ -1,4 +1,4 @@
-# Kokerqualizer documentation
+# Audio Equalizer Pro documentation
 
 Index of everything in `docs/`, plus the repository-root documents that are part of the same set. Each
 page links to the others, and all technical claims trace back to
@@ -73,3 +73,5 @@ and [the suggested fix order](AUDIT-2026-12-04.md#suggested-fix-order), which mi
    section for that reason.
 4. **A shipped fix updates three places:** the code, the [CHANGELOG](../CHANGELOG.md), and the
    [roadmap](ROADMAP.md). The audit stays as the historical record.
+
+<!-- 2026-12-08: product name changed from "Kokerqualizer" to "Audio Equalizer Pro" in this file (1 places). -->

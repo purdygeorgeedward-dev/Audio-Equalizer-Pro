@@ -1,7 +1,12 @@
-# Kokerqualizer
+# Audio Equalizer Pro
+
+<!-- 2026-12-08: renamed from "Kokerqualizer" (the original project's name). Old title: "# Kokerqualizer" -->
 
 <!-- 2026-12-07: in-app YouTube player removed (equalizer only). Old text: "...Car Mode dash, and live-synced YouTube playlist player" -->
-A standalone, zero-bloat Android graphic equalizer, mastering DSP deck, floating 3D orb companion and Car Mode dash (`com.buddyapps.kokerqualizer`). Built in pure Java against the Android Framework (API 28 minimum, API 36 target / Android 9–16) with zero third-party SDKs, zero ads, and zero trackers.
+<!-- 2026-12-08 old: A standalone, zero-bloat Android graphic equalizer, mastering DSP deck, floating 3D orb companion and Car Mode dash (`com.buddyapps.kokerqualizer`). Built in pure Java against the Android Framework (API 28 minimum, API 36 target / Android 9–16) with zero third-party SDKs, zero ads, and zero trackers. -->
+A standalone Android graphic equalizer with a mastering DSP deck, a brushed-metal Pro screen (Volume, Equalizer, Presets and Player tabs) and a Car Mode dash. Package ID `com.purdydesign.audioequalizerpro` (Java code stays in `com.buddyapps.kokerqualizer`). Built in pure Java against the Android Framework (API 28 minimum, API 36 target / Android 9–16) with zero third-party SDKs, zero ads, and zero trackers.
+
+Audio Equalizer Pro by Purdy Design is a modified version of [Kokerqualizer](https://github.com/StallionNz/kokerqualizer) by StallionNz, used under the Apache License 2.0 (see [NOTICE](NOTICE) and the in-app **Licenses and credits** screen).
 
 ## Project status
 
@@ -30,8 +35,14 @@ and what has not been verified yet.
   - **Measurement history** that keeps the last five applied measurements and lets you reload one or compare it A/B against the preset that was active before measuring, following the preset's current name and dropping rows whose preset was deleted
   - Live **Spectrum Bars**, **Oscilloscope Wave**, and **Stereo L/R VU Meter + Clip LED** visualizer with **bass-reactive card glow**
   - Symmetrical 2×3 **Retro Hi-Fi Rotary Knob Rack** with subtle haptic feedback
+<!-- 2026-12-08: the floating orb is switched off (Features.FLOATING_ORB) and SYSTEM_ALERT_WINDOW removed for Google Play.
 - **Floating 3D Orb Companion**
   - System-wide floating 3D crystal glass orb with depth-of-field bokeh stardust that forms a pulsating glowing **K**, snaps to screen edges, sleeps when the screen is off, and pops open a floating AMOLED control card over any app
+-->
+- **Pro screen (Dec 2026)**
+  - Volume, Equalizer, Presets and Player tabs in dark brushed metal with one accent colour (swatches plus a hue slider)
+  - Ten built-in genre presets written for this app, favourites, search and sort
+  - **Music player**: the phone's music library, folders, picked files and internet radio (Radio Browser directory), played through the equalizer, with a big now-playing view
 - **Adaptive Car Mode & Device Automation**
   - Adaptive portrait & landscape dash with giant pinned preset tiles, **🛣 Highway Boost (+3 dB)**, toggleable live visualizer backdrop, keep-screen-on, and native `MediaSession` Now Playing + song skip controls
   - Per-Bluetooth-device **Auto-Start**, assigned preset, optional **connect media volume**, and auto-launch Car Mode
@@ -48,10 +59,18 @@ and what has not been verified yet.
 
 ## Installation (Standalone APK)
 
+<!-- 2026-12-08 old steps (upstream release page):
 1. Download `kokerqualizer-v2.0.3.apk` from the [GitHub Releases](https://github.com/StallionNz/kokerqualizer/releases) page.
 2. Open the APK on any Android 9+ device and allow installation from your browser or file manager if prompted.
 3. Verify the APK integrity against `SHA256SUMS.txt` attached to the release.
 4. *(Samsung tip)* Turn off Samsung's built-in **Dolby Atmos / Equalizer** in Android Sound settings if it competes with Kokerqualizer, and open **Audio Health Check** inside the app to enable optional permissions (Mic for live visualizer, Bluetooth for car auto-start, Appear on top for the 3D orb, Notification access for song skip).
+-->
+1. In this repository's **Actions** tab, open the latest **CI** run and download the `audio-equalizer-pro-apk` artifact (or run the workflow with **Run workflow**).
+2. Unzip it and open `audio-equalizer-pro-<version>.apk` on any Android 9+ device; allow installation from your browser or file manager if prompted.
+3. Verify the APK against `SHA256SUMS.txt` in the same artifact.
+4. *(Samsung tip)* Turn off Samsung's built-in **Dolby Atmos / Equalizer** in Android Sound settings if it competes with Audio Equalizer Pro, and open **Audio Health Check** inside the app to enable optional permissions (Mic for live visualizer, Bluetooth for car auto-start, Notification access for song skip).
+
+A build without the release-key secrets is signed with a debug key: fine for testing, not for the Play Store. See [docs/BUILDING.md](docs/BUILDING.md#release-signing-in-ci).
 
 <a id="permissions-explained"></a>
 ## Permissions Explained
@@ -61,17 +80,18 @@ and what has not been verified yet.
 | `MODIFY_AUDIO_SETTINGS` | Applies real-time DSP equalizer, MBC, bass boost, and limiter |
 | `RECORD_AUDIO` *(optional)* | Captures live audio mix FFT/waveform for Spectrum, Wave, VU & reactive glow, and records six seconds of pink noise for the Mic Measurement Assistant (analysed in memory only; never stored or uploaded) |
 | `BLUETOOTH_CONNECT` *(optional)* | Lists paired car stereos/speakers for automatic profile & volume switching |
-| `SYSTEM_ALERT_WINDOW` *(optional)* | Displays the floating 3D Orb companion over other apps |
 | `POST_NOTIFICATIONS` *(optional)* | Persistent preset/bypass notification controls |
 | `FOREGROUND_SERVICE_MEDIA_PLAYBACK` | Keeps DSP processing active reliably in the background |
 | `RECEIVE_BOOT_COMPLETED` | Optional start-on-boot |
-| `ACCESS_COARSE_LOCATION` / `ACCESS_FINE_LOCATION` *(optional)* | Car Mode GPS speed pill and speed-linked highway boost only; never stored or sent |
 | `INTERNET` | Music player Radio tab only: the Radio Browser station directory, station logos and the stream (added back 2026-12-07) |
 | `READ_MEDIA_AUDIO` / `READ_EXTERNAL_STORAGE` (≤ Android 12) *(optional)* | Music player: lists the music on the device, read only |
 
+<!-- 2026-12-08: removed with the floating orb. | `SYSTEM_ALERT_WINDOW` *(optional)* | Displays the floating 3D Orb companion over other apps | -->
+<!-- 2026-12-08: removed with Car Mode's GPS speed feature. | `ACCESS_COARSE_LOCATION` / `ACCESS_FINE_LOCATION` *(optional)* | Car Mode GPS speed pill and speed-linked highway boost only; never stored or sent | -->
+
 Each permission is optional unless marked otherwise, and decline paths are documented in
 [docs/PRIVACY.md](docs/PRIVACY.md#everything-else-the-app-can-see-and-why). The list above is exactly
-what `AndroidManifest.xml` declares (2026-12-07: `REQUEST_IGNORE_BATTERY_OPTIMIZATIONS` was removed; `INTERNET` was removed and then added back for the music player's Radio tab) — `ACCESS_NETWORK_STATE` was removed in the audit response
+what `AndroidManifest.xml` declares (2026-12-07: `REQUEST_IGNORE_BATTERY_OPTIMIZATIONS` was removed; `INTERNET` was removed and then added back for the music player's Radio tab; 2026-12-08: `SYSTEM_ALERT_WINDOW` and both location permissions were removed with the floating orb and Car Mode GPS speed) — `ACCESS_NETWORK_STATE` was removed in the audit response
 ([P1-5](docs/AUDIT-2026-12-04.md#p1-5)).
 
 <a id="support-matrix"></a>
@@ -93,7 +113,7 @@ through 16.
 
 ## Building From Source
 
-Kokerqualizer uses plain Java 8 and the standard Android 36 SDK (`android.jar`, `aapt2`, `d8`, `apksigner`) with no Gradle dependency. The full pipeline — compile, dex, align, sign, verify, checksum — is documented step by step in **[docs/BUILDING.md](docs/BUILDING.md)**.
+Audio Equalizer Pro uses plain Java 8 and the standard Android 36 SDK (`android.jar`, `aapt2`, `d8`, `apksigner`) with no Gradle dependency. The full pipeline — compile, dex, align, sign, verify, checksum — is documented step by step in **[docs/BUILDING.md](docs/BUILDING.md)**.
 
 ```bash
 # Requires OpenJDK 17+, Android build-tools (aapt2, d8, zipalign, apksigner), and the
@@ -103,7 +123,7 @@ export ANDROID_HOME=$HOME/android-sdk
 
 # Project layout:
 #   AndroidManifest.xml
-#   app.properties                                  ← versionCode / versionName / minSdk / targetSdk / compileSdk
+#   app.properties                                  ← versionCode / versionName / minSdk / targetSdk / compileSdk / applicationId
 #   java/com/buddyapps/kokerqualizer/*.java         ← 52 files, no third-party dependencies
 #   res/...                                         ← layouts, drawables, values (strings/colors/theme)
 #   tests/KokerUnitTests.java                       ← plain-Java harness, not shipped
@@ -135,6 +155,6 @@ claim traces back to the [2026-12-04 repository audit](docs/AUDIT-2026-12-04.md)
 
 ## License
 
-Licensed under the [Apache License, Version 2.0](LICENSE). See [NOTICE](NOTICE) for attribution; the
+Licensed under the [Apache License, Version 2.0](LICENSE). See [NOTICE](NOTICE) for attribution (the app shows both under ⋮ > **Licenses and credits**); the
 provenance of the built-in Auto-EQ profile curves is tracked in
 [audit finding P4-6](docs/AUDIT-2026-12-04.md#p4-6).

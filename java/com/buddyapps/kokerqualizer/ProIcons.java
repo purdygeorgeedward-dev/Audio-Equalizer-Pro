@@ -331,7 +331,11 @@ final class ProIcons {
         if (b != null) return b;
         if (ART_MISSING.containsKey(resName)) return null;
         try {
-            int id = ctx.getResources().getIdentifier(resName, "drawable", ctx.getPackageName());
+            // 2026-12-08: the installed package ID (com.purdydesign.audioequalizerpro) no longer
+            // matches the Java/resource package, so look up by the resource package instead.
+            // old: int id = ctx.getResources().getIdentifier(resName, "drawable", ctx.getPackageName());
+            String resPkg = ctx.getResources().getResourcePackageName(R.mipmap.ic_launcher);
+            int id = ctx.getResources().getIdentifier(resName, "drawable", resPkg);
             if (id != 0) {
                 b = BitmapFactory.decodeResource(ctx.getResources(), id);
             }

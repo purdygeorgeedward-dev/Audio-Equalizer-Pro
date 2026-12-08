@@ -1,6 +1,6 @@
 # Architecture
 
-How Kokerqualizer is put together: what the pieces are, who owns state, who talks to whom, and
+How Audio Equalizer Pro is put together: what the pieces are, who owns state, who talks to whom, and
 where the seams are. Read this before changing anything that touches audio.
 
 | | |
@@ -93,6 +93,13 @@ The dependency rule is one-way: **entry points → controllers → state → eng
 | `RadioDirectory.java` | Radio Browser client (DNS server list, search, play count) and the station-logo cache |
 | `ProPlayerPage.java` | The PLAYER tab: list view, big now-playing view and the five sub-tabs |
 | `ProPlayerViews.java` | Steel sliders, art, round and labelled buttons, sub-tab bar, table header and rows |
+
+### Release switches and credits (2026-12-08)
+
+| File | Responsibility |
+|---|---|
+| `Features.java` | Compile-time switches: `FLOATING_ORB` and `CAR_GPS_SPEED` are off for the Play build (their permissions are commented out in the manifest) |
+| `LicensesDialog.java` | Licenses and credits screen: `res/raw/notice.txt` and `res/raw/license_apache.txt` (CI checks they match `NOTICE` and `LICENSE`) |
 
 ### Custom views
 
@@ -313,3 +320,5 @@ Do not "fix" these without understanding the cost:
 - [Building](BUILDING.md) · [Testing](TESTING.md) · [Roadmap](ROADMAP.md)
 - [Privacy](PRIVACY.md) — what each subsystem touches at runtime
 - [Contributing](../CONTRIBUTING.md) — coding rules that apply inside these files
+
+<!-- 2026-12-08: product name changed from "Kokerqualizer" to "Audio Equalizer Pro" in this file (1 places). -->

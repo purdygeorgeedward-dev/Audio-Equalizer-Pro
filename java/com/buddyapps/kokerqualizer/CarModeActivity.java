@@ -146,7 +146,9 @@ public class CarModeActivity extends Activity {
         }
         syncBackdropListener();
         applyNightDimVisual();
-        if (store.getSettings().carGpsHighway && carExtras.hasLocationPermission()) {
+        // 2026-12-08: GPS speed is off (location permissions removed); see Features.
+        // old: if (store.getSettings().carGpsHighway && carExtras.hasLocationPermission()) {
+        if (Features.CAR_GPS_SPEED && store.getSettings().carGpsHighway && carExtras.hasLocationPermission()) {
             carExtras.startGpsSpeed((kmh, autoHwy) -> runOnUiThread(this::refreshClockAndBattery));
         }
         buildUi();
@@ -423,7 +425,9 @@ public class CarModeActivity extends Activity {
             else carExtras.stopGpsSpeed();
             buildUi();
         });
-        top.addView(gpsBtn, UiStyle.wrapLp(0, hGap));
+        // 2026-12-08: GPS speed is off (location permissions removed); its button is hidden.
+        // old: top.addView(gpsBtn, UiStyle.wrapLp(0, hGap));
+        if (Features.CAR_GPS_SPEED) top.addView(gpsBtn, UiStyle.wrapLp(0, hGap));
 
         TextView vizBtn = makeBigAction(
                 getString(R.string.car_viz),

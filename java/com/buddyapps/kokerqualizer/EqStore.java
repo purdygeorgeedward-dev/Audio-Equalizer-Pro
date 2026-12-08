@@ -17,6 +17,10 @@ import java.util.concurrent.Executors;
 
 public class EqStore {
     private static final String PREFS = "kokerqualizer_prefs";
+    /** 2026-12-08: name written into backup files ("app" key). */
+    static final String APP_JSON_NAME = "Audio Equalizer Pro";
+    /** Backups made before the 2026-12-08 rename. */
+    static final String LEGACY_APP_JSON_NAME = "Kokerqualizer";
     private static final String KEY_PRESETS = "presets_json";
     private static final String KEY_BT_RULES = "bt_rules_json";
     private static final String KEY_APP_RULES = "app_rules_json";
@@ -70,8 +74,9 @@ public class EqStore {
     public static final int SORT_ZA = 2;
 
     /**
-     * Built-in genre presets shown as cards on the Presets tab, in card order. Curves are the
-     * 10-band settings from the sources named in createGenrePresets().
+     * Built-in genre presets shown as cards on the Presets tab, in card order. Curves are written
+     * for this project; createGenrePresets() gives each recipe (2026-12-08; before that they came
+     * from published EQ guides).
      */
     public static final String[] GENRE_IDS = new String[] {
             "genre_rock", "genre_jazz", "genre_classical", "genre_electronic", "genre_hiphop",
@@ -1148,7 +1153,8 @@ public class EqStore {
     public synchronized String exportAllJson(boolean includeBtRules) {
         JSONObject root = new JSONObject();
         try {
-            root.put("app", "Kokerqualizer");
+            // 2026-12-08 renamed; old: root.put("app", "Kokerqualizer");
+            root.put("app", APP_JSON_NAME);
             root.put("formatVersion", 4);
             JSONArray pArr = new JSONArray();
             for (EqPreset p : presets) pArr.put(p.toJson());
@@ -1171,7 +1177,8 @@ public class EqStore {
     public synchronized String exportSinglePresetJson(EqPreset preset) {
         JSONObject root = new JSONObject();
         try {
-            root.put("app", "Kokerqualizer");
+            // 2026-12-08 renamed; old: root.put("app", "Kokerqualizer");
+            root.put("app", APP_JSON_NAME);
             root.put("formatVersion", 4);
             root.put("preset", preset.toJson());
             return root.toString(2);
@@ -1188,14 +1195,18 @@ public class EqStore {
         try {
             root = new JSONObject(jsonText);
         } catch (Exception e) {
-            throw new Exception("Not a Kokerqualizer JSON file");
+            // 2026-12-08 renamed; old: throw new Exception("Not a Kokerqualizer JSON file");
+            throw new Exception("Not an Audio Equalizer Pro JSON file");
         }
         // Envelope check first, so a truncated or foreign file fails loudly instead of
         // half-applying (audit P2-2).
         if (!root.has("preset") && !root.has("presets") && !root.has("bands10")) {
             throw new Exception("No presets found in this file");
         }
-        if (root.has("app") && !"Kokerqualizer".equalsIgnoreCase(root.optString("app", ""))) {
+        // 2026-12-08: backups written before the rename still say "Kokerqualizer"; accept both.
+        // old: if (root.has("app") && !"Kokerqualizer".equalsIgnoreCase(root.optString("app", ""))) {
+        if (root.has("app") && !APP_JSON_NAME.equalsIgnoreCase(root.optString("app", ""))
+                && !LEGACY_APP_JSON_NAME.equalsIgnoreCase(root.optString("app", ""))) {
             throw new Exception("This file belongs to another app");
         }
         int formatVersion = root.optInt("formatVersion", 0);
@@ -1639,26 +1650,63 @@ public class EqStore {
         return list;
     }
 
+    // 2026-12-08: the curves below were taken from published EQ guides with no licence, so they
+    // were replaced with curves written for this project (rights audit). Old version, kept for
+    // the record:
+    //     /**
+    //      * Genre cards for the Pro Presets tab. 10-band gains (31 Hz .. 16 kHz), researched Dec 7, 2026:
+    //      * Rock, Hip-Hop, Acoustic, Vocal, Podcast, Cinema ("Movies") and Bass Boost are the values on
+    //      * eqmasters.net's per-genre pages; Electronic and Classical follow the dB ranges on Androxus'
+    //      * genre guide; Jazz follows musicguymixing.com's jazz EQ article (50 Hz -1, 100 Hz +2..3,
+    //      * 400 Hz -2..3, 0.8-1 kHz +1..2, 4 kHz +1, 7 kHz shelf +1..2). Dynamics are left neutral so the
+    //      * curve is what the user hears; Auto Gain covers the headroom.
+    //      */
+    //     static List<EqPreset> createGenrePresets() {
+    //         List<EqPreset> list = new ArrayList<>();
+    //         list.add(genre("genre_rock", "Rock", new float[]{5f, 4f, 3f, 1f, -1f, -1f, 1f, 3f, 4f, 4f}));
+    //         list.add(genre("genre_jazz", "Jazz", new float[]{0f, 1f, 2.5f, 0f, -2.5f, 1.5f, 0.5f, 1f, 1.5f, 1.5f}));
+    //         list.add(genre("genre_classical", "Classical", new float[]{0f, 1f, 1f, 1.5f, 1f, 0f, -0.5f, -1f, 0f, 0f}));
+    //         list.add(genre("genre_electronic", "Electronic", new float[]{5f, 5f, 2f, -1f, -1f, 1f, 2f, 2f, 3f, 2f}));
+    //         list.add(genre("genre_hiphop", "Hip-Hop", new float[]{6f, 5f, 3f, 2f, -1f, -1f, 1f, 0f, 2f, 3f}));
+    //         list.add(genre("genre_acoustic", "Acoustic", new float[]{3f, 3f, 2f, 1f, 1f, 2f, 3f, 3f, 3f, 2f}));
+    //         list.add(genre("genre_vocal", "Vocal", new float[]{-3f, -2f, -1f, 1f, 3f, 4f, 4f, 3f, 1f, 0f}));
+    //         list.add(genre("genre_podcast", "Podcast", new float[]{-6f, -4f, -2f, 1f, 3f, 4f, 4f, 2f, -1f, -3f}));
+    //         list.add(genre("genre_cinema", "Cinema", new float[]{5f, 4f, 2f, 0f, 1f, 3f, 3f, 2f, 2f, 3f}));
+    //         list.add(genre("genre_bassboost", "Bass Boost", new float[]{8f, 7f, 5f, 3f, 1f, 0f, 0f, 0f, 0f, 0f}));
+    //         return list;
+    //     }
+
     /**
-     * Genre cards for the Pro Presets tab. 10-band gains (31 Hz .. 16 kHz), researched Dec 7, 2026:
-     * Rock, Hip-Hop, Acoustic, Vocal, Podcast, Cinema ("Movies") and Bass Boost are the values on
-     * eqmasters.net's per-genre pages; Electronic and Classical follow the dB ranges on Androxus'
-     * genre guide; Jazz follows musicguymixing.com's jazz EQ article (50 Hz -1, 100 Hz +2..3,
-     * 400 Hz -2..3, 0.8-1 kHz +1..2, 4 kHz +1, 7 kHz shelf +1..2). Dynamics are left neutral so the
-     * curve is what the user hears; Auto Gain covers the headroom.
+     * Genre cards for the Pro Presets tab. 10-band gains (31 Hz .. 16 kHz), written for this
+     * project on Dec 8, 2026. Each curve is a small recipe of tone moves, summed on a log-frequency
+     * axis and rounded to 0.5 dB (shelves: gain/(1+2^(+/-2*octaves from fc)); bells: Gaussian in
+     * octaves with the given width at half height):
+     * <ul>
+     * <li>Rock: low shelf +4 @100 Hz, bell -2 @600 Hz (2 oct), bell +3 @3 kHz (2 oct), high shelf +2 @10 kHz</li>
+     * <li>Jazz: bell +1.5 @200 Hz (2 oct), bell +1.5 @1.5 kHz (2.5 oct), high shelf +2 @12 kHz</li>
+     * <li>Classical: low shelf +1 @80 Hz, bell -1 @3 kHz (2 oct), high shelf +1.5 @12 kHz</li>
+     * <li>Electronic: low shelf +5 @80 Hz, bell -2 @400 Hz (1.5 oct), bell +1.5 @2.5 kHz (2 oct), high shelf +3 @8 kHz</li>
+     * <li>Hip-Hop: low shelf +6 @90 Hz, bell -1.5 @400 Hz (1.5 oct), bell +2 @2 kHz (2 oct), high shelf +1.5 @10 kHz</li>
+     * <li>Acoustic: low shelf +1 @120 Hz, bell +1.5 @200 Hz (1.5 oct), bell -1 @800 Hz (1.5 oct), bell +2.5 @3 kHz (2 oct), high shelf +2 @10 kHz</li>
+     * <li>Vocal: low shelf -3 @120 Hz, bell +3.5 @2.5 kHz (2.5 oct)</li>
+     * <li>Podcast: low shelf -6 @100 Hz, bell -1 @300 Hz (1.5 oct), bell +3 @2.5 kHz (2.5 oct), high shelf -3 @10 kHz</li>
+     * <li>Cinema: low shelf +5 @70 Hz, bell +2.5 @2 kHz (2 oct), high shelf +2 @9 kHz</li>
+     * <li>Bass Boost: low shelf +8 @120 Hz</li>
+     * </ul>
+     * Dynamics are left neutral so the curve is what the user hears; Auto Gain covers the headroom.
      */
     static List<EqPreset> createGenrePresets() {
         List<EqPreset> list = new ArrayList<>();
-        list.add(genre("genre_rock", "Rock", new float[]{5f, 4f, 3f, 1f, -1f, -1f, 1f, 3f, 4f, 4f}));
-        list.add(genre("genre_jazz", "Jazz", new float[]{0f, 1f, 2.5f, 0f, -2.5f, 1.5f, 0.5f, 1f, 1.5f, 1.5f}));
-        list.add(genre("genre_classical", "Classical", new float[]{0f, 1f, 1f, 1.5f, 1f, 0f, -0.5f, -1f, 0f, 0f}));
-        list.add(genre("genre_electronic", "Electronic", new float[]{5f, 5f, 2f, -1f, -1f, 1f, 2f, 2f, 3f, 2f}));
-        list.add(genre("genre_hiphop", "Hip-Hop", new float[]{6f, 5f, 3f, 2f, -1f, -1f, 1f, 0f, 2f, 3f}));
-        list.add(genre("genre_acoustic", "Acoustic", new float[]{3f, 3f, 2f, 1f, 1f, 2f, 3f, 3f, 3f, 2f}));
-        list.add(genre("genre_vocal", "Vocal", new float[]{-3f, -2f, -1f, 1f, 3f, 4f, 4f, 3f, 1f, 0f}));
-        list.add(genre("genre_podcast", "Podcast", new float[]{-6f, -4f, -2f, 1f, 3f, 4f, 4f, 2f, -1f, -3f}));
-        list.add(genre("genre_cinema", "Cinema", new float[]{5f, 4f, 2f, 0f, 1f, 3f, 3f, 2f, 2f, 3f}));
-        list.add(genre("genre_bassboost", "Bass Boost", new float[]{8f, 7f, 5f, 3f, 1f, 0f, 0f, 0f, 0f, 0f}));
+        list.add(genre("genre_rock", "Rock", new float[]{3.5f, 3f, 1.5f, 0f, -1.5f, -1f, 2f, 3f, 1.5f, 1.5f}));
+        list.add(genre("genre_jazz", "Jazz", new float[]{0f, 0f, 1f, 1.5f, 1f, 1.5f, 1.5f, 1f, 0.5f, 1.5f}));
+        list.add(genre("genre_classical", "Classical", new float[]{1f, 0.5f, 0.5f, 0f, 0f, 0f, -0.5f, -0.5f, 0f, 1f}));
+        list.add(genre("genre_electronic", "Electronic", new float[]{4.5f, 3f, 1.5f, -0.5f, -1.5f, 0.5f, 1.5f, 1.5f, 1.5f, 2.5f}));
+        list.add(genre("genre_hiphop", "Hip-Hop", new float[]{5.5f, 4f, 2f, 0f, -1f, 1f, 2f, 1f, 0.5f, 1f}));
+        list.add(genre("genre_acoustic", "Acoustic", new float[]{1f, 1f, 1.5f, 1.5f, -0.5f, -0.5f, 2f, 2.5f, 1.5f, 1.5f}));
+        list.add(genre("genre_vocal", "Vocal", new float[]{-3f, -2.5f, -1.5f, -0.5f, 0f, 1.5f, 3.5f, 3f, 1f, 0f}));
+        list.add(genre("genre_podcast", "Podcast", new float[]{-5.5f, -4.5f, -2.5f, -1.5f, -0.5f, 1.5f, 2.5f, 2f, -0.5f, -2f}));
+        list.add(genre("genre_cinema", "Cinema", new float[]{4f, 3f, 1f, 0.5f, 0.5f, 1.5f, 2.5f, 1.5f, 1f, 1.5f}));
+        list.add(genre("genre_bassboost", "Bass Boost", new float[]{7.5f, 6.5f, 4f, 1.5f, 0.5f, 0f, 0f, 0f, 0f, 0f}));
         return list;
     }
 

@@ -1,6 +1,6 @@
 #!/usr/bin/env bash
 #
-# Kokerqualizer build script — no Gradle, no wrapper, no network.
+# Audio Equalizer Pro build script (renamed 2026-12-08; was "Kokerqualizer build script") — no Gradle, no wrapper, no network.
 #
 # Pipeline: aapt2 compile -> aapt2 link -> javac -> d8 -> zip -> zipalign -> apksigner
 #
@@ -43,6 +43,8 @@ VERSION_NAME="$(prop versionName)"
 MIN_SDK="$(prop minSdk)"
 TARGET_SDK="$(prop targetSdk)"
 COMPILE_SDK="$(prop compileSdk)"
+# 2026-12-08: the installed package ID. Empty = keep the manifest package.
+APPLICATION_ID="$(prop applicationId)"
 
 for v in VERSION_CODE VERSION_NAME MIN_SDK TARGET_SDK COMPILE_SDK; do
     if [ -z "${!v}" ]; then
@@ -76,12 +78,13 @@ OUT="$ROOT/build"
 GEN="$OUT/gen"
 CLASSES="$OUT/classes"
 DEX="$OUT/dex"
-DIST="$OUT/kokerqualizer-$VERSION_NAME.apk"
+# 2026-12-08 renamed; old: DIST="$OUT/kokerqualizer-$VERSION_NAME.apk"
+DIST="$OUT/audio-equalizer-pro-$VERSION_NAME.apk"
 
 rm -rf "$OUT"
 mkdir -p "$GEN" "$CLASSES" "$DEX"
 
-echo "==> Kokerqualizer $VERSION_NAME ($VERSION_CODE)  minSdk=$MIN_SDK targetSdk=$TARGET_SDK compileSdk=$COMPILE_SDK"
+echo "==> Audio Equalizer Pro $VERSION_NAME ($VERSION_CODE)  minSdk=$MIN_SDK targetSdk=$TARGET_SDK compileSdk=$COMPILE_SDK"
 echo "==> SDK $SDK"
 echo "==> build-tools $BUILD_TOOLS"
 
@@ -89,6 +92,14 @@ echo "==> aapt2 compile"
 "$AAPT2" compile --dir res -o "$OUT/res.zip"
 
 echo "==> aapt2 link"
+# 2026-12-08: --rename-manifest-package sets the installed package ID from app.properties while
+# R and the Java classes stay in the manifest's own package (--custom-package keeps R there).
+RENAME_ARGS=()
+if [ -n "$APPLICATION_ID" ]; then
+    MANIFEST_PKG="$(sed -n 's/.*package="\([^"]*\)".*/\1/p' AndroidManifest.xml | head -n 1)"
+    RENAME_ARGS=(--rename-manifest-package "$APPLICATION_ID" --custom-package "$MANIFEST_PKG")
+    echo "==> package ID $APPLICATION_ID (code package $MANIFEST_PKG)"
+fi
 "$AAPT2" link \
     -o "$OUT/base.apk" \
     -I "$ANDROID_JAR" \
@@ -99,7 +110,8 @@ echo "==> aapt2 link"
     --target-sdk-version "$TARGET_SDK" \
     --version-code "$VERSION_CODE" \
     --version-name "$VERSION_NAME" \
-    --auto-add-overlay
+    --auto-add-overlay \
+    ${RENAME_ARGS[@]+"${RENAME_ARGS[@]}"}
 
 echo "==> javac"
 # shellcheck disable=SC2046

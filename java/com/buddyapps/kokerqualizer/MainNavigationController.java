@@ -215,7 +215,8 @@ class MainNavigationController {
         drawerContent.setOrientation(LinearLayout.VERTICAL);
 
         TextView brand = new TextView(activity);
-        brand.setText("KOKERQUALIZER");
+        // 2026-12-08 renamed; old: brand.setText("KOKERQUALIZER");
+        brand.setText("AUDIO EQUALIZER PRO");
         brand.setTextColor(UiStyle.ACCENT_GREEN);
         brand.setTextSize(19f);
         brand.setTypeface(null, android.graphics.Typeface.BOLD);
@@ -230,7 +231,11 @@ class MainNavigationController {
         drawerContent.addView(sub);
 
         addDrawerItem(drawerContent, "🎛  Main Equalizer Deck", () -> { closeDrawer(); closePanel(); });
-        addDrawerItem(drawerContent, "🫧  Toggle Floating 3D Orb", () -> { closeDrawer(); callbacks.onToggleFloatingBubble(); });
+        // 2026-12-08: the floating orb is off (SYSTEM_ALERT_WINDOW removed); its menu item is hidden.
+        // old: addDrawerItem(drawerContent, "🫧  Toggle Floating 3D Orb", () -> { closeDrawer(); callbacks.onToggleFloatingBubble(); });
+        if (Features.FLOATING_ORB) {
+            addDrawerItem(drawerContent, "🫧  Toggle Floating 3D Orb", () -> { closeDrawer(); callbacks.onToggleFloatingBubble(); });
+        }
         addDrawerItem(drawerContent, "✨  Toggle 2D Sound Morph Pad", () -> {
             closeDrawer();
             closePanel();
@@ -251,6 +256,8 @@ class MainNavigationController {
         });
         addDrawerItem(drawerContent, "🩺  Audio Health Check", () -> { closeDrawer(); openPanel(PANEL_HEALTH); });
         addDrawerItem(drawerContent, "⚙  Settings", () -> { closeDrawer(); openPanel(PANEL_SETTINGS); });
+        // 2026-12-08: Licenses and credits (Apache License 2.0 and NOTICE).
+        addDrawerItem(drawerContent, "📄  Licenses and credits", () -> { closeDrawer(); LicensesDialog.show(activity); });
 
         TextView shutdownItem = new TextView(activity);
         shutdownItem.setText("⏻  Stop All Music & Exit App");

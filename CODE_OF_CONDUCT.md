@@ -2,7 +2,7 @@
 
 ## Our Pledge
 
-We pledge to make participation in **Kokerqualizer** a harassment-free, welcoming, and respectful experience for everyone, regardless of background or experience level.
+We pledge to make participation in **Audio Equalizer Pro** a harassment-free, welcoming, and respectful experience for everyone, regardless of background or experience level.
 
 ## Expected Behavior
 
@@ -20,3 +20,5 @@ We pledge to make participation in **Kokerqualizer** a harassment-free, welcomin
 ## Enforcement
 
 Project maintainers may remove, edit, or reject comments, commits, issues, or pull requests that violate this Code of Conduct.
+
+<!-- 2026-12-08: product name changed from "Kokerqualizer" to "Audio Equalizer Pro" in this file (1 places). -->

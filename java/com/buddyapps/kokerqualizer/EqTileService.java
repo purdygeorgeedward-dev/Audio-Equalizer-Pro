@@ -36,7 +36,8 @@ public class EqTileService extends TileService {
         boolean on = store.getSettings().eqEnabled;
         EqStore.EqPreset p = store.getActivePreset();
         tile.setState(on ? Tile.STATE_ACTIVE : Tile.STATE_INACTIVE);
-        tile.setLabel("Kokerqualizer");
+        // 2026-12-08 renamed to Audio Equalizer Pro; old: tile.setLabel("Kokerqualizer");
+        tile.setLabel("Audio Equalizer Pro");
         if (Build.VERSION.SDK_INT >= 29) {
             tile.setSubtitle(on ? (p != null ? p.name : "Active") : "Off");
         }

@@ -45,8 +45,43 @@ jobs:
           path: ~/.android/debug.keystore
           key: debug-keystore-v1
 
+      # 2026-12-08: release signing. When the repository has these four secrets, the APK is signed
+      # with the release key; otherwise the build falls back to the debug keystore as before.
+      #   RELEASE_KEYSTORE_BASE64  the .jks/.keystore file, base64-encoded
+      #   RELEASE_KEYSTORE_PASSWORD
+      #   RELEASE_KEY_ALIAS
+      #   RELEASE_KEY_PASSWORD     (optional; defaults to the keystore password)
+      - name: Load release key from secrets (skipped when not set)
+        env:
+          RELEASE_KEYSTORE_BASE64: ${{ secrets.RELEASE_KEYSTORE_BASE64 }}
+          RELEASE_KEYSTORE_PASSWORD: ${{ secrets.RELEASE_KEYSTORE_PASSWORD }}
+          RELEASE_KEY_ALIAS: ${{ secrets.RELEASE_KEY_ALIAS }}
+          RELEASE_KEY_PASSWORD: ${{ secrets.RELEASE_KEY_PASSWORD }}
+        run: |
+          if [ -z "$RELEASE_KEYSTORE_BASE64" ]; then
+            echo "No RELEASE_KEYSTORE_BASE64 secret: this build is signed with the debug key."
+            exit 0
+          fi
+          if [ -z "$RELEASE_KEYSTORE_PASSWORD" ] || [ -z "$RELEASE_KEY_ALIAS" ]; then
+            echo "::error::RELEASE_KEYSTORE_BASE64 is set but RELEASE_KEYSTORE_PASSWORD or RELEASE_KEY_ALIAS is missing."
+            exit 1
+          fi
+          KS="$RUNNER_TEMP/release.jks"
+          printf '%s' "$RELEASE_KEYSTORE_BASE64" | base64 -d > "$KS"
+          {
+            echo "KEYSTORE=$KS"
+            echo "KEYSTORE_PASS=$RELEASE_KEYSTORE_PASSWORD"
+            echo "KEY_ALIAS=$RELEASE_KEY_ALIAS"
+            echo "KEY_PASS=${RELEASE_KEY_PASSWORD:-$RELEASE_KEYSTORE_PASSWORD}"
+          } >> "$GITHUB_ENV"
+          echo "Release key loaded: this build is signed for release."
+
       - name: Build (writes build/gen/R.java, build/*.apk, build/SHA256SUMS.txt)
         run: ./build-apk.sh
+
+      - name: Remove the decoded release key
+        if: always()
+        run: rm -f "$RUNNER_TEMP/release.jks"
 
       - name: Compile with all warnings
         run: |
@@ -59,6 +94,15 @@ jobs:
       - name: Verify README support matrix
         run: ./tools/readme-versions.sh --check
 
+      # 2026-12-08: the in-app Licenses and credits screen shows res/raw copies of these files.
+      - name: Verify bundled license texts match LICENSE and NOTICE
+        run: |
+          cmp LICENSE res/raw/license_apache.txt
+          cmp NOTICE res/raw/notice.txt
+
+      # 2026-12-08: tests/org/json/*.java added to the javac list below. The SDK's android.jar
+      # only has stubs for org.json, so EqStore's JSON calls threw "Stub!" here (run #2) while
+      # passing locally. build/test comes first on the class path, so these test-only copies win.
       # 2026-12-07: YouTubeStore.java, YouTubePlaylistSync.java and YouTubeUrls.java were dropped
       # from the javac list below (moved to retired/youtube/ with the in-app YouTube player).
       - name: Run unit test harness
@@ -75,13 +119,15 @@ jobs:
             java/com/buddyapps/kokerqualizer/AudioSessionGate.java \
             java/com/buddyapps/kokerqualizer/KokerWork.java \
             java/com/buddyapps/kokerqualizer/PlayerQueue.java \
-            tests/android/util/Base64.java tests/KokerUnitTests.java
+            tests/android/util/Base64.java tests/org/json/*.java tests/KokerUnitTests.java
+          # (old, before 2026-12-08: tests/android/util/Base64.java tests/KokerUnitTests.java)
           java -cp "build/test:$PLATFORM" com.buddyapps.kokerqualizer.KokerUnitTests
 
       - name: Upload APK and checksum
         uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4
         with:
-          name: kokerqualizer-apk
+          # 2026-12-08 renamed; old: name: kokerqualizer-apk
+          name: audio-equalizer-pro-apk
           path: |
             build/*.apk
             build/SHA256SUMS.txt

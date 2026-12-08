@@ -1,0 +1,76 @@
+Audio Equalizer Pro
+Copyright 2026 Purdy Design
+
+Audio Equalizer Pro is a modified version of Kokerqualizer. Since December 2026
+Purdy Design has changed, added and switched off files throughout this
+repository; docs/PUSH_LOG.md and CHANGELOG.md list the changes by date, and
+changed source files carry dated comments at each change.
+
+The original Kokerqualizer notice follows, unchanged:
+
+Kokerqualizer
+Copyright 2026 StallionNz
+
+This product includes software developed by StallionNz
+(https://github.com/StallionNz/kokerqualizer).
+
+Third-party names
+-----------------
+Device names in the built-in profile catalog
+(java/com/buddyapps/kokerqualizer/AutoEqCatalog.java) — headphone, earbud,
+speaker and vehicle model names — are trademarks of their respective owners.
+They appear only to describe which device a curve was tuned for. There is no
+affiliation with, endorsement by, or sponsorship from any of those owners.
+
+Profile provenance
+------------------
+Every curve in AutoEqCatalog is hand-authored for this project: a corrective
+curve written against the described target ("Harman target clarity", "tames
+8k sibilance", …) and checked in the in-app Sound Test and Audio Health Check.
+The catalog stores 10 gain values, a bass/limiter character and a short note per
+profile. It does not embed measurement tables, and nothing in it is copied from,
+derived from or redistributed out of the AutoEq project, oratory1990, Rtings,
+Squiglink, or any other published measurement corpus. No third-party data
+licence therefore applies to this repository.
+
+If a future change imports a curve from a published source, record the source
+URL, its licence and the retrieval date in this file in the same commit;
+CONTRIBUTING.md makes that a review requirement.
+
+Genre preset curves (Pro UI Presets tab)
+----------------------------------------
+Since Dec 8, 2026 the ten genre presets in EqStore.createGenrePresets() are
+written for this project: each is a short recipe of shelf and bell moves
+(listed in the source) summed and rounded to 0.5 dB. No published curve is
+used.
+
+Earlier genre curves (replaced Dec 8, 2026; kept as commented-out source)
+-------------------------------------------------------------------------
+The ten genre presets first added in EqStore.createGenrePresets() (Dec 2026) take
+their 10-band gain values from published EQ guides, retrieved Dec 6-7, 2026.
+None of these pages states a licence; each preset stores only ten numeric
+gain settings, and the pages' text is not reproduced.
+- Rock, Hip-Hop, Acoustic, Vocal, Podcast, Bass Boost, Cinema ("Movies"):
+  EQ Masters, https://eqmasters.net/equalizer-settings/ (one page per genre,
+  e.g. https://eqmasters.net/equalizer-settings/rock/ and .../movies/)
+- Electronic, Classical: dB ranges from Androxus,
+  https://androxus.com/blogs/best-equalizer-settings-for-genres
+  (rounded to the 10 bands by this project)
+- Jazz: ranges from Music Guy Mixing,
+  https://www.musicguymixing.com/jazz-equalizer-settings/
+  (rounded to the 10 bands by this project)
+
+Icons
+-----
+Most Pro UI icons in ProIcons.java are path data converted from Google's
+Material Symbols (https://github.com/google/material-design-icons), licensed
+under the Apache License, Version 2.0. The guitar, saxophone, piano, treble
+clef, slider and logo glyphs are drawn for this project.
+
+Internet radio directory (music player, Dec 2026)
+--------------------------------------------------
+Station lists come from Radio Browser (https://www.radio-browser.info/), a
+free, open community directory whose API page says it may be used "in free and
+non free software" (read Dec 7, 2026). Station names, logos and streams belong
+to the stations; the app only displays and plays them and does not record or
+store streams.

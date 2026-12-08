@@ -427,6 +427,8 @@ class ProUiController {
 
     private static final int M_POWER = 1, M_UNDO = 2, M_REDO = 3, M_AB = 4, M_ACCENT = 5,
             M_ADVANCED = 6, M_TOOLS = 7;
+    /** 2026-12-08: Licenses and credits. */
+    private static final int M_LICENSES = 8;
 
     private void showOverflow(View anchor) {
         PopupMenu pm = new PopupMenu(act, anchor, Gravity.END);
@@ -439,6 +441,7 @@ class ProUiController {
         m.add(0, M_ACCENT, 4, R.string.pro_menu_accent);
         m.add(0, M_ADVANCED, 5, R.string.pro_menu_advanced);
         m.add(0, M_TOOLS, 6, R.string.pro_menu_tools);
+        m.add(0, M_LICENSES, 7, R.string.pro_menu_licenses);
         pm.setOnMenuItemClickListener(item -> {
             switch (item.getItemId()) {
                 case M_POWER: togglePower(); return true;
@@ -452,6 +455,7 @@ class ProUiController {
                 case M_ACCENT: showAccentPicker(); return true;
                 case M_ADVANCED: host.setAdvancedShown(true); return true;
                 case M_TOOLS: host.openDrawer(); return true;
+                case M_LICENSES: LicensesDialog.show(act); return true;
                 default: return false;
             }
         });

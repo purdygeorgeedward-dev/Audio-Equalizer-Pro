@@ -1,6 +1,6 @@
-# Contributing to Kokerqualizer
+# Contributing to Audio Equalizer Pro
 
-Thank you for your interest in improving **Kokerqualizer**!
+Thank you for your interest in improving **Audio Equalizer Pro**!
 
 ## Read This First
 
@@ -43,3 +43,5 @@ authoritative list; a PR that does not tick it will be asked to. In short:
   ([audit P4-7](docs/AUDIT-2026-12-04.md#p4-7)).
 - [ ] Documentation updated if user-facing behavior changed: `README.md` for features and permissions,
       `CHANGELOG.md` for releases, [docs/PRIVACY.md](docs/PRIVACY.md) if storage or network behavior changed.
+
+<!-- 2026-12-08: product name changed from "Kokerqualizer" to "Audio Equalizer Pro" in this file (2 places). -->

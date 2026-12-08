@@ -1,6 +1,6 @@
 ---
 name: Feature request
-about: Suggest a new DSP control, automation, or UI feature for Kokerqualizer
+about: Suggest a new DSP control, automation, or UI feature for Audio Equalizer Pro
 title: "[Feature] "
 labels: enhancement
 ---

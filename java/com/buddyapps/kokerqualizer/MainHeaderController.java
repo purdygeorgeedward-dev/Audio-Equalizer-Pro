@@ -64,7 +64,8 @@ class MainHeaderController {
         header.addView(menuBtn);
 
         titleTv = new TextView(ctx);
-        titleTv.setText("KOKERQUALIZER");
+        // 2026-12-08 renamed; old: titleTv.setText("KOKERQUALIZER");
+        titleTv.setText("AUDIO EQUALIZER PRO");
         titleTv.setTextColor(UiStyle.TEXT_PRIMARY);
         titleTv.setTextSize(14.5f);
         titleTv.setTypeface(null, android.graphics.Typeface.BOLD);
@@ -86,6 +87,8 @@ class MainHeaderController {
                 LinearLayout.LayoutParams.WRAP_CONTENT, LinearLayout.LayoutParams.WRAP_CONTENT);
         bpLp.rightMargin = UiStyle.dp(ctx, 5);
         header.addView(bubblePill, bpLp);
+        // 2026-12-08: the floating orb is off (SYSTEM_ALERT_WINDOW removed); hide its pill.
+        if (!Features.FLOATING_ORB) bubblePill.setVisibility(android.view.View.GONE);
 
         statusPill = new TextView(ctx);
         statusPill.setText("● DSP+MBC");

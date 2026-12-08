@@ -364,10 +364,13 @@ class RoutingAndSettingsPanels {
                 musicVolumeStatus.known && !musicVolumeStatus.silent,
                 "Read-only status", accent, null);
 
-        addHealthRow(ctx, wrap,
+        // 2026-12-08: the floating orb is off (SYSTEM_ALERT_WINDOW removed); its row is hidden.
+        if (Features.FLOATING_ORB) addHealthRow(ctx, wrap,
                 "Floating Bubble Overlay (Appear on Top)",
-                bubbleOk ? "Granted — Kokerqualizer bubble can float over YouTube, Spotify & Waze."
-                        : "Allow 'Appear on top' so the floating Kokerqualizer bubble works over any app.",
+                // 2026-12-08 renamed to Audio Equalizer Pro; old: bubbleOk ? "Granted — Kokerqualizer bubble can float over YouTube, Spotify & Waze."
+                bubbleOk ? "Granted — Audio Equalizer Pro bubble can float over YouTube, Spotify & Waze."
+                        // 2026-12-08 renamed to Audio Equalizer Pro; old: : "Allow 'Appear on top' so the floating Kokerqualizer bubble works over any app.",
+                        : "Allow 'Appear on top' so the floating Audio Equalizer Pro bubble works over any app.",
                 bubbleOk, "Allow Overlay", accent, v -> {
                     try {
                         Intent i = new Intent(Settings.ACTION_MANAGE_OVERLAY_PERMISSION,
@@ -381,7 +384,8 @@ class RoutingAndSettingsPanels {
         addHealthRow(ctx, wrap,
                 "Song Skip & Live Now Playing Control",
                 mediaOk ? "Enabled — Car Mode Prev/Play/Next directly controls Spotify, YouTube & music apps."
-                        : "Enable Notification Access for Kokerqualizer so Next/Prev skips songs reliably in all music apps.",
+                        // 2026-12-08 renamed to Audio Equalizer Pro; old: : "Enable Notification Access for Kokerqualizer so Next/Prev skips songs reliably in all music apps.",
+                        : "Enable Notification Access for Audio Equalizer Pro so Next/Prev skips songs reliably in all music apps.",
                 mediaOk, "Enable Media Access", accent, v -> {
                     try {
                         ctx.startActivity(new Intent(Settings.ACTION_NOTIFICATION_LISTENER_SETTINGS));
@@ -411,7 +415,8 @@ class RoutingAndSettingsPanels {
 
         addHealthRow(ctx, wrap,
                 "Unrestricted Background Battery",
-                batOk ? "Unrestricted — Android will keep Kokerqualizer running smoothly."
+                // 2026-12-08 renamed to Audio Equalizer Pro; old: batOk ? "Unrestricted — Android will keep Kokerqualizer running smoothly."
+                batOk ? "Unrestricted — Android will keep Audio Equalizer Pro running smoothly."
                         : "Battery optimization may sleep the EQ after a few minutes.",
                 batOk, "Allow Unrestricted", accent, v -> {
                     // 2026-12-07: the direct exemption request is off (its permission was removed for
@@ -445,7 +450,8 @@ class RoutingAndSettingsPanels {
     private static PlayAudioOpStatus readPlayAudioOpStatus(Context ctx) {
         if (Build.VERSION.SDK_INT < 28) {
             return new PlayAudioOpStatus(false, false,
-                    "Unavailable before Android 9 (API 28); Koker cannot check this app-op on this version.");
+                    // 2026-12-08 renamed to Audio Equalizer Pro; old: "Unavailable before Android 9 (API 28); Koker cannot check this app-op on this version.");
+                    "Unavailable before Android 9 (API 28); Audio Equalizer Pro cannot check this app-op on this version.");
         }
         try {
             AppOpsManager appOps = (AppOpsManager) ctx.getSystemService(Context.APP_OPS_SERVICE);
@@ -458,13 +464,16 @@ class RoutingAndSettingsPanels {
             switch (mode) {
                 case AppOpsManager.MODE_IGNORED:
                     return new PlayAudioOpStatus(true, true,
-                            "BLOCKED — Android is ignoring Koker's audio output (android:play_audio=ignore). Audio writes may succeed without audible sound. Koker only reports this status; it does not change system settings.");
+                            // 2026-12-08 renamed to Audio Equalizer Pro; old: "BLOCKED — Android is ignoring Koker's audio output (android:play_audio=ignore). Audio writes may succeed without audible sound. Koker only reports this status; it does not change system settings.");
+                            "BLOCKED — Android is ignoring Audio Equalizer Pro's audio output (android:play_audio=ignore). Audio writes may succeed without audible sound. Audio Equalizer Pro only reports this status; it does not change system settings.");
                 case AppOpsManager.MODE_ERRORED:
                     return new PlayAudioOpStatus(true, true,
-                            "BLOCKED — Android denies Koker's audio output (android:play_audio). Koker only reports this status; it does not change system settings.");
+                            // 2026-12-08 renamed to Audio Equalizer Pro; old: "BLOCKED — Android denies Koker's audio output (android:play_audio). Koker only reports this status; it does not change system settings.");
+                            "BLOCKED — Android denies Audio Equalizer Pro's audio output (android:play_audio). Audio Equalizer Pro only reports this status; it does not change system settings.");
                 case AppOpsManager.MODE_FOREGROUND:
                     return new PlayAudioOpStatus(false, false,
-                            "Foreground-only — Android may block Koker's audio when the app is in the background. If sound is still silent, check the playback route or another audio policy. Koker does not change system settings.");
+                            // 2026-12-08 renamed to Audio Equalizer Pro; old: "Foreground-only — Android may block Koker's audio when the app is in the background. If sound is still silent, check the playback route or another audio policy. Koker does not change system settings.");
+                            "Foreground-only — Android may block Audio Equalizer Pro's audio when the app is in the background. If sound is still silent, check the playback route or another audio policy. Audio Equalizer Pro does not change system settings.");
                 case AppOpsManager.MODE_ALLOWED:
                     return new PlayAudioOpStatus(false, true,
                             "Allowed by Android (android:play_audio). If sound is still silent, check the playback route or another audio policy.");
@@ -477,7 +486,8 @@ class RoutingAndSettingsPanels {
             }
         } catch (Throwable t) {
             return new PlayAudioOpStatus(false, false,
-                    "Status unavailable: Koker could not read Android's PLAY_AUDIO app-op.");
+                    // 2026-12-08 renamed to Audio Equalizer Pro; old: "Status unavailable: Koker could not read Android's PLAY_AUDIO app-op.");
+                    "Status unavailable: Audio Equalizer Pro could not read Android's PLAY_AUDIO app-op.");
         }
     }
 
@@ -498,13 +508,16 @@ class RoutingAndSettingsPanels {
             int percent = Math.round(current * 100f / max);
             if (current == 0) {
                 return new MusicVolumeStatus(true, true,
-                        "Current phone media volume: 0/" + max + " (0%). Android's STREAM_MUSIC volume is zero, so media output is silent. Koker only reports this; it does not change the volume.");
+                        // 2026-12-08 renamed to Audio Equalizer Pro; old: "Current phone media volume: 0/" + max + " (0%). Android's STREAM_MUSIC volume is zero, so media output is silent. Koker only reports this; it does not change the volume.");
+                        "Current phone media volume: 0/" + max + " (0%). Android's STREAM_MUSIC volume is zero, so media output is silent. Audio Equalizer Pro only reports this; it does not change the volume.");
             }
             return new MusicVolumeStatus(false, true,
-                    "Current phone media volume: " + current + "/" + max + " (" + percent + "%). Zero STREAM_MUSIC volume would make media output silent. Koker does not change the volume.");
+                    // 2026-12-08 renamed to Audio Equalizer Pro; old: "Current phone media volume: " + current + "/" + max + " (" + percent + "%). Zero STREAM_MUSIC volume would make media output silent. Koker does not change the volume.");
+                    "Current phone media volume: " + current + "/" + max + " (" + percent + "%). Zero STREAM_MUSIC volume would make media output silent. Audio Equalizer Pro does not change the volume.");
         } catch (Throwable t) {
             return new MusicVolumeStatus(false, false,
-                    "Status unavailable: Koker could not read the phone's STREAM_MUSIC volume.");
+                    // 2026-12-08 renamed to Audio Equalizer Pro; old: "Status unavailable: Koker could not read the phone's STREAM_MUSIC volume.");
+                    "Status unavailable: Audio Equalizer Pro could not read the phone's STREAM_MUSIC volume.");
         }
     }
 
@@ -836,7 +849,9 @@ class RoutingAndSettingsPanels {
         });
         letRow.addView(changeLetBtn);
         orbCard.addView(letRow, lrLp);
-        wrap.addView(orbCard);
+        // 2026-12-08: the floating orb is off (SYSTEM_ALERT_WINDOW removed); its settings are hidden.
+        // old: wrap.addView(orbCard);
+        if (Features.FLOATING_ORB) wrap.addView(orbCard);
 
         return wrap;
     }

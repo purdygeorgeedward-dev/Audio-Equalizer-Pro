@@ -1,11 +1,14 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
     <!-- App -->
-    <string name="app_name">Kokerqualizer</string>
-    <string name="media_listener_label">Kokerqualizer Media Control</string>
+    <!-- 2026-12-08 renamed; old: <string name="app_name">Kokerqualizer</string> -->
+    <string name="app_name">Audio Equalizer Pro</string>
+    <!-- 2026-12-08 renamed; old: <string name="media_listener_label">Kokerqualizer Media Control</string> -->
+    <string name="media_listener_label">Audio Equalizer Pro Media Control</string>
 
     <!-- Notification channel -->
-    <string name="channel_name">Kokerqualizer Audio Engine</string>
+    <!-- 2026-12-08 renamed; old: <string name="channel_name">Kokerqualizer Audio Engine</string> -->
+    <string name="channel_name">Audio Equalizer Pro Audio Engine</string>
     <string name="channel_description">Active equalizer controls and background DSP status</string>
 
     <!-- Permission rationale (audit P5-5) -->
@@ -13,7 +16,8 @@
     <string name="perm_audio_why">The microphone is used to draw the live spectrum, waveform and bass-reactive glow, and to measure your speakers in the Mic Measurement Assistant. Nothing is recorded, stored or sent anywhere.</string>
     <string name="perm_audio_without">Without it the spectrum, wave and VU meter stay flat. The equalizer keeps working.</string>
     <string name="perm_bt_title">Nearby devices access</string>
-    <string name="perm_bt_why">Kokerqualizer reads the name of the connected car stereo or speaker so it can apply your saved preset automatically. It never scans for or pairs devices.</string>
+    <!-- 2026-12-08 renamed; old: <string name="perm_bt_why">Kokerqualizer reads the name of the connected car stereo or speaker so it can apply your saved preset automatically. It never scans for or pairs devices.</string> -->
+    <string name="perm_bt_why">Audio Equalizer Pro reads the name of the connected car stereo or speaker so it can apply your saved preset automatically. It never scans for or pairs devices.</string>
     <string name="perm_bt_without">Automatic presets for your car stereo stay off. Everything else keeps working.</string>
     <string name="perm_notif_title">Notification access</string>
     <string name="perm_notif_why">The ongoing notification hosts the EQ bypass and previous/next controls, and keeps the audio engine visible while it runs.</string>
@@ -24,8 +28,10 @@
     <string name="perm_continue">Continue</string>
     <string name="perm_not_now">Not now</string>
     <string name="perm_open_settings">Open settings</string>
-    <string name="perm_denied_message">This permission was turned off. You can enable it in Settings, Apps, Kokerqualizer, Permissions.</string>
-    <string name="perm_settings_fallback">Open Settings, Apps, Kokerqualizer, Permissions</string>
+    <!-- 2026-12-08 renamed; old: <string name="perm_denied_message">This permission was turned off. You can enable it in Settings, Apps, Kokerqualizer, Permissions.</string> -->
+    <string name="perm_denied_message">This permission was turned off. You can enable it in Settings, Apps, Audio Equalizer Pro, Permissions.</string>
+    <!-- 2026-12-08 renamed; old: <string name="perm_settings_fallback">Open Settings, Apps, Kokerqualizer, Permissions</string> -->
+    <string name="perm_settings_fallback">Open Settings, Apps, Audio Equalizer Pro, Permissions</string>
 
     <!-- Deck dialogs -->
     <string name="dialog_fine_tune_title">Fine Tune • %1$s (±18.0 dB)</string>
@@ -110,7 +116,8 @@
     <string name="car_bass_knob">BASS • %1$s</string>
     <!-- 2026-12-07: "(or play YouTube in-app)" dropped with the in-app player. <string name="car_media_warning">⚠ Tap to enable Media Access for external apps (or play YouTube in-app)</string> -->
     <string name="car_media_warning">⚠ Tap to enable Media Access for your music apps</string>
-    <string name="car_media_ready">♪  Ready — Play music in Kokerqualizer or your app</string>
+    <!-- 2026-12-08 renamed; old: <string name="car_media_ready">♪  Ready — Play music in Kokerqualizer or your app</string> -->
+    <string name="car_media_ready">♪  Ready — Play music in Audio Equalizer Pro or your app</string>
     <string name="car_pause">⏸  PAUSE</string>
     <string name="car_play">▶  PLAY</string>
     <string name="car_prev">⏮  PREV</string>
@@ -121,8 +128,10 @@
     <string name="car_next_desc">Next track</string>
     <string name="car_track_next">⏭ Next Track</string>
     <string name="car_track_prev">⏮ Previous Track</string>
-    <string name="car_media_access_hint">Enable Kokerqualizer Media Control, then come back</string>
-    <string name="car_media_access_fallback">Open Android Settings → Notification access → Kokerqualizer</string>
+    <!-- 2026-12-08 renamed; old: <string name="car_media_access_hint">Enable Kokerqualizer Media Control, then come back</string> -->
+    <string name="car_media_access_hint">Enable Audio Equalizer Pro Media Control, then come back</string>
+    <!-- 2026-12-08 renamed; old: <string name="car_media_access_fallback">Open Android Settings → Notification access → Kokerqualizer</string> -->
+    <string name="car_media_access_fallback">Open Android Settings → Notification access → Audio Equalizer Pro</string>
 
     <!-- Mic measurement assistant -->
     <string name="measure_title">Mic Measurement Assistant</string>
@@ -176,7 +185,8 @@
     <!-- 2026-12-07 retired with the in-app YouTube player: <string name="yt_track_search_hint">Filter tracks in %1$s...</string> -->
 
     <!-- Status messages -->
-    <string name="status_export_saved_to">Saved to Downloads/Kokerqualizer/%1$s</string>
+    <!-- 2026-12-08 renamed; old: <string name="status_export_saved_to">Saved to Downloads/Kokerqualizer/%1$s</string> -->
+    <string name="status_export_saved_to">Saved to Downloads/Audio Equalizer Pro/%1$s</string>
     <string name="status_export_need_json">Use Export JSON to pick a folder on Android 9</string>
     <string name="status_backup_failed">Backup failed: %1$s</string>
     <string name="status_factory_restored">Restored %1$d factory presets!</string>
@@ -189,8 +199,10 @@
     <string name="status_backup_no_app">No app available to export backup</string>
     <string name="status_file_picker_unavailable">File picker unavailable</string>
     <string name="status_auto_trim">Auto-trimmed Preamp -2.0 dB to eliminate clipping!</string>
-    <string name="status_bubble_overlay_permission">Turn on \'Allow display over other apps\' for Kokerqualizer</string>
-    <string name="status_bubble_overlay_fallback">Enable \'Appear on top\' in Android Settings → Apps → Kokerqualizer</string>
+    <!-- 2026-12-08 renamed; old: <string name="status_bubble_overlay_permission">Turn on \'Allow display over other apps\' for Kokerqualizer</string> -->
+    <string name="status_bubble_overlay_permission">Turn on \'Allow display over other apps\' for Audio Equalizer Pro</string>
+    <!-- 2026-12-08 renamed; old: <string name="status_bubble_overlay_fallback">Enable \'Appear on top\' in Android Settings → Apps → Kokerqualizer</string> -->
+    <string name="status_bubble_overlay_fallback">Enable \'Appear on top\' in Android Settings → Apps → Audio Equalizer Pro</string>
     <string name="status_bubble_on">Floating bubble companion ON</string>
     <string name="status_bubble_off">Floating bubble hidden</string>
     <string name="status_preset_locked">Preset locked — tap 🔒 Locked to unlock</string>
@@ -207,20 +219,27 @@
     <string name="status_rule_applied">Applied rule for %1$s</string>
     <!-- 2026-12-07 retired with the in-app YouTube player: <string name="status_playlist_id_missing">Couldn\'t find a playlist ID (needs ?list=...)</string> -->
     <!-- 2026-12-07 retired with the in-app YouTube player: <string name="status_queued_next">Queued next: %1$s (%2$d in queue)</string> -->
-    <string name="status_overlay_enable">Enable Appear on top in Settings → Apps → Kokerqualizer</string>
-    <string name="status_media_control_enable">Turn on Kokerqualizer Media Control</string>
-    <string name="status_notification_access">Open Settings → Notification access → Kokerqualizer</string>
+    <!-- 2026-12-08 renamed; old: <string name="status_overlay_enable">Enable Appear on top in Settings → Apps → Kokerqualizer</string> -->
+    <string name="status_overlay_enable">Enable Appear on top in Settings → Apps → Audio Equalizer Pro</string>
+    <!-- 2026-12-08 renamed; old: <string name="status_media_control_enable">Turn on Kokerqualizer Media Control</string> -->
+    <string name="status_media_control_enable">Turn on Audio Equalizer Pro Media Control</string>
+    <!-- 2026-12-08 renamed; old: <string name="status_notification_access">Open Settings → Notification access → Kokerqualizer</string> -->
+    <string name="status_notification_access">Open Settings → Notification access → Audio Equalizer Pro</string>
     <string name="status_sound_settings">Open Settings → Sounds and vibration</string>
-    <string name="status_allow_overlay">Allow \'Appear on top\' for Kokerqualizer</string>
-    <string name="status_play_audio_blocked">Android muted Kokerqualizer audio (PLAY_AUDIO blocked) — open Audio Health Check for details</string>
+    <!-- 2026-12-08 renamed; old: <string name="status_allow_overlay">Allow \'Appear on top\' for Kokerqualizer</string> -->
+    <string name="status_allow_overlay">Allow \'Appear on top\' for Audio Equalizer Pro</string>
+    <!-- 2026-12-08 renamed; old: <string name="status_play_audio_blocked">Android muted Kokerqualizer audio (PLAY_AUDIO blocked) — open Audio Health Check for details</string> -->
+    <string name="status_play_audio_blocked">Android muted Audio Equalizer Pro audio (PLAY_AUDIO blocked) — open Audio Health Check for details</string>
 
     <!-- Panel body copy: status, empty states and instructions -->
     <string name="routing_active_output">Active Output:  %1$s</string>
-    <string name="routing_bt_permission">Grant Bluetooth permission so Kokerqualizer can list your paired car stereo and portable speakers for auto-start.</string>
+    <!-- 2026-12-08 renamed; old: <string name="routing_bt_permission">Grant Bluetooth permission so Kokerqualizer can list your paired car stereo and portable speakers for auto-start.</string> -->
+    <string name="routing_bt_permission">Grant Bluetooth permission so Audio Equalizer Pro can list your paired car stereo and portable speakers for auto-start.</string>
     <string name="routing_bt_empty">No paired Bluetooth devices found. Pair your car stereo or portable speaker in Android Bluetooth settings, then come back here to enable auto-start.</string>
     <string name="routing_notif_needed">Needs Notification Access to detect which music app is playing.</string>
     <string name="routing_hook_mode_desc">Dual Mode automatically hooks active music apps and falls back to Global Mix so YouTube, Spotify &amp; Chrome all stay tuned.</string>
-    <string name="calibration_guide">Play the reference tone on your car stereo, portable speaker, or headphones, then tap how loud it sounds compared to normal music. Kokerqualizer will auto-build a compensated preset.</string>
+    <!-- 2026-12-08 renamed; old: <string name="calibration_guide">Play the reference tone on your car stereo, portable speaker, or headphones, then tap how loud it sounds compared to normal music. Kokerqualizer will auto-build a compensated preset.</string> -->
+    <string name="calibration_guide">Play the reference tone on your car stereo, portable speaker, or headphones, then tap how loud it sounds compared to normal music. Audio Equalizer Pro will auto-build a compensated preset.</string>
     <string name="calibration_question">How does this frequency sound on your speakers?</string>
     <!-- 2026-12-07 retired with the in-app YouTube player: <string name="yt_empty_playlists">No YouTube playlists added yet. Tap \'+ Add YouTube Playlist\' above and paste any YouTube or YouTube Music playlist link (Public or Unlisted for live track sync, or turn on Full YouTube Web Mode to sign in for private playlists).</string> -->
     <!-- 2026-12-07 retired with the in-app YouTube player: <string name="yt_empty_tracks">No tracks synced yet. Tap \'↻ Sync Now\' above (make sure your playlist is Public or Unlisted).</string> -->
@@ -233,8 +252,10 @@
     <!-- 2026-12-07 retired with the in-app YouTube player: <string name="status_youtube_fallback_full_web">Label blocked embed — switched seamlessly to in-app YouTube view</string> -->
 
     <!-- Widgets -->
-    <string name="widget_label">Kokerqualizer</string>
-    <string name="widget_orb_label">Kokerqualizer Orb (1x1)</string>
+    <!-- 2026-12-08 renamed; old: <string name="widget_label">Kokerqualizer</string> -->
+    <string name="widget_label">Audio Equalizer Pro</string>
+    <!-- 2026-12-08 renamed; old: <string name="widget_orb_label">Kokerqualizer Orb (1x1)</string> -->
+    <string name="widget_orb_label">Audio Equalizer Pro Orb (1x1)</string>
     <string name="widget_title">KOKERQUALIZER</string>
     <string name="widget_state_on">● ON</string>
     <string name="widget_power_description">Turn equalizer on or off</string>
@@ -259,6 +280,13 @@
     <string name="pro_menu_accent">Accent color</string>
     <string name="pro_menu_advanced">Advanced controls</string>
     <string name="pro_menu_tools">All tools</string>
+    <!-- 2026-12-08: licenses and credits screen -->
+    <string name="pro_menu_licenses">Licenses and credits</string>
+    <string name="licenses_title">Licenses and credits</string>
+    <string name="licenses_intro">Audio Equalizer Pro %1$s by Purdy Design. Built on Kokerqualizer by StallionNz, used under the Apache License 2.0.</string>
+    <string name="licenses_credits">Credits and notices</string>
+    <string name="licenses_apache">Apache License 2.0</string>
+    <string name="licenses_close">Close</string>
     <string name="pro_dialog_set">Set</string>
     <string name="pro_dialog_done">Done</string>
     <string name="pro_accent_hue">Custom hue %1$d°</string>

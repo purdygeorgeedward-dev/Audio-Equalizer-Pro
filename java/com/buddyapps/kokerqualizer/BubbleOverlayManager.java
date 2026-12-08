@@ -96,6 +96,8 @@ public class BubbleOverlayManager {
     public boolean isShown() { return shown; }
 
     public static boolean canDraw(Context ctx) {
+        // 2026-12-08: the floating orb is off (SYSTEM_ALERT_WINDOW removed); see Features.
+        if (!Features.FLOATING_ORB) return false;
         return Build.VERSION.SDK_INT < 23 || Settings.canDrawOverlays(ctx);
     }
 
@@ -107,6 +109,11 @@ public class BubbleOverlayManager {
     public void syncVisibility() {
         runOnMain(() -> {
             EqStore.Settings s = EqStore.get(ctx).getSettings();
+            // 2026-12-08: the floating orb is off; never show it, and say nothing in the log.
+            if (!Features.FLOATING_ORB) {
+                if (shown) hide();
+                return;
+            }
             if (s.bubbleEnabled && canDraw(ctx)) {
                 if (!shown) show();
                 else refreshUi();

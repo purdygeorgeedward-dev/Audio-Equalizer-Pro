@@ -1,6 +1,7 @@
 # Changelog
 
-All notable changes to **Kokerqualizer** are documented in this file.
+All notable changes to **Audio Equalizer Pro** (formerly **Kokerqualizer**, renamed 2026-12-08) are documented in this file.
+<!-- 2026-12-08 old: All notable changes to **Kokerqualizer** are documented in this file. -->
 
 ## [Unreleased]
 ### Installable build
@@ -15,6 +16,13 @@ All notable changes to **Kokerqualizer** are documented in this file.
 - **2.0.6 (versionCode 37)** shows the Sound Test Suite's actual `AudioTrack` routed device, so its route readout identifies the output Android selected for the tone.
 - **2.0.5 (versionCode 36)** reports AudioTrack initialization and write failures in the Sound Test Suite instead of silently leaving its UI in a playing state.
 - **2.0.4 (versionCode 35)** packages the audit fixes below for install. It is signed with the debug keystore when no release keystore is set, same as 2.0.3, so an update can replace that build.
+
+### Ready to sell (2026-12-08)
+- **New name and package ID.** The app is **Audio Equalizer Pro** (launcher, notifications, Quick Settings tile, widgets, menus, backups, share text, log tag). It installs as `com.purdydesign.audioequalizerpro` (`applicationId` in `app.properties`; the Java package stays `com.buddyapps.kokerqualizer`). Because the ID changed, it installs beside an old Kokerqualizer build instead of replacing it. Backups made under the old name still import. The APK is `audio-equalizer-pro-<version>.apk` and the CI artifact `audio-equalizer-pro-apk`.
+- **Licenses and credits screen** (⋮ › Licenses and credits on the Pro screen, and in the drawer): the NOTICE credits and the full Apache License 2.0. NOTICE now names Purdy Design and says this is a modified Kokerqualizer, with the original notice kept word for word.
+- **Genre presets rewritten.** The ten genre curves are now written for this app (recipes in `EqStore.createGenrePresets()`); the old values copied from EQ guide sites are commented out and listed in NOTICE as history.
+- **Floating orb and Car Mode GPS speed switched off** (`Features.java`), and `SYSTEM_ALERT_WINDOW`, `ACCESS_COARSE_LOCATION` and `ACCESS_FINE_LOCATION` removed from the manifest. The orb's menu item, header pill, settings card and Health Check row are hidden; Car Mode's GPS button is hidden. The manual HWY boost stays.
+- **CI:** the unit tests now pass on the build server (test-only `org.json` copies in `tests/org/json/`; the SDK jar only has stubs). The workflow signs with a release key when the four `RELEASE_*` secrets are set, and checks that the bundled licence texts match `LICENSE` and `NOTICE`.
 
 ### Pro UI from the mockups (2026-12-06, not yet in a build)
 - **New main screen with three tabs.** VOLUME (stereo-labelled analog VU meters, a brushed-steel volume knob on the media volume, Volume Boost +10 dB, live spectrum, balance), EQUALIZER (preset menu, Save, Reset, ±12 dB curve with draggable nodes, ten sliders 31 Hz-16 kHz, Bass / Treble / Compressor / Limiter cards) and PRESETS (search, favourites filter, sort, ten genre cards, user presets and favourites, Add preset). Classes: `ProUiController`, `ProPages`, `ProWidgets` and the views beside them.
