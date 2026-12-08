@@ -258,7 +258,7 @@ The workflow decodes the keystore into the runner's temp folder, passes it to `b
 
 | Symptom | Cause |
 |---|---|
-| `aapt2 link` cannot find `@drawable/ic_launcher` | `--dir res` compile step did not run, or `build/res/*.flat` is stale |
+| `aapt2 link` cannot find `@drawable/ic_launcher_knob` (was `@drawable/ic_launcher` before 2026-12-08) | `--dir res` compile step did not run, or `build/res/*.flat` is stale |
 | `R.java` symbols missing at `javac` | `--java build/gen` output not on the source list |
 | `d8` complains about missing types | `--lib "$PLATFORM"` omitted |
 | `INSTALL_PARSE_FAILED_NO_CERTIFICATES` | `zipalign` ran *after* signing; order is align → sign |

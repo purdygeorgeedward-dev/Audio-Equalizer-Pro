@@ -1,0 +1,41 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- 2026-12-08: themed-icon (Android 13+) silhouette of the volume knob launcher icon.
+     One colour; the launcher tints it. Replaces the old waveform silhouette, now in
+     retired/launcher-icon/. Everything sits inside the 66dp safe circle. -->
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="108dp"
+    android:height="108dp"
+    android:viewportWidth="108"
+    android:viewportHeight="108">
+
+    <!-- Unlit part of the volume arc, 72% to 100%. -->
+    <path
+        android:fillColor="#00000000"
+        android:strokeColor="#66FFFFFF"
+        android:strokeWidth="4.5"
+        android:strokeLineCap="round"
+        android:pathData="M78.10,39.75 A28,28 0 0,1 73.80,73.80" />
+
+    <!-- Lit volume arc, 0% to 72%, over the top. -->
+    <path
+        android:fillColor="#00000000"
+        android:strokeColor="#FFFFFF"
+        android:strokeWidth="4.5"
+        android:strokeLineCap="round"
+        android:pathData="M34.20,73.80 A28,28 0 1,1 78.10,39.75" />
+
+    <!-- Knob rim. -->
+    <path
+        android:fillColor="#00000000"
+        android:strokeColor="#FFFFFF"
+        android:strokeWidth="2.4"
+        android:pathData="M54,36 A18,18 0 1,0 54,72 A18,18 0 1,0 54,36 Z" />
+
+    <!-- Knob pointer at 72%. -->
+    <path
+        android:fillColor="#00000000"
+        android:strokeColor="#FFFFFF"
+        android:strokeWidth="3.5"
+        android:strokeLineCap="round"
+        android:pathData="M60.89,49.93 L66.91,46.37" />
+</vector>
