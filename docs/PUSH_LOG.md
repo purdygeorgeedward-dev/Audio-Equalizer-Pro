@@ -114,3 +114,12 @@ Volume knob fix, from the owner's phone test of 1.0.0-beta ("The volume knob con
 3. The knob now follows the volume keys: a ContentObserver on system settings resyncs it (startVolumeWatch / stopVolumeWatch, stopped from ProUiController.destroy).
 4. CHANGELOG updated.
 Checked before push: whole app compiles, 198 unit checks pass. Not tested on a phone. No build started.
+
+## 2026-12-08 08:06 AM MST — commit c0def05 (branch main)
+Volume knob, second fix, from the owner: "I don't want to see the phones volume panel. I want the knob to work." Old code commented out, not deleted. Commit marked [skip ci].
+1. Cause, after reading the whole path: the knob's touch reaches VolumePage.setSystemVolume, which calls AudioManager.setStreamVolume(STREAM_MUSIC, round(value x max), 0) while turning and on release; nothing in the app sets the volume back (the only other setStreamVolume call is the Bluetooth device rule). So the phone itself ignores the silent request. Android's AudioService holds back a change above the safe headphone or Bluetooth level until its warning is accepted, and returns without a change for fixed-volume outputs, a blocked media-volume app-op or Do Not Disturb (AudioService setStreamVolume flow, blog.csdn.net/liuning1985622/article/details/138527638). Which of these applies on the owner's phone cannot be seen without a log from it. Build #4 also showed the level it asked for, not the level kept, which hid the refusal.
+2. Fix: FLAG_SHOW_UI from 016a369 commented out; the volume is set silently. The step the phone kept is read back (again 400 ms after release) and the difference becomes in-app gain on the DynamicsProcessing input (EqEngine.setVolumeTrimDb, EqStore.knobTrimDb, about 40 dB spread over the volume steps, +12 dB to mute, limiter held on above 0 dB). So what you hear follows the knob whichever block the phone applies.
+3. Volume keys: the settings watch now keeps the knob where the user put it while the phone holds the same step, and follows the keys (and drops the extra gain) when the volume changes outside the knob.
+4. Limit: the extra gain goes through the EQ effect, so it reaches the sound only where the EQ reaches the player. 5 new unit checks. CHANGELOG updated.
+5. Correction: the 016a369 entry above says 07:58 AM; it was pushed about 07:55 AM MST.
+Checked before push: whole app compiles, 203 unit checks pass. Not tested on a phone. No build started.
