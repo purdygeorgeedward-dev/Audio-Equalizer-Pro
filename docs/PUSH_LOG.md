@@ -65,3 +65,8 @@ Music player as a fourth tab, PLAYER, at the owner's request ("4th tab makes sen
 7. 19 Material Symbols icons added to ProIcons. Player strings added. Tests: new queue case; the tab clamp check now allows 3. CI test list adds PlayerQueue.java.
 8. README, CHANGELOG, NOTICE (Radio Browser), docs/PRIVACY.md (radio network use, music library), docs/ARCHITECTURE.md updated.
 Checked before push: whole app compiles, new code compiles against API 28 apart from calls already behind version checks, unit harness 195/195 pass, player screens rendered in Robolectric. Not tested on a device; playback, radio streams, notification, permissions and the file picker are untested. No build started.
+
+## 2026-12-07 05:36 PM MST — commit 6b47820 (branch main)
+Build setup fix, at the owner's request ("Yes" to fixing it and rebuilding). Commit marked [skip ci].
+1. `.github/workflows/ci.yml`, "Set up Android SDK": added `with: packages: platform-tools` with a dated comment. The action's default (`tools platform-tools`) made test build run #1 (commit 9865929) fail in setup with "Failed to find package 'tools'", before any app code was compiled.
+No app code changed. A test build is started next from Run workflow, at the owner's request.
