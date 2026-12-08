@@ -64,6 +64,36 @@ final class ProTheme {
         }
     }
 
+    /**
+     * 2026-12-08: points the activity theme's android:colorAccent (dialogs, popup menus, text
+     * cursors, radio buttons) at the closest generated overlay to the user's accent. Dialogs and
+     * menus opened after this call follow it. See tools/gen-accent-themes.py.
+     */
+    static void applyAccentTheme(android.app.Activity act) {
+        if (act == null) return;
+        try {
+            int style = accentThemeFor(accent(act));
+            Object done = act.getWindow() != null ? act.getWindow().getDecorView().getTag(R.id.accent_theme_applied) : null;
+            if (done instanceof Integer && (Integer) done == style) return;
+            act.getTheme().applyStyle(style, true);
+            if (act.getWindow() != null) act.getWindow().getDecorView().setTag(R.id.accent_theme_applied, style);
+        } catch (Throwable t) {
+            KokerLog.w("ProTheme", "accent theme not applied", t);
+        }
+    }
+
+    static int accentThemeFor(int color) {
+        color |= 0xFF000000;
+        for (int i = 0; i < AccentThemes.SWATCH_COLORS.length; i++) {
+            if (AccentThemes.SWATCH_COLORS[i] == color) return AccentThemes.SWATCH_THEMES[i];
+        }
+        float[] hsv = new float[3];
+        android.graphics.Color.colorToHSV(color, hsv);
+        if (hsv[1] < 0.25f) return AccentThemes.SWATCH_THEMES[AccentThemes.SWATCH_THEMES.length - 1]; // silver
+        int i = Math.round(hsv[0] / AccentThemes.HUE_STEP) % AccentThemes.HUE_THEMES.length;
+        return AccentThemes.HUE_THEMES[i];
+    }
+
     static float dp(Context c, float v) {
         return v * c.getResources().getDisplayMetrics().density;
     }

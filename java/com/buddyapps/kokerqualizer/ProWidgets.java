@@ -55,6 +55,16 @@ final class ProWidgets {
             if (accent != c) { accent = c; invalidate(); }
         }
 
+        /**
+         * 2026-12-08: one slim bar on the PLAYER tab, so the track list gets the height (owner's
+         * beta2 test: "There is no playlist view").
+         */
+        private boolean compact;
+
+        void setCompact(boolean on) {
+            if (compact != on) { compact = on; requestLayout(); invalidate(); }
+        }
+
         /** Null hides the line. */
         void setStatus(String s) {
             if (!TextUtils.equals(status, s)) { status = s; requestLayout(); invalidate(); }
@@ -62,16 +72,20 @@ final class ProWidgets {
 
         @Override
         protected void onMeasure(int wSpec, int hSpec) {
-            int h = Math.round((status != null ? 84 : 70) * d) + getPaddingTop() + getPaddingBottom();
+            // Old: int h = Math.round((status != null ? 84 : 70) * d) + getPaddingTop() + getPaddingBottom();
+            int h = Math.round((compact ? (status != null ? 56 : 42) : (status != null ? 84 : 70)) * d)
+                    + getPaddingTop() + getPaddingBottom();
             setMeasuredDimension(MeasureSpec.getSize(wSpec), h);
         }
 
-        private float rowY() { return getPaddingTop() + 34 * d; }
+        // Old: private float rowY() { return getPaddingTop() + 34 * d; }
+        private float rowY() { return getPaddingTop() + (compact ? 21 : 34) * d; }
         private float gearX() { return getWidth() - 66 * d; }
         private float moreX() { return getWidth() - 24 * d; }
 
         @Override
         protected void onDraw(Canvas c) {
+            if (compact) { drawCompact(c); return; }
             float y = rowY();
             float cx = getWidth() / 2f;
             // Logo + title block, centred in the space left of the gear (narrow phones shrink it).
@@ -103,12 +117,36 @@ final class ProWidgets {
             if (status != null) c.drawText(status, cx, y + 40 * d, statusPaint);
         }
 
+        /** 2026-12-08: logo and "AUDIO EQUALIZER PRO" on one line, gear and menu at the right. */
+        private void drawCompact(Canvas c) {
+            float y = rowY();
+            float logo = 30 * d;
+            float baseSize = title.getTextSize();
+            String t = "AUDIO EQUALIZER PRO";
+            title.setTextSize(baseSize * 0.92f);
+            float avail = gearX() - 26 * d - 16 * d - logo - 10 * d;
+            float tw = title.measureText(t);
+            if (tw > avail) { title.setTextSize(title.getTextSize() * avail / tw); tw = title.measureText(t); }
+            float x0 = 16 * d;
+            float lx = x0 + logo / 2f;
+            logoGlow.setShader(new RadialGradient(lx, y, 22 * d,
+                    ProTheme.alpha(accent, 80), ProTheme.alpha(accent, 0), Shader.TileMode.CLAMP));
+            c.drawCircle(lx, y, 22 * d, logoGlow);
+            ProIcons.draw(c, "logo", lx, y, logo, accent);
+            c.drawText(t, x0 + logo + 10 * d + tw / 2f, y + title.getTextSize() * 0.36f, title);
+            title.setTextSize(baseSize);
+            ProIcons.draw(c, "settings", gearX(), y, 24 * d, ProTheme.TEXT);
+            ProIcons.draw(c, "more_vert", moreX(), y, 24 * d, ProTheme.TEXT);
+            if (status != null) c.drawText(status, getWidth() / 2f, y + 29 * d, statusPaint);
+        }
+
         @Override
         public boolean onTouchEvent(MotionEvent e) {
             if (e.getActionMasked() == MotionEvent.ACTION_DOWN) return true;
             if (e.getActionMasked() != MotionEvent.ACTION_UP || listener == null) return true;
             float y = rowY();
-            if (Math.abs(e.getY() - y) > 30 * d) return true;
+            // Old: if (Math.abs(e.getY() - y) > 30 * d) return true;
+            if (Math.abs(e.getY() - y) > (compact ? 22 : 30) * d) return true;
             if (Math.abs(e.getX() - gearX()) < 24 * d) {
                 UiStyle.hapticTick(this, getContext());
                 listener.onGear(this);

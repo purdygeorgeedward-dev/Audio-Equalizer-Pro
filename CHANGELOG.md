@@ -19,6 +19,12 @@ All notable changes to **Audio Equalizer Pro** (formerly **Kokerqualizer**, rena
 - **2.0.5 (versionCode 36)** reports AudioTrack initialization and write failures in the Sound Test Suite instead of silently leaving its UI in a playing state.
 - **2.0.4 (versionCode 35)** packages the audit fixes below for install. It is signed with the debug keystore when no release keystore is set, same as 2.0.3, so an update can replace that build.
 
+### Fixes from the 1.0.0-beta2 phone test (2026-12-08)
+- **Playlist shows on a phone.** Only one track row fit under the player controls. The PLAYER tab now uses a slim one-line header, a shorter now-playing panel and 33dp rows, so about 5 rows show on a small phone and about 10 on a 6.7" phone.
+- **Bottom buttons and section tabs are readable.** Labels went from 10-11sp spaced capitals to 14-15sp bold, with larger icons.
+- **Popups follow the accent color.** Dialogs, menus, text fields and the status banner took the green or orange set in the old theme; the chosen accent is now applied to the app theme (a generated set of accent styles) and to the status banner and old screens' panels.
+- **Player tab restyled from the owner's player mockups.** Glowing square transport, shuffle and repeat buttons; round speaker button (tap mutes or restores the player volume); boxed Playlist / Folders / Radio / EQ / Settings tabs with the chosen one lit; grid-lined track table with the playing row lit and marked; steel scroll bar with up and down arrows; radio rows with star, logo, station, location over genre and signal bars (stream bit rate); large Add / Remove / Save / Load / Queue buttons. All in the chosen accent color.
+
 ### Fixes from the 1.0.0-beta phone test (2026-12-08)
 - **Controls now reach the sound.** Every effect is created at the highest priority instead of the lowest, so the phone's own sound effects or another EQ app can no longer keep control while the knobs and sliders move. When another app still holds the effect, the status line says "Blocked by another audio app".
 - **Music apps are picked up again.** A player that announces its audio session before it starts playing is now checked again for up to about 5 seconds instead of being ignored. Session ids come from methods outside the public SDK that current phones refuse.

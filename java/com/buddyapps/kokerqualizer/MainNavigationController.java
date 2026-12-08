@@ -171,7 +171,9 @@ class MainNavigationController {
         subPanelHeader.setGravity(Gravity.CENTER_VERTICAL);
         subPanelHeader.setPadding(UiStyle.dp(activity, 14), UiStyle.dp(activity, 12), UiStyle.dp(activity, 14), UiStyle.dp(activity, 12));
 
-        TextView backBtn = UiStyle.makePill(activity, "◀ Back to Deck", false, UiStyle.ACCENT_GREEN);
+        // 2026-12-08: app accent, not fixed green.
+        // TextView backBtn = UiStyle.makePill(activity, "◀ Back to Deck", false, UiStyle.ACCENT_GREEN);
+        TextView backBtn = UiStyle.makePill(activity, "◀ Back to Deck", false, ProTheme.accent(activity));
         backBtn.setOnClickListener(v -> {
             UiStyle.hapticTick(v, activity);
             closePanel();
@@ -217,7 +219,9 @@ class MainNavigationController {
         TextView brand = new TextView(activity);
         // 2026-12-08 renamed; old: brand.setText("KOKERQUALIZER");
         brand.setText("AUDIO EQUALIZER PRO");
-        brand.setTextColor(UiStyle.ACCENT_GREEN);
+        // 2026-12-08: app accent, not fixed green.
+        // brand.setTextColor(UiStyle.ACCENT_GREEN);
+        brand.setTextColor(ProTheme.accent(activity));
         brand.setTextSize(19f);
         brand.setTypeface(null, android.graphics.Typeface.BOLD);
         brand.setLetterSpacing(0.1f);

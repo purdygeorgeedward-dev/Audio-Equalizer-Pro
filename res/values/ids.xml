@@ -8,4 +8,6 @@
     -->
     <item name="koker_status_banner" type="id" />
     <item name="koker_status_hide" type="id" />
+    <!-- 2026-12-08: ProTheme.applyAccentTheme remembers the overlay it applied. -->
+    <item name="accent_theme_applied" type="id" />
 </resources>

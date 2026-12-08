@@ -23,7 +23,9 @@ class MainDialogsHelper {
                                             Runnable pushUndoAndResetMorph, Runnable onApplied) {
         EqStore.EqPreset p = store.getActivePreset();
         if (p == null) return;
-        int accent = p.accentColor;
+        // 2026-12-08: panels and dialogs follow the app accent, not the preset's (green by default).
+        // int accent = p.accentColor;
+        int accent = ProTheme.accent(ctx);
         final float[] val = new float[]{Math.round(currentDb * 10f) / 10f};
 
         LinearLayout box = new LinearLayout(ctx);

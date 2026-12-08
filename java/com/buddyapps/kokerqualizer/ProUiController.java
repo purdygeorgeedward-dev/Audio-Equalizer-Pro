@@ -193,6 +193,8 @@ class ProUiController {
             if (pageScrolls[i] != null) pageScrolls[i].setVisibility(i == index ? View.VISIBLE : View.GONE);
         }
         if (index != EqStore.PRO_TAB_PRESETS) presetsPage.hideKeyboard();
+        // 2026-12-08: slim header on the PLAYER tab so the track list has room.
+        if (header != null) header.setCompact(index == EqStore.PRO_TAB_PLAYER);
         // 2026-12-07: player tab
         if (pageViews[EqStore.PRO_TAB_PLAYER] != null) {
             pageViews[EqStore.PRO_TAB_PLAYER].setVisibility(index == EqStore.PRO_TAB_PLAYER ? View.VISIBLE : View.GONE);

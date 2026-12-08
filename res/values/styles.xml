@@ -7,5 +7,9 @@
         <item name="android:colorBackground">@color/koker_background</item>
         <item name="android:statusBarColor">@color/koker_background</item>
         <item name="android:navigationBarColor">@color/koker_background</item>
+        <!-- 2026-12-08: dialogs and popup menus used Material's default teal-green accent. Start
+             on the default orange; ProTheme.applyAccentTheme switches to the user's accent. -->
+        <item name="android:colorAccent">#FFFF8A1F</item>
+        <item name="android:alertDialogTheme">@style/AccentAlert_s0</item>
     </style>
 </resources>

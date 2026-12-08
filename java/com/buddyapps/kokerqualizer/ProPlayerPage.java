@@ -131,8 +131,9 @@ final class ProPlayerPage implements PlayerEngine.Listener {
         // ---- List (detailed) mode -------------------------------------------------------------
         listMode = ProPages.column(ctx);
         small = new NowViews(false);
-        listMode.addView(small.panel, ProPages.fullWidth(ctx, 4));
-        listMode.addView(small.transport, ProPages.fullWidth(ctx, 10));
+        // 2026-12-08: tighter gaps, mockup layout. Old margins: 4, 10, 6.
+        listMode.addView(small.panel, ProPages.fullWidth(ctx, 2));
+        listMode.addView(small.transport, ProPages.fullWidth(ctx, 8));
         listMode.addView(small.volumeRow, ProPages.fullWidth(ctx, 6));
 
         subTabs = new ProPlayerViews.SubTabBar(ctx,
@@ -140,11 +141,13 @@ final class ProPlayerPage implements PlayerEngine.Listener {
                         s(R.string.player_sub_eq), s(R.string.player_sub_settings)},
                 new String[]{"queue_music", "folder", "radio", "eq_sliders", "settings"});
         subTabs.setListener(this::selectSub);
-        listMode.addView(subTabs, ProPages.fullWidth(ctx, 10));
+        // Old: listMode.addView(subTabs, ProPages.fullWidth(ctx, 10));
+        listMode.addView(subTabs, ProPages.fullWidth(ctx, 8));
 
         content = new FrameLayout(ctx);
         LinearLayout.LayoutParams clp = new LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, 0, 1f);
-        clp.topMargin = ProTheme.dpi(ctx, 8);
+        // Old: clp.topMargin = ProTheme.dpi(ctx, 8);
+        clp.topMargin = ProTheme.dpi(ctx, 6);
         content.setMinimumHeight(ProTheme.dpi(ctx, 150));
         listMode.addView(content, clp);
         buildTable();
@@ -156,7 +159,8 @@ final class ProPlayerPage implements PlayerEngine.Listener {
 
         buttons = new LinearLayout(ctx);
         buttons.setOrientation(LinearLayout.HORIZONTAL);
-        listMode.addView(buttons, ProPages.fullWidth(ctx, 8));
+        // Old: listMode.addView(buttons, ProPages.fullWidth(ctx, 8));
+        listMode.addView(buttons, ProPages.fullWidth(ctx, 6));
         root.addView(listMode, match());
 
         // ---- Big now-playing mode ---------------------------------------------------------------
@@ -209,6 +213,8 @@ final class ProPlayerPage implements PlayerEngine.Listener {
         final ProPlayerViews.IconButton prev, pause, play, next, stop;
         final LinearLayout volumeRow;
         final ProPages.IconView volIcon;
+        /** 2026-12-08: round speaker button (mockups); a tap mutes or restores the player volume. */
+        final ProPlayerViews.IconButton volBtn;
         final ProPlayerViews.SteelSlider volume;
         final ProPlayerViews.IconButton shuffle, repeat;
         final LinearLayout vuRow;
@@ -222,23 +228,33 @@ final class ProPlayerPage implements PlayerEngine.Listener {
             panelBg = new MetalPanelDrawable(ctx, MetalPanelDrawable.FRAME, 14, accent).screws(true);
             panel.setBackground(panelBg);
             int p = ProTheme.dpi(ctx, isBig ? 18 : 14);
-            panel.setPadding(p, ProTheme.dpi(ctx, 14), p, ProTheme.dpi(ctx, 12));
+            // 2026-12-08: tighter list-view panel. Old: panel.setPadding(p, ProTheme.dpi(ctx, 14), p, ProTheme.dpi(ctx, 12));
+            if (isBig) panel.setPadding(p, ProTheme.dpi(ctx, 14), p, ProTheme.dpi(ctx, 12));
+            else panel.setPadding(ProTheme.dpi(ctx, 12), ProTheme.dpi(ctx, 10), ProTheme.dpi(ctx, 12), ProTheme.dpi(ctx, 2));
 
             art = new ProPlayerViews.ArtView(ctx, isBig ? 18 : 12);
-            title = ProPages.label(ctx, "", isBig ? 21f : 17f, accent, 0.02f);
+            // 2026-12-08: Old: title = ProPages.label(ctx, "", isBig ? 21f : 17f, accent, 0.02f);
+            title = ProPages.label(ctx, "", isBig ? 21f : 18f, accent, 0f);
             title.setEllipsize(android.text.TextUtils.TruncateAt.END);
-            artist = ProPages.label(ctx, "", isBig ? 15f : 13.5f, ProTheme.TEXT, 0.02f);
-            artist.setTypeface(ProTheme.FACE);
+            // 2026-12-08: bold white artist in the list view, as in the mockups. Old:
+            // artist = ProPages.label(ctx, "", isBig ? 15f : 13.5f, ProTheme.TEXT, 0.02f);
+            // artist.setTypeface(ProTheme.FACE);
+            artist = ProPages.label(ctx, "", isBig ? 15f : 15f, ProTheme.TEXT, 0f);
+            if (isBig) artist.setTypeface(ProTheme.FACE);
             artist.setEllipsize(android.text.TextUtils.TruncateAt.END);
             format = ProPages.label(ctx, "", isBig ? 12f : 11.5f, ProTheme.TEXT_DIM, 0.08f);
             format.setTypeface(ProTheme.FACE);
             format.setEllipsize(android.text.TextUtils.TruncateAt.END);
-            time = ProPages.label(ctx, "", isBig ? 12.5f : 13f, ProTheme.TEXT, 0.04f);
-            time.setTypeface(ProTheme.FACE);
+            // 2026-12-08: big accent time at the right in the list view (mockups). Old:
+            // time = ProPages.label(ctx, "", isBig ? 12.5f : 13f, ProTheme.TEXT, 0.04f);
+            // time.setTypeface(ProTheme.FACE);
+            time = ProPages.label(ctx, "", isBig ? 12.5f : 16f, ProTheme.TEXT, isBig ? 0.04f : 0f);
+            if (isBig) time.setTypeface(ProTheme.FACE);
             timeEnd = ProPages.label(ctx, "", 12.5f, ProTheme.TEXT_DIM, 0.04f);
             timeEnd.setTypeface(ProTheme.FACE);
             timeEnd.setGravity(Gravity.END);
-            modeBtn = new ProPlayerViews.IconButton(ctx, isBig ? "view_list" : "open_in_full", 38, 20,
+            // 2026-12-08: smaller in the list view, where it sits on the cover. Old size 38, icon 20.
+            modeBtn = new ProPlayerViews.IconButton(ctx, isBig ? "view_list" : "open_in_full", isBig ? 38 : 28, isBig ? 20 : 15,
                     s(isBig ? R.string.player_list_view : R.string.player_big_view));
             modeBtn.setOnClickListener(v -> {
                 ps.bigView = !ps.bigView;
@@ -311,8 +327,18 @@ final class ProPlayerPage implements PlayerEngine.Listener {
                 // Art left; title, artist, format and time right; switch in the corner.
                 LinearLayout row = new LinearLayout(ctx);
                 row.setOrientation(LinearLayout.HORIZONTAL);
-                int a = ProTheme.dpi(ctx, 96);
-                row.addView(art, new LinearLayout.LayoutParams(a, a));
+                // 2026-12-08: smaller cover so the track list has room on a phone (owner's test:
+                // "There is no playlist view"; only one row showed). Old: int a = ProTheme.dpi(ctx, 96);
+                // 2026-12-08 (mockup pass): 84dp, with the big-view switch as a small button on the
+                // cover's corner. Old: int a = ProTheme.dpi(ctx, 64);
+                // row.addView(art, new LinearLayout.LayoutParams(a, a));
+                int a = ProTheme.dpi(ctx, 76);
+                FrameLayout artBox = new FrameLayout(ctx);
+                artBox.addView(art, new FrameLayout.LayoutParams(a, a));
+                artBox.addView(modeBtn, new FrameLayout.LayoutParams(ViewGroup.LayoutParams.WRAP_CONTENT,
+                        ViewGroup.LayoutParams.WRAP_CONTENT, Gravity.END | Gravity.BOTTOM));
+                art.setOnClickListener(v -> modeBtn.performClick());
+                row.addView(artBox, new LinearLayout.LayoutParams(a, a));
                 LinearLayout info = new LinearLayout(ctx);
                 info.setOrientation(LinearLayout.VERTICAL);
                 info.setPadding(ProTheme.dpi(ctx, 12), 0, 0, 0);
@@ -324,17 +350,39 @@ final class ProPlayerPage implements PlayerEngine.Listener {
                 texts.addView(title);
                 texts.addView(artist);
                 titleRow.addView(texts, new LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.WRAP_CONTENT, 1f));
-                titleRow.addView(modeBtn);
+                // 2026-12-08: the switch moved onto the cover. Old: titleRow.addView(modeBtn);
                 info.addView(titleRow);
-                info.addView(format, ProPages.fullWidth(ctx, 4));
-                info.addView(time, ProPages.fullWidth(ctx, 6));
+                // 2026-12-08: format and time share one line to save height. Old:
+                // info.addView(format, ProPages.fullWidth(ctx, 4));
+                // info.addView(time, ProPages.fullWidth(ctx, 6));
+                LinearLayout fmtTime = new LinearLayout(ctx);
+                fmtTime.setOrientation(LinearLayout.HORIZONTAL);
+                fmtTime.setGravity(Gravity.CENTER_VERTICAL);
+                // 2026-12-08 (mockup pass): format at the left, accent time at the right. Old:
+                // fmtTime.addView(time, new LinearLayout.LayoutParams(ViewGroup.LayoutParams.WRAP_CONTENT, ViewGroup.LayoutParams.WRAP_CONTENT));
+                // format.setPadding(ProTheme.dpi(ctx, 10), 0, 0, 0);
+                // fmtTime.addView(format, new LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.WRAP_CONTENT, 1f));
+                fmtTime.addView(format, new LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.WRAP_CONTENT, 1f));
+                time.setPadding(ProTheme.dpi(ctx, 6), 0, 0, 0);
+                fmtTime.addView(time, new LinearLayout.LayoutParams(ViewGroup.LayoutParams.WRAP_CONTENT, ViewGroup.LayoutParams.WRAP_CONTENT));
+                info.addView(fmtTime, ProPages.fullWidth(ctx, 0));
+                // The segmented level meter under the format line, as in the mockups.
+                LinearLayout.LayoutParams spl = new LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT,
+                        ProTheme.dpi(ctx, 30));
+                spl.topMargin = ProTheme.dpi(ctx, -4);
+                spl.leftMargin = ProTheme.dpi(ctx, -12);
+                spl.rightMargin = ProTheme.dpi(ctx, -12);
+                info.addView(spectrum, spl);
                 row.addView(info, new LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.WRAP_CONTENT, 1f));
                 panel.addView(row);
-                LinearLayout.LayoutParams sp = new LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT,
-                        ProTheme.dpi(ctx, 48));
-                sp.topMargin = ProTheme.dpi(ctx, 10);
-                panel.addView(spectrum, sp);
-                panel.addView(seek, ProPages.fullWidth(ctx, 4));
+                // 2026-12-08: the spectrum strip stays in the big view only, so the list gets its height. Old:
+                // LinearLayout.LayoutParams sp = new LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT,
+                //         ProTheme.dpi(ctx, 48));
+                // sp.topMargin = ProTheme.dpi(ctx, 10);
+                // panel.addView(spectrum, sp);
+                // panel.addView(seek, ProPages.fullWidth(ctx, 4));
+                // Old: panel.addView(seek, ProPages.fullWidth(ctx, 6));
+                panel.addView(seek, ProPages.fullWidth(ctx, 2));
                 vuRow = null;
                 vuPanel = null;
                 vuL = null;
@@ -346,7 +394,8 @@ final class ProPlayerPage implements PlayerEngine.Listener {
             transport = new LinearLayout(ctx);
             transport.setOrientation(LinearLayout.HORIZONTAL);
             transport.setGravity(Gravity.CENTER);
-            int bs = isBig ? 54 : 48, ps2 = isBig ? 66 : 58;
+            // 2026-12-08: smaller list-view buttons. Old: int bs = isBig ? 54 : 48, ps2 = isBig ? 66 : 58;
+            int bs = isBig ? 54 : 44, ps2 = isBig ? 66 : 52;
             prev = new ProPlayerViews.IconButton(ctx, "skip_previous", bs, 26, s(R.string.player_prev));
             pause = new ProPlayerViews.IconButton(ctx, "pause", bs, 26, s(R.string.player_pause));
             play = new ProPlayerViews.IconButton(ctx, "play_arrow", ps2, 34, s(R.string.player_play));
@@ -357,13 +406,22 @@ final class ProPlayerPage implements PlayerEngine.Listener {
             play.setOnClickListener(v -> playPressed());
             next.setOnClickListener(v -> engine.next());
             stop.setOnClickListener(v -> engine.stop());
-            for (View b : new View[]{prev, pause, play, next, stop}) {
-                LinearLayout.LayoutParams lp = new LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.WRAP_CONTENT, 1f);
-                lp.gravity = Gravity.CENTER_VERTICAL;
-                FrameLayout cell = new FrameLayout(ctx);
-                cell.addView(b, new FrameLayout.LayoutParams(ViewGroup.LayoutParams.WRAP_CONTENT,
-                        ViewGroup.LayoutParams.WRAP_CONTENT, Gravity.CENTER));
-                transport.addView(cell, lp);
+            // 2026-12-08: five equal glowing square buttons across the panel (owner's mockups). Old:
+            // for (View b : new View[]{prev, pause, play, next, stop}) {
+            //     LinearLayout.LayoutParams lp = new LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.WRAP_CONTENT, 1f);
+            //     lp.gravity = Gravity.CENTER_VERTICAL;
+            //     FrameLayout cell = new FrameLayout(ctx);
+            //     cell.addView(b, new FrameLayout.LayoutParams(ViewGroup.LayoutParams.WRAP_CONTENT,
+            //             ViewGroup.LayoutParams.WRAP_CONTENT, Gravity.CENTER));
+            //     transport.addView(cell, lp);
+            // }
+            int th = isBig ? 54 : 42;
+            for (ProPlayerViews.IconButton b : new ProPlayerViews.IconButton[]{prev, pause, play, next, stop}) {
+                b.boxed(60, th);
+                LinearLayout.LayoutParams lp = new LinearLayout.LayoutParams(0, ProTheme.dpi(ctx, th), 1f);
+                lp.leftMargin = ProTheme.dpi(ctx, 2);
+                lp.rightMargin = ProTheme.dpi(ctx, 2);
+                transport.addView(b, lp);
             }
 
             // Volume, shuffle, repeat
@@ -371,7 +429,11 @@ final class ProPlayerPage implements PlayerEngine.Listener {
             volumeRow.setOrientation(LinearLayout.HORIZONTAL);
             volumeRow.setGravity(Gravity.CENTER_VERTICAL);
             volIcon = new ProPages.IconView(ctx, "volume_up", 22);
-            volumeRow.addView(volIcon, new LinearLayout.LayoutParams(ProTheme.dpi(ctx, 30), ProTheme.dpi(ctx, 30)));
+            // 2026-12-08: a round speaker button replaces the plain icon (mockups). Old:
+            // volumeRow.addView(volIcon, new LinearLayout.LayoutParams(ProTheme.dpi(ctx, 30), ProTheme.dpi(ctx, 30)));
+            volBtn = new ProPlayerViews.IconButton(ctx, "volume_up", 40, 22, s(R.string.player_volume)).accentRest();
+            volBtn.setOnClickListener(v -> toggleMute());
+            volumeRow.addView(volBtn);
             volume = new ProPlayerViews.SteelSlider(ctx, s(R.string.player_volume));
             volume.setListener(new ProPlayerViews.SteelSlider.Listener() {
                 @Override public void onSliding(float v) { engine.setVolume(v); syncVolume(); }
@@ -381,8 +443,9 @@ final class ProPlayerPage implements PlayerEngine.Listener {
             vlp.leftMargin = ProTheme.dpi(ctx, 4);
             vlp.rightMargin = ProTheme.dpi(ctx, 10);
             volumeRow.addView(volume, vlp);
-            shuffle = new ProPlayerViews.IconButton(ctx, "shuffle", 42, 22, s(R.string.player_shuffle));
-            repeat = new ProPlayerViews.IconButton(ctx, "repeat", 42, 22, s(R.string.player_repeat_off));
+            // 2026-12-08: square glowing shuffle and repeat buttons (mockups). Old size 42, icon 22, round.
+            shuffle = new ProPlayerViews.IconButton(ctx, "shuffle", 42, 24, s(R.string.player_shuffle)).boxed(56, 40);
+            repeat = new ProPlayerViews.IconButton(ctx, "repeat", 42, 24, s(R.string.player_repeat_off)).boxed(56, 40);
             shuffle.setOnClickListener(v -> {
                 engine.setShuffle(!engine.queue().shuffle());
                 KokerStatus.show(ctx, s(engine.queue().shuffle() ? R.string.player_shuffle_on : R.string.player_shuffle_off));
@@ -405,6 +468,20 @@ final class ProPlayerPage implements PlayerEngine.Listener {
         return R.string.player_repeat_off;
     }
 
+    /** 2026-12-08: the speaker button mutes the player, and a second tap brings the level back. */
+    private float volBeforeMute = 0.7f;
+
+    private void toggleMute() {
+        if (ps.volume > 0.001f) {
+            volBeforeMute = ps.volume;
+            engine.setVolume(0f);
+        } else {
+            engine.setVolume(volBeforeMute > 0.001f ? volBeforeMute : 0.7f);
+        }
+        engine.saveVolume();
+        syncNow();
+    }
+
     private void playPressed() {
         if (engine.hasTrack()) { engine.play(); return; }
         // Nothing loaded yet: offer the music library.
@@ -416,9 +493,16 @@ final class ProPlayerPage implements PlayerEngine.Listener {
     // Table (playlist / folders / radio)
     // ---------------------------------------------------------------------------------------------
 
+    private ProPlayerViews.SteelScrollBar scrollBar;
+
     private void buildTable() {
         tableBox = new LinearLayout(ctx);
-        tableBox.setOrientation(LinearLayout.VERTICAL);
+        // 2026-12-08: the table sits beside a steel scroll bar (mockups), so the box is a row and the
+        // search, header and list go in a column inside it. Old:
+        // tableBox.setOrientation(LinearLayout.VERTICAL);
+        tableBox.setOrientation(LinearLayout.HORIZONTAL);
+        LinearLayout tableCol = new LinearLayout(ctx);
+        tableCol.setOrientation(LinearLayout.VERTICAL);
         tableBox.setBackground(new MetalPanelDrawable(ctx, MetalPanelDrawable.SUNKEN, 12, accent));
         int p = ProTheme.dpi(ctx, 4);
         tableBox.setPadding(p, p, p, p);
@@ -450,11 +534,11 @@ final class ProPlayerPage implements PlayerEngine.Listener {
         LinearLayout.LayoutParams rlp = new LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT,
                 ViewGroup.LayoutParams.WRAP_CONTENT);
         rlp.bottomMargin = ProTheme.dpi(ctx, 4);
-        tableBox.addView(radioSearch, rlp);
+        tableCol.addView(radioSearch, rlp);
 
         header = new ProPlayerViews.TableHeader(ctx);
         header.setListener(this::onHeader);
-        tableBox.addView(header);
+        tableCol.addView(header);
 
         FrameLayout listHolder = new FrameLayout(ctx);
         list = new ListView(ctx);
@@ -462,7 +546,9 @@ final class ProPlayerPage implements PlayerEngine.Listener {
         list.setDividerHeight(0);
         list.setSelector(new android.graphics.drawable.ColorDrawable(0x00000000));
         list.setCacheColorHint(0x00000000);
-        list.setVerticalScrollBarEnabled(true);
+        // 2026-12-08: the steel scroll bar beside the list replaces the thin system one.
+        // Old: list.setVerticalScrollBarEnabled(true);
+        list.setVerticalScrollBarEnabled(false);
         list.setFastScrollEnabled(false);
         list.setAdapter(adapter);
         list.setOnItemClickListener(this::onRowClick);
@@ -481,15 +567,30 @@ final class ProPlayerPage implements PlayerEngine.Listener {
         empty.setPadding(ep, ep, ep, ep);
         empty.setOnClickListener(v -> onEmptyTapped());
         listHolder.addView(empty, match());
-        tableBox.addView(listHolder, new LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, 0, 1f));
+        tableCol.addView(listHolder, new LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, 0, 1f));
+        tableBox.addView(tableCol, new LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.MATCH_PARENT, 1f));
+        scrollBar = new ProPlayerViews.SteelScrollBar(ctx);
+        scrollBar.attach(list);
+        LinearLayout.LayoutParams sbl = new LinearLayout.LayoutParams(ViewGroup.LayoutParams.WRAP_CONTENT,
+                ViewGroup.LayoutParams.MATCH_PARENT);
+        sbl.leftMargin = ProTheme.dpi(ctx, 3);
+        tableBox.addView(scrollBar, sbl);
     }
 
+    // 2026-12-08: mockup columns with grid lines. Old:
+    // private static final ProPlayerViews.Columns COLS_PLAYLIST = new ProPlayerViews.Columns(
+    //         new float[]{34, 0, 0, 52}, new float[]{0, 0.56f, 0.44f, 0});
+    // private static final ProPlayerViews.Columns COLS_FOLDERS = new ProPlayerViews.Columns(
+    //         new float[]{34, 0, 64}, new float[]{0, 1f, 0});
+    // private static final ProPlayerViews.Columns COLS_RADIO = new ProPlayerViews.Columns(
+    //         new float[]{32, 40, 0, 0, 0}, new float[]{0, 0, 0.48f, 0.28f, 0.24f});
     private static final ProPlayerViews.Columns COLS_PLAYLIST = new ProPlayerViews.Columns(
-            new float[]{34, 0, 0, 52}, new float[]{0, 0.56f, 0.44f, 0});
+            new float[]{42, 0, 0, 48}, new float[]{0, 0.6f, 0.4f, 0}).grid(2, 3);
     private static final ProPlayerViews.Columns COLS_FOLDERS = new ProPlayerViews.Columns(
-            new float[]{34, 0, 64}, new float[]{0, 1f, 0});
+            new float[]{34, 0, 84}, new float[]{0, 1f, 0}).grid(2);
+    /** Star, logo, station, location over genre, signal bars (radio mockup). */
     private static final ProPlayerViews.Columns COLS_RADIO = new ProPlayerViews.Columns(
-            new float[]{32, 40, 0, 0, 0}, new float[]{0, 0, 0.48f, 0.28f, 0.24f});
+            new float[]{30, 44, 0, 0, 26}, new float[]{0, 0, 0.56f, 0.44f, 0}).grid(1, 3);
 
     private void onHeader(int col) {
         if (ps.subTab != PlayerStore.SUB_PLAYLIST) return;
@@ -564,6 +665,11 @@ final class ProPlayerPage implements PlayerEngine.Listener {
             }
             row.setAccent(accent);
             for (int k = 0; k < row.cells.length; k++) row.cells[k] = null;
+            // 2026-12-08: second lines and signal bars (radio mockup) are off unless set below.
+            for (int k = 0; k < row.sub.length; k++) row.sub[k] = null;
+            row.signalCol = -1;
+            boolean two = ps.subTab == PlayerStore.SUB_RADIO;
+            if (row.twoLine != two) { row.twoLine = two; row.requestLayout(); }
             row.logo = null;
             row.selected = i == selected;
             switch (ps.subTab) {
@@ -611,8 +717,13 @@ final class ProPlayerPage implements PlayerEngine.Listener {
                     PlayerQueue.Track cur = engine.current();
                     row.playing = engine.onRadio() && cur != null && cur.key().equals(t.key());
                     row.cells[2] = t.title;
-                    row.cells[3] = t.genre.isEmpty() ? "—" : t.genre;
-                    row.cells[4] = t.location;
+                    // 2026-12-08: location over genre in one column, then signal bars (radio mockup). Old:
+                    // row.cells[3] = t.genre.isEmpty() ? "—" : t.genre;
+                    // row.cells[4] = t.location;
+                    row.cells[3] = t.location.isEmpty() ? "—" : t.location;
+                    row.sub[3] = t.genre.isEmpty() ? "—" : t.genre;
+                    row.signalCol = 4;
+                    row.signal = signalBars(t.bitrate);
                     break;
                 }
                 default:
@@ -642,17 +753,23 @@ final class ProPlayerPage implements PlayerEngine.Listener {
         settingsBox.setVisibility(sub == PlayerStore.SUB_SETTINGS ? View.VISIBLE : View.GONE);
         radioSearch.setVisibility(sub == PlayerStore.SUB_RADIO && !ps.radioFavoritesOnly ? View.VISIBLE : View.GONE);
         if (sub == PlayerStore.SUB_PLAYLIST) {
-            header.set(COLS_PLAYLIST, new String[]{"#", up(R.string.player_col_title), up(R.string.player_col_artist),
-                    up(R.string.player_col_dur)}, new boolean[]{false, true, true, false});
+            // 2026-12-08: plain-case header words as in the mockups (was up(...)).
+            header.set(COLS_PLAYLIST, new String[]{"#", s(R.string.player_col_title), s(R.string.player_col_artist),
+                    s(R.string.player_col_dur)}, new boolean[]{false, true, true, false});
             header.setSort(ps.sortKey == PlayerQueue.SORT_TITLE ? 1 : ps.sortKey == PlayerQueue.SORT_ARTIST ? 2 : -1, ps.sortDesc);
         } else if (sub == PlayerStore.SUB_FOLDERS) {
-            header.set(COLS_FOLDERS, new String[]{"", up(R.string.player_col_folder), up(R.string.player_col_tracks)},
+            header.set(COLS_FOLDERS, new String[]{"", s(R.string.player_col_folder), s(R.string.player_col_tracks)},
                     new boolean[]{false, false, false});
             header.setSort(-1, false);
             if (library == null) loadFolders(false);
         } else if (sub == PlayerStore.SUB_RADIO) {
-            header.set(COLS_RADIO, new String[]{"", "", up(R.string.player_col_station), up(R.string.player_col_genre),
-                    up(R.string.player_col_location)}, new boolean[]{false, false, false, false, false});
+            // 2026-12-08: radio mockup header. Old:
+            // header.set(COLS_RADIO, new String[]{"", "", up(R.string.player_col_station), up(R.string.player_col_genre),
+            //         up(R.string.player_col_location)}, new boolean[]{false, false, false, false, false});
+            // Location above genre in each row; the header names the first line only (it fits a phone).
+            header.set(COLS_RADIO, new String[]{"", "", s(R.string.player_col_station),
+                    s(R.string.player_col_location), ""},
+                    new boolean[]{false, false, false, false, false});
             header.setSort(-1, false);
             if (!radioLoadedOnce && !ps.radioFavoritesOnly) loadRadio();
         }
@@ -664,12 +781,24 @@ final class ProPlayerPage implements PlayerEngine.Listener {
 
     private String up(int id) { return s(id).toUpperCase(Locale.getDefault()); }
 
+    /**
+     * 2026-12-08: the radio rows' signal bars show the stream's bit rate from the station list:
+     * 4 bars from 192 kbps, 3 from 128, 2 from 64, 1 below that, none when unknown.
+     */
+    static int signalBars(int kbps) {
+        if (kbps >= 192) return 4;
+        if (kbps >= 128) return 3;
+        if (kbps >= 64) return 2;
+        return kbps > 0 ? 1 : 0;
+    }
+
     private void rebuildButtons() {
         buttons.removeAllViews();
         toolButtons.clear();
         switch (ps.subTab) {
             case PlayerStore.SUB_PLAYLIST:
-                tool("add_circle", R.string.player_add, this::onAdd);
+                // 2026-12-08: plain plus as in the mockups. Old: tool("add_circle", R.string.player_add, this::onAdd);
+                tool("add", R.string.player_add, this::onAdd);
                 tool("remove", R.string.player_remove, this::onRemove);
                 tool("save", R.string.player_save, v -> onSave());
                 tool("folder_open", R.string.player_load, this::onLoad);
@@ -683,7 +812,8 @@ final class ProPlayerPage implements PlayerEngine.Listener {
                 tool("refresh", R.string.player_rescan, v -> loadFolders(true));
                 break;
             case PlayerStore.SUB_RADIO:
-                tool("add_circle", R.string.player_add, v -> editStation(null));
+                // Old: tool("add_circle", R.string.player_add, v -> editStation(null));
+                tool("add", R.string.player_add, v -> editStation(null));
                 tool("edit", R.string.player_edit, v -> onEditStation());
                 tool("delete", R.string.player_delete, v -> onDeleteStation());
                 ProPlayerViews.ToolButton fav = tool("star_fill", R.string.player_favorites, v -> {
@@ -1239,6 +1369,7 @@ final class ProPlayerPage implements PlayerEngine.Listener {
         ProPages.tintFrame(bigCol, accent);
         subTabs.setAccent(accent);
         header.setAccent(accent);
+        if (scrollBar != null) scrollBar.setAccent(accent);
         if (tableBox.getBackground() instanceof MetalPanelDrawable) ((MetalPanelDrawable) tableBox.getBackground()).setAccent(accent);
         if (radioSearch.getBackground() instanceof MetalPanelDrawable) ((MetalPanelDrawable) radioSearch.getBackground()).setAccent(accent);
         for (ProPlayerViews.ToolButton b : toolButtons) b.setAccent(accent);
@@ -1294,6 +1425,8 @@ final class ProPlayerPage implements PlayerEngine.Listener {
                 n.format.setText(f);
             }
             n.title.setTextColor(ProTheme.lighten(accent, 0.15f));
+            // 2026-12-08: accent time in the list view (mockups).
+            if (!n.isBig) n.time.setTextColor(ProTheme.lighten(accent, 0.15f));
             n.format.setTextColor(st == PlayerEngine.ERROR ? ProTheme.lighten(accent, 0.35f) : ProTheme.TEXT_DIM);
             n.modeBtn.setAccent(accent);
             for (ProPlayerViews.IconButton b : new ProPlayerViews.IconButton[]{n.prev, n.pause, n.play, n.next, n.stop, n.shuffle, n.repeat}) {
@@ -1331,6 +1464,9 @@ final class ProPlayerPage implements PlayerEngine.Listener {
         for (NowViews n : new NowViews[]{small, big}) {
             if (n == null) continue;
             n.volIcon.setColor(ps.volume > 0.001f ? ProTheme.lighten(accent, 0.1f) : ProTheme.TEXT_MUTED);
+            n.volBtn.setAccent(accent);
+            n.volBtn.setLit(false);
+            n.volBtn.setAlpha(ps.volume > 0.001f ? 1f : 0.5f);
         }
     }
 

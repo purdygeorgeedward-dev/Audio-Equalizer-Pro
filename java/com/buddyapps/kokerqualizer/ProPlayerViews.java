@@ -259,9 +259,35 @@ final class ProPlayerViews {
     // =============================================================================================
     // Round or rounded metal button with one icon (transport, shuffle, repeat, view switch)
     // =============================================================================================
+    /** 2026-12-08: a soft accent halo behind an icon (the lit icons in the player mockups). */
+    private static Bitmap glowBmp;
+    private static final Paint GLOW_PAINT = new Paint(Paint.ANTI_ALIAS_FLAG | Paint.FILTER_BITMAP_FLAG);
+
+    static void glowIcon(Canvas c, String icon, float cx, float cy, float size, int color, float d) {
+        int side = Math.max(8, Math.round(size * 1.6f));
+        if (glowBmp == null || glowBmp.getWidth() < side) {
+            glowBmp = Bitmap.createBitmap(Math.max(side, Math.round(64 * d)), Math.max(side, Math.round(64 * d)),
+                    Bitmap.Config.ARGB_8888);
+        }
+        glowBmp.eraseColor(0);
+        Canvas bc = new Canvas(glowBmp);
+        ProIcons.draw(bc, icon, side / 2f, side / 2f, size, ProTheme.alpha(color, 170));
+        GLOW_PAINT.setMaskFilter(new BlurMaskFilter(Math.max(1f, size * 0.16f), BlurMaskFilter.Blur.NORMAL));
+        c.drawBitmap(glowBmp, new android.graphics.Rect(0, 0, side, side),
+                new RectF(cx - side / 2f, cy - side / 2f, cx + side / 2f, cy + side / 2f), GLOW_PAINT);
+        GLOW_PAINT.setMaskFilter(null);
+    }
+
     static final class IconButton extends View {
         private final float d;
-        private final MetalPanelDrawable bg;
+        // 2026-12-08: not final, so boxed() can swap in the square glowing face. Old:
+        // private final MetalPanelDrawable bg;
+        private MetalPanelDrawable bg;
+        /** 2026-12-08: square glowing buttons from the owner's player mockups. */
+        private boolean box;
+        private int boxWdp, boxHdp;
+        private boolean accentIcon;
+        private float restGlow;
         private String icon;
         private final float iconDp;
         private int color = ProTheme.TEXT;
@@ -282,6 +308,31 @@ final class ProPlayerViews {
             setFocusable(true);
         }
 
+        /**
+         * 2026-12-08: rounded-square face with an accent icon and a soft accent rim at rest, as in
+         * the owner's player mockups. {@code wDp} is only the size it asks for; a weighted row may
+         * stretch it.
+         */
+        IconButton boxed(int wDp, int hDp) {
+            box = true;
+            boxWdp = wDp;
+            boxHdp = hDp;
+            accentIcon = true;
+            restGlow = 0.4f;
+            bg = new MetalPanelDrawable(getContext(), MetalPanelDrawable.RAISED, 9, accent, 3);
+            bg.glow(restGlow);
+            setBackground(bg);
+            return this;
+        }
+
+        /** 2026-12-08: accent icon and a soft rim at rest on a round button (the speaker button). */
+        IconButton accentRest() {
+            accentIcon = true;
+            restGlow = 0.4f;
+            bg.glow(restGlow);
+            return this;
+        }
+
         void setIcon(String name, String description) {
             if (!name.equals(icon)) { icon = name; invalidate(); }
             setContentDescription(description);
@@ -291,7 +342,8 @@ final class ProPlayerViews {
         void setLit(boolean on) {
             if (lit == on) return;
             lit = on;
-            bg.glow(on ? 0.85f : 0f);
+            // 2026-12-08: boxed buttons keep a soft rim when off. Old: bg.glow(on ? 0.85f : 0f);
+            bg.glow(on ? 0.95f : restGlow);
             invalidate();
         }
 
@@ -304,20 +356,34 @@ final class ProPlayerViews {
 
         @Override
         protected void onMeasure(int wSpec, int hSpec) {
+            // 2026-12-08: boxed buttons are wider than tall. Old:
+            // int px = Math.round(sizeDp * d);
+            // setMeasuredDimension(resolveSize(px, wSpec), resolveSize(px, hSpec));
+            if (box) {
+                setMeasuredDimension(resolveSize(Math.round(boxWdp * d), wSpec), resolveSize(Math.round(boxHdp * d), hSpec));
+                return;
+            }
             int px = Math.round(sizeDp * d);
             setMeasuredDimension(resolveSize(px, wSpec), resolveSize(px, hSpec));
         }
 
         @Override
         protected void onDraw(Canvas c) {
-            int col = lit ? ProTheme.lighten(accent, 0.2f) : (isEnabled() ? color : ProTheme.TEXT_MUTED);
+            // 2026-12-08: accent icons on the mockup-style buttons, brighter when lit. Old:
+            // int col = lit ? ProTheme.lighten(accent, 0.2f) : (isEnabled() ? color : ProTheme.TEXT_MUTED);
+            int col;
+            if (!isEnabled()) col = ProTheme.TEXT_MUTED;
+            else if (lit) col = ProTheme.lighten(accent, accentIcon ? 0.4f : 0.2f);
+            else col = accentIcon ? accent : color;
+            if (accentIcon && isEnabled()) glowIcon(c, icon, getWidth() / 2f, getHeight() / 2f, iconDp * d, col, d);
             ProIcons.draw(c, icon, getWidth() / 2f, getHeight() / 2f, iconDp * d, col);
         }
 
         @Override
         protected void drawableStateChanged() {
             super.drawableStateChanged();
-            bg.glow(isPressed() ? 0.6f : (lit ? 0.85f : 0f));
+            // Old: bg.glow(isPressed() ? 0.6f : (lit ? 0.85f : 0f));
+            bg.glow(isPressed() ? 1f : (lit ? 0.95f : restGlow));
         }
     }
 
@@ -336,11 +402,19 @@ final class ProPlayerViews {
         ToolButton(Context ctx, String icon, String label) {
             super(ctx);
             this.icon = icon;
-            this.label = label.toUpperCase(Locale.getDefault());
+            // 2026-12-08: plain-case labels as in the mockups ("Add", "Remove"). Old:
+            // this.label = label.toUpperCase(Locale.getDefault());
+            this.label = label;
             d = ProTheme.dp(ctx, 1f);
-            bg = new MetalPanelDrawable(ctx, MetalPanelDrawable.RAISED, 10, accent, 2);
+            // Old: bg = new MetalPanelDrawable(ctx, MetalPanelDrawable.RAISED, 10, accent, 2);
+            bg = new MetalPanelDrawable(ctx, MetalPanelDrawable.RAISED, 9, accent, 3);
+            bg.glow(REST);
             setBackground(bg);
-            txt = new TextPaint(ProTheme.textPaint(ctx, 10f, ProTheme.TEXT, ProTheme.FACE_MEDIUM, 0.12f));
+            // 2026-12-08: owner's beta2 test: "The little scrolling menu displays at the bottom are too
+            // small to read." Labels go from 10sp spaced caps to 14sp. Old:
+            // txt = new TextPaint(ProTheme.textPaint(ctx, 10f, ProTheme.TEXT, ProTheme.FACE_MEDIUM, 0.12f));
+            txt = new TextPaint(ProTheme.textPaint(ctx, 14f, ProTheme.TEXT, ProTheme.FACE_MEDIUM, 0.01f));
+            txt.setFakeBoldText(true);
             txt.setTextAlign(Paint.Align.CENTER);
             setContentDescription(label);
             setClickable(true);
@@ -354,35 +428,63 @@ final class ProPlayerViews {
             invalidate();
         }
 
+        private static final float REST = 0.4f;
+
         void setLit(boolean on) {
             if (lit == on) return;
             lit = on;
-            bg.glow(on ? 0.8f : 0f);
+            // Old: bg.glow(on ? 0.8f : 0f);
+            bg.glow(on ? 0.95f : REST);
             invalidate();
         }
 
         @Override
         protected void onMeasure(int wSpec, int hSpec) {
-            setMeasuredDimension(MeasureSpec.getSize(wSpec), resolveSize(Math.round(54 * d), hSpec));
+            // Old: resolveSize(Math.round(54 * d), hSpec)
+            setMeasuredDimension(MeasureSpec.getSize(wSpec), resolveSize(Math.round(56 * d), hSpec));
         }
 
         @Override
         protected void onDraw(Canvas c) {
-            int col = lit ? ProTheme.lighten(accent, 0.25f) : ProTheme.TEXT;
-            float cx = getWidth() / 2f;
-            ProIcons.draw(c, icon, cx, getHeight() * 0.38f, 20 * d, lit ? accent : ProTheme.TEXT_DIM);
-            txt.setColor(col);
+            // 2026-12-08: big accent icon over a large white label, as in the mockups. Old:
+            // int col = lit ? ProTheme.lighten(accent, 0.25f) : ProTheme.TEXT;
+            // float cx = getWidth() / 2f;
+            // ProIcons.draw(c, icon, cx, getHeight() * 0.38f, 20 * d, lit ? accent : ProTheme.TEXT_DIM);
+            // txt.setColor(col);
+            // float size = txt.getTextSize();
+            // float maxW = getWidth() - 8 * d;
+            // if (txt.measureText(label) > maxW) txt.setTextSize(size * maxW / txt.measureText(label));
+            // c.drawText(label, cx, getHeight() * 0.80f, txt);
+            // txt.setTextSize(size);
+            int ic = lit ? ProTheme.lighten(accent, 0.35f) : accent;
+            float cx = getWidth() / 2f, cy = getHeight() * 0.35f, is = 25 * d;
+            if ("add".equals(icon)) {
+                // a plain plus: the minus bar drawn twice
+                glowIcon(c, "remove", cx, cy, is, ic, d);
+                c.save();
+                c.rotate(90, cx, cy);
+                glowIcon(c, "remove", cx, cy, is, ic, d);
+                ProIcons.draw(c, "remove", cx, cy, is, ic);
+                c.restore();
+                ProIcons.draw(c, "remove", cx, cy, is, ic);
+            } else {
+                glowIcon(c, icon, cx, cy, is, ic, d);
+                ProIcons.draw(c, icon, cx, cy, is, ic);
+            }
+            txt.setColor(lit ? ProTheme.lighten(accent, 0.45f) : ProTheme.TEXT);
             float size = txt.getTextSize();
-            float maxW = getWidth() - 8 * d;
-            if (txt.measureText(label) > maxW) txt.setTextSize(size * maxW / txt.measureText(label));
-            c.drawText(label, cx, getHeight() * 0.80f, txt);
+            float maxW = getWidth() - 6 * d;
+            // Shrink only as far as 80% on a very narrow button, so the label stays readable.
+            if (txt.measureText(label) > maxW) txt.setTextSize(Math.max(size * 0.8f, size * maxW / txt.measureText(label)));
+            c.drawText(fit(label, txt, maxW), cx, getHeight() * 0.84f, txt);
             txt.setTextSize(size);
         }
 
         @Override
         protected void drawableStateChanged() {
             super.drawableStateChanged();
-            bg.glow(isPressed() ? 0.6f : (lit ? 0.8f : 0f));
+            // Old: bg.glow(isPressed() ? 0.6f : (lit ? 0.8f : 0f));
+            bg.glow(isPressed() ? 1f : (lit ? 0.95f : REST));
         }
     }
 
@@ -403,6 +505,7 @@ final class ProPlayerViews {
         private int selected;
         private int accent = EqStore.DEFAULT_UI_ACCENT;
         private Listener listener;
+        private final MetalPanelDrawable[] boxes = new MetalPanelDrawable[8];
 
         SubTabBar(Context ctx, String[] labels, String[] icons) {
             super(ctx);
@@ -410,8 +513,15 @@ final class ProPlayerViews {
             this.icons = icons;
             d = ProTheme.dp(ctx, 1f);
             well = new MetalPanelDrawable(ctx, MetalPanelDrawable.SUNKEN, 12, accent);
-            setBackground(well);
-            txt = ProTheme.textPaint(ctx, 11f, ProTheme.TEXT_DIM, ProTheme.FACE_MEDIUM, 0.1f);
+            // 2026-12-08: separate boxed tabs as in the mockups, so no shared well behind them. Old:
+            // setBackground(well);
+            // txt = ProTheme.textPaint(ctx, 11f, ProTheme.TEXT_DIM, ProTheme.FACE_MEDIUM, 0.1f);
+            txt = ProTheme.textPaint(ctx, 15f, ProTheme.TEXT, ProTheme.FACE_MEDIUM, 0f);
+            txt.setFakeBoldText(true);
+            for (int i = 0; i < labels.length; i++) {
+                boxes[i] = new MetalPanelDrawable(ctx, MetalPanelDrawable.RAISED, 8, accent, 3);
+                boxes[i].setCallback(this);
+            }
             txt.setTextAlign(Paint.Align.CENTER);
             line.setStrokeCap(Paint.Cap.ROUND);
             setClickable(true);
@@ -426,16 +536,68 @@ final class ProPlayerViews {
             if (accent == c) return;
             accent = c;
             well.setAccent(c);
+            for (MetalPanelDrawable b : boxes) if (b != null) b.setAccent(c);
             invalidate();
         }
 
         @Override
+        protected boolean verifyDrawable(android.graphics.drawable.Drawable who) {
+            for (MetalPanelDrawable b : boxes) if (b == who) return true;
+            return super.verifyDrawable(who);
+        }
+
+        @Override
         protected void onMeasure(int wSpec, int hSpec) {
-            setMeasuredDimension(MeasureSpec.getSize(wSpec), resolveSize(Math.round(54 * d), hSpec));
+            // Old: resolveSize(Math.round(54 * d), hSpec)
+            setMeasuredDimension(MeasureSpec.getSize(wSpec), resolveSize(Math.round(56 * d), hSpec));
         }
 
         @Override
         protected void onDraw(Canvas c) {
+            drawBoxed(c);
+        }
+
+        /**
+         * 2026-12-08: one raised metal box per tab with the icon over a large label; the chosen tab
+         * is filled with the accent and glows (owner's player mockups).
+         */
+        private void drawBoxed(Canvas c) {
+            int n = labels.length;
+            float gap = 4 * d;
+            float w = (getWidth() + gap) / (float) n;
+            float base = txt.getTextSize();
+            float fit = 1f;
+            for (String s : labels) fit = Math.min(fit, (w - gap - 8 * d) / Math.max(1f, txt.measureText(s)));
+            txt.setTextSize(base * Math.max(0.72f, Math.min(1f, fit)));
+            for (int i = 0; i < n; i++) {
+                boolean on = i == selected;
+                float left = w * i, right = w * (i + 1) - gap;
+                float cx = (left + right) / 2f;
+                MetalPanelDrawable b = boxes[i];
+                b.glow(on ? 1f : 0.18f);
+                b.setBounds(Math.round(left), 0, Math.round(right), getHeight());
+                b.draw(c);
+                if (on) {
+                    r.set(left + 4 * d, 4 * d, right - 4 * d, getHeight() - 4 * d);
+                    sel.setShader(new LinearGradient(0, r.top, 0, r.bottom,
+                            new int[]{ProTheme.alpha(ProTheme.lighten(accent, 0.15f), 170), ProTheme.alpha(accent, 120),
+                                    ProTheme.alpha(ProTheme.darken(accent, 0.3f), 150)},
+                            new float[]{0f, 0.5f, 1f}, Shader.TileMode.CLAMP));
+                    c.drawRoundRect(r, 7 * d, 7 * d, sel);
+                    sel.setShader(null);
+                }
+                int ic = on ? ProTheme.lighten(accent, 0.55f) : ProTheme.TEXT;
+                if (on) glowIcon(c, icons[i], cx, getHeight() * 0.35f, 21 * d, accent, d);
+                ProIcons.draw(c, icons[i], cx, getHeight() * 0.35f, 21 * d, ic);
+                txt.setColor(on ? ProTheme.lighten(accent, 0.6f) : ProTheme.TEXT);
+                c.drawText(labels[i], cx, getHeight() * 0.81f, txt);
+            }
+            txt.setTextSize(base);
+        }
+
+        /** The earlier single-well tab strip, kept for reference (2026-12-08). */
+        @SuppressWarnings("unused")
+        private void drawWell(Canvas c) {
             int n = labels.length;
             float w = getWidth() / (float) n;
             float base = txt.getTextSize();
@@ -501,10 +663,15 @@ final class ProPlayerViews {
         final float[] fixedDp;
         final float[] weight;
 
+        /** 2026-12-08: columns whose left edge gets a grid line (mockup tables). */
+        int[] grid = new int[0];
+
         Columns(float[] fixedDp, float[] weight) {
             this.fixedDp = fixedDp;
             this.weight = weight;
         }
+
+        Columns grid(int... at) { grid = at; return this; }
 
         /** Left edges and widths in px for a row {@code width} wide with {@code pad} each side. */
         float[][] layout(float width, float pad, float d) {
@@ -520,6 +687,19 @@ final class ProPlayerViews {
                 at += w[i];
             }
             return new float[][]{x, w};
+        }
+    }
+
+    private static final Paint GRID = new Paint();
+
+    /** 2026-12-08: thin vertical grid lines between columns, as in the mockup tables. */
+    static void drawGrid(Canvas c, Columns cols, float[][] l, float top, float bottom, float d) {
+        GRID.setColor(0x2EFFFFFF);
+        GRID.setStrokeWidth(Math.max(1f, d * 0.9f));
+        for (int g : cols.grid) {
+            if (g <= 0 || g >= l[0].length) continue;
+            float x = l[0][g] - 3 * d;
+            c.drawLine(x, top, x, bottom, GRID);
         }
     }
 
@@ -548,10 +728,15 @@ final class ProPlayerViews {
         TableHeader(Context ctx) {
             super(ctx);
             d = ProTheme.dp(ctx, 1f);
-            txt = new TextPaint(ProTheme.textPaint(ctx, 10.5f, ProTheme.TEXT_DIM, ProTheme.FACE_MEDIUM, 0.14f));
+            // 2026-12-08: large white header words as in the mockups. Old:
+            // txt = new TextPaint(ProTheme.textPaint(ctx, 10.5f, ProTheme.TEXT_DIM, ProTheme.FACE_MEDIUM, 0.14f));
+            txt = new TextPaint(ProTheme.textPaint(ctx, 15f, ProTheme.TEXT, ProTheme.FACE_MEDIUM, 0f));
+            txt.setFakeBoldText(true);
             rule.setStrokeWidth(d);
             setClickable(true);
         }
+
+        private final Paint hbg = new Paint();
 
         void set(Columns c, String[] titles, boolean[] sortable) {
             this.cols = c;
@@ -568,18 +753,24 @@ final class ProPlayerViews {
 
         @Override
         protected void onMeasure(int wSpec, int hSpec) {
-            setMeasuredDimension(MeasureSpec.getSize(wSpec), Math.round(30 * d));
+            // Old: Math.round(30 * d)
+            setMeasuredDimension(MeasureSpec.getSize(wSpec), Math.round(31 * d));
         }
 
         @Override
         protected void onDraw(Canvas c) {
             if (cols == null) return;
             float[][] l = cols.layout(getWidth(), 10 * d, d);
+            // 2026-12-08: dark steel header strip with grid lines (mockups).
+            hbg.setShader(new LinearGradient(0, 0, 0, getHeight(), 0xFF2C2A28, 0xFF121110, Shader.TileMode.CLAMP));
+            c.drawRect(0, 0, getWidth(), getHeight(), hbg);
+            drawGrid(c, cols, l, 0, getHeight(), d);
             float base = getHeight() / 2f + txt.getTextSize() * 0.36f;
             for (int i = 0; i < titles.length; i++) {
                 if (titles[i] == null || titles[i].isEmpty()) continue;
                 boolean on = i == sortCol;
-                txt.setColor(on ? ProTheme.lighten(accent, 0.2f) : ProTheme.TEXT_DIM);
+                // Old: txt.setColor(on ? ProTheme.lighten(accent, 0.2f) : ProTheme.TEXT_DIM);
+                txt.setColor(on ? ProTheme.lighten(accent, 0.3f) : ProTheme.TEXT);
                 String t = titles[i];
                 float avail = l[1][i] - 4 * d - (sortable[i] ? 12 * d : 0);
                 String s = fit(t, txt, avail);
@@ -637,6 +828,11 @@ final class ProPlayerViews {
         boolean selected;
         int titleCol = 1;
         int[] align;        // 0 left, 1 right
+        /** 2026-12-08: second line under a cell (radio: genre under location), or null. */
+        final String[] sub = new String[6];
+        /** 2026-12-08: column that shows signal bars (radio: stream quality), 0..4 lit. */
+        int signalCol = -1;
+        int signal;
         private int accent = EqStore.DEFAULT_UI_ACCENT;
         private final TextPaint txt;
         private final TextPaint dim;
@@ -647,22 +843,160 @@ final class ProPlayerViews {
         TableRow(Context ctx) {
             super(ctx);
             d = ProTheme.dp(ctx, 1f);
-            txt = new TextPaint(ProTheme.textPaint(ctx, 14f, ProTheme.TEXT, ProTheme.FACE, 0.01f));
-            dim = new TextPaint(ProTheme.textPaint(ctx, 13f, ProTheme.TEXT_DIM, ProTheme.FACE, 0.01f));
-            rule.setColor(0x14FFFFFF);
+            // 2026-12-08: larger, bolder text as in the mockups. Old:
+            // txt = new TextPaint(ProTheme.textPaint(ctx, 14f, ProTheme.TEXT, ProTheme.FACE, 0.01f));
+            // dim = new TextPaint(ProTheme.textPaint(ctx, 13f, ProTheme.TEXT_DIM, ProTheme.FACE, 0.01f));
+            // rule.setColor(0x14FFFFFF);
+            txt = new TextPaint(ProTheme.textPaint(ctx, 16f, ProTheme.TEXT, ProTheme.FACE_MEDIUM, 0f));
+            txt.setFakeBoldText(true);
+            dim = new TextPaint(ProTheme.textPaint(ctx, 15.5f, ProTheme.TEXT, ProTheme.FACE, 0f));
+            small = new TextPaint(ProTheme.textPaint(ctx, 13f, ProTheme.TEXT, ProTheme.FACE, 0f));
+            rule.setColor(0x2EFFFFFF);
             rule.setStrokeWidth(d);
         }
+
+        private final TextPaint small;
+        boolean twoLine;
 
         void setAccent(int c) { accent = c; }
 
         @Override
         protected void onMeasure(int wSpec, int hSpec) {
-            setMeasuredDimension(MeasureSpec.getSize(wSpec), Math.round(44 * d));
+            // 2026-12-08: shorter rows so many fit on a phone (owner: "There is no playlist view").
+            // Old: Math.round(44 * d)
+            setMeasuredDimension(MeasureSpec.getSize(wSpec), Math.round((twoLine ? 44 : 33) * d));
         }
 
         @Override
         protected void onDraw(Canvas c) {
             if (cols == null) return;
+            drawMockupRow(c);
+        }
+
+        /**
+         * 2026-12-08: grid-lined row; the playing row is filled with the accent and glows, with a
+         * play mark beside its number (owner's player mockups).
+         */
+        private void drawMockupRow(Canvas c) {
+            float h = getHeight();
+            float[][] l = cols.layout(getWidth(), 10 * d, d);
+            if (playing) {
+                r.set(2 * d, 2 * d, getWidth() - 2 * d, h - 2 * d);
+                bg.setStyle(Paint.Style.STROKE);
+                bg.setStrokeWidth(4 * d);
+                bg.setColor(ProTheme.alpha(accent, 140));
+                bg.setMaskFilter(new BlurMaskFilter(4 * d, BlurMaskFilter.Blur.NORMAL));
+                c.drawRoundRect(r, 4 * d, 4 * d, bg);
+                bg.setMaskFilter(null);
+                bg.setStyle(Paint.Style.FILL);
+                bg.setShader(new LinearGradient(0, r.top, 0, r.bottom,
+                        new int[]{ProTheme.alpha(ProTheme.lighten(accent, 0.1f), 215), ProTheme.alpha(accent, 150),
+                                ProTheme.alpha(ProTheme.darken(accent, 0.35f), 200)},
+                        new float[]{0f, 0.5f, 1f}, Shader.TileMode.CLAMP));
+                c.drawRoundRect(r, 4 * d, 4 * d, bg);
+                bg.setShader(null);
+                bg.setStyle(Paint.Style.STROKE);
+                bg.setStrokeWidth(1.4f * d);
+                bg.setColor(ProTheme.lighten(accent, 0.35f));
+                c.drawRoundRect(r, 4 * d, 4 * d, bg);
+                bg.setStyle(Paint.Style.FILL);
+            } else if (selected) {
+                r.set(2 * d, 2 * d, getWidth() - 2 * d, h - 2 * d);
+                bg.setStyle(Paint.Style.FILL);
+                bg.setColor(ProTheme.alpha(accent, 40));
+                c.drawRoundRect(r, 4 * d, 4 * d, bg);
+                bg.setStyle(Paint.Style.STROKE);
+                bg.setStrokeWidth(d);
+                bg.setColor(ProTheme.alpha(accent, 150));
+                c.drawRoundRect(r, 4 * d, 4 * d, bg);
+                bg.setStyle(Paint.Style.FILL);
+            }
+            if (!playing) drawGrid(c, cols, l, 0, h, d);
+            int onText = 0xFFFFFFFF;
+            for (int i = 0; i < l[0].length; i++) {
+                float x = l[0][i], w = l[1][i];
+                float cx = x + w / 2f;
+                if (i == signalCol) {
+                    drawSignal(c, cx, h / 2f);
+                    continue;
+                }
+                if (i == markCol && mark != 0) {
+                    if (mark == 1) {
+                        // play mark at the left, the row number still shown at the right
+                        ProIcons.draw(c, "play_arrow", x + 7 * d, h / 2f, 18 * d, onText);
+                        String n = cells[i];
+                        if (n != null && !n.isEmpty()) {
+                            txt.setColor(onText);
+                            c.drawText(n, x + w - 4 * d - txt.measureText(n), h / 2f + txt.getTextSize() * 0.35f, txt);
+                        }
+                    }
+                    else if (mark == 2) ProIcons.draw(c, "star", cx, h / 2f, 22 * d, ProTheme.TEXT_DIM);
+                    else if (mark == 3) {
+                        glowIcon(c, "star_fill", cx, h / 2f, 22 * d, accent, d);
+                        ProIcons.draw(c, "star_fill", cx, h / 2f, 22 * d, playing ? ProTheme.lighten(accent, 0.5f) : accent);
+                    }
+                    else if (mark == 4) ProIcons.draw(c, "folder", cx, h / 2f, 22 * d, accent);
+                    continue;
+                }
+                if (i == logoCol) {
+                    drawLogo(c, x, w, h, cx);
+                    continue;
+                }
+                String s = cells[i];
+                if (s == null || s.isEmpty()) continue;
+                boolean right = align != null && i < align.length && align[i] == 1;
+                if (sub[i] != null) {
+                    small.setColor(playing ? onText : ProTheme.TEXT);
+                    String a = fit(s, small, w - 6 * d), b = fit(sub[i], small, w - 6 * d);
+                    float lh = small.getTextSize() * 1.12f;
+                    c.drawText(a, x + 2 * d, h / 2f - lh * 0.15f, small);
+                    c.drawText(b, x + 2 * d, h / 2f + lh * 0.85f, small);
+                    continue;
+                }
+                TextPaint p = i == titleCol ? txt : dim;
+                if (playing) p.setColor(onText);
+                else p.setColor(i == titleCol || i == 0 ? ProTheme.TEXT : 0xFFD9D2CB);
+                String f = fit(s, p, w - 8 * d);
+                float tx = right ? x + w - 4 * d - p.measureText(f) : x + 2 * d;
+                c.drawText(f, tx, h / 2f + p.getTextSize() * 0.35f, p);
+            }
+            if (!playing) c.drawLine(0, h - d / 2f, getWidth(), h - d / 2f, rule);
+        }
+
+        private void drawSignal(Canvas c, float cx, float cy) {
+            float bw = 4.5f * d, gap = 2f * d, hMax = 20 * d;
+            float x0 = cx - (4 * bw + 3 * gap) / 2f;
+            for (int k = 0; k < 4; k++) {
+                float bh = hMax * (0.4f + 0.2f * k);
+                bg.setStyle(Paint.Style.FILL);
+                bg.setColor(k < signal ? (playing ? 0xFFFFFFFF : accent) : 0x55FFFFFF);
+                c.drawRect(x0 + k * (bw + gap), cy + hMax / 2f - bh, x0 + k * (bw + gap) + bw, cy + hMax / 2f, bg);
+            }
+        }
+
+        private void drawLogo(Canvas c, float x, float w, float h, float cx) {
+            float s = Math.min(w, h) - 8 * d;
+            r.set(cx - s / 2f, h / 2f - s / 2f, cx + s / 2f, h / 2f + s / 2f);
+            if (logo != null && !logo.isRecycled()) {
+                c.save();
+                Path p = new Path();
+                p.addRoundRect(r, 5 * d, 5 * d, Path.Direction.CW);
+                c.clipPath(p);
+                bg.setColor(0xFF1A1815);
+                c.drawRect(r, bg);
+                float sc = Math.min(r.width() / logo.getWidth(), r.height() / logo.getHeight());
+                float lw = logo.getWidth() * sc, lh = logo.getHeight() * sc;
+                RectF dst = new RectF(r.centerX() - lw / 2f, r.centerY() - lh / 2f, r.centerX() + lw / 2f, r.centerY() + lh / 2f);
+                c.drawBitmap(logo, null, dst, bg);
+                c.restore();
+            } else {
+                ProIcons.draw(c, "radio", cx, h / 2f, s * 0.8f, playing ? 0xFFFFFFFF : ProTheme.TEXT_DIM);
+            }
+        }
+
+        /** The earlier row look, kept for reference (2026-12-08). */
+        @SuppressWarnings("unused")
+        private void drawOldRow(Canvas c) {
             float h = getHeight();
             if (playing || selected) {
                 r.set(3 * d, 2 * d, getWidth() - 3 * d, h - 2 * d);
@@ -723,5 +1057,152 @@ final class ProPlayerViews {
             }
             if (!playing && !selected) c.drawLine(10 * d, h - d / 2f, getWidth() - 10 * d, h - d / 2f, rule);
         }
+    }
+
+    // =============================================================================================
+    // 2026-12-08: steel scroll bar with up and down arrow buttons and an accent thumb, beside the
+    // track and station tables (owner's player mockups).
+    // =============================================================================================
+    static final class SteelScrollBar extends View implements android.widget.AbsListView.OnScrollListener {
+        private final float d;
+        private android.widget.ListView list;
+        private final Paint p = new Paint(Paint.ANTI_ALIAS_FLAG);
+        private final RectF r = new RectF();
+        private final MetalPanelDrawable upBox, downBox, well;
+        private int accent = EqStore.DEFAULT_UI_ACCENT;
+        private float frac, size = 1f;
+        private boolean dragThumb;
+        private int pressed; // -1 up, 1 down
+
+        SteelScrollBar(Context ctx) {
+            super(ctx);
+            d = ProTheme.dp(ctx, 1f);
+            upBox = new MetalPanelDrawable(ctx, MetalPanelDrawable.RAISED, 5, accent, 1);
+            downBox = new MetalPanelDrawable(ctx, MetalPanelDrawable.RAISED, 5, accent, 1);
+            well = new MetalPanelDrawable(ctx, MetalPanelDrawable.SUNKEN, 8, accent);
+            setContentDescription("Scroll");
+        }
+
+        void attach(android.widget.ListView l) {
+            list = l;
+            l.setOnScrollListener(this);
+            l.setVerticalScrollBarEnabled(false);
+        }
+
+        void setAccent(int c) {
+            accent = c;
+            upBox.setAccent(c);
+            downBox.setAccent(c);
+            invalidate();
+        }
+
+        @Override
+        protected void onMeasure(int wSpec, int hSpec) {
+            setMeasuredDimension(Math.round(24 * d), MeasureSpec.getSize(hSpec));
+        }
+
+        @Override public void onScrollStateChanged(android.widget.AbsListView v, int state) {}
+
+        @Override
+        public void onScroll(android.widget.AbsListView v, int first, int visible, int total) {
+            update();
+        }
+
+        /** Recompute the thumb from the list's own scroll position. */
+        void update() {
+            if (list == null) return;
+            int total = list.getCount();
+            View top = list.getChildCount() > 0 ? list.getChildAt(0) : null;
+            int rowH = top != null ? Math.max(1, top.getHeight()) : 1;
+            float visibleRows = list.getHeight() / (float) rowH;
+            if (total <= 0 || visibleRows >= total) { frac = 0f; size = 1f; invalidate(); return; }
+            float pos = list.getFirstVisiblePosition() + (top != null ? -top.getTop() / (float) rowH : 0f);
+            size = Math.max(0.12f, visibleRows / total);
+            frac = Math.max(0f, Math.min(1f, pos / Math.max(1f, total - visibleRows)));
+            invalidate();
+        }
+
+        private float btn() { return getWidth(); }
+
+        @Override
+        protected void onDraw(Canvas c) {
+            float b = btn(), w = getWidth(), h = getHeight();
+            upBox.glow(pressed == -1 ? 1f : 0.35f);
+            downBox.glow(pressed == 1 ? 1f : 0.35f);
+            upBox.setBounds(0, 0, Math.round(w), Math.round(b));
+            downBox.setBounds(0, Math.round(h - b), Math.round(w), Math.round(h));
+            upBox.draw(c);
+            downBox.draw(c);
+            c.save();
+            c.rotate(180, w / 2f, b / 2f);
+            ProIcons.draw(c, "arrow_drop_down", w / 2f, b / 2f + 2 * d, 24 * d, accent);
+            c.restore();
+            ProIcons.draw(c, "arrow_drop_down", w / 2f, h - b / 2f + 2 * d, 24 * d, accent);
+            float tTop = b + 4 * d, tBot = h - b - 4 * d;
+            if (tBot <= tTop) return;
+            well.setBounds(Math.round(w / 2f - 6 * d), Math.round(tTop), Math.round(w / 2f + 6 * d), Math.round(tBot));
+            well.draw(c);
+            float trackH = tBot - tTop - 4 * d;
+            float th = trackH * size;
+            float y = tTop + 2 * d + (trackH - th) * frac;
+            r.set(w / 2f - 4 * d, y, w / 2f + 4 * d, y + th);
+            p.setStyle(Paint.Style.FILL);
+            p.setColor(ProTheme.alpha(accent, 120));
+            p.setMaskFilter(new BlurMaskFilter(4 * d, BlurMaskFilter.Blur.NORMAL));
+            c.drawRoundRect(r, 4 * d, 4 * d, p);
+            p.setMaskFilter(null);
+            p.setShader(new LinearGradient(r.left, 0, r.right, 0,
+                    new int[]{ProTheme.darken(accent, 0.2f), ProTheme.lighten(accent, 0.35f), ProTheme.darken(accent, 0.2f)},
+                    null, Shader.TileMode.CLAMP));
+            c.drawRoundRect(r, 4 * d, 4 * d, p);
+            p.setShader(null);
+        }
+
+        @Override
+        public boolean onTouchEvent(MotionEvent e) {
+            if (list == null) return false;
+            float b = btn(), h = getHeight(), y = e.getY();
+            switch (e.getActionMasked()) {
+                case MotionEvent.ACTION_DOWN:
+                    if (getParent() != null) getParent().requestDisallowInterceptTouchEvent(true);
+                    if (y < b) pressed = -1;
+                    else if (y > h - b) pressed = 1;
+                    else { dragThumb = true; seekTo(y); }
+                    invalidate();
+                    return true;
+                case MotionEvent.ACTION_MOVE:
+                    if (dragThumb) seekTo(y);
+                    return true;
+                case MotionEvent.ACTION_UP:
+                    if (pressed != 0) {
+                        UiStyle.hapticTick(this, getContext());
+                        list.smoothScrollBy(Math.round(pressed * list.getHeight() * 0.8f), 260);
+                        performClick();
+                    }
+                    pressed = 0;
+                    dragThumb = false;
+                    invalidate();
+                    return true;
+                case MotionEvent.ACTION_CANCEL:
+                    pressed = 0;
+                    dragThumb = false;
+                    invalidate();
+                    return true;
+                default:
+                    return super.onTouchEvent(e);
+            }
+        }
+
+        private void seekTo(float y) {
+            float b = btn();
+            float f = Math.max(0f, Math.min(1f, (y - b) / Math.max(1f, getHeight() - 2 * b)));
+            int total = list.getCount();
+            if (total <= 0) return;
+            list.setSelection(Math.round(f * (total - 1)));
+            update();
+        }
+
+        @Override
+        public boolean performClick() { return super.performClick(); }
     }
 }

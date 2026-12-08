@@ -37,7 +37,9 @@ class AudioToolsPanels {
 
     static View buildSoundTestPanel(Context ctx, DrawerPanels.Host host) {
         EqStore.EqPreset active = EqStore.get(ctx).getActivePreset();
-        int accent = active != null ? active.accentColor : UiStyle.ACCENT_GREEN;
+        // 2026-12-08: panels and dialogs follow the app accent, not the preset's (green by default).
+        // int accent = active != null ? active.accentColor : UiStyle.ACCENT_GREEN;
+        int accent = ProTheme.accent(ctx);
         SoundTestEngine ste = host.getSoundTestEngine();
 
         LinearLayout wrap = new LinearLayout(ctx);

@@ -38,7 +38,9 @@ class RoutingAndSettingsPanels {
         EqStore store = EqStore.get(ctx);
         EqStore.Settings s = store.getSettings();
         EqStore.EqPreset active = store.getActivePreset();
-        int accent = active != null ? active.accentColor : UiStyle.ACCENT_GREEN;
+        // 2026-12-08: panels and dialogs follow the app accent, not the preset's (green by default).
+        // int accent = active != null ? active.accentColor : UiStyle.ACCENT_GREEN;
+        int accent = ProTheme.accent(ctx);
         List<EqStore.EqPreset> presets = store.getPresets();
 
         LinearLayout wrap = new LinearLayout(ctx);
@@ -298,7 +300,9 @@ class RoutingAndSettingsPanels {
     static View buildHealthPanel(Context ctx, DrawerPanels.Host host) {
         EqEngine engine = EqEngine.get(ctx);
         EqStore.EqPreset active = EqStore.get(ctx).getActivePreset();
-        int accent = active != null ? active.accentColor : UiStyle.ACCENT_GREEN;
+        // 2026-12-08: panels and dialogs follow the app accent, not the preset's (green by default).
+        // int accent = active != null ? active.accentColor : UiStyle.ACCENT_GREEN;
+        int accent = ProTheme.accent(ctx);
 
         LinearLayout wrap = new LinearLayout(ctx);
         wrap.setOrientation(LinearLayout.VERTICAL);
@@ -598,7 +602,9 @@ class RoutingAndSettingsPanels {
         EqStore store = EqStore.get(ctx);
         EqStore.Settings s = store.getSettings();
         EqStore.EqPreset active = store.getActivePreset();
-        int accent = active != null ? active.accentColor : UiStyle.ACCENT_GREEN;
+        // 2026-12-08: panels and dialogs follow the app accent, not the preset's (green by default).
+        // int accent = active != null ? active.accentColor : UiStyle.ACCENT_GREEN;
+        int accent = ProTheme.accent(ctx);
 
         LinearLayout wrap = new LinearLayout(ctx);
         wrap.setOrientation(LinearLayout.VERTICAL);

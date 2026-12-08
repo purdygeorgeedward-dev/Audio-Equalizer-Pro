@@ -107,6 +107,8 @@ public final class KokerStatus {
         final Runnable hideTask = hideTaskHolder[0];
         banner.setTag(KEY_HIDE, hideTask);
 
+        banner.setBackground(UiStyle.roundRect(0xF20B0E16, ProTheme.accent(activity),
+                UiStyle.dp(activity, 1.2f), UiStyle.dp(activity, 16)));
         banner.setText(message);
         banner.setVisibility(View.VISIBLE);
         banner.setAlpha(0f);
@@ -128,8 +130,9 @@ public final class KokerStatus {
         int padH = UiStyle.dp(activity, 16);
         int padV = UiStyle.dp(activity, 11);
         view.setPadding(padH, padV, padH, padV);
-        view.setBackground(UiStyle.roundRect(0xF20B0E16, UiStyle.ACCENT_GREEN,
-                UiStyle.dp(activity, 1.2f), UiStyle.dp(activity, 16)));
+        // 2026-12-08: the border was always green; it now takes the app accent (set in presentOnMain).
+        // view.setBackground(UiStyle.roundRect(0xF20B0E16, UiStyle.ACCENT_GREEN,
+        //         UiStyle.dp(activity, 1.2f), UiStyle.dp(activity, 16)));
         view.setElevation(UiStyle.dpf(activity, 8f));
         view.setVisibility(View.GONE);
         view.setAlpha(0f);

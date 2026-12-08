@@ -147,6 +147,7 @@ public class MainActivity extends Activity implements DrawerPanels.Host {
     protected void onCreate(Bundle savedInstanceState) {
         super.onCreate(savedInstanceState);
         store = EqStore.get(this);
+        ProTheme.applyAccentTheme(this); // 2026-12-08: dialogs and menus follow the app accent
         // 2026-12-07: in-app YouTube player removed (YouTube developer policies; equalizer only).
         // ytStore = YouTubeStore.get(this);
         engine = EqEngine.get(this);
@@ -652,6 +653,7 @@ public class MainActivity extends Activity implements DrawerPanels.Host {
         if (p == null) return;
         int accent = p.accentColor;
         boolean active = s.eqEnabled && !engine.isAbFlatCompare();
+        ProTheme.applyAccentTheme(this); // 2026-12-08: only re-applies when the accent changed
 
         headerCtrl.setAccent(accent);
         headerCtrl.setBubble(s.bubbleEnabled);
