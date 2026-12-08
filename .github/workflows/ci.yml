@@ -27,6 +27,12 @@ jobs:
 
       - name: Set up Android SDK
         uses: android-actions/setup-android@9fc6c4e9069bf8d3d10b2204b1fb8f6ef7065407 # v3
+        # 2026-12-07: the action's default packages ("tools platform-tools") failed: sdkmanager
+        # no longer has a "tools" package ("Failed to find package 'tools'", run #1). Install
+        # platform-tools only.
+        # (old: no "with:" block, so the default "tools platform-tools" was used)
+        with:
+          packages: platform-tools
 
       - name: Install platform and build-tools
         run: |
