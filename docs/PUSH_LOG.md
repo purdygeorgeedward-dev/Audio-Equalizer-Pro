@@ -70,3 +70,15 @@ Checked before push: whole app compiles, new code compiles against API 28 apart 
 Build setup fix, at the owner's request ("Yes" to fixing it and rebuilding). Commit marked [skip ci].
 1. `.github/workflows/ci.yml`, "Set up Android SDK": added `with: packages: platform-tools` with a dated comment. The action's default (`tools platform-tools`) made test build run #1 (commit 9865929) fail in setup with "Failed to find package 'tools'", before any app code was compiled.
 No app code changed. A test build is started next from Run workflow, at the owner's request.
+
+## 2026-12-07 08:44 PM MST — commit 892aba3 (branch main)
+Ready-to-sell changes, at the owner's request ("fix everything"). Old code commented out, not deleted. Commit marked [skip ci]; no version bump.
+1. Name: Audio Equalizer Pro in the launcher, notifications, Quick Settings tile, widgets, headers, drawer, share text, backups and log tag. Backups made under the old name still import.
+2. Package ID: com.purdydesign.audioequalizerpro (`applicationId` in app.properties, passed to `aapt2 link --rename-manifest-package`; R and the Java code stay in com.buddyapps.kokerqualizer). It installs beside an old Kokerqualizer build instead of replacing it.
+3. Licenses and credits screen (LicensesDialog): NOTICE and the Apache License 2.0, from ⋮ on the Pro screen and from the drawer. NOTICE names Purdy Design and keeps the original Kokerqualizer notice unchanged.
+4. Genre presets: ten curves written for this app (recipes in EqStore.createGenrePresets()); the copied values are commented out and listed in NOTICE as history.
+5. SYSTEM_ALERT_WINDOW and both location permissions commented out of the manifest; the floating orb and Car Mode GPS speed are switched off in Features.java and their buttons, menu item, settings and Health Check row are hidden. Manual HWY boost unchanged.
+6. CI: test-only org.json copies in tests/org/json (the SDK jar only has stubs, which failed run #2); optional release signing from four RELEASE_* secrets, debug key when they are absent; check that res/raw licence copies match LICENSE and NOTICE; APK renamed audio-equalizer-pro-<version>.apk, artifact audio-equalizer-pro-apk.
+7. Docs: README, PRIVACY, BUILDING (release-signing secrets), ARCHITECTURE, CHANGELOG, CONTRIBUTING, SECURITY, issue templates.
+Checked before push: compiles (Android 16 framework jar stand-in), 195 unit checks pass, also with org.json removed from the class path.
+Build: CI run #3 started by hand (Run workflow) at 08:45 PM MST on 892aba3 — passed every step. Package name in the APK: com.purdydesign.audioequalizerpro, version 2.0.14 (45), debug-signed (no release secrets set). Artifact audio-equalizer-pro-apk, kept until 2026-12-21. Not tested on a phone.
