@@ -123,3 +123,9 @@ Volume knob, second fix, from the owner: "I don't want to see the phones volume 
 4. Limit: the extra gain goes through the EQ effect, so it reaches the sound only where the EQ reaches the player. 5 new unit checks. CHANGELOG updated.
 5. Correction: the 016a369 entry above says 07:58 AM; it was pushed about 07:55 AM MST.
 Checked before push: whole app compiles, 203 unit checks pass. Not tested on a phone. No build started.
+
+## 2026-12-08 08:22 AM MST — commit 1bc7fec (branch main)
+Version set for the owner's second test build ("Build"). Commit marked [skip ci].
+1. app.properties: versionName 1.0.0-beta → 1.0.0-beta2, versionCode 46 → 47 (old values commented), so it installs as an update over build #4.
+2. README version block regenerated (check passes). CHANGELOG entry added.
+No app code changed. Build started next by hand (Run workflow on main) at the owner's request; it holds ca9787f, 016a369 and c0def05.
