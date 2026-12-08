@@ -15,6 +15,12 @@ import android.os.Handler;
 import android.os.Looper;
 
 public class EqEngine {
+
+    // 2026-12-08: priority for every effect this engine creates. It was 0, the lowest. When another app or
+    // the phone's own sound effects already hold the same effect on the same session, AudioEffect
+    // gives control to the highest priority; with 0 this app's set calls could be ignored, so the
+    // knobs and sliders moved without changing the sound (phone test of 1.0.0-beta).
+    static final int FX_PRIORITY = Integer.MAX_VALUE;
     private static final String TAG = "KokerEqEngine";
 
     public interface VisualizerListener {
@@ -325,8 +331,10 @@ public class EqEngine {
 
         if (!dpOk) initFallbackEqualizer(activeSessionId);
 
-        try { bassBoostFx = new BassBoost(0, activeSessionId); } catch (Throwable t) { bassBoostFx = null; KokerLog.w(TAG, "BassBoost unavailable", t); }
-        try { virtualizerFx = new Virtualizer(0, activeSessionId); } catch (Throwable t) { virtualizerFx = null; KokerLog.w(TAG, "Virtualizer unavailable", t); }
+        // 2026-12-08 priority raised; old: new BassBoost(0, activeSessionId)
+        try { bassBoostFx = new BassBoost(FX_PRIORITY, activeSessionId); } catch (Throwable t) { bassBoostFx = null; KokerLog.w(TAG, "BassBoost unavailable", t); }
+        // 2026-12-08 priority raised; old: new Virtualizer(0, activeSessionId)
+        try { virtualizerFx = new Virtualizer(FX_PRIORITY, activeSessionId); } catch (Throwable t) { virtualizerFx = null; KokerLog.w(TAG, "Virtualizer unavailable", t); }
         reverbFx = null; // Lazily created only when acoustic reverb is actually enabled!
 
         if (vizListener != null) startVisualizerIfPermitted();
@@ -404,8 +412,12 @@ public class EqEngine {
                 lim.setPostGain(0f);
             }
 
-            dp = new DynamicsProcessing(0, sessionId, config);
+            // 2026-12-08 priority raised; old: dp = new DynamicsProcessing(0, sessionId, config);
+            dp = new DynamicsProcessing(FX_PRIORITY, sessionId, config);
             dp.setEnabled(true);
+            try {
+                if (!dp.hasControl()) KokerLog.w(TAG, "DynamicsProcessing created without control on session " + sessionId);
+            } catch (Throwable ignored) {}
             return true;
         } catch (Throwable t) {
             KokerLog.w(TAG, "DynamicsProcessing init failed (bands=" + bandCount + ", mbc=" + enableMbc + ")", t);
@@ -416,7 +428,8 @@ public class EqEngine {
 
     private void initFallbackEqualizer(int sessionId) {
         try {
-            fallbackEq = new Equalizer(0, sessionId);
+            // 2026-12-08 priority raised; old: fallbackEq = new Equalizer(0, sessionId);
+            fallbackEq = new Equalizer(FX_PRIORITY, sessionId);
             fallbackEq.setEnabled(true);
         } catch (Throwable t) {
             fallbackEq = null;
@@ -656,7 +669,8 @@ public class EqEngine {
         boolean useRev = p.reverbMode != EqStore.REVERB_OFF && activeSessionId != 0;
         if (useRev) {
             if (reverbFx == null) {
-                try { reverbFx = new PresetReverb(0, activeSessionId); } catch (Throwable t) { reverbFx = null; }
+                // 2026-12-08 priority raised; old: new PresetReverb(0, activeSessionId)
+                try { reverbFx = new PresetReverb(FX_PRIORITY, activeSessionId); } catch (Throwable t) { reverbFx = null; }
             }
             if (reverbFx != null) {
                 try {
@@ -681,6 +695,16 @@ public class EqEngine {
         String bandTag = (bc == 15) ? "15B" : "10B";
         String engineTag = (dp != null) ? (mbcSupported ? (bandTag + "+MBC") : bandTag) : "EQ";
         String extraTag = compareMode == 2 ? " • SLOT B" : (s.highwayBoost ? " • HWY" : (s.monoAudio ? " • CENTER" : ""));
+        // 2026-12-08: say so when another app holds the effect, instead of showing it as working.
+        boolean noControl = false;
+        try {
+            if (dp != null) noControl = !dp.hasControl();
+            else if (fallbackEq != null) noControl = !fallbackEq.hasControl();
+        } catch (Throwable ignored) {}
+        if (noControl) {
+            updateStatus(engineTag + " • " + modeTag + " • Blocked by another audio app", false);
+            return;
+        }
         updateStatus(engineTag + " • " + modeTag + extraTag, true);
     }
 

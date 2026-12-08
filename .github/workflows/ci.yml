@@ -128,8 +128,11 @@ jobs:
         with:
           # 2026-12-08 renamed; old: name: kokerqualizer-apk
           name: audio-equalizer-pro-apk
+          # 2026-12-08: only the finished APK. build/*.apk also picked up build-apk.sh's unsigned
+          # in-between files base.apk and aligned.apk, so the zip held three APKs.
+          # old path line: build/*.apk
           path: |
-            build/*.apk
+            build/audio-equalizer-pro-*.apk
             build/SHA256SUMS.txt
           if-no-files-found: error
           retention-days: 14

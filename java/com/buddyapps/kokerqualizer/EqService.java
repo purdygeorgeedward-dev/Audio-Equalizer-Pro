@@ -65,6 +65,8 @@ public class EqService extends Service {
     private static final int PLAYER_STATE_PAUSED = 3;
     private static final long SESSION_OPEN_RETRY_MS = 350L;
     private static final long SESSION_CLOSE_RETRY_MS = 500L;
+    // 2026-12-08: an open is checked this many times (350, 700, 1400, 2800 ms) before it is dropped.
+    private static final int SESSION_OPEN_TRIES = 4;
     private String lastAutoAppPkg = null;
     private final Runnable appWatchTick = new Runnable() {
         @Override
@@ -333,8 +335,12 @@ public class EqService extends Service {
         if (sid <= 0) return;
         final int gen = ++pendingSessionGen;
         int observation = observePlaybackSession(sid);
+        // 2026-12-08: opens that name a package are retried when session ids cannot be read.
+        // int decision = open
+        //         ? AudioSessionGate.onOpen(observation, legacySessionOpenTrusted(intent))
+        //         : AudioSessionGate.onClose(observation);
         int decision = open
-                ? AudioSessionGate.onOpen(observation, legacySessionOpenTrusted(intent))
+                ? AudioSessionGate.onOpen(observation, legacySessionOpenTrusted(intent), hasSessionPackage(intent))
                 : AudioSessionGate.onClose(observation);
         if (decision == AudioSessionGate.ACCEPT) {
             applySessionBroadcast(open, sid);
@@ -345,16 +351,42 @@ public class EqService extends Service {
             return;
         }
         long delay = open ? SESSION_OPEN_RETRY_MS : SESSION_CLOSE_RETRY_MS;
+        // 2026-12-08: an open is checked up to SESSION_OPEN_TRIES times, and where session ids cannot be
+        // read (observation -1) any active playback plus the package name accepts it. Old single check:
+        // appPollHandler.postDelayed(() -> {
+        //     if (gen != pendingSessionGen) return;
+        //     int later = observePlaybackSession(sid);
+        //     boolean accept = open ? later > 0 : later <= 0;
+        //     if (accept) {
+        //         applySessionBroadcast(open, sid);
+        //     } else {
+        //         KokerLog.w(TAG, "ignored audio-session " + (open ? "open " : "close ") + sid);
+        //     }
+        // }, delay);
+        retrySessionBroadcast(open, sid, intent, gen, open ? SESSION_OPEN_TRIES : 1, delay);
+    }
+
+    private void retrySessionBroadcast(boolean open, int sid, Intent intent, int gen, int triesLeft, long delay) {
         appPollHandler.postDelayed(() -> {
             if (gen != pendingSessionGen) return;
             int later = observePlaybackSession(sid);
-            boolean accept = open ? later > 0 : later <= 0;
+            boolean accept = open
+                    ? (later > 0 || (later < 0 && legacySessionOpenTrusted(intent)))
+                    : later <= 0;
             if (accept) {
                 applySessionBroadcast(open, sid);
+            } else if (triesLeft > 1) {
+                retrySessionBroadcast(open, sid, intent, gen, triesLeft - 1, delay * 2);
             } else {
                 KokerLog.w(TAG, "ignored audio-session " + (open ? "open " : "close ") + sid);
             }
         }, delay);
+    }
+
+    /** 2026-12-08: true when the broadcast names the player's package. */
+    private static boolean hasSessionPackage(Intent intent) {
+        String pkg = intent.getStringExtra(AudioEffect.EXTRA_PACKAGE_NAME);
+        return pkg != null && !pkg.trim().isEmpty();
     }
 
     private void applySessionBroadcast(boolean open, int sid) {

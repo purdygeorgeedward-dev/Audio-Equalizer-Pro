@@ -18,6 +18,12 @@ All notable changes to **Audio Equalizer Pro** (formerly **Kokerqualizer**, rena
 - **2.0.5 (versionCode 36)** reports AudioTrack initialization and write failures in the Sound Test Suite instead of silently leaving its UI in a playing state.
 - **2.0.4 (versionCode 35)** packages the audit fixes below for install. It is signed with the debug keystore when no release keystore is set, same as 2.0.3, so an update can replace that build.
 
+### Fixes from the 1.0.0-beta phone test (2026-12-08)
+- **Controls now reach the sound.** Every effect is created at the highest priority instead of the lowest, so the phone's own sound effects or another EQ app can no longer keep control while the knobs and sliders move. When another app still holds the effect, the status line says "Blocked by another audio app".
+- **Music apps are picked up again.** A player that announces its audio session before it starts playing is now checked again for up to about 5 seconds instead of being ignored. Session ids come from methods outside the public SDK that current phones refuse.
+- **The PLAYER tab opens on the track list.** On first open with an empty playlist it asks for music access and fills the list with the whole library.
+- **Build zip holds one APK.** CI uploads only audio-equalizer-pro-<version>.apk and its checksum, not the unsigned in-between files.
+
 ### New launcher icon (2026-12-08)
 - **Launcher icon** is now the owner's brushed-steel volume knob art (`res/drawable-nodpi/ic_launcher_knob.png`), one full-bleed layer of the adaptive icon; launchers crop it to roughly the knob. The themed-icon (Android 13+) silhouette is a matching knob and arc. The old green waveform icon files moved to `retired/launcher-icon/`.
 - **Play Store icon** (512x512) added at `store/play-store-icon-512.png`. It is not packed into the app.

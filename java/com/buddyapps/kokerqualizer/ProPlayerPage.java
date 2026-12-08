@@ -88,6 +88,8 @@ final class ProPlayerPage implements PlayerEngine.Listener {
     private int accent = EqStore.DEFAULT_UI_ACCENT;
     private boolean visible;
     private int askAfterPermission = ASK_NONE;
+    // 2026-12-08: the PLAYER tab fills an empty playlist from the music library once per app start.
+    private boolean autoLoadTried;
 
     // Library / folders
     private List<PlayerQueue.Track> library;
@@ -1369,6 +1371,7 @@ final class ProPlayerPage implements PlayerEngine.Listener {
         if (on) {
             syncNow();
             if (engine.isPlaying()) main.post(ticker);
+            autoLoadLibraryOnce();
         } else {
             hideKeyboard();
         }
@@ -1381,6 +1384,28 @@ final class ProPlayerPage implements PlayerEngine.Listener {
         } else {
             small.spectrum.setBars(bars);
         }
+    }
+
+    /**
+     * 2026-12-08: the first time the PLAYER tab shows with an empty playlist, open the track list
+     * and fill it with the whole music library, asking for music access if needed. Before, the
+     * tab opened on an empty playlist and the list only filled after Add > Whole music library,
+     * so the phone test found no file list. Runs once per app start, so a "no" is not asked again.
+     */
+    private void autoLoadLibraryOnce() {
+        if (autoLoadTried) return;
+        autoLoadTried = true;
+        if (engine.queue().size() > 0) return;
+        if (ps.bigView) {
+            ps.bigView = false;
+            ps.saveSettings();
+            applyMode();
+        }
+        if (ps.subTab != PlayerStore.SUB_PLAYLIST) {
+            subTabs.setSelected(PlayerStore.SUB_PLAYLIST);
+            selectSub(PlayerStore.SUB_PLAYLIST);
+        }
+        addLibrary();
     }
 
     void onMusicPermission(boolean granted) {

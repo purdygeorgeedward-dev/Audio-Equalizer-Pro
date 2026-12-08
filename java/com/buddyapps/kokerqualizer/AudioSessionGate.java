@@ -21,10 +21,28 @@ final class AudioSessionGate {
      * cannot be read, a non-empty package name plus some active playback is the only remaining
      * signal, and anything weaker is rejected.
      */
+    // 2026-12-08: kept for the record; see the three-argument version below.
+    // static int onOpen(int observation, boolean legacyTrusted) {
+    //     if (observation > 0) return ACCEPT;
+    //     if (observation == 0) return DELAY;
+    //     return legacyTrusted ? ACCEPT : REJECT;
+    // }
     static int onOpen(int observation, boolean legacyTrusted) {
+        return onOpen(observation, legacyTrusted, legacyTrusted);
+    }
+
+    /**
+     * 2026-12-08: session ids come from AudioPlaybackConfiguration methods that are not in the public
+     * SDK, so on current phones they usually cannot be read ({@code -1}). Players often announce a
+     * session before they start playing, when nothing is playing yet, and that open used to be
+     * rejected outright, so the equalizer never attached to the player. Now an open that names a
+     * package is delayed and checked again once playback has had time to start.
+     */
+    static int onOpen(int observation, boolean legacyTrusted, boolean hasPackage) {
         if (observation > 0) return ACCEPT;
         if (observation == 0) return DELAY;
-        return legacyTrusted ? ACCEPT : REJECT;
+        if (legacyTrusted) return ACCEPT;
+        return hasPackage ? DELAY : REJECT;
     }
 
     /**

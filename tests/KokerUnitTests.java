@@ -577,6 +577,13 @@ public class KokerUnitTests {
                 AudioSessionGate.onClose(0) == AudioSessionGate.ACCEPT);
         check("a close when session ids cannot be read is accepted",
                 AudioSessionGate.onClose(-1) == AudioSessionGate.ACCEPT);
+        // 2026-12-08: an open that names a package is retried when session ids cannot be read.
+        check("session open, ids unreadable, package named, nothing playing yet -> delay",
+                AudioSessionGate.onOpen(-1, false, true) == AudioSessionGate.DELAY);
+        check("session open, ids unreadable, no package -> reject",
+                AudioSessionGate.onOpen(-1, false, false) == AudioSessionGate.REJECT);
+        check("session open, ids unreadable, package and playback -> accept",
+                AudioSessionGate.onOpen(-1, true, true) == AudioSessionGate.ACCEPT);
     }
 
     // 18. Regression: keyed View tags must be application resource ids, not View.generateViewId()
