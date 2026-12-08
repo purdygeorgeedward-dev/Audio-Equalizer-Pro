@@ -129,3 +129,4 @@ Version set for the owner's second test build ("Build"). Commit marked [skip ci]
 1. app.properties: versionName 1.0.0-beta → 1.0.0-beta2, versionCode 46 → 47 (old values commented), so it installs as an update over build #4.
 2. README version block regenerated (check passes). CHANGELOG entry added.
 No app code changed. Build started next by hand (Run workflow on main) at the owner's request; it holds ca9787f, 016a369 and c0def05.
+Build: CI run #5 (Run workflow, on a5a7bb6) passed every step, 08:23 AM MST. APK audio-equalizer-pro-1.0.0-beta2.apk, package com.purdydesign.audioequalizerpro, 1.0.0-beta2 (47). Release-signed (CN=George Purdy, OU=Purdy Design), so it installs over 1.0.0-beta. 203 unit checks pass. Artifact audio-equalizer-pro-apk holds the one APK plus SHA256SUMS.txt, kept until 2026-12-22. Not tested on a phone.
