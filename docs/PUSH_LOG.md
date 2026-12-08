@@ -82,3 +82,12 @@ Ready-to-sell changes, at the owner's request ("fix everything"). Old code comme
 7. Docs: README, PRIVACY, BUILDING (release-signing secrets), ARCHITECTURE, CHANGELOG, CONTRIBUTING, SECURITY, issue templates.
 Checked before push: compiles (Android 16 framework jar stand-in), 195 unit checks pass, also with org.json removed from the class path.
 Build: CI run #3 started by hand (Run workflow) at 08:45 PM MST on 892aba3 — passed every step. Package name in the APK: com.purdydesign.audioequalizerpro, version 2.0.14 (45), debug-signed (no release secrets set). Artifact audio-equalizer-pro-apk, kept until 2026-12-21. Not tested on a phone.
+
+## 2026-12-08 07:04 AM MST — commit dbacd3d (branch main)
+New launcher icon, from the owner's knob art (eq-icon-432.png and eq-icon-512.png; "It's okay if only the knob shows."). Old code kept, not deleted. Commit marked [skip ci].
+1. `res/drawable-nodpi/ic_launcher_knob.png` (432x432, the owner's file) is the adaptive icon's foreground, full bleed, in `ic_launcher` and `ic_launcher_round`; the old foreground and monochrome lines are commented out there. Background layer unchanged (dark). Launchers crop to roughly the knob.
+2. New themed-icon silhouette `res/drawable/ic_launcher_knob_monochrome.xml`: knob rim, pointer and volume arc at 72%, inside the safe zone.
+3. Old green waveform icon files (`ic_launcher`, `ic_launcher_foreground`, `ic_launcher_monochrome`) moved to `retired/launcher-icon/` as .txt. Nothing referenced them apart from the commented lines; minSdk 28 means only the adaptive icon is used.
+4. `store/play-store-icon-512.png` (512x512, the owner's file) for the Play listing, with `store/README.md`. Not packed into the app.
+5. CHANGELOG, retired/README.md and a docs/BUILDING.md troubleshooting row updated.
+Checked before push: the new XML files parse; no Java changes. aapt2 could not be run here, so the icon is unchecked until the next build. Not tested on a phone. No build started.
