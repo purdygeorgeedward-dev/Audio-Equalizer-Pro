@@ -5,7 +5,7 @@ All notable changes to **Audio Equalizer Pro** (formerly **Kokerqualizer**, rena
 
 ## [Unreleased]
 ### Installable build
-- **1.0.0-beta10 (versionCode 55)** adds a full-screen Radio station list with search and station controls.
+- **1.0.0-beta10 (versionCode 55)** adds a full-screen Radio station list with search and station controls, and frees up space for station details by removing the signal bars.
 - **1.0.0-beta9 (versionCode 54)** uses smaller playlist row text and removes the play triangle to make room for longer track titles and artist names.
 - **1.0.0-beta8 (versionCode 53)** clears the mini-player after the built-in player stops or finishes, and hides its title when external playback controls are selected.
 - **1.0.0-beta7 (versionCode 52)** enlarges the metal knob face on the launcher and Play Store icons.

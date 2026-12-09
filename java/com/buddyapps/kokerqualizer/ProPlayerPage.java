@@ -835,9 +835,9 @@ final class ProPlayerPage implements PlayerEngine.Listener {
             new float[]{32, 0, 0, 48}, new float[]{0, 0.6f, 0.4f, 0}).grid(2, 3);
     private static final ProPlayerViews.Columns COLS_FOLDERS = new ProPlayerViews.Columns(
             new float[]{34, 0, 84}, new float[]{0, 1f, 0}).grid(2);
-    /** Star, logo, station, location over genre, signal bars (radio mockup). */
+    /** Star, logo, station, location over genre. */
     private static final ProPlayerViews.Columns COLS_RADIO = new ProPlayerViews.Columns(
-            new float[]{30, 44, 0, 0, 26}, new float[]{0, 0, 0.56f, 0.44f, 0}).grid(1, 3);
+            new float[]{30, 44, 0, 0}, new float[]{0, 0, 0.56f, 0.44f}).grid(1, 3);
 
     private void onHeader(int col) {
         if (ps.subTab != PlayerStore.SUB_PLAYLIST) return;
@@ -918,7 +918,6 @@ final class ProPlayerPage implements PlayerEngine.Listener {
             for (int k = 0; k < row.cells.length; k++) row.cells[k] = null;
             // 2026-12-08: second lines and signal bars (radio mockup) are off unless set below.
             for (int k = 0; k < row.sub.length; k++) row.sub[k] = null;
-            row.signalCol = -1;
             boolean two = ps.subTab == PlayerStore.SUB_RADIO;
             if (row.twoLine != two) { row.twoLine = two; row.requestLayout(); }
             row.logo = null;
@@ -958,7 +957,7 @@ final class ProPlayerPage implements PlayerEngine.Listener {
                     List<PlayerQueue.Track> st = radioRows();
                     PlayerQueue.Track t = st.get(i);
                     row.cols = COLS_RADIO;
-                    row.align = new int[]{0, 0, 0, 0, 0};
+                    row.align = new int[]{0, 0, 0, 0};
                     row.titleCol = 2;
                     row.markCol = 0;
                     row.mark = isSaved(t) ? 3 : 2;
@@ -973,8 +972,6 @@ final class ProPlayerPage implements PlayerEngine.Listener {
                     // row.cells[4] = t.location;
                     row.cells[3] = t.location.isEmpty() ? "—" : t.location;
                     row.sub[3] = t.genre.isEmpty() ? "—" : t.genre;
-                    row.signalCol = 4;
-                    row.signal = signalBars(t.bitrate);
                     break;
                 }
                 default:
@@ -1020,8 +1017,8 @@ final class ProPlayerPage implements PlayerEngine.Listener {
             //         up(R.string.player_col_location)}, new boolean[]{false, false, false, false, false});
             // Location above genre in each row; the header names the first line only (it fits a phone).
             header.set(COLS_RADIO, new String[]{"", "", s(R.string.player_col_station),
-                    s(R.string.player_col_location), ""},
-                    new boolean[]{false, false, false, false, false});
+                    s(R.string.player_col_location)},
+                    new boolean[]{false, false, false, false});
             header.setSort(-1, false);
             if (!radioLoadedOnce && !ps.radioFavoritesOnly) loadRadio();
         }
@@ -1033,17 +1030,6 @@ final class ProPlayerPage implements PlayerEngine.Listener {
     }
 
     private String up(int id) { return s(id).toUpperCase(Locale.getDefault()); }
-
-    /**
-     * 2026-12-08: the radio rows' signal bars show the stream's bit rate from the station list:
-     * 4 bars from 192 kbps, 3 from 128, 2 from 64, 1 below that, none when unknown.
-     */
-    static int signalBars(int kbps) {
-        if (kbps >= 192) return 4;
-        if (kbps >= 128) return 3;
-        if (kbps >= 64) return 2;
-        return kbps > 0 ? 1 : 0;
-    }
 
     private void rebuildButtons() {
         buttons.removeAllViews();

@@ -821,9 +821,6 @@ final class ProPlayerViews {
         int[] align;        // 0 left, 1 right
         /** 2026-12-08: second line under a cell (radio: genre under location), or null. */
         final String[] sub = new String[6];
-        /** 2026-12-08: column that shows signal bars (radio: stream quality), 0..4 lit. */
-        int signalCol = -1;
-        int signal;
         private int accent = EqStore.DEFAULT_UI_ACCENT;
         private final TextPaint txt;
         private final TextPaint dim;
@@ -915,10 +912,6 @@ final class ProPlayerViews {
             for (int i = 0; i < l[0].length; i++) {
                 float x = l[0][i], w = l[1][i];
                 float cx = x + w / 2f;
-                if (i == signalCol) {
-                    drawSignal(c, cx, h / 2f);
-                    continue;
-                }
                 if (i == markCol && mark != 0) {
                     if (mark == 2) ProIcons.draw(c, "star", cx, h / 2f, 22 * d, ProTheme.TEXT_DIM);
                     else if (mark == 3) {
@@ -951,17 +944,6 @@ final class ProPlayerViews {
                 c.drawText(f, tx, h / 2f + p.getTextSize() * 0.35f, p);
             }
             if (!playing) c.drawLine(0, h - d / 2f, getWidth(), h - d / 2f, rule);
-        }
-
-        private void drawSignal(Canvas c, float cx, float cy) {
-            float bw = 4.5f * d, gap = 2f * d, hMax = 20 * d;
-            float x0 = cx - (4 * bw + 3 * gap) / 2f;
-            for (int k = 0; k < 4; k++) {
-                float bh = hMax * (0.4f + 0.2f * k);
-                bg.setStyle(Paint.Style.FILL);
-                bg.setColor(k < signal ? (playing ? 0xFFFFFFFF : accent) : 0x55FFFFFF);
-                c.drawRect(x0 + k * (bw + gap), cy + hMax / 2f - bh, x0 + k * (bw + gap) + bw, cy + hMax / 2f, bg);
-            }
         }
 
         private void drawLogo(Canvas c, float x, float w, float h, float cx) {
