@@ -105,7 +105,7 @@ through 16.
 <!-- versions:start -->
 | | |
 |---|---|
-| Version | 1.0.0-beta2 (`versionCode` 47) |
+| Version | 1.0.0-beta4 (`versionCode` 49) |
 | Min SDK | 28 |
 | Target SDK | 36 |
 | Compile SDK | 36 |
