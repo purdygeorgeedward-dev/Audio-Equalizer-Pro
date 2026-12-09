@@ -5,6 +5,7 @@ All notable changes to **Audio Equalizer Pro** (formerly **Kokerqualizer**, rena
 
 ## [Unreleased]
 ### Installable build
+- **1.0.0-beta8 (versionCode 53)** clears the mini-player after the built-in player stops or finishes, and hides its title when external playback controls are selected.
 - **1.0.0-beta7 (versionCode 52)** enlarges the metal knob face on the launcher and Play Store icons.
 - **1.0.0-beta6 (versionCode 51)** can show a muted video preview in the cover window for a public Suno song link while the browser plays the audio.
 - **1.0.0-beta5 (versionCode 50)** adds a visible playback source button in the Player for controlling external Android media sessions such as Suno in a browser.

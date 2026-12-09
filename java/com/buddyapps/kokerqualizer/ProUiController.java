@@ -357,7 +357,11 @@ class ProUiController {
     private void syncMiniStrip() {
         if (miniStrip == null || tabs == null) return;
         PlayerEngine pe = PlayerEngine.peek();
-        boolean show = pe != null && pe.hasTrack() && currentTab() != EqStore.PRO_TAB_PLAYER;
+        int state = pe == null ? PlayerEngine.IDLE : pe.state();
+        boolean localSession = state == PlayerEngine.PLAYING || state == PlayerEngine.PAUSED
+                || state == PlayerEngine.PREPARING;
+        boolean show = localSession && pe.hasTrack() && currentTab() != EqStore.PRO_TAB_PLAYER
+                && !playerPage.controlsExternalPlayback();
         miniStrip.setVisibility(show ? View.VISIBLE : View.GONE);
         if (!show) return;
         int accent = store.getSettings().uiAccent;

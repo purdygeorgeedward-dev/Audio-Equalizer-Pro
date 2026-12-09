@@ -1747,6 +1747,8 @@ final class ProPlayerPage implements PlayerEngine.Listener {
         }
     }
 
+    boolean controlsExternalPlayback() { return externalPlayback; }
+
     private void syncExternalPlayback() {
         MediaController controller = KokerMediaListenerService.getActiveController(ctx, true);
         try {
