@@ -68,11 +68,11 @@ final class ProPlayerPage implements PlayerEngine.Listener {
     private NowViews big;
 
     private ProPlayerViews.SubTabBar subTabs;
-    private LinearLayout playlistEditorBar;
+    private LinearLayout expandedListBar;
     private LinearLayout playlistEditorActions;
-    private TextView playlistEditorToggle;
+    private TextView expandedListToggle;
     private ProPlayerViews.IconButton playlistPlay, playlistMoveUp, playlistMoveDown;
-    private boolean playlistEditorOpen;
+    private boolean expandedListOpen;
     private FrameLayout content;
     private LinearLayout tableBox;
     private EditText radioSearch;
@@ -168,7 +168,7 @@ final class ProPlayerPage implements PlayerEngine.Listener {
         subTabs.setListener(this::selectSub);
         // Old: listMode.addView(subTabs, ProPages.fullWidth(ctx, 10));
         listMode.addView(subTabs, ProPages.fullWidth(ctx, 8));
-        buildPlaylistEditorBar();
+        buildExpandedListBar();
 
         content = new FrameLayout(ctx);
         LinearLayout.LayoutParams clp = new LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, 0, 1f);
@@ -253,7 +253,7 @@ final class ProPlayerPage implements PlayerEngine.Listener {
         int label = sunoVideoUri == null ? R.string.player_suno_video_add : R.string.player_suno_video_remove;
         smallVideoButton.setText(label);
         bigVideoButton.setText(label);
-        smallVideoButton.setVisibility(externalPlayback && !playlistEditorOpen ? View.VISIBLE : View.GONE);
+        smallVideoButton.setVisibility(externalPlayback && !expandedListOpen ? View.VISIBLE : View.GONE);
         bigVideoButton.setVisibility(externalPlayback ? View.VISIBLE : View.GONE);
     }
 
@@ -302,7 +302,7 @@ final class ProPlayerPage implements PlayerEngine.Listener {
             updateSunoVideoButtons();
         }
         if (sunoVideoUri == null || externalTitle == null || !visible
-                || !root.isShown() || !root.hasWindowFocus() || playlistEditorOpen) {
+                || !root.isShown() || !root.hasWindowFocus() || expandedListOpen) {
             releaseSunoVideoView();
             return;
         }
@@ -352,9 +352,9 @@ final class ProPlayerPage implements PlayerEngine.Listener {
         releaseSunoVideoView();
     }
 
-    private void buildPlaylistEditorBar() {
-        playlistEditorBar = new LinearLayout(ctx);
-        playlistEditorBar.setGravity(Gravity.END | Gravity.CENTER_VERTICAL);
+    private void buildExpandedListBar() {
+        expandedListBar = new LinearLayout(ctx);
+        expandedListBar.setGravity(Gravity.END | Gravity.CENTER_VERTICAL);
         playlistEditorActions = new LinearLayout(ctx);
         playlistEditorActions.setGravity(Gravity.CENTER_VERTICAL);
         playlistEditorActions.setVisibility(View.GONE);
@@ -366,13 +366,13 @@ final class ProPlayerPage implements PlayerEngine.Listener {
                 v -> engine.playIndex(selected));
         playlistMoveUp = playlistAction("arrow_upward", R.string.player_playlist_move_up, v -> moveSelected(-1));
         playlistMoveDown = playlistAction("arrow_downward", R.string.player_playlist_move_down, v -> moveSelected(1));
-        playlistEditorBar.addView(playlistEditorActions, new LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.WRAP_CONTENT, 1f));
+        expandedListBar.addView(playlistEditorActions, new LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.WRAP_CONTENT, 1f));
 
-        playlistEditorToggle = ProWidgets.metalButton(ctx, null, s(R.string.player_open_playlist_editor), accent, 13f, 9);
-        playlistEditorToggle.setMinHeight(ProTheme.dpi(ctx, 44));
-        playlistEditorToggle.setOnClickListener(v -> setPlaylistEditorOpen(!playlistEditorOpen));
-        playlistEditorBar.addView(playlistEditorToggle);
-        listMode.addView(playlistEditorBar, ProPages.fullWidth(ctx, 4));
+        expandedListToggle = ProWidgets.metalButton(ctx, null, s(R.string.player_open_playlist_editor), accent, 13f, 9);
+        expandedListToggle.setMinHeight(ProTheme.dpi(ctx, 44));
+        expandedListToggle.setOnClickListener(v -> setExpandedListOpen(!expandedListOpen));
+        expandedListBar.addView(expandedListToggle);
+        listMode.addView(expandedListBar, ProPages.fullWidth(ctx, 4));
     }
 
     private ProPlayerViews.IconButton playlistAction(String icon, int description, View.OnClickListener action) {
@@ -382,11 +382,12 @@ final class ProPlayerPage implements PlayerEngine.Listener {
         return button;
     }
 
-    boolean isPlaylistEditorOpen() { return playlistEditorOpen; }
+    boolean isExpandedListOpen() { return expandedListOpen; }
 
-    void setPlaylistEditorOpen(boolean open) {
-        if (open == playlistEditorOpen) return;
-        playlistEditorOpen = open;
+    void setExpandedListOpen(boolean open) {
+        if (open == expandedListOpen) return;
+        expandedListOpen = open;
+        if (!open) hideKeyboard();
         int visibility = open ? View.GONE : View.VISIBLE;
         smallPlaybackSource.setVisibility(visibility);
         updateSunoVideoButtons();
@@ -394,10 +395,18 @@ final class ProPlayerPage implements PlayerEngine.Listener {
         small.transport.setVisibility(visibility);
         small.volumeRow.setVisibility(visibility);
         subTabs.setVisibility(visibility);
-        playlistEditorActions.setVisibility(open ? View.VISIBLE : View.GONE);
-        playlistEditorToggle.setText(open ? R.string.player_playlist_done : R.string.player_open_playlist_editor);
+        syncExpandedListBar();
         syncPlaylistEditorActions();
-        c.onPlaylistEditorChanged();
+        c.onExpandedListChanged();
+    }
+
+    private void syncExpandedListBar() {
+        boolean playlist = ps.subTab == PlayerStore.SUB_PLAYLIST;
+        boolean radio = ps.subTab == PlayerStore.SUB_RADIO;
+        expandedListBar.setVisibility(playlist || radio ? View.VISIBLE : View.GONE);
+        playlistEditorActions.setVisibility(expandedListOpen && playlist ? View.VISIBLE : View.GONE);
+        int openLabel = radio ? R.string.player_open_radio_list : R.string.player_open_playlist_editor;
+        expandedListToggle.setText(expandedListOpen ? R.string.player_playlist_done : openLabel);
     }
 
     private void syncPlaylistEditorActions() {
@@ -845,7 +854,7 @@ final class ProPlayerPage implements PlayerEngine.Listener {
         selected = pos;
         switch (ps.subTab) {
             case PlayerStore.SUB_PLAYLIST:
-                if (!playlistEditorOpen) {
+                if (!expandedListOpen) {
                     if (pos == engine.queue().currentIndex() && !engine.onRadio()) engine.togglePlay();
                     else engine.playIndex(pos);
                 }
@@ -990,7 +999,7 @@ final class ProPlayerPage implements PlayerEngine.Listener {
     private void applySub() {
         int sub = ps.subTab;
         boolean table = sub == PlayerStore.SUB_PLAYLIST || sub == PlayerStore.SUB_FOLDERS || sub == PlayerStore.SUB_RADIO;
-        playlistEditorBar.setVisibility(sub == PlayerStore.SUB_PLAYLIST ? View.VISIBLE : View.GONE);
+        syncExpandedListBar();
         tableBox.setVisibility(table ? View.VISIBLE : View.GONE);
         eqBox.setVisibility(sub == PlayerStore.SUB_EQ ? View.VISIBLE : View.GONE);
         settingsBox.setVisibility(sub == PlayerStore.SUB_SETTINGS ? View.VISIBLE : View.GONE);
@@ -1628,7 +1637,7 @@ final class ProPlayerPage implements PlayerEngine.Listener {
         ProPages.tintFrame(listMode, accent);
         ProPages.tintFrame(bigCol, accent);
         subTabs.setAccent(accent);
-        ProWidgets.tintButton(playlistEditorToggle, accent, 0.4f);
+        ProWidgets.tintButton(expandedListToggle, accent, 0.4f);
         playlistPlay.setAccent(accent);
         playlistMoveUp.setAccent(accent);
         playlistMoveDown.setAccent(accent);

@@ -218,19 +218,19 @@ class ProUiController {
     }
 
     private void syncPlayerChrome() {
-        boolean editor = currentTab() == EqStore.PRO_TAB_PLAYER && playerPage.isPlaylistEditorOpen();
+        boolean editor = currentTab() == EqStore.PRO_TAB_PLAYER && playerPage.isExpandedListOpen();
         header.setVisibility(editor ? View.GONE : View.VISIBLE);
         tabs.setVisibility(editor ? View.GONE : View.VISIBLE);
     }
 
-    void onPlaylistEditorChanged() {
+    void onExpandedListChanged() {
         syncPlayerChrome();
         host.refreshAllUi(false);
     }
 
-    boolean closePlaylistEditor() {
-        if (!isShown() || currentTab() != EqStore.PRO_TAB_PLAYER || !playerPage.isPlaylistEditorOpen()) return false;
-        playerPage.setPlaylistEditorOpen(false);
+    boolean closeExpandedList() {
+        if (!isShown() || currentTab() != EqStore.PRO_TAB_PLAYER || !playerPage.isExpandedListOpen()) return false;
+        playerPage.setExpandedListOpen(false);
         return true;
     }
 
@@ -238,7 +238,7 @@ class ProUiController {
     boolean wantsVisualizer() {
         int tab = currentTab();
         return isShown() && tab != EqStore.PRO_TAB_PRESETS
-                && (tab != EqStore.PRO_TAB_PLAYER || !playerPage.isPlaylistEditorOpen());
+                && (tab != EqStore.PRO_TAB_PLAYER || !playerPage.isExpandedListOpen());
     }
 
     // ---------------------------------------------------------------------------------------------
