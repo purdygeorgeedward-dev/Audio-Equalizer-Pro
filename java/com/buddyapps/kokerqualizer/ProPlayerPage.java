@@ -302,7 +302,7 @@ final class ProPlayerPage implements PlayerEngine.Listener {
             updateSunoVideoButtons();
         }
         if (sunoVideoUri == null || externalTitle == null || !visible
-                || !root.hasWindowFocus() || playlistEditorOpen) {
+                || !root.isShown() || !root.hasWindowFocus() || playlistEditorOpen) {
             releaseSunoVideoView();
             return;
         }
