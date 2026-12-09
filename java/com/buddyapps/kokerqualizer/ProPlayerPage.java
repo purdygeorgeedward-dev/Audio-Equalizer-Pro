@@ -100,6 +100,7 @@ final class ProPlayerPage implements PlayerEngine.Listener {
     private int accent = EqStore.DEFAULT_UI_ACCENT;
     private boolean visible;
     private boolean externalPlayback;
+    private TextView smallPlaybackSource, bigPlaybackSource;
     private int askAfterPermission = ASK_NONE;
     // 2026-12-08: the PLAYER tab fills an empty playlist from the music library once per app start.
     private boolean autoLoadTried;
@@ -146,6 +147,7 @@ final class ProPlayerPage implements PlayerEngine.Listener {
         // ---- List (detailed) mode -------------------------------------------------------------
         listMode = ProPages.column(ctx);
         small = new NowViews(false);
+        smallPlaybackSource = addPlaybackSourceButton(listMode);
         // 2026-12-08: tighter gaps, mockup layout. Old margins: 4, 10, 6.
         listMode.addView(small.panel, ProPages.fullWidth(ctx, 2));
         listMode.addView(small.transport, ProPages.fullWidth(ctx, 8));
@@ -185,6 +187,7 @@ final class ProPlayerPage implements PlayerEngine.Listener {
         bigScroll.setFillViewport(true);
         bigCol = ProPages.column(ctx);
         big = new NowViews(true);
+        bigPlaybackSource = addPlaybackSourceButton(bigCol);
         bigCol.addView(big.panel, ProPages.fullWidth(ctx, 0));
         bigCol.addView(big.vuRow, ProPages.fullWidth(ctx, 12));
         bigCol.addView(big.spectrum, ProPages.fullWidth(ctx, 12));
@@ -199,6 +202,24 @@ final class ProPlayerPage implements PlayerEngine.Listener {
         applyMode();
         engine.addListener(this);
         return root;
+    }
+
+    private TextView addPlaybackSourceButton(LinearLayout parent) {
+        TextView button = ProWidgets.metalButton(ctx, null,
+                s(R.string.player_control_external), accent, 13f, 9);
+        button.setMinHeight(ProTheme.dpi(ctx, 44));
+        button.setOnClickListener(v -> {
+            externalPlayback = !externalPlayback;
+            int label = externalPlayback ? R.string.player_control_local : R.string.player_control_external;
+            smallPlaybackSource.setText(label);
+            bigPlaybackSource.setText(label);
+            if (externalPlayback && !KokerMediaListenerService.hasMediaAccess(ctx)) {
+                c.act.startActivity(new Intent(Settings.ACTION_NOTIFICATION_LISTENER_SETTINGS));
+            }
+            onPlayerChanged();
+        });
+        parent.addView(button, ProPages.fullWidth(ctx, 2));
+        return button;
     }
 
     private void buildPlaylistEditorBar() {
@@ -237,6 +258,7 @@ final class ProPlayerPage implements PlayerEngine.Listener {
         if (open == playlistEditorOpen) return;
         playlistEditorOpen = open;
         int visibility = open ? View.GONE : View.VISIBLE;
+        smallPlaybackSource.setVisibility(visibility);
         small.panel.setVisibility(visibility);
         small.transport.setVisibility(visibility);
         small.volumeRow.setVisibility(visibility);
@@ -1414,13 +1436,6 @@ final class ProPlayerPage implements PlayerEngine.Listener {
         setAccent.setMinHeight(ProTheme.dpi(ctx, 44));
         setAccent.setOnClickListener(v -> c.showAccentPicker());
         col.addView(setAccent, ProPages.fullWidth(ctx, 6));
-        switchRow(col, R.string.player_external_controls, (v, on) -> {
-            externalPlayback = on;
-            if (on && !KokerMediaListenerService.hasMediaAccess(ctx)) {
-                c.act.startActivity(new Intent(Settings.ACTION_NOTIFICATION_LISTENER_SETTINGS));
-            }
-            onPlayerChanged();
-        });
         setResume = switchRow(col, R.string.player_set_resume, (v, on) -> { ps.resume = on; ps.saveSettings(); });
         setUnplug = switchRow(col, R.string.player_set_unplug, (v, on) -> { ps.pauseOnUnplug = on; ps.saveSettings(); });
         setRescan = ProWidgets.metalButton(ctx, "refresh", s(R.string.player_set_rescan), accent, 11.5f, 12);
@@ -1471,6 +1486,8 @@ final class ProPlayerPage implements PlayerEngine.Listener {
     /** Store or accent changed (called with every app refresh). */
     void sync(EqStore.Settings s, int accent, boolean active, String permHint) {
         this.accent = accent;
+        ProWidgets.tintButton(smallPlaybackSource, accent, 0.4f);
+        ProWidgets.tintButton(bigPlaybackSource, accent, 0.4f);
         ProPages.tintFrame(listMode, accent);
         ProPages.tintFrame(bigCol, accent);
         subTabs.setAccent(accent);

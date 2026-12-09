@@ -368,6 +368,8 @@
     <string name="player_sub_folders">Folders</string>
     <string name="player_sub_radio">Radio</string>
     <string name="player_sub_eq">EQ</string>
+    <string name="player_control_external">Control Suno / browser</string>
+    <string name="player_control_local">Return to built-in player</string>
     <string name="player_external_controls">External playback controls</string>
     <string name="player_external_waiting">Start playback in Suno or another app</string>
     <string name="player_sub_settings">Settings</string>
