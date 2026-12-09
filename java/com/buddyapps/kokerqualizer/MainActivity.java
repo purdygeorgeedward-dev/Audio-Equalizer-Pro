@@ -518,7 +518,7 @@ public class MainActivity extends Activity implements DrawerPanels.Host {
             closePanel();
         } else if (advancedShown) {
             setAdvancedShown(false);
-        } else {
+        } else if (!proCtrl.closePlaylistEditor()) {
             // Don't webView.goBack(): each song is its own page, so Back was starting the previous song.
             // 2026-12-07: in-app YouTube player removed (YouTube developer policies; equalizer only).
             // YouTubePlayerView.flushCookiesNow();
@@ -738,6 +738,8 @@ public class MainActivity extends Activity implements DrawerPanels.Host {
     // DrawerPanels.Host IMPLEMENTATION
     // =========================================================================
     @Override public void onStateMutated() { refreshAllUi(true); }
+
+    @Override public void showAccentPicker() { proCtrl.showAccentPicker(); }
     @Override public void closePanel() { navCtrl.closePanel(); }
     @Override public SoundTestEngine getSoundTestEngine() { return soundTestEngine; }
 

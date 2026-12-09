@@ -359,6 +359,12 @@
     <string name="player_connecting">Connecting…</string>
     <string name="player_loading">Loading…</string>
     <string name="player_sub_playlist">Playlist</string>
+    <string name="player_open_playlist_editor">Full-screen playlist</string>
+    <string name="player_playlist_editor">Playlist editor</string>
+    <string name="player_playlist_done">Done</string>
+    <string name="player_playlist_play_selected">Play selected track</string>
+    <string name="player_playlist_move_up">Move selected track up</string>
+    <string name="player_playlist_move_down">Move selected track down</string>
     <string name="player_sub_folders">Folders</string>
     <string name="player_sub_radio">Radio</string>
     <string name="player_sub_eq">EQ</string>

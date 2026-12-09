@@ -888,12 +888,22 @@ public class KokerUnitTests {
         q.sort(PlayerQueue.SORT_TITLE, true);
         check("player: descending title sort", "Charlie".equals(q.get(0).title));
 
+        check("player: moving the current track keeps it selected",
+                q.swapAdjacent(1, 0) && q.currentIndex() == 0 && "Bravo".equals(q.current().title));
+        check("player: moving a neighbor out of the way keeps the playing track",
+                q.swapAdjacent(1, 0) && q.currentIndex() == 1 && "Bravo".equals(q.current().title));
+        check("player: a move beyond either end or past a neighbor is ignored",
+                !q.swapAdjacent(0, -1) && !q.swapAdjacent(2, 3) && !q.swapAdjacent(0, 2));
+
         // Shuffle plays the current track first and visits every track once.
         java.util.List<PlayerQueue.Track> many = new java.util.ArrayList<>();
         for (int i = 0; i < 12; i++) many.add(track("T" + i, "A"));
         PlayerQueue sq = new PlayerQueue(new java.util.Random(3));
         sq.setAll(many, 5);
         sq.setShuffle(true);
+        PlayerQueue.Track next = sq.get(sq.next());
+        check("player: moving a row preserves the shuffled next track",
+                sq.swapAdjacent(5, 6) && sq.currentIndex() == 6 && sq.get(sq.next()) == next);
         java.util.Set<Integer> seen = new java.util.HashSet<>();
         seen.add(sq.currentIndex());
         int idx;

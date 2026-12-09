@@ -609,6 +609,12 @@ class RoutingAndSettingsPanels {
         LinearLayout wrap = new LinearLayout(ctx);
         wrap.setOrientation(LinearLayout.VERTICAL);
 
+        TextView accentButton = ProWidgets.metalButton(ctx, null, ctx.getString(R.string.pro_menu_accent),
+                accent, 14f, 12);
+        accentButton.setMinHeight(ProTheme.dpi(ctx, 44));
+        accentButton.setOnClickListener(v -> host.showAccentPicker());
+        wrap.addView(accentButton, ProPages.fullWidth(ctx, 0));
+
         LinearLayout hookCard = DrawerPanels.makeCard(ctx, accent);
         TextView hTitle = new TextView(ctx);
         hTitle.setText("Audio Engine Hook Mode");

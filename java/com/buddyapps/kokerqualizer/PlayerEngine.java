@@ -213,10 +213,20 @@ final class PlayerEngine {
         changed();
     }
 
-    void playNext(int i) {
-        queue.moveToNext(i);
+    int playNext(int i) {
+        int index = queue.moveToNext(i);
         persistPlaylist();
         changed();
+        return index;
+    }
+
+    boolean moveTrack(int from, int to) {
+        if (!queue.swapAdjacent(from, to)) return false;
+        store.sortKey = PlayerQueue.SORT_NONE;
+        store.sortDesc = false;
+        persistPlaylist();
+        changed();
+        return true;
     }
 
     void sort(int key, boolean desc) {

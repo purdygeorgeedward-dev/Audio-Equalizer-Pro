@@ -120,6 +120,16 @@ final class PlayerQueue {
         order.clear();
     }
 
+    /** Swaps neighboring tracks while keeping the current track and shuffled play order. */
+    boolean swapAdjacent(int from, int to) {
+        if (get(from) == null || get(to) == null || Math.abs(from - to) != 1) return false;
+        Collections.swap(items, from, to);
+        if (current == from) current = to;
+        else if (current == to) current = from;
+        if (shuffle) Collections.swap(order, order.indexOf(from), order.indexOf(to));
+        return true;
+    }
+
     /** Moves track {@code i} so it plays right after the current one. Returns its new index. */
     int moveToNext(int i) {
         if (i < 0 || i >= items.size() || i == current || current < 0) return i;

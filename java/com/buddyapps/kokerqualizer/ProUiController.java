@@ -165,8 +165,8 @@ class ProUiController {
         });
 
         int tab = store.getSettings().proTab;
-        showTab(tab);
         tabs.setSelected(tab);
+        showTab(tab);
         return shell;
     }
 
@@ -200,6 +200,7 @@ class ProUiController {
             pageViews[EqStore.PRO_TAB_PLAYER].setVisibility(index == EqStore.PRO_TAB_PLAYER ? View.VISIBLE : View.GONE);
             playerPage.setVisible(index == EqStore.PRO_TAB_PLAYER && isShown());
         }
+        syncPlayerChrome();
         syncMiniStrip();
     }
 
@@ -216,9 +217,28 @@ class ProUiController {
         openTab(EqStore.PRO_TAB_PLAYER);
     }
 
+    private void syncPlayerChrome() {
+        boolean editor = currentTab() == EqStore.PRO_TAB_PLAYER && playerPage.isPlaylistEditorOpen();
+        header.setVisibility(editor ? View.GONE : View.VISIBLE);
+        tabs.setVisibility(editor ? View.GONE : View.VISIBLE);
+    }
+
+    void onPlaylistEditorChanged() {
+        syncPlayerChrome();
+        host.refreshAllUi(false);
+    }
+
+    boolean closePlaylistEditor() {
+        if (!isShown() || currentTab() != EqStore.PRO_TAB_PLAYER || !playerPage.isPlaylistEditorOpen()) return false;
+        playerPage.setPlaylistEditorOpen(false);
+        return true;
+    }
+
     /** True when the visible Pro page shows live audio (spectrum or VU meters). */
     boolean wantsVisualizer() {
-        return isShown() && currentTab() != EqStore.PRO_TAB_PRESETS;
+        int tab = currentTab();
+        return isShown() && tab != EqStore.PRO_TAB_PRESETS
+                && (tab != EqStore.PRO_TAB_PLAYER || !playerPage.isPlaylistEditorOpen());
     }
 
     // ---------------------------------------------------------------------------------------------

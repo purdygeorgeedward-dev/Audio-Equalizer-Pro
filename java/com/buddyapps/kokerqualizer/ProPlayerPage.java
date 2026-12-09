@@ -60,6 +60,11 @@ final class ProPlayerPage implements PlayerEngine.Listener {
     private NowViews big;
 
     private ProPlayerViews.SubTabBar subTabs;
+    private LinearLayout playlistEditorBar;
+    private LinearLayout playlistEditorActions;
+    private TextView playlistEditorToggle;
+    private ProPlayerViews.IconButton playlistPlay, playlistMoveUp, playlistMoveDown;
+    private boolean playlistEditorOpen;
     private FrameLayout content;
     private LinearLayout tableBox;
     private EditText radioSearch;
@@ -79,6 +84,7 @@ final class ProPlayerPage implements PlayerEngine.Listener {
     private MetalPanelDrawable eqPanel;
     private SteelSwitchView setResume;
     private SteelSwitchView setUnplug;
+    private TextView setAccent;
     private TextView setRescan;
     private TextView setClearLogos;
     private MetalPanelDrawable setPanel;
@@ -94,6 +100,7 @@ final class ProPlayerPage implements PlayerEngine.Listener {
     // Library / folders
     private List<PlayerQueue.Track> library;
     private List<Map.Entry<String, List<PlayerQueue.Track>>> folders = new ArrayList<>();
+    private final List<Runnable> libraryScanCallbacks = new ArrayList<>();
     private boolean scanning;
 
     // Radio
@@ -143,6 +150,7 @@ final class ProPlayerPage implements PlayerEngine.Listener {
         subTabs.setListener(this::selectSub);
         // Old: listMode.addView(subTabs, ProPages.fullWidth(ctx, 10));
         listMode.addView(subTabs, ProPages.fullWidth(ctx, 8));
+        buildPlaylistEditorBar();
 
         content = new FrameLayout(ctx);
         LinearLayout.LayoutParams clp = new LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, 0, 1f);
@@ -183,6 +191,71 @@ final class ProPlayerPage implements PlayerEngine.Listener {
         applyMode();
         engine.addListener(this);
         return root;
+    }
+
+    private void buildPlaylistEditorBar() {
+        playlistEditorBar = new LinearLayout(ctx);
+        playlistEditorBar.setGravity(Gravity.END | Gravity.CENTER_VERTICAL);
+        playlistEditorActions = new LinearLayout(ctx);
+        playlistEditorActions.setGravity(Gravity.CENTER_VERTICAL);
+        playlistEditorActions.setVisibility(View.GONE);
+        TextView title = ProPages.label(ctx, s(R.string.player_playlist_editor), 14f, ProTheme.TEXT, 0f);
+        title.setEllipsize(android.text.TextUtils.TruncateAt.END);
+        title.setAccessibilityHeading(true);
+        playlistEditorActions.addView(title, new LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.WRAP_CONTENT, 1f));
+        playlistPlay = playlistAction("play_arrow", R.string.player_playlist_play_selected,
+                v -> engine.playIndex(selected));
+        playlistMoveUp = playlistAction("arrow_upward", R.string.player_playlist_move_up, v -> moveSelected(-1));
+        playlistMoveDown = playlistAction("arrow_downward", R.string.player_playlist_move_down, v -> moveSelected(1));
+        playlistEditorBar.addView(playlistEditorActions, new LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.WRAP_CONTENT, 1f));
+
+        playlistEditorToggle = ProWidgets.metalButton(ctx, null, s(R.string.player_open_playlist_editor), accent, 13f, 9);
+        playlistEditorToggle.setMinHeight(ProTheme.dpi(ctx, 44));
+        playlistEditorToggle.setOnClickListener(v -> setPlaylistEditorOpen(!playlistEditorOpen));
+        playlistEditorBar.addView(playlistEditorToggle);
+        listMode.addView(playlistEditorBar, ProPages.fullWidth(ctx, 4));
+    }
+
+    private ProPlayerViews.IconButton playlistAction(String icon, int description, View.OnClickListener action) {
+        ProPlayerViews.IconButton button = new ProPlayerViews.IconButton(ctx, icon, 44, 21, s(description));
+        button.setOnClickListener(action);
+        playlistEditorActions.addView(button);
+        return button;
+    }
+
+    boolean isPlaylistEditorOpen() { return playlistEditorOpen; }
+
+    void setPlaylistEditorOpen(boolean open) {
+        if (open == playlistEditorOpen) return;
+        playlistEditorOpen = open;
+        int visibility = open ? View.GONE : View.VISIBLE;
+        small.panel.setVisibility(visibility);
+        small.transport.setVisibility(visibility);
+        small.volumeRow.setVisibility(visibility);
+        subTabs.setVisibility(visibility);
+        playlistEditorActions.setVisibility(open ? View.VISIBLE : View.GONE);
+        playlistEditorToggle.setText(open ? R.string.player_playlist_done : R.string.player_open_playlist_editor);
+        syncPlaylistEditorActions();
+        c.onPlaylistEditorChanged();
+    }
+
+    private void syncPlaylistEditorActions() {
+        int count = engine.queue().size();
+        boolean hasSelection = selected >= 0 && selected < count;
+        playlistPlay.setEnabled(hasSelection);
+        playlistMoveUp.setEnabled(hasSelection && selected > 0);
+        playlistMoveDown.setEnabled(hasSelection && selected < count - 1);
+    }
+
+    private void moveSelected(int offset) {
+        int from = selected;
+        int to = from + offset;
+        if (from < 0 || to < 0 || to >= engine.queue().size()) return;
+        selected = to;
+        if (!engine.moveTrack(from, to)) selected = from;
+        else if (to < list.getFirstVisiblePosition() || to > list.getLastVisiblePosition()) {
+            list.smoothScrollToPosition(to);
+        }
     }
 
     private static FrameLayout.LayoutParams match() {
@@ -555,6 +628,7 @@ final class ProPlayerPage implements PlayerEngine.Listener {
         list.setOnItemLongClickListener((AdapterView<?> parent, View view, int pos, long id) -> {
             selected = pos;
             adapter.notifyDataSetChanged();
+            syncPlaylistEditorActions();
             UiStyle.hapticTick(view, ctx);
             return true;
         });
@@ -597,8 +671,8 @@ final class ProPlayerPage implements PlayerEngine.Listener {
         int key = col == 1 ? PlayerQueue.SORT_TITLE : col == 2 ? PlayerQueue.SORT_ARTIST : PlayerQueue.SORT_NONE;
         if (key == PlayerQueue.SORT_NONE) return;
         boolean desc = ps.sortKey == key && !ps.sortDesc;
-        engine.sort(key, desc);
         selected = -1;
+        engine.sort(key, desc);
         KokerStatus.show(ctx, ctx.getString(R.string.player_sorted,
                 s(key == PlayerQueue.SORT_TITLE ? R.string.player_col_title : R.string.player_col_artist)));
     }
@@ -607,8 +681,11 @@ final class ProPlayerPage implements PlayerEngine.Listener {
         selected = pos;
         switch (ps.subTab) {
             case PlayerStore.SUB_PLAYLIST:
-                if (pos == engine.queue().currentIndex() && !engine.onRadio()) engine.togglePlay();
-                else engine.playIndex(pos);
+                if (!playlistEditorOpen) {
+                    if (pos == engine.queue().currentIndex() && !engine.onRadio()) engine.togglePlay();
+                    else engine.playIndex(pos);
+                }
+                syncPlaylistEditorActions();
                 break;
             case PlayerStore.SUB_FOLDERS:
                 playFolder(pos);
@@ -748,6 +825,7 @@ final class ProPlayerPage implements PlayerEngine.Listener {
     private void applySub() {
         int sub = ps.subTab;
         boolean table = sub == PlayerStore.SUB_PLAYLIST || sub == PlayerStore.SUB_FOLDERS || sub == PlayerStore.SUB_RADIO;
+        playlistEditorBar.setVisibility(sub == PlayerStore.SUB_PLAYLIST ? View.VISIBLE : View.GONE);
         tableBox.setVisibility(table ? View.VISIBLE : View.GONE);
         eqBox.setVisibility(sub == PlayerStore.SUB_EQ ? View.VISIBLE : View.GONE);
         settingsBox.setVisibility(sub == PlayerStore.SUB_SETTINGS ? View.VISIBLE : View.GONE);
@@ -775,6 +853,7 @@ final class ProPlayerPage implements PlayerEngine.Listener {
         }
         rebuildButtons();
         adapter.notifyDataSetChanged();
+        syncPlaylistEditorActions();
         updateEmpty();
         if (sub == PlayerStore.SUB_EQ) syncEq();
     }
@@ -887,12 +966,17 @@ final class ProPlayerPage implements PlayerEngine.Listener {
         pm.getMenu().add(0, 2, 1, R.string.player_clear);
         pm.setOnMenuItemClickListener(it -> {
             if (it.getItemId() == 1) {
-                engine.removeAt(selected);
-                selected = Math.min(selected, engine.queue().size() - 1);
+                int index = selected;
+                if (engine.queue().get(index) == null) return true;
+                selected = Math.min(index, engine.queue().size() - 2);
+                engine.removeAt(index);
             } else {
                 new AlertDialog.Builder(c.act)
                         .setTitle(R.string.player_clear_confirm)
-                        .setPositiveButton(R.string.player_clear, (dd, w) -> { engine.clearPlaylist(); selected = -1; })
+                        .setPositiveButton(R.string.player_clear, (dd, w) -> {
+                            selected = -1;
+                            engine.clearPlaylist();
+                        })
                         .setNegativeButton(android.R.string.cancel, null)
                         .show();
             }
@@ -924,8 +1008,8 @@ final class ProPlayerPage implements PlayerEngine.Listener {
         new AlertDialog.Builder(c.act)
                 .setTitle(R.string.player_load_title)
                 .setItems(names, (dd, which) -> {
-                    engine.setPlaylist(all.get(names[which]), 0, false);
                     selected = -1;
+                    engine.setPlaylist(all.get(names[which]), 0, false);
                     KokerStatus.show(ctx, ctx.getString(R.string.player_loaded, names[which]));
                 })
                 .setNeutralButton(R.string.player_load_delete, (dd, w) -> {
@@ -947,9 +1031,9 @@ final class ProPlayerPage implements PlayerEngine.Listener {
         if (selected < 0 || selected >= q.size()) { hint(R.string.player_select_first); return; }
         PlayerQueue.Track t = q.get(selected);
         if (selected == q.currentIndex()) return;
-        int at = q.currentIndex() < 0 ? selected : -1;
-        engine.playNext(selected);
-        selected = at >= 0 ? at : q.currentIndex() + 1;
+        selected = engine.playNext(selected);
+        adapter.notifyDataSetChanged();
+        syncPlaylistEditorActions();
         KokerStatus.show(ctx, ctx.getString(R.string.player_queued, t.title));
     }
 
@@ -977,6 +1061,7 @@ final class ProPlayerPage implements PlayerEngine.Listener {
 
     private void scanLibrary(Runnable then) {
         if (library != null) { if (then != null) then.run(); return; }
+        if (then != null) libraryScanCallbacks.add(then);
         if (scanning) return;
         scanning = true;
         updateEmpty();
@@ -989,7 +1074,9 @@ final class ProPlayerPage implements PlayerEngine.Listener {
                 folders = new ArrayList<>(byF.entrySet());
                 adapter.notifyDataSetChanged();
                 updateEmpty();
-                if (then != null) then.run();
+                List<Runnable> callbacks = new ArrayList<>(libraryScanCallbacks);
+                libraryScanCallbacks.clear();
+                for (Runnable callback : callbacks) callback.run();
             });
         });
     }
@@ -1059,7 +1146,7 @@ final class ProPlayerPage implements PlayerEngine.Listener {
                 radioLoadedOnce = true;
                 radioError = fe;
                 if (fr != null) directory = fr;
-                selected = -1;
+                if (ps.subTab == PlayerStore.SUB_RADIO) selected = -1;
                 adapter.notifyDataSetChanged();
                 updateEmpty();
             });
@@ -1315,6 +1402,10 @@ final class ProPlayerPage implements PlayerEngine.Listener {
         int p = ProTheme.dpi(ctx, 14);
         col.setPadding(p, ProTheme.dpi(ctx, 8), p, p);
         col.addView(new ProWidgets.SectionTitle(ctx, up(R.string.player_sub_settings), null, 12f, true), ProPages.fullWidth(ctx, 0));
+        setAccent = ProWidgets.metalButton(ctx, null, s(R.string.pro_menu_accent), accent, 14f, 12);
+        setAccent.setMinHeight(ProTheme.dpi(ctx, 44));
+        setAccent.setOnClickListener(v -> c.showAccentPicker());
+        col.addView(setAccent, ProPages.fullWidth(ctx, 6));
         setResume = switchRow(col, R.string.player_set_resume, (v, on) -> { ps.resume = on; ps.saveSettings(); });
         setUnplug = switchRow(col, R.string.player_set_unplug, (v, on) -> { ps.pauseOnUnplug = on; ps.saveSettings(); });
         setRescan = ProWidgets.metalButton(ctx, "refresh", s(R.string.player_set_rescan), accent, 11.5f, 12);
@@ -1368,6 +1459,10 @@ final class ProPlayerPage implements PlayerEngine.Listener {
         ProPages.tintFrame(listMode, accent);
         ProPages.tintFrame(bigCol, accent);
         subTabs.setAccent(accent);
+        ProWidgets.tintButton(playlistEditorToggle, accent, 0.4f);
+        playlistPlay.setAccent(accent);
+        playlistMoveUp.setAccent(accent);
+        playlistMoveDown.setAccent(accent);
         header.setAccent(accent);
         if (scrollBar != null) scrollBar.setAccent(accent);
         if (tableBox.getBackground() instanceof MetalPanelDrawable) ((MetalPanelDrawable) tableBox.getBackground()).setAccent(accent);
@@ -1384,6 +1479,7 @@ final class ProPlayerPage implements PlayerEngine.Listener {
         if (setResume.isChecked() != ps.resume) setResume.setChecked(ps.resume, false);
         if (setUnplug.isChecked() != ps.pauseOnUnplug) setUnplug.setChecked(ps.pauseOnUnplug, false);
         ProWidgets.tintButton(setRescan, accent, 0f);
+        ProWidgets.tintButton(setAccent, accent, 0.4f);
         ProWidgets.tintButton(setClearLogos, accent, 0f);
         syncEq();
         syncNow();
@@ -1395,6 +1491,7 @@ final class ProPlayerPage implements PlayerEngine.Listener {
         syncNow();
         adapter.notifyDataSetChanged();
         updateEmpty();
+        syncPlaylistEditorActions();
         if (ps.subTab == PlayerStore.SUB_PLAYLIST) {
             header.setSort(ps.sortKey == PlayerQueue.SORT_TITLE ? 1 : ps.sortKey == PlayerQueue.SORT_ARTIST ? 2 : -1, ps.sortDesc);
         }
@@ -1574,6 +1671,7 @@ final class ProPlayerPage implements PlayerEngine.Listener {
 
     void destroy() {
         engine.removeListener(this);
+        libraryScanCallbacks.clear();
         main.removeCallbacksAndMessages(null);
         io.shutdownNow();
     }
