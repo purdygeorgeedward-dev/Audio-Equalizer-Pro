@@ -334,7 +334,7 @@ final class ProPlayerPage implements PlayerEngine.Listener {
                 ps.saveSettings();
                 applyMode();
             });
-            spectrum = new SpectrumBarsView(ctx);
+            spectrum = new SpectrumBarsView(ctx, isBig);
             spectrum.setOnClickListener(v -> { if (!c.hasAudioPermission()) c.host.requestAudioPermission(); });
             seek = new ProPlayerViews.SteelSlider(ctx, s(R.string.player_seek));
             seek.setListener(new ProPlayerViews.SteelSlider.Listener() {
