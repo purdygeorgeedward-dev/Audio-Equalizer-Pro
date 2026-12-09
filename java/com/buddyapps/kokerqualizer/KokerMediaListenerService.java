@@ -45,13 +45,17 @@ public class KokerMediaListenerService extends NotificationListenerService {
         catch (Throwable ignored) { return null; }
     }
 
-    private static void release(MediaController mc) {
+    static void release(MediaController mc) {
         if (mc == null || MC_RELEASE == null) return;
         try { MC_RELEASE.invoke(mc); } catch (Throwable ignored) {}
     }
 
     /** Returns the controller to use; the caller MUST call {@link #release}. */
     public static MediaController getActiveController(Context ctx) {
+        return getActiveController(ctx, false);
+    }
+
+    static MediaController getActiveController(Context ctx, boolean externalOnly) {
         if (!hasMediaAccess(ctx)) return null;
         List<MediaController> list = null;
         MediaController selected = null;
@@ -63,6 +67,7 @@ public class KokerMediaListenerService extends NotificationListenerService {
 
             // Prefer actively playing session first
             for (MediaController mc : list) {
+                if (externalOnly && ctx.getPackageName().equals(mc.getPackageName())) continue;
                 PlaybackState st = mc.getPlaybackState();
                 if (st != null && (st.getState() == PlaybackState.STATE_PLAYING
                         || st.getState() == PlaybackState.STATE_BUFFERING)) {
@@ -73,6 +78,7 @@ public class KokerMediaListenerService extends NotificationListenerService {
             // Next prefer paused / active music session
             if (selected == null) {
                 for (MediaController mc : list) {
+                    if (externalOnly && ctx.getPackageName().equals(mc.getPackageName())) continue;
                     PlaybackState st = mc.getPlaybackState();
                     if (st != null && st.getState() == PlaybackState.STATE_PAUSED) {
                         selected = mc;
@@ -80,7 +86,7 @@ public class KokerMediaListenerService extends NotificationListenerService {
                     }
                 }
             }
-            if (selected == null) selected = list.get(0);
+            if (selected == null && !externalOnly) selected = list.get(0);
             return selected;
         } catch (Throwable t) {
             selected = null;

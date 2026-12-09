@@ -2,6 +2,12 @@ package com.buddyapps.kokerqualizer;
 
 import android.app.AlertDialog;
 import android.content.Context;
+import android.content.Intent;
+import android.graphics.Bitmap;
+import android.media.MediaMetadata;
+import android.media.session.MediaController;
+import android.media.session.PlaybackState;
+import android.provider.Settings;
 import android.graphics.Canvas;
 import android.graphics.RectF;
 import android.net.Uri;
@@ -93,6 +99,7 @@ final class ProPlayerPage implements PlayerEngine.Listener {
     private int selected = -1;
     private int accent = EqStore.DEFAULT_UI_ACCENT;
     private boolean visible;
+    private boolean externalPlayback;
     private int askAfterPermission = ASK_NONE;
     // 2026-12-08: the PLAYER tab fills an empty playlist from the music library once per app start.
     private boolean autoLoadTried;
@@ -114,8 +121,9 @@ final class ProPlayerPage implements PlayerEngine.Listener {
 
     private final Runnable ticker = new Runnable() {
         @Override public void run() {
-            updateTime();
-            if (visible && engine.isPlaying()) main.postDelayed(this, 500);
+            if (externalPlayback) syncNow();
+            else updateTime();
+            if (visible && (externalPlayback || engine.isPlaying())) main.postDelayed(this, 500);
         }
     };
 
@@ -474,11 +482,11 @@ final class ProPlayerPage implements PlayerEngine.Listener {
             play = new ProPlayerViews.IconButton(ctx, "play_arrow", ps2, 34, s(R.string.player_play));
             next = new ProPlayerViews.IconButton(ctx, "skip_next", bs, 26, s(R.string.player_next));
             stop = new ProPlayerViews.IconButton(ctx, "stop", bs, 24, s(R.string.player_stop));
-            prev.setOnClickListener(v -> engine.previous());
-            pause.setOnClickListener(v -> engine.pause());
-            play.setOnClickListener(v -> playPressed());
-            next.setOnClickListener(v -> engine.next());
-            stop.setOnClickListener(v -> engine.stop());
+            prev.setOnClickListener(v -> transport(PlaybackState.ACTION_SKIP_TO_PREVIOUS, engine::previous));
+            pause.setOnClickListener(v -> transport(PlaybackState.ACTION_PAUSE, engine::pause));
+            play.setOnClickListener(v -> transport(PlaybackState.ACTION_PLAY, this::playPressed));
+            next.setOnClickListener(v -> transport(PlaybackState.ACTION_SKIP_TO_NEXT, engine::next));
+            stop.setOnClickListener(v -> transport(PlaybackState.ACTION_STOP, engine::stop));
             // 2026-12-08: five equal glowing square buttons across the panel (owner's mockups). Old:
             // for (View b : new View[]{prev, pause, play, next, stop}) {
             //     LinearLayout.LayoutParams lp = new LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.WRAP_CONTENT, 1f);
@@ -1406,6 +1414,13 @@ final class ProPlayerPage implements PlayerEngine.Listener {
         setAccent.setMinHeight(ProTheme.dpi(ctx, 44));
         setAccent.setOnClickListener(v -> c.showAccentPicker());
         col.addView(setAccent, ProPages.fullWidth(ctx, 6));
+        switchRow(col, R.string.player_external_controls, (v, on) -> {
+            externalPlayback = on;
+            if (on && !KokerMediaListenerService.hasMediaAccess(ctx)) {
+                c.act.startActivity(new Intent(Settings.ACTION_NOTIFICATION_LISTENER_SETTINGS));
+            }
+            onPlayerChanged();
+        });
         setResume = switchRow(col, R.string.player_set_resume, (v, on) -> { ps.resume = on; ps.saveSettings(); });
         setUnplug = switchRow(col, R.string.player_set_unplug, (v, on) -> { ps.pauseOnUnplug = on; ps.saveSettings(); });
         setRescan = ProWidgets.metalButton(ctx, "refresh", s(R.string.player_set_rescan), accent, 11.5f, 12);
@@ -1497,11 +1512,15 @@ final class ProPlayerPage implements PlayerEngine.Listener {
         }
         c.onPlayerChanged();
         main.removeCallbacks(ticker);
-        if (visible && engine.isPlaying()) main.post(ticker);
+        if (visible && (externalPlayback || engine.isPlaying())) main.post(ticker);
     }
 
     private void syncNow() {
         if (small == null) return;
+        if (externalPlayback) {
+            syncExternalPlayback();
+            return;
+        }
         PlayerQueue.Track t = engine.current();
         int st = engine.state();
         for (NowViews n : new NowViews[]{small, big}) {
@@ -1529,6 +1548,8 @@ final class ProPlayerPage implements PlayerEngine.Listener {
             for (ProPlayerViews.IconButton b : new ProPlayerViews.IconButton[]{n.prev, n.pause, n.play, n.next, n.stop, n.shuffle, n.repeat}) {
                 b.setAccent(accent);
             }
+            for (View control : new View[]{n.prev, n.pause, n.play, n.next, n.stop, n.shuffle, n.repeat,
+                    n.volume, n.volBtn}) control.setEnabled(true);
             n.play.setLit(st == PlayerEngine.PLAYING || st == PlayerEngine.PREPARING);
             n.pause.setLit(st == PlayerEngine.PAUSED);
             n.shuffle.setLit(engine.queue().shuffle());
@@ -1537,6 +1558,7 @@ final class ProPlayerPage implements PlayerEngine.Listener {
             n.repeat.setLit(r != PlayerQueue.REPEAT_OFF);
             n.seek.setAccent(accent);
             n.seek.setLive(t != null && t.radio);
+            n.seek.setEnabled(t == null || !t.radio);
             n.volume.setAccent(accent);
             if (!n.volume.isDragging()) n.volume.setValue(ps.volume);
             if (n.vuPanel != null) {
@@ -1547,6 +1569,74 @@ final class ProPlayerPage implements PlayerEngine.Listener {
         }
         syncVolume();
         updateTime();
+    }
+
+    private void transport(long action, Runnable local) {
+        if (!externalPlayback) {
+            local.run();
+            return;
+        }
+        MediaController controller = KokerMediaListenerService.getActiveController(ctx, true);
+        if (controller == null) return;
+        try {
+            PlaybackState state = controller.getPlaybackState();
+            if (state == null || (state.getActions() & action) == 0) return;
+            MediaController.TransportControls controls = controller.getTransportControls();
+            if (action == PlaybackState.ACTION_PLAY) controls.play();
+            else if (action == PlaybackState.ACTION_PAUSE) controls.pause();
+            else if (action == PlaybackState.ACTION_SKIP_TO_NEXT) controls.skipToNext();
+            else if (action == PlaybackState.ACTION_SKIP_TO_PREVIOUS) controls.skipToPrevious();
+            else if (action == PlaybackState.ACTION_STOP) controls.stop();
+        } catch (RuntimeException e) {
+            KokerLog.w("Player", "External media session unavailable", e);
+        } finally {
+            KokerMediaListenerService.release(controller);
+        }
+    }
+
+    private void syncExternalPlayback() {
+        MediaController controller = KokerMediaListenerService.getActiveController(ctx, true);
+        try {
+            MediaMetadata metadata = controller == null ? null : controller.getMetadata();
+            PlaybackState state = controller == null ? null : controller.getPlaybackState();
+            long actions = state == null ? 0 : state.getActions();
+            CharSequence title = metadata == null ? null : metadata.getDescription().getTitle();
+            CharSequence artist = metadata == null ? null : metadata.getDescription().getSubtitle();
+            Bitmap art = metadata == null ? null : metadata.getDescription().getIconBitmap();
+            for (NowViews n : new NowViews[]{small, big}) {
+                n.panelBg.setAccent(accent);
+                n.art.setAccent(accent);
+                n.art.setArt(art, false);
+                n.title.setText(title == null ? s(R.string.player_external_waiting) : title);
+                n.title.setTextColor(ProTheme.lighten(accent, 0.15f));
+                n.artist.setText(artist);
+                n.format.setText(R.string.player_external_controls);
+                n.time.setText("");
+                n.timeEnd.setText("");
+                n.seek.setLive(false);
+                n.seek.setEnabled(false);
+                n.seek.setValue(0f);
+                n.prev.setEnabled((actions & PlaybackState.ACTION_SKIP_TO_PREVIOUS) != 0);
+                n.next.setEnabled((actions & PlaybackState.ACTION_SKIP_TO_NEXT) != 0);
+                n.play.setEnabled((actions & PlaybackState.ACTION_PLAY) != 0);
+                n.pause.setEnabled((actions & PlaybackState.ACTION_PAUSE) != 0);
+                n.stop.setEnabled((actions & PlaybackState.ACTION_STOP) != 0);
+                n.play.setLit(state != null && state.getState() == PlaybackState.STATE_PLAYING);
+                n.pause.setLit(state != null && state.getState() == PlaybackState.STATE_PAUSED);
+                n.shuffle.setEnabled(false);
+                n.repeat.setEnabled(false);
+                n.volume.setEnabled(false);
+                n.volBtn.setEnabled(false);
+                for (ProPlayerViews.IconButton button : new ProPlayerViews.IconButton[]{
+                        n.modeBtn, n.prev, n.next, n.play, n.pause, n.stop, n.shuffle, n.repeat, n.volBtn}) {
+                    button.setAccent(accent);
+                }
+            }
+        } catch (RuntimeException e) {
+            KokerLog.w("Player", "External media session unavailable", e);
+        } finally {
+            KokerMediaListenerService.release(controller);
+        }
     }
 
     private static String join(String a, String b) {
@@ -1603,7 +1693,7 @@ final class ProPlayerPage implements PlayerEngine.Listener {
         main.removeCallbacks(ticker);
         if (on) {
             syncNow();
-            if (engine.isPlaying()) main.post(ticker);
+            if (externalPlayback || engine.isPlaying()) main.post(ticker);
             autoLoadLibraryOnce();
         } else {
             hideKeyboard();
