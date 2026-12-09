@@ -368,6 +368,11 @@
     <string name="player_sub_folders">Folders</string>
     <string name="player_sub_radio">Radio</string>
     <string name="player_sub_eq">EQ</string>
+    <string name="player_suno_video_add">Add Suno video</string>
+    <string name="player_suno_video_remove">Remove Suno video</string>
+    <string name="player_suno_video_link">Public Suno song link</string>
+    <string name="player_suno_video_load">Load video</string>
+    <string name="player_suno_video_unavailable">Video unavailable. Check the public song link and current track.</string>
     <string name="player_control_external">Control Suno / browser</string>
     <string name="player_control_local">Return to built-in player</string>
     <string name="player_external_controls">External playback controls</string>

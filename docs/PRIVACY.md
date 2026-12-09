@@ -14,7 +14,7 @@ Related: [Security policy](../SECURITY.md) · [Architecture](ARCHITECTURE.md) ·
 | Server operated by the project | **None** |
 | Telemetry, analytics, crash reporting | **None** — no SDKs of any kind are linked |
 | Data sold or shared | **Nothing** |
-| Data leaving the device | **None of yours.** Only the music player's Radio tab goes online: it asks the Radio Browser directory for stations and plays the station you pick (see [Network](#network)) |
+| Data leaving the device | **None of yours.** The Player goes online for Radio and for Suno video links you choose to load (see [Network](#network)) |
 | Data stored | Presets, settings, automation rules — in private app storage, excluded from backup |
 | Account required | No |
 | Ads | No |
@@ -84,8 +84,9 @@ YouTube player and playlist sync, which were the only network users, were remove
 `INTERNET` permission. There is no server owned by the project and no telemetry.
 -->
 
-`INTERNET` is declared again (2026-12-07) for the music player's **Radio** sub-tab only. Nothing
-else in the app goes online, there is no server owned by the project and no telemetry.
+The music player uses `INTERNET` for **Radio** and optional Suno video previews. The app has no project server or telemetry.
+
+When you load a public Suno song link, the app requests that song page and streams the video listed there from Suno’s CDN. The preview is muted and the link stays in memory for the current session.
 
 When you open Radio, search, or tap a station, the app makes these requests:
 

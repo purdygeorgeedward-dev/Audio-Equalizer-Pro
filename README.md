@@ -83,7 +83,7 @@ A build without the release-key secrets is signed with a debug key: fine for tes
 | `POST_NOTIFICATIONS` *(optional)* | Persistent preset/bypass notification controls |
 | `FOREGROUND_SERVICE_MEDIA_PLAYBACK` | Keeps DSP processing active reliably in the background |
 | `RECEIVE_BOOT_COMPLETED` | Optional start-on-boot |
-| `INTERNET` | Music player Radio tab only: the Radio Browser station directory, station logos and the stream (added back 2026-12-07) |
+| `INTERNET` | Radio Browser station directory, station logos and streams, plus public Suno video previews you load |
 | `READ_MEDIA_AUDIO` / `READ_EXTERNAL_STORAGE` (≤ Android 12) *(optional)* | Music player: lists the music on the device, read only |
 
 <!-- 2026-12-08: removed with the floating orb. | `SYSTEM_ALERT_WINDOW` *(optional)* | Displays the floating 3D Orb companion over other apps | -->
@@ -105,7 +105,7 @@ through 16.
 <!-- versions:start -->
 | | |
 |---|---|
-| Version | 1.0.0-beta5 (`versionCode` 50) |
+| Version | 1.0.0-beta6 (`versionCode` 51) |
 | Min SDK | 28 |
 | Target SDK | 36 |
 | Compile SDK | 36 |
