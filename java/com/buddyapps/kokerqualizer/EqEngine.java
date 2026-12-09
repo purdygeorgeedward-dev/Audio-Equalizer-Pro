@@ -4,6 +4,7 @@ import android.content.Context;
 import android.content.pm.PackageManager;
 import android.media.AudioDeviceInfo;
 import android.media.AudioManager;
+import android.media.audiofx.AudioEffect;
 import android.media.audiofx.BassBoost;
 import android.media.audiofx.DynamicsProcessing;
 import android.media.audiofx.Equalizer;
@@ -374,6 +375,7 @@ public class EqEngine {
     }
 
     private boolean tryCreateDynamicsProcessing(int sessionId, boolean subMode, int bandCount, boolean enableMbc) {
+        DynamicsProcessing candidate = null;
         try {
             DynamicsProcessing.Config.Builder builder = new DynamicsProcessing.Config.Builder(
                     DynamicsProcessing.VARIANT_FAVOR_FREQUENCY_RESOLUTION,
@@ -432,16 +434,28 @@ public class EqEngine {
             }
 
             // 2026-12-08 priority raised; old: dp = new DynamicsProcessing(0, sessionId, config);
-            dp = new DynamicsProcessing(FX_PRIORITY, sessionId, config);
-            dp.setEnabled(true);
-            try {
-                if (!dp.hasControl()) KokerLog.w(TAG, "DynamicsProcessing created without control on session " + sessionId);
-            } catch (Throwable ignored) {}
+            candidate = new DynamicsProcessing(FX_PRIORITY, sessionId, config);
+            if (!candidate.hasControl()) {
+                KokerLog.w(TAG, "DynamicsProcessing created without control on session " + sessionId);
+                return false;
+            }
+            int enableResult = candidate.setEnabled(true);
+            if (enableResult != AudioEffect.SUCCESS) {
+                KokerLog.w(TAG, "DynamicsProcessing enable failed on session " + sessionId
+                        + " with status " + enableResult);
+                return false;
+            }
+            dp = candidate;
             return true;
         } catch (Throwable t) {
             KokerLog.w(TAG, "DynamicsProcessing init failed (bands=" + bandCount + ", mbc=" + enableMbc + ")", t);
-            dp = null;
             return false;
+        } finally {
+            if (candidate != null && candidate != dp) {
+                try { candidate.release(); } catch (Throwable t) {
+                    KokerLog.w(TAG, "DynamicsProcessing cleanup failed on session " + sessionId, t);
+                }
+            }
         }
     }
 

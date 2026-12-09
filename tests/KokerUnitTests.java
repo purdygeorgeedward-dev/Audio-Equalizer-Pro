@@ -16,20 +16,7 @@ import java.util.regex.Pattern;
  * (audit P4-3). The exit-code contract is simple and CI depends on it:
  * <b>exit 0 = every assertion passed, exit 1 = at least one failed or threw.</b>
  *
- * <p>Run via:
- * <pre>
- *   mkdir -p out/test &amp;&amp; javac --release 8 -Xlint:all \
- *     -classpath "$HOME/android-sdk/platforms/android-36/android.jar" -d out/test \
- *     java/com/buddyapps/kokerqualizer/EqStore.java \
- *     java/com/buddyapps/kokerqualizer/KokerLog.java \
- *     java/com/buddyapps/kokerqualizer/AutoEqCatalog.java \
- *     java/com/buddyapps/kokerqualizer/MeasurementAnalyzer.java \
- *     java/com/buddyapps/kokerqualizer/AudioSessionGate.java \
- *     java/com/buddyapps/kokerqualizer/KokerWork.java \
- *     tests/android/util/Base64.java tests/KokerUnitTests.java &amp;&amp; \
- *     java -cp "out/test:$HOME/android-sdk/platforms/android-36/android.jar" \
- *     com.buddyapps.kokerqualizer.KokerUnitTests
- * </pre>
+ * <p>Run from the repository root using the commands in docs/TESTING.md.
  */
 public class KokerUnitTests {
     private interface Case {
