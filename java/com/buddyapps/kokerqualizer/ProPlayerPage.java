@@ -823,7 +823,7 @@ final class ProPlayerPage implements PlayerEngine.Listener {
     // private static final ProPlayerViews.Columns COLS_RADIO = new ProPlayerViews.Columns(
     //         new float[]{32, 40, 0, 0, 0}, new float[]{0, 0, 0.48f, 0.28f, 0.24f});
     private static final ProPlayerViews.Columns COLS_PLAYLIST = new ProPlayerViews.Columns(
-            new float[]{42, 0, 0, 48}, new float[]{0, 0.6f, 0.4f, 0}).grid(2, 3);
+            new float[]{32, 0, 0, 48}, new float[]{0, 0.6f, 0.4f, 0}).grid(2, 3);
     private static final ProPlayerViews.Columns COLS_FOLDERS = new ProPlayerViews.Columns(
             new float[]{34, 0, 84}, new float[]{0, 1f, 0}).grid(2);
     /** Star, logo, station, location over genre, signal bars (radio mockup). */
@@ -905,6 +905,7 @@ final class ProPlayerPage implements PlayerEngine.Listener {
                 });
             }
             row.setAccent(accent);
+            row.setCompactText(ps.subTab == PlayerStore.SUB_PLAYLIST);
             for (int k = 0; k < row.cells.length; k++) row.cells[k] = null;
             // 2026-12-08: second lines and signal bars (radio mockup) are off unless set below.
             for (int k = 0; k < row.sub.length; k++) row.sub[k] = null;
@@ -922,8 +923,8 @@ final class ProPlayerPage implements PlayerEngine.Listener {
                     row.logoCol = -1;
                     boolean cur = !engine.onRadio() && i == engine.queue().currentIndex();
                     row.playing = cur && engine.hasTrack();
-                    row.markCol = 0;
-                    row.mark = row.playing ? 1 : 0;
+                    row.markCol = -1;
+                    row.mark = 0;
                     row.cells[0] = String.valueOf(i + 1);
                     row.cells[1] = t == null ? "" : t.title;
                     row.cells[2] = t == null || t.artist.isEmpty() ? "—" : t.artist;

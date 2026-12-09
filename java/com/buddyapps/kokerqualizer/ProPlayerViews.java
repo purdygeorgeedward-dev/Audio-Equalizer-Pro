@@ -810,9 +810,9 @@ final class ProPlayerViews {
         private final float d;
         Columns cols;
         final String[] cells = new String[6];
-        /** Column that shows the play mark / star / logo instead of text, or -1. */
+        /** Column that shows an icon instead of text, or -1. */
         int markCol = -1;
-        int mark;           // 0 none, 1 play mark, 2 star off, 3 star on, 4 folder icon
+        int mark;           // 0 none, 2 star off, 3 star on, 4 folder icon
         int logoCol = -1;
         Bitmap logo;
         boolean playing;
@@ -844,6 +844,14 @@ final class ProPlayerViews {
             small = new TextPaint(ProTheme.textPaint(ctx, 13f, ProTheme.TEXT, ProTheme.FACE, 0f));
             rule.setColor(0x2EFFFFFF);
             rule.setStrokeWidth(d);
+        }
+
+        void setCompactText(boolean compact) {
+            android.util.DisplayMetrics metrics = getResources().getDisplayMetrics();
+            txt.setTextSize(android.util.TypedValue.applyDimension(
+                    android.util.TypedValue.COMPLEX_UNIT_SP, compact ? 14f : 16f, metrics));
+            dim.setTextSize(android.util.TypedValue.applyDimension(
+                    android.util.TypedValue.COMPLEX_UNIT_SP, compact ? 13f : 15.5f, metrics));
         }
 
         private final TextPaint small;
@@ -912,16 +920,7 @@ final class ProPlayerViews {
                     continue;
                 }
                 if (i == markCol && mark != 0) {
-                    if (mark == 1) {
-                        // play mark at the left, the row number still shown at the right
-                        ProIcons.draw(c, "play_arrow", x + 7 * d, h / 2f, 18 * d, onText);
-                        String n = cells[i];
-                        if (n != null && !n.isEmpty()) {
-                            txt.setColor(onText);
-                            c.drawText(n, x + w - 4 * d - txt.measureText(n), h / 2f + txt.getTextSize() * 0.35f, txt);
-                        }
-                    }
-                    else if (mark == 2) ProIcons.draw(c, "star", cx, h / 2f, 22 * d, ProTheme.TEXT_DIM);
+                    if (mark == 2) ProIcons.draw(c, "star", cx, h / 2f, 22 * d, ProTheme.TEXT_DIM);
                     else if (mark == 3) {
                         drawIconHalo(c, cx, h / 2f, 22 * d, accent);
                         ProIcons.draw(c, "star_fill", cx, h / 2f, 22 * d, playing ? ProTheme.lighten(accent, 0.5f) : accent);
@@ -1010,8 +1009,7 @@ final class ProPlayerViews {
                 float x = l[0][i], w = l[1][i];
                 float cx = x + w / 2f;
                 if (i == markCol && mark != 0) {
-                    if (mark == 1) ProIcons.draw(c, "play_arrow", cx - 2 * d, h / 2f, 20 * d, ProTheme.lighten(accent, 0.2f));
-                    else if (mark == 2) ProIcons.draw(c, "star", cx, h / 2f, 20 * d, ProTheme.TEXT_MUTED);
+                    if (mark == 2) ProIcons.draw(c, "star", cx, h / 2f, 20 * d, ProTheme.TEXT_MUTED);
                     else if (mark == 3) ProIcons.draw(c, "star_fill", cx, h / 2f, 20 * d, accent);
                     else if (mark == 4) ProIcons.draw(c, "folder", cx, h / 2f, 20 * d, ProTheme.TEXT_DIM);
                     continue;
