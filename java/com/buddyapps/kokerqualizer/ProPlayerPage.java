@@ -484,7 +484,7 @@ final class ProPlayerPage implements PlayerEngine.Listener {
             stop = new ProPlayerViews.IconButton(ctx, "stop", bs, 24, s(R.string.player_stop));
             prev.setOnClickListener(v -> transport(PlaybackState.ACTION_SKIP_TO_PREVIOUS, engine::previous));
             pause.setOnClickListener(v -> transport(PlaybackState.ACTION_PAUSE, engine::pause));
-            play.setOnClickListener(v -> transport(PlaybackState.ACTION_PLAY, this::playPressed));
+            play.setOnClickListener(v -> transport(PlaybackState.ACTION_PLAY, ProPlayerPage.this::playPressed));
             next.setOnClickListener(v -> transport(PlaybackState.ACTION_SKIP_TO_NEXT, engine::next));
             stop.setOnClickListener(v -> transport(PlaybackState.ACTION_STOP, engine::stop));
             // 2026-12-08: five equal glowing square buttons across the panel (owner's mockups). Old:
