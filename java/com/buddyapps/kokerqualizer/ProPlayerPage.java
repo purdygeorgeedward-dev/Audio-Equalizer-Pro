@@ -538,6 +538,12 @@ final class ProPlayerPage implements PlayerEngine.Listener {
 
         header = new ProPlayerViews.TableHeader(ctx);
         header.setListener(this::onHeader);
+        // 2026-12-10: redraw visible rows as the shared column boundaries move.
+        header.setResizeListener(() -> {
+            if (list != null) for (int i = 0; i < list.getChildCount(); i++) {
+                list.getChildAt(i).invalidate();
+            }
+        });
         tableCol.addView(header);
 
         FrameLayout listHolder = new FrameLayout(ctx);
@@ -585,7 +591,7 @@ final class ProPlayerPage implements PlayerEngine.Listener {
     // private static final ProPlayerViews.Columns COLS_RADIO = new ProPlayerViews.Columns(
     //         new float[]{32, 40, 0, 0, 0}, new float[]{0, 0, 0.48f, 0.28f, 0.24f});
     private static final ProPlayerViews.Columns COLS_PLAYLIST = new ProPlayerViews.Columns(
-            new float[]{42, 0, 0, 48}, new float[]{0, 0.6f, 0.4f, 0}).grid(2, 3);
+            new float[]{42, 0, 0, 48}, new float[]{0, 0.6f, 0.4f, 0}).grid(2, 3).resizable();
     private static final ProPlayerViews.Columns COLS_FOLDERS = new ProPlayerViews.Columns(
             new float[]{34, 0, 84}, new float[]{0, 1f, 0}).grid(2);
     /** Star, logo, station, location over genre, signal bars (radio mockup). */
