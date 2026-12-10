@@ -43,6 +43,8 @@ public class EqEngine {
     private Visualizer visualizer;
 
     private int activeSessionId = 0;
+    private int requestedSessionId;
+    private int boundHookMode;
     private int lastOpenedMediaSession = 0;
     private int visualizerSessionId = -1;
     private boolean currentSubMode = false;
@@ -138,6 +140,16 @@ public class EqEngine {
         this.abFlatCompare = flat;
         this.compareMode = flat ? 1 : 0;
         triggerSmoothRamp();
+        applyCurrent();
+    }
+
+    /** Apply the selected profile immediately, without a temporary input-gain dip. */
+    public synchronized void applySelectedPreset() {
+        abFlatCompare = false;
+        compareMode = 0;
+        rampHandler.removeCallbacks(rampTick);
+        rampStepsLeft = 0;
+        rampGainOffsetDb = 0f;
         applyCurrent();
     }
 
@@ -332,13 +344,16 @@ public class EqEngine {
         }
 
         if (!force && (dp != null || fallbackEq != null)
-                && activeSessionId == targetSession
+                && requestedSessionId == targetSession
+                && boundHookMode == s.hookMode
                 && currentSubMode == p.carSubMode
                 && currentDpBandCount == desiredBands) {
             return;
         }
 
         releaseDsp();
+        requestedSessionId = targetSession;
+        boundHookMode = s.hookMode;
         activeSessionId = targetSession;
         currentSubMode = p.carSubMode;
         currentDpBandCount = desiredBands;
@@ -645,6 +660,8 @@ public class EqEngine {
                 }
             } catch (Throwable t) {
                 KokerLog.w(TAG, "DynamicsProcessing apply failed", t);
+                updateStatus("Audio profile could not be applied", false);
+                return;
             }
         } else if (fallbackEq != null) {
             try {
@@ -668,6 +685,8 @@ public class EqEngine {
                 }
             } catch (Throwable t) {
                 KokerLog.w(TAG, "Fallback equalizer apply failed", t);
+                updateStatus("Audio profile could not be applied", false);
+                return;
             }
         }
 

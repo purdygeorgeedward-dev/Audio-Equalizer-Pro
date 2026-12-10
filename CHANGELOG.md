@@ -5,6 +5,7 @@ All notable changes to **Audio Equalizer Pro** (formerly **Kokerqualizer**, rena
 
 ## [Unreleased]
 ### Installable build
+- **1.0.0-beta11 (versionCode 56)** keeps the audio effect attached when it falls back to global processing, applies tapped profiles without a temporary gain dip, and follows external Now Playing metadata when the built-in player is idle.
 - **1.0.0-beta10 (versionCode 55)** adds a full-screen Radio station list with search and station controls, and frees up space for station details by removing the signal bars.
 - **1.0.0-beta9 (versionCode 54)** uses smaller playlist row text and removes the play triangle to make room for longer track titles and artist names.
 - **1.0.0-beta8 (versionCode 53)** clears the mini-player after the built-in player stops or finishes, and hides its title when external playback controls are selected.

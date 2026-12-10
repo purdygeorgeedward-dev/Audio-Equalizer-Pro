@@ -362,6 +362,10 @@ class ProUiController {
                 || state == PlayerEngine.PREPARING;
         boolean show = localSession && pe.hasTrack() && currentTab() != EqStore.PRO_TAB_PLAYER
                 && !playerPage.controlsExternalPlayback();
+        if (show && state == PlayerEngine.PAUSED) {
+            String playingPackage = KokerMediaListenerService.getActivePlayingPackage(act);
+            show = playingPackage == null || act.getPackageName().equals(playingPackage);
+        }
         miniStrip.setVisibility(show ? View.VISIBLE : View.GONE);
         if (!show) return;
         int accent = store.getSettings().uiAccent;
@@ -433,8 +437,7 @@ class ProUiController {
         host.clearUndo();
         host.resetMorphPadBase();
         store.setActivePreset(item.id);
-        engine.setAbFlatCompare(false);
-        engine.triggerSmoothRamp();
+        engine.applySelectedPreset();
         EqService.startOrRefresh(act);
         host.refreshAllUi(true);
     }

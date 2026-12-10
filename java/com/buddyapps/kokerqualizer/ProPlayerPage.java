@@ -102,6 +102,8 @@ final class ProPlayerPage implements PlayerEngine.Listener {
     private int accent = EqStore.DEFAULT_UI_ACCENT;
     private boolean visible;
     private boolean externalPlayback;
+    private boolean preferLocalPlayback;
+    private boolean showingExternalPlayback;
     private TextView smallPlaybackSource, bigPlaybackSource;
     private TextView smallVideoButton, bigVideoButton;
     private Uri sunoVideoUri;
@@ -129,9 +131,11 @@ final class ProPlayerPage implements PlayerEngine.Listener {
 
     private final Runnable ticker = new Runnable() {
         @Override public void run() {
-            if (externalPlayback) syncNow();
+            if (!visible) return;
+            if (root.hasWindowFocus() && (externalPlayback || showingExternalPlayback
+                    || (!preferLocalPlayback && !engine.isPlaying()))) syncNow();
             else updateTime();
-            if (visible && (externalPlayback || engine.isPlaying())) main.postDelayed(this, 500);
+            main.postDelayed(this, 500);
         }
     };
 
@@ -218,12 +222,9 @@ final class ProPlayerPage implements PlayerEngine.Listener {
                 s(R.string.player_control_external), accent, 13f, 9);
         button.setMinHeight(ProTheme.dpi(ctx, 44));
         button.setOnClickListener(v -> {
-            externalPlayback = !externalPlayback;
+            externalPlayback = !showingExternalPlayback;
+            preferLocalPlayback = !externalPlayback;
             if (!externalPlayback) clearSunoVideo();
-            updateSunoVideoButtons();
-            int label = externalPlayback ? R.string.player_control_local : R.string.player_control_external;
-            smallPlaybackSource.setText(label);
-            bigPlaybackSource.setText(label);
             if (externalPlayback && !KokerMediaListenerService.hasMediaAccess(ctx)) {
                 c.act.startActivity(new Intent(Settings.ACTION_NOTIFICATION_LISTENER_SETTINGS));
             }
@@ -253,8 +254,8 @@ final class ProPlayerPage implements PlayerEngine.Listener {
         int label = sunoVideoUri == null ? R.string.player_suno_video_add : R.string.player_suno_video_remove;
         smallVideoButton.setText(label);
         bigVideoButton.setText(label);
-        smallVideoButton.setVisibility(externalPlayback && !expandedListOpen ? View.VISIBLE : View.GONE);
-        bigVideoButton.setVisibility(externalPlayback ? View.VISIBLE : View.GONE);
+        smallVideoButton.setVisibility(showingExternalPlayback && !expandedListOpen ? View.VISIBLE : View.GONE);
+        bigVideoButton.setVisibility(showingExternalPlayback ? View.VISIBLE : View.GONE);
     }
 
     private void showSunoVideoDialog() {
@@ -284,7 +285,7 @@ final class ProPlayerPage implements PlayerEngine.Listener {
             }
             Uri result = video;
             main.post(() -> {
-                if (request != sunoVideoRequest || !externalPlayback) return;
+                if (request != sunoVideoRequest || !showingExternalPlayback) return;
                 if (result == null || title == null || !title.equals(externalTitle)) {
                     hint(R.string.player_suno_video_unavailable);
                     return;
@@ -1661,17 +1662,43 @@ final class ProPlayerPage implements PlayerEngine.Listener {
         }
         c.onPlayerChanged();
         main.removeCallbacks(ticker);
-        if (visible && (externalPlayback || engine.isPlaying())) main.post(ticker);
+        if (visible) main.post(ticker);
     }
 
     private void syncNow() {
         if (small == null) return;
-        if (externalPlayback) {
-            syncExternalPlayback();
+        int st = engine.state();
+        MediaController external = externalPlayback || (!preferLocalPlayback
+                && st != PlayerEngine.PLAYING && st != PlayerEngine.PREPARING)
+                ? KokerMediaListenerService.getActiveController(ctx, true) : null;
+        if (!externalPlayback && external != null) {
+            int externalState = PlaybackState.STATE_NONE;
+            try {
+                PlaybackState state = external.getPlaybackState();
+                if (state != null) externalState = state.getState();
+            } catch (RuntimeException e) {
+                KokerLog.w("Player", "External media session unavailable", e);
+            }
+            if (externalState != PlaybackState.STATE_PLAYING
+                    && !(showingExternalPlayback && externalState == PlaybackState.STATE_PAUSED)) {
+                KokerMediaListenerService.release(external);
+                external = null;
+            }
+        }
+        boolean showExternal = externalPlayback || external != null;
+        if (showingExternalPlayback != showExternal) {
+            showingExternalPlayback = showExternal;
+            int label = showExternal ? R.string.player_control_local : R.string.player_control_external;
+            smallPlaybackSource.setText(label);
+            bigPlaybackSource.setText(label);
+            if (!showExternal) releaseSunoVideoView();
+            updateSunoVideoButtons();
+        }
+        if (showExternal) {
+            syncExternalPlayback(external);
             return;
         }
         PlayerQueue.Track t = engine.current();
-        int st = engine.state();
         for (NowViews n : new NowViews[]{small, big}) {
             n.panelBg.setAccent(accent);
             n.art.setAccent(accent);
@@ -1721,7 +1748,7 @@ final class ProPlayerPage implements PlayerEngine.Listener {
     }
 
     private void transport(long action, Runnable local) {
-        if (!externalPlayback) {
+        if (!showingExternalPlayback) {
             local.run();
             return;
         }
@@ -1743,10 +1770,9 @@ final class ProPlayerPage implements PlayerEngine.Listener {
         }
     }
 
-    boolean controlsExternalPlayback() { return externalPlayback; }
+    boolean controlsExternalPlayback() { return externalPlayback || showingExternalPlayback; }
 
-    private void syncExternalPlayback() {
-        MediaController controller = KokerMediaListenerService.getActiveController(ctx, true);
+    private void syncExternalPlayback(MediaController controller) {
         try {
             MediaMetadata metadata = controller == null ? null : controller.getMetadata();
             PlaybackState state = controller == null ? null : controller.getPlaybackState();
@@ -1847,7 +1873,7 @@ final class ProPlayerPage implements PlayerEngine.Listener {
         main.removeCallbacks(ticker);
         if (on) {
             syncNow();
-            if (externalPlayback || engine.isPlaying()) main.post(ticker);
+            main.post(ticker);
             autoLoadLibraryOnce();
         } else {
             releaseSunoVideoView();
