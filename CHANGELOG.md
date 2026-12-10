@@ -4,6 +4,13 @@ All notable changes to **Audio Equalizer Pro** (formerly **Kokerqualizer**, rena
 <!-- 2026-12-08 old: All notable changes to **Kokerqualizer** are documented in this file. -->
 
 ## [Unreleased]
+
+## [1.0.0-beta3] - 2026-12-10
+- Build 48: draggable Title/Artist and Artist/Duration playlist dividers; visible rows redraw during dragging.
+- Existing header sorting remains available outside divider touch zones.
+- Build and device testing pending; widths are not persisted across process restarts.
+- [Release record](docs/releases/v1.0.0-beta3.md)
+
 ### Installable build
 - **1.0.0-beta2 (versionCode 47)** is the second beta for the owner's phone test: the effects-priority, player list and silent Volume knob fixes below. It installs as an update over 1.0.0-beta (same release key).
 - **1.0.0-beta (versionCode 46)** is the first beta as Audio Equalizer Pro (package com.purdydesign.audioequalizerpro), for the owner's phone testing. The version name restarts at 1.0.0 for the new app; versionCode keeps rising from 45 so it installs over the 2.0.14 test build.
