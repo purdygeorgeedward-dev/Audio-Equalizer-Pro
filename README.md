@@ -28,6 +28,8 @@ Connect to Spotify, Suno, whatever you want.
 
 ### Playlist editor
 
+Drag the column dividers in the header to adjust widths (beta 3).
+
 <img src="screenshots/playlist.jpg" width="100%" alt="Landscape playlist editor with title, artist and duration columns">
 
 ## Make it yours
@@ -59,7 +61,7 @@ Get the latest successful APK build from [GitHub Actions](https://github.com/pur
 <!-- versions:start -->
 | | |
 |---|---|
-| Version | 1.0.0-beta2 (`versionCode` 47) |
+| Version | 1.0.0-beta3 (`versionCode` 48) |
 | Min SDK | 28 |
 | Target SDK | 36 |
 | Compile SDK | 36 |
