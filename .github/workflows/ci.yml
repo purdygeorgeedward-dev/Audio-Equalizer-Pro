@@ -8,6 +8,11 @@ on:
   #   tags: ["v*"]
   pull_request:
   workflow_dispatch:
+    inputs:
+      attach_draft_assets:
+        description: Attach the signed APK and checksum to the matching draft release
+        type: boolean
+        default: false
 
 permissions:
   contents: read
@@ -16,6 +21,9 @@ jobs:
   build:
     name: Compile, test, package
     runs-on: ubuntu-latest
+    outputs:
+      release_signed: ${{ steps.signing.outputs.release_signed }}
+      version: ${{ steps.version.outputs.name }}
     steps:
       - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
 
@@ -52,6 +60,7 @@ jobs:
       #   RELEASE_KEY_ALIAS
       #   RELEASE_KEY_PASSWORD     (optional; defaults to the keystore password)
       - name: Load release key from secrets (skipped when not set)
+        id: signing
         env:
           RELEASE_KEYSTORE_BASE64: ${{ secrets.RELEASE_KEYSTORE_BASE64 }}
           RELEASE_KEYSTORE_PASSWORD: ${{ secrets.RELEASE_KEYSTORE_PASSWORD }}
@@ -74,6 +83,7 @@ jobs:
             echo "KEY_ALIAS=$RELEASE_KEY_ALIAS"
             echo "KEY_PASS=${RELEASE_KEY_PASSWORD:-$RELEASE_KEYSTORE_PASSWORD}"
           } >> "$GITHUB_ENV"
+          echo "release_signed=true" >> "$GITHUB_OUTPUT"
           echo "Release key loaded: this build is signed for release."
 
       - name: Build (writes build/gen/R.java, build/*.apk, build/SHA256SUMS.txt)
@@ -123,6 +133,10 @@ jobs:
           # (old, before 2026-12-08: tests/android/util/Base64.java tests/KokerUnitTests.java)
           java -cp "build/test:$PLATFORM" com.buddyapps.kokerqualizer.KokerUnitTests
 
+      - name: Read version for release assets
+        id: version
+        run: printf 'name=%s\n' "$(sed -n 's/^versionName=//p' app.properties)" >> "$GITHUB_OUTPUT"
+
       - name: Upload APK and checksum
         uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4
         with:
@@ -136,3 +150,29 @@ jobs:
             build/SHA256SUMS.txt
           if-no-files-found: error
           retention-days: 14
+
+
+  attach-draft-assets:
+    if: github.event_name == 'workflow_dispatch' && inputs.attach_draft_assets
+    needs: build
+    runs-on: ubuntu-latest
+    permissions:
+      actions: read
+      contents: write
+    env:
+      GH_TOKEN: ${{ github.token }}
+      GH_REPO: ${{ github.repository }}
+      RELEASE_SIGNED: ${{ needs.build.outputs.release_signed }}
+      VERSION: ${{ needs.build.outputs.version }}
+    steps:
+      - name: Verify and attach signed draft assets
+        run: |
+          set -euo pipefail
+          test "$RELEASE_SIGNED" = true
+          tag="v$VERSION"
+          release="$(gh release view "$tag" --json isDraft,targetCommitish)"
+          jq -e --arg sha "$GITHUB_SHA" '.isDraft and .targetCommitish == $sha' <<< "$release"
+          gh run download "$GITHUB_RUN_ID" --name audio-equalizer-pro-apk --dir release
+          cd release
+          sha256sum -c SHA256SUMS.txt
+          gh release upload "$tag" "audio-equalizer-pro-$VERSION.apk" SHA256SUMS.txt

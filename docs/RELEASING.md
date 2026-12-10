@@ -22,6 +22,7 @@ The package ID is `com.purdydesign.audioequalizerpro`. The minimum SDK is 28 (An
 2. Run CI on the exact release commit. Confirm the unit tests, release signing, and APK packaging succeeded. Download the APK and checksum from that run.
 3. Verify the checksum with `sha256sum -c SHA256SUMS.txt`. Confirm the APK manifest with `aapt2 dump badging APK` and the signing certificate with `apksigner verify --print-certs APK`.
 4. Prepare a draft GitHub release targeting that commit. Use the matching `v<versionName>` tag and attach the APK and `SHA256SUMS.txt`. Mark betas and candidates as prereleases. Include the changes, device verification status, and known limitations.
+   You can also run CI on the draft’s exact target commit with **attach_draft_assets** enabled. It verifies release signing and the checksum before attaching the files.
 5. Publish after reviewing the draft, then confirm the public download and checksum.
 
 See [CI signing](BUILDING.md#release-signing-in-ci) and the [device test matrix](TESTING.md#manual-test-matrix).
