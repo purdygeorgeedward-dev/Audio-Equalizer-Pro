@@ -2,38 +2,59 @@
 
 **Your music. Your sound. Your control.**
 
-Audio Equalizer Pro by Purdy Design is a native Android audio equalizer, music player and internet radio player with a dark brushed-metal interface, customizable accent colors and professional sound-shaping controls. Orange is the default accent for the current interface.
+A native Android equalizer, music player and internet radio receiver by **Purdy Design**, inspired by classic hi-fi components. Brushed-metal panels, illuminated controls, analog-style VU meters and a customizable accent color bring the stereo experience to your phone.
 
-## Screenshots
+<p align="center">
+<img src="screenshots/volume.jpg" width="31%" alt="Volume dial and stereo VU meters">
+<img src="screenshots/equalizer.jpg" width="31%" alt="Ten-band graphic equalizer">
+<img src="screenshots/presets.jpg" width="31%" alt="Genre preset library">
+</p>
 
-<!-- Insert verified screenshots of the current app here: Volume, Equalizer, Presets, Player and Radio. -->
+## Sound control
 
-## Shape your sound
+Switch between 5-, 10- and 15-band equalizers, adjust bass and preamp, stereo balance, virtualizer and reverb, and shape dynamics with compression, automatic gain and anti-clipping limiting. Live spectrum and stereo meters provide visual feedback. Save custom presets and favorite built-in profiles.
 
-- Switch between 5-, 10- and 15-band graphic equalizers, with up to ±18 dB adjustment.
-- Adjust sliders or draw an equalizer curve directly.
-- Fine-tune bass, preamp, stereo balance, virtual surround and acoustic space.
-- Control dynamics with three-band compression, automatic gain and anti-clipping limiting.
-- Monitor audio with spectrum, waveform and stereo level displays.
-- Save, organize, search and share presets.
+## Music and internet radio
 
-## Play your music
+Play local music, browse folders, organize playlists and listen to internet radio. Discover stations through Radio Browser or enter a direct stream URL. The player includes album artwork, transport controls and visualizers.
 
-Browse local music and folders, select audio files, or discover internet radio through the Radio Browser directory. Listen through the same equalizer and sound-processing controls.
+Connect to Spotify, Suno, whatever you want.
 
-## On the road
+<p align="center">
+<img src="screenshots/now-playing.jpg" width="31%" alt="Now playing with album artwork">
+<img src="screenshots/playback-controls.jpg" width="31%" alt="Playback controls and spectrum display">
+<img src="screenshots/radio.jpg" width="31%" alt="Internet radio player and station list">
+</p>
 
-Car Mode provides large preset controls and playback information. Assign presets to Bluetooth devices and switch sound profiles when connecting headphones or USB audio devices.
+### Playlist editor
 
-## Calibration and customization
+<img src="screenshots/playlist.jpg" width="100%" alt="Landscape playlist editor with title, artist and duration columns">
 
-Use the built-in tone generator, speaker calibration and microphone measurement assistant to refine your sound. Customize the interface accent, save favorite presets and back up settings as JSON.
+## Make it yours
 
-## Download and install
+Orange is the default accent. Choose from ten color swatches or select a custom hue. Configure audio engine hook modes, automatic loudness, gain transitions, visualizer behavior and haptic feedback.
 
-Download the latest available APK from [GitHub Actions](https://github.com/purdygeorgeedward-dev/Audio-Equalizer-Pro/actions). Open a successful CI run, download the `audio-equalizer-pro-apk` artifact, extract it and install the APK. Test builds may use debug signing.
+<p align="center">
+<img src="screenshots/accent-color.jpg" width="31%" alt="Accent color palette and custom hue slider">
+<img src="screenshots/audio-settings.jpg" width="31%" alt="Audio engine and gain settings">
+<img src="screenshots/visualizer-settings.jpg" width="31%" alt="Visualizer and Car Mode settings">
+</p>
 
-## Android compatibility
+## More interface views
+
+<p align="center">
+<img src="screenshots/volume-balance.jpg" width="23%" alt="Volume boost and stereo balance">
+<img src="screenshots/favorites.jpg" width="23%" alt="Favorite and user presets">
+<img src="screenshots/external-player.jpg" width="23%" alt="External playback interface">
+</p>
+
+## Car Mode and calibration
+
+Use large preset controls in Car Mode, assign profiles to Bluetooth devices, and switch profiles when connecting headphones or USB audio devices. Built-in test tones, speaker calibration and microphone measurement tools help refine your sound. Presets can be backed up as JSON.
+
+## Download
+
+Get the latest successful APK build from [GitHub Actions](https://github.com/purdygeorgeedward-dev/Audio-Equalizer-Pro/actions). Download the `audio-equalizer-pro-apk` artifact, extract it and install the APK. Test builds may be debug-signed.
 
 <!-- versions:start -->
 | | |
@@ -44,23 +65,12 @@ Download the latest available APK from [GitHub Actions](https://github.com/purdy
 | Compile SDK | 36 |
 <!-- versions:end -->
 
-Android 9 or newer. Audio effect availability depends on the device and its audio implementation.
+Android 9 or newer. Audio effects depend on device support.
 
-## Privacy
+## Privacy and source code
 
-No ads, trackers or third-party SDKs. Internet access supports radio discovery, artwork and streaming. Optional microphone access supports visualization and calibration; local audio access supports the music library. See the [privacy documentation](docs/PRIVACY.md).
-
-## Build from source
-
-The app uses Java 8 and the native Android framework, with no Gradle dependency. Install OpenJDK 17+ and the Android SDK platform and build tools specified in `app.properties`.
-
-```sh
-export ANDROID_HOME=$HOME/android-sdk
-./build-apk.sh
-```
-
-See [build instructions](docs/BUILDING.md), [architecture](docs/ARCHITECTURE.md), [testing](docs/TESTING.md) and the [documentation index](docs/README.md).
+No ads, trackers or third-party SDKs. See [privacy documentation](docs/PRIVACY.md). Built with Java and native Android APIs without Gradle. See [build instructions](docs/BUILDING.md) and the [documentation index](docs/README.md).
 
 ## License and credits
 
-Audio Equalizer Pro is developed by Purdy Design and is based on [Kokerqualizer](https://github.com/StallionNz/kokerqualizer) by StallionNz. Distributed under the [Apache License 2.0](LICENSE). See [NOTICE](NOTICE) for attribution and licensing details.
+Audio Equalizer Pro is developed by Purdy Design, based on [Kokerqualizer](https://github.com/StallionNz/kokerqualizer) by StallionNz. Licensed under [Apache 2.0](LICENSE). See [NOTICE](NOTICE) for attribution.
