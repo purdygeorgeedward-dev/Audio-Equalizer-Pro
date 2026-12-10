@@ -665,10 +665,15 @@ final class ProPlayerViews {
 
         /** 2026-12-08: columns whose left edge gets a grid line (mockup tables). */
         int[] grid = new int[0];
+        // 2026-12-10: adjustable playlist boundaries, stored as fractions of row width.
+        boolean resizable;
+        final float[] offsets;
+        Columns resizable() { resizable = true; return this; }
 
         Columns(float[] fixedDp, float[] weight) {
             this.fixedDp = fixedDp;
             this.weight = weight;
+            this.offsets = new float[weight.length];
         }
 
         Columns grid(int... at) { grid = at; return this; }
@@ -685,6 +690,15 @@ final class ProPlayerViews {
                 w[i] = fixedDp[i] * d + (wsum > 0 ? rest * weight[i] / wsum : 0f);
                 x[i] = at;
                 at += w[i];
+            }
+            if (resizable) {
+                for (int g : grid) {
+                    float min = Math.min(36 * d, Math.min(w[g-1], w[g]));
+                    float delta = Math.max(min - w[g-1], Math.min(w[g] - min, offsets[g] * width));
+                    x[g] += delta;
+                    w[g-1] += delta;
+                    w[g] -= delta;
+                }
             }
             return new float[][]{x, w};
         }
@@ -724,6 +738,10 @@ final class ProPlayerViews {
         private int accent = EqStore.DEFAULT_UI_ACCENT;
         private Listener listener;
         private float downX;
+        private int dragColumn = -1;
+        private float dragStart;
+        private Runnable resizeListener;
+        void setResizeListener(Runnable listener) { resizeListener = listener; }
 
         TableHeader(Context ctx) {
             super(ctx);
@@ -793,7 +811,35 @@ final class ProPlayerViews {
 
         @Override
         public boolean onTouchEvent(MotionEvent e) {
-            if (e.getActionMasked() == MotionEvent.ACTION_DOWN) { downX = e.getX(); return true; }
+            if (e.getActionMasked() == MotionEvent.ACTION_DOWN) {
+                downX = e.getX();
+                dragColumn = -1;
+                if (cols != null && cols.resizable) {
+                    float[][] l = cols.layout(getWidth(), 10 * d, d);
+                    float nearest = 12 * d;
+                    for (int g : cols.grid) {
+                        float distance = Math.abs(downX - (l[0][g] - 3 * d));
+                        if (distance < nearest) { nearest = distance; dragColumn = g; }
+                    }
+                    if (dragColumn >= 0) {
+                        dragStart = cols.offsets[dragColumn];
+                        getParent().requestDisallowInterceptTouchEvent(true);
+                    }
+                }
+                return true;
+            }
+            if (dragColumn >= 0) {
+                int action = e.getActionMasked();
+                if (action == MotionEvent.ACTION_MOVE && getWidth() > 0) {
+                    cols.offsets[dragColumn] = dragStart + (e.getX() - downX) / getWidth();
+                    invalidate();
+                    if (resizeListener != null) resizeListener.run();
+                } else if (action == MotionEvent.ACTION_UP || action == MotionEvent.ACTION_CANCEL) {
+                    dragColumn = -1;
+                    getParent().requestDisallowInterceptTouchEvent(false);
+                }
+                return true;
+            }
             if (e.getActionMasked() == MotionEvent.ACTION_UP && cols != null) {
                 float[][] l = cols.layout(getWidth(), 10 * d, d);
                 for (int i = 0; i < titles.length; i++) {
