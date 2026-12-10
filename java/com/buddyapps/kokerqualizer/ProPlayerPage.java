@@ -73,6 +73,7 @@ final class ProPlayerPage implements PlayerEngine.Listener {
     private TextView expandedListToggle;
     private ProPlayerViews.IconButton playlistPlay, playlistMoveUp, playlistMoveDown;
     private boolean expandedListOpen;
+    private boolean stackedPlaylist;
     private FrameLayout content;
     private LinearLayout tableBox;
     private EditText radioSearch;
@@ -158,7 +159,6 @@ final class ProPlayerPage implements PlayerEngine.Listener {
         // ---- List (detailed) mode -------------------------------------------------------------
         listMode = ProPages.column(ctx);
         small = new NowViews(false);
-        smallPlaybackSource = addPlaybackSourceButton(listMode);
         smallVideoButton = addSunoVideoButton(listMode);
         // 2026-12-08: tighter gaps, mockup layout. Old margins: 4, 10, 6.
         listMode.addView(small.panel, ProPages.fullWidth(ctx, 2));
@@ -199,7 +199,8 @@ final class ProPlayerPage implements PlayerEngine.Listener {
         bigScroll.setFillViewport(true);
         bigCol = ProPages.column(ctx);
         big = new NowViews(true);
-        bigPlaybackSource = addPlaybackSourceButton(bigCol);
+        bigPlaybackSource = playbackSourceButton();
+        bigCol.addView(bigPlaybackSource, ProPages.fullWidth(ctx, 2));
         bigVideoButton = addSunoVideoButton(bigCol);
         bigCol.addView(big.panel, ProPages.fullWidth(ctx, 0));
         bigCol.addView(big.vuRow, ProPages.fullWidth(ctx, 12));
@@ -217,7 +218,7 @@ final class ProPlayerPage implements PlayerEngine.Listener {
         return root;
     }
 
-    private TextView addPlaybackSourceButton(LinearLayout parent) {
+    private TextView playbackSourceButton() {
         TextView button = ProWidgets.metalButton(ctx, null,
                 s(R.string.player_control_external), accent, 13f, 9);
         button.setMinHeight(ProTheme.dpi(ctx, 44));
@@ -230,7 +231,6 @@ final class ProPlayerPage implements PlayerEngine.Listener {
             }
             onPlayerChanged();
         });
-        parent.addView(button, ProPages.fullWidth(ctx, 2));
         return button;
     }
 
@@ -356,6 +356,10 @@ final class ProPlayerPage implements PlayerEngine.Listener {
     private void buildExpandedListBar() {
         expandedListBar = new LinearLayout(ctx);
         expandedListBar.setGravity(Gravity.END | Gravity.CENTER_VERTICAL);
+        smallPlaybackSource = playbackSourceButton();
+        smallPlaybackSource.setText(R.string.player_source_browser_short);
+        expandedListBar.addView(smallPlaybackSource,
+                new LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.WRAP_CONTENT, 1f));
         playlistEditorActions = new LinearLayout(ctx);
         playlistEditorActions.setGravity(Gravity.CENTER_VERTICAL);
         playlistEditorActions.setVisibility(View.GONE);
@@ -390,13 +394,18 @@ final class ProPlayerPage implements PlayerEngine.Listener {
         expandedListOpen = open;
         if (!open) hideKeyboard();
         int visibility = open ? View.GONE : View.VISIBLE;
-        smallPlaybackSource.setVisibility(visibility);
+        int side = ProTheme.dpi(ctx, open ? 8 : 18);
+        listMode.setPadding(side, ProTheme.dpi(ctx, open ? 6 : 14), side, ProTheme.dpi(ctx, open ? 8 : 26));
         updateSunoVideoButtons();
         small.panel.setVisibility(visibility);
         small.transport.setVisibility(visibility);
         small.volumeRow.setVisibility(visibility);
         subTabs.setVisibility(visibility);
         syncExpandedListBar();
+        if (ps.subTab == PlayerStore.SUB_PLAYLIST) {
+            syncPlaylistHeader();
+            adapter.notifyDataSetChanged();
+        }
         syncPlaylistEditorActions();
         c.onExpandedListChanged();
     }
@@ -404,9 +413,12 @@ final class ProPlayerPage implements PlayerEngine.Listener {
     private void syncExpandedListBar() {
         boolean playlist = ps.subTab == PlayerStore.SUB_PLAYLIST;
         boolean radio = ps.subTab == PlayerStore.SUB_RADIO;
-        expandedListBar.setVisibility(playlist || radio ? View.VISIBLE : View.GONE);
+        smallPlaybackSource.setVisibility(expandedListOpen ? View.GONE : View.VISIBLE);
+        expandedListToggle.setVisibility(playlist || radio ? View.VISIBLE : View.GONE);
         playlistEditorActions.setVisibility(expandedListOpen && playlist ? View.VISIBLE : View.GONE);
-        int openLabel = radio ? R.string.player_open_radio_list : R.string.player_open_playlist_editor;
+        int openLabel = R.string.player_expand_list;
+        expandedListToggle.setContentDescription(s(expandedListOpen ? R.string.player_playlist_done
+                : radio ? R.string.player_open_radio_list : R.string.player_open_playlist_editor));
         expandedListToggle.setText(expandedListOpen ? R.string.player_playlist_done : openLabel);
     }
 
@@ -834,6 +846,8 @@ final class ProPlayerPage implements PlayerEngine.Listener {
     //         new float[]{32, 40, 0, 0, 0}, new float[]{0, 0, 0.48f, 0.28f, 0.24f});
     private static final ProPlayerViews.Columns COLS_PLAYLIST = new ProPlayerViews.Columns(
             new float[]{32, 0, 0, 48}, new float[]{0, 0.6f, 0.4f, 0}).grid(2, 3);
+    private static final ProPlayerViews.Columns COLS_PLAYLIST_STACKED = new ProPlayerViews.Columns(
+            new float[]{30, 0, 46}, new float[]{0, 1f, 0});
     private static final ProPlayerViews.Columns COLS_FOLDERS = new ProPlayerViews.Columns(
             new float[]{34, 0, 84}, new float[]{0, 1f, 0}).grid(2);
     /** Star, logo, station, location over genre. */
@@ -842,8 +856,22 @@ final class ProPlayerPage implements PlayerEngine.Listener {
 
     private void onHeader(int col) {
         if (ps.subTab != PlayerStore.SUB_PLAYLIST) return;
+        if (stackedPlaylist && col == 1) {
+            PopupMenu menu = new PopupMenu(ctx, header);
+            menu.getMenu().add(0, PlayerQueue.SORT_TITLE, 0, R.string.player_col_title);
+            menu.getMenu().add(0, PlayerQueue.SORT_ARTIST, 1, R.string.player_col_artist);
+            menu.setOnMenuItemClickListener(item -> {
+                sortPlaylist(item.getItemId());
+                return true;
+            });
+            menu.show();
+            return;
+        }
         int key = col == 1 ? PlayerQueue.SORT_TITLE : col == 2 ? PlayerQueue.SORT_ARTIST : PlayerQueue.SORT_NONE;
-        if (key == PlayerQueue.SORT_NONE) return;
+        if (key != PlayerQueue.SORT_NONE) sortPlaylist(key);
+    }
+
+    private void sortPlaylist(int key) {
         boolean desc = ps.sortKey == key && !ps.sortDesc;
         selected = -1;
         engine.sort(key, desc);
@@ -919,15 +947,16 @@ final class ProPlayerPage implements PlayerEngine.Listener {
             for (int k = 0; k < row.cells.length; k++) row.cells[k] = null;
             // 2026-12-08: second lines and signal bars (radio mockup) are off unless set below.
             for (int k = 0; k < row.sub.length; k++) row.sub[k] = null;
-            boolean two = ps.subTab == PlayerStore.SUB_RADIO;
+            boolean two = ps.subTab == PlayerStore.SUB_RADIO
+                    || (ps.subTab == PlayerStore.SUB_PLAYLIST && stackedPlaylist);
             if (row.twoLine != two) { row.twoLine = two; row.requestLayout(); }
             row.logo = null;
             row.selected = i == selected;
             switch (ps.subTab) {
                 case PlayerStore.SUB_PLAYLIST: {
                     PlayerQueue.Track t = engine.queue().get(i);
-                    row.cols = COLS_PLAYLIST;
-                    row.align = new int[]{1, 0, 0, 1};
+                    row.cols = stackedPlaylist ? COLS_PLAYLIST_STACKED : COLS_PLAYLIST;
+                    row.align = stackedPlaylist ? new int[]{1, 0, 1} : new int[]{1, 0, 0, 1};
                     row.titleCol = 1;
                     row.logoCol = -1;
                     boolean cur = !engine.onRadio() && i == engine.queue().currentIndex();
@@ -936,8 +965,11 @@ final class ProPlayerPage implements PlayerEngine.Listener {
                     row.mark = 0;
                     row.cells[0] = String.valueOf(i + 1);
                     row.cells[1] = t == null ? "" : t.title;
-                    row.cells[2] = t == null || t.artist.isEmpty() ? "—" : t.artist;
-                    row.cells[3] = t == null || t.durationMs <= 0 ? "" : PlayerQueue.time(t.durationMs);
+                    String artist = t == null || t.artist.isEmpty() ? "—" : t.artist;
+                    if (stackedPlaylist) row.sub[1] = artist;
+                    else row.cells[2] = artist;
+                    row.cells[stackedPlaylist ? 2 : 3] =
+                            t == null || t.durationMs <= 0 ? "" : PlayerQueue.time(t.durationMs);
                     break;
                 }
                 case PlayerStore.SUB_FOLDERS: {
@@ -996,6 +1028,8 @@ final class ProPlayerPage implements PlayerEngine.Listener {
 
     private void applySub() {
         int sub = ps.subTab;
+        list.setVerticalScrollBarEnabled(sub == PlayerStore.SUB_PLAYLIST);
+        scrollBar.setVisibility(sub == PlayerStore.SUB_PLAYLIST ? View.GONE : View.VISIBLE);
         boolean table = sub == PlayerStore.SUB_PLAYLIST || sub == PlayerStore.SUB_FOLDERS || sub == PlayerStore.SUB_RADIO;
         syncExpandedListBar();
         tableBox.setVisibility(table ? View.VISIBLE : View.GONE);
@@ -1003,10 +1037,7 @@ final class ProPlayerPage implements PlayerEngine.Listener {
         settingsBox.setVisibility(sub == PlayerStore.SUB_SETTINGS ? View.VISIBLE : View.GONE);
         radioSearch.setVisibility(sub == PlayerStore.SUB_RADIO && !ps.radioFavoritesOnly ? View.VISIBLE : View.GONE);
         if (sub == PlayerStore.SUB_PLAYLIST) {
-            // 2026-12-08: plain-case header words as in the mockups (was up(...)).
-            header.set(COLS_PLAYLIST, new String[]{"#", s(R.string.player_col_title), s(R.string.player_col_artist),
-                    s(R.string.player_col_dur)}, new boolean[]{false, true, true, false});
-            header.setSort(ps.sortKey == PlayerQueue.SORT_TITLE ? 1 : ps.sortKey == PlayerQueue.SORT_ARTIST ? 2 : -1, ps.sortDesc);
+            syncPlaylistHeader();
         } else if (sub == PlayerStore.SUB_FOLDERS) {
             header.set(COLS_FOLDERS, new String[]{"", s(R.string.player_col_folder), s(R.string.player_col_tracks)},
                     new boolean[]{false, false, false});
@@ -1028,6 +1059,28 @@ final class ProPlayerPage implements PlayerEngine.Listener {
         syncPlaylistEditorActions();
         updateEmpty();
         if (sub == PlayerStore.SUB_EQ) syncEq();
+    }
+
+    private boolean shouldStackPlaylist() {
+        return expandedListOpen && ctx.getResources().getConfiguration().screenWidthDp < 560;
+    }
+
+    private void syncPlaylistHeader() {
+        stackedPlaylist = shouldStackPlaylist();
+        if (stackedPlaylist) {
+            header.set(COLS_PLAYLIST_STACKED, new String[]{"#", s(R.string.player_track_sort),
+                    s(R.string.player_col_dur)}, new boolean[]{false, true, false});
+        } else {
+            header.set(COLS_PLAYLIST, new String[]{"#", s(R.string.player_col_title),
+                    s(R.string.player_col_artist), s(R.string.player_col_dur)}, new boolean[]{false, true, true, false});
+        }
+        syncPlaylistSort();
+    }
+
+    private void syncPlaylistSort() {
+        int col = ps.sortKey == PlayerQueue.SORT_TITLE ? 1
+                : ps.sortKey == PlayerQueue.SORT_ARTIST ? (stackedPlaylist ? 1 : 2) : -1;
+        header.setSort(col, ps.sortDesc);
     }
 
     private String up(int id) { return s(id).toUpperCase(Locale.getDefault()); }
@@ -1617,6 +1670,7 @@ final class ProPlayerPage implements PlayerEngine.Listener {
     /** Store or accent changed (called with every app refresh). */
     void sync(EqStore.Settings s, int accent, boolean active, String permHint) {
         this.accent = accent;
+        if (ps.subTab == PlayerStore.SUB_PLAYLIST && stackedPlaylist != shouldStackPlaylist()) syncPlaylistHeader();
         ProWidgets.tintButton(smallPlaybackSource, accent, 0.4f);
         ProWidgets.tintButton(bigPlaybackSource, accent, 0.4f);
         ProWidgets.tintButton(smallVideoButton, accent, 0.4f);
@@ -1632,7 +1686,12 @@ final class ProPlayerPage implements PlayerEngine.Listener {
         if (scrollBar != null) scrollBar.setAccent(accent);
         if (tableBox.getBackground() instanceof MetalPanelDrawable) ((MetalPanelDrawable) tableBox.getBackground()).setAccent(accent);
         if (radioSearch.getBackground() instanceof MetalPanelDrawable) ((MetalPanelDrawable) radioSearch.getBackground()).setAccent(accent);
-        for (ProPlayerViews.ToolButton b : toolButtons) b.setAccent(accent);
+        boolean compactTools = expandedListOpen
+                && ctx.getResources().getConfiguration().screenHeightDp < 500;
+        for (ProPlayerViews.ToolButton b : toolButtons) {
+            b.setAccent(accent);
+            b.setCompact(compactTools);
+        }
         for (NowViews n : new NowViews[]{small, big}) {
             n.spectrum.setAccent(accent);
             n.spectrum.setActive(active);
@@ -1658,7 +1717,7 @@ final class ProPlayerPage implements PlayerEngine.Listener {
         updateEmpty();
         syncPlaylistEditorActions();
         if (ps.subTab == PlayerStore.SUB_PLAYLIST) {
-            header.setSort(ps.sortKey == PlayerQueue.SORT_TITLE ? 1 : ps.sortKey == PlayerQueue.SORT_ARTIST ? 2 : -1, ps.sortDesc);
+            syncPlaylistSort();
         }
         c.onPlayerChanged();
         main.removeCallbacks(ticker);
@@ -1689,7 +1748,7 @@ final class ProPlayerPage implements PlayerEngine.Listener {
         if (showingExternalPlayback != showExternal) {
             showingExternalPlayback = showExternal;
             int label = showExternal ? R.string.player_control_local : R.string.player_control_external;
-            smallPlaybackSource.setText(label);
+            smallPlaybackSource.setText(showExternal ? R.string.player_source_local_short : R.string.player_source_browser_short);
             bigPlaybackSource.setText(label);
             if (!showExternal) releaseSunoVideoView();
             updateSunoVideoButtons();

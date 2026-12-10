@@ -359,6 +359,10 @@
     <string name="player_connecting">Connecting…</string>
     <string name="player_loading">Loading…</string>
     <string name="player_sub_playlist">Playlist</string>
+    <string name="player_expand_list">Full screen</string>
+    <string name="player_track_sort">Track / Sort</string>
+    <string name="player_source_browser_short">Control browser</string>
+    <string name="player_source_local_short">Return to player</string>
     <string name="player_open_radio_list">Full-screen stations</string>
     <string name="player_open_playlist_editor">Full-screen playlist</string>
     <string name="player_playlist_editor">Playlist editor</string>

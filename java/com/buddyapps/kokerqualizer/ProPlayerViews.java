@@ -389,6 +389,7 @@ final class ProPlayerViews {
         private final String icon;
         private final String label;
         private final TextPaint txt;
+        private boolean compact;
         private boolean lit;
         private int accent = EqStore.DEFAULT_UI_ACCENT;
 
@@ -431,10 +432,16 @@ final class ProPlayerViews {
             invalidate();
         }
 
+        void setCompact(boolean compact) {
+            if (this.compact == compact) return;
+            this.compact = compact;
+            requestLayout();
+        }
+
         @Override
         protected void onMeasure(int wSpec, int hSpec) {
             // Old: resolveSize(Math.round(54 * d), hSpec)
-            setMeasuredDimension(MeasureSpec.getSize(wSpec), resolveSize(Math.round(56 * d), hSpec));
+            setMeasuredDimension(MeasureSpec.getSize(wSpec), resolveSize(Math.round((compact ? 44 : 56) * d), hSpec));
         }
 
         @Override
@@ -450,7 +457,7 @@ final class ProPlayerViews {
             // c.drawText(label, cx, getHeight() * 0.80f, txt);
             // txt.setTextSize(size);
             int ic = lit ? ProTheme.lighten(accent, 0.35f) : accent;
-            float cx = getWidth() / 2f, cy = getHeight() * 0.35f, is = 25 * d;
+            float cx = getWidth() / 2f, cy = getHeight() * 0.35f, is = (compact ? 19 : 25) * d;
             drawIconHalo(c, cx, cy, is, ic);
             if ("add".equals(icon)) {
                 // a plain plus: the minus bar drawn twice
@@ -930,9 +937,11 @@ final class ProPlayerViews {
                 boolean right = align != null && i < align.length && align[i] == 1;
                 if (sub[i] != null) {
                     small.setColor(playing ? onText : ProTheme.TEXT);
-                    String a = fit(s, small, w - 6 * d), b = fit(sub[i], small, w - 6 * d);
+                    TextPaint top = i == titleCol ? txt : small;
+                    top.setColor(playing ? onText : ProTheme.TEXT);
+                    String a = fit(s, top, w - 6 * d), b = fit(sub[i], small, w - 6 * d);
                     float lh = small.getTextSize() * 1.12f;
-                    c.drawText(a, x + 2 * d, h / 2f - lh * 0.15f, small);
+                    c.drawText(a, x + 2 * d, h / 2f - lh * 0.15f, top);
                     c.drawText(b, x + 2 * d, h / 2f + lh * 0.85f, small);
                     continue;
                 }
