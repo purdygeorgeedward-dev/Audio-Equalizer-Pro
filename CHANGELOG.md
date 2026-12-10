@@ -5,6 +5,10 @@ All notable changes to **Audio Equalizer Pro** (formerly **Kokerqualizer**, rena
 
 ## [Unreleased]
 
+## [1.0.0-beta.13]
+
+- Adds a dedicated Podcasts screen with public RSS subscriptions, episode streaming through the EQ, saved listening positions, and 15-second back and 30-second forward controls.
+
 ## [1.0.0-beta.12]
 
 The first version prepared for GitHub Releases uses Android version code **58**. It packages the same app features as the earlier `1.0.0-beta12` test build (code 57) with a standardized version name.

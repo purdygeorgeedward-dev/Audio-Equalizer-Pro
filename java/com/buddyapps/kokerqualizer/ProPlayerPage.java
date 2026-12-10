@@ -84,6 +84,7 @@ final class ProPlayerPage implements PlayerEngine.Listener {
     private final List<ProPlayerViews.ToolButton> toolButtons = new ArrayList<>();
     private View eqBox;
     private View settingsBox;
+    private PodcastsPage podcasts;
     private EqMiniView eqMini;
     private TextView eqName;
     private SteelSwitchView eqSwitch;
@@ -167,8 +168,8 @@ final class ProPlayerPage implements PlayerEngine.Listener {
 
         subTabs = new ProPlayerViews.SubTabBar(ctx,
                 new String[]{s(R.string.player_sub_playlist), s(R.string.player_sub_folders), s(R.string.player_sub_radio),
-                        s(R.string.player_sub_eq), s(R.string.player_sub_settings)},
-                new String[]{"queue_music", "folder", "radio", "eq_sliders", "settings"});
+                        s(R.string.player_sub_eq), s(R.string.player_sub_settings), s(R.string.podcasts_title)},
+                new String[]{"queue_music", "folder", "radio", "eq_sliders", "settings", "headphones"});
         subTabs.setListener(this::selectSub);
         // Old: listMode.addView(subTabs, ProPages.fullWidth(ctx, 10));
         listMode.addView(subTabs, ProPages.fullWidth(ctx, 8));
@@ -183,6 +184,13 @@ final class ProPlayerPage implements PlayerEngine.Listener {
         buildTable();
         eqBox = buildEqBox();
         settingsBox = buildSettingsBox();
+        podcasts = new PodcastsPage(ctx, engine, io, main, accent, episode -> {
+            externalPlayback = false;
+            preferLocalPlayback = true;
+            clearSunoVideo();
+            engine.playEpisode(episode);
+        });
+        content.addView(podcasts.view(), match());
         content.addView(tableBox, match());
         content.addView(eqBox, match());
         content.addView(settingsBox, match());
@@ -254,7 +262,8 @@ final class ProPlayerPage implements PlayerEngine.Listener {
         int label = sunoVideoUri == null ? R.string.player_suno_video_add : R.string.player_suno_video_remove;
         smallVideoButton.setText(label);
         bigVideoButton.setText(label);
-        smallVideoButton.setVisibility(showingExternalPlayback && !expandedListOpen ? View.VISIBLE : View.GONE);
+        smallVideoButton.setVisibility(showingExternalPlayback && !expandedListOpen
+                && ps.subTab != PlayerStore.SUB_PODCASTS ? View.VISIBLE : View.GONE);
         bigVideoButton.setVisibility(showingExternalPlayback ? View.VISIBLE : View.GONE);
     }
 
@@ -303,7 +312,8 @@ final class ProPlayerPage implements PlayerEngine.Listener {
             updateSunoVideoButtons();
         }
         if (sunoVideoUri == null || externalTitle == null || !visible
-                || !root.isShown() || !root.hasWindowFocus() || expandedListOpen) {
+                || !root.isShown() || !root.hasWindowFocus() || expandedListOpen
+                || ps.subTab == PlayerStore.SUB_PODCASTS) {
             releaseSunoVideoView();
             return;
         }
@@ -396,10 +406,7 @@ final class ProPlayerPage implements PlayerEngine.Listener {
         int visibility = open ? View.GONE : View.VISIBLE;
         int side = ProTheme.dpi(ctx, open ? 8 : 18);
         listMode.setPadding(side, ProTheme.dpi(ctx, open ? 6 : 14), side, ProTheme.dpi(ctx, open ? 8 : 26));
-        updateSunoVideoButtons();
-        small.panel.setVisibility(visibility);
-        small.transport.setVisibility(visibility);
-        small.volumeRow.setVisibility(visibility);
+        syncCompactPlayerVisibility();
         subTabs.setVisibility(visibility);
         syncExpandedListBar();
         if (ps.subTab == PlayerStore.SUB_PLAYLIST) {
@@ -413,6 +420,8 @@ final class ProPlayerPage implements PlayerEngine.Listener {
     private void syncExpandedListBar() {
         boolean playlist = ps.subTab == PlayerStore.SUB_PLAYLIST;
         boolean radio = ps.subTab == PlayerStore.SUB_RADIO;
+        boolean podcastScreen = ps.subTab == PlayerStore.SUB_PODCASTS;
+        expandedListBar.setVisibility(podcastScreen ? View.GONE : View.VISIBLE);
         smallPlaybackSource.setVisibility(expandedListOpen ? View.GONE : View.VISIBLE);
         expandedListToggle.setVisibility(playlist || radio ? View.VISIBLE : View.GONE);
         playlistEditorActions.setVisibility(expandedListOpen && playlist ? View.VISIBLE : View.GONE);
@@ -420,6 +429,14 @@ final class ProPlayerPage implements PlayerEngine.Listener {
         expandedListToggle.setContentDescription(s(expandedListOpen ? R.string.player_playlist_done
                 : radio ? R.string.player_open_radio_list : R.string.player_open_playlist_editor));
         expandedListToggle.setText(expandedListOpen ? R.string.player_playlist_done : openLabel);
+    }
+
+    private void syncCompactPlayerVisibility() {
+        int visibility = expandedListOpen || ps.subTab == PlayerStore.SUB_PODCASTS ? View.GONE : View.VISIBLE;
+        small.panel.setVisibility(visibility);
+        small.transport.setVisibility(visibility);
+        small.volumeRow.setVisibility(visibility);
+        updateSunoVideoButtons();
     }
 
     private void syncPlaylistEditorActions() {
@@ -884,7 +901,7 @@ final class ProPlayerPage implements PlayerEngine.Listener {
         switch (ps.subTab) {
             case PlayerStore.SUB_PLAYLIST:
                 if (!expandedListOpen) {
-                    if (pos == engine.queue().currentIndex() && !engine.onRadio()) engine.togglePlay();
+                    if (pos == engine.queue().currentIndex() && !engine.onRadio() && !engine.onPodcast()) engine.togglePlay();
                     else engine.playIndex(pos);
                 }
                 syncPlaylistEditorActions();
@@ -959,7 +976,7 @@ final class ProPlayerPage implements PlayerEngine.Listener {
                     row.align = stackedPlaylist ? new int[]{1, 0, 1} : new int[]{1, 0, 0, 1};
                     row.titleCol = 1;
                     row.logoCol = -1;
-                    boolean cur = !engine.onRadio() && i == engine.queue().currentIndex();
+                    boolean cur = !engine.onRadio() && !engine.onPodcast() && i == engine.queue().currentIndex();
                     row.playing = cur && engine.hasTrack();
                     row.markCol = -1;
                     row.mark = 0;
@@ -1032,6 +1049,9 @@ final class ProPlayerPage implements PlayerEngine.Listener {
         scrollBar.setVisibility(sub == PlayerStore.SUB_PLAYLIST ? View.GONE : View.VISIBLE);
         boolean table = sub == PlayerStore.SUB_PLAYLIST || sub == PlayerStore.SUB_FOLDERS || sub == PlayerStore.SUB_RADIO;
         syncExpandedListBar();
+        syncCompactPlayerVisibility();
+        podcasts.view().setVisibility(sub == PlayerStore.SUB_PODCASTS ? View.VISIBLE : View.GONE);
+        if (sub == PlayerStore.SUB_PODCASTS) podcasts.syncPlayback();
         tableBox.setVisibility(table ? View.VISIBLE : View.GONE);
         eqBox.setVisibility(sub == PlayerStore.SUB_EQ ? View.VISIBLE : View.GONE);
         settingsBox.setVisibility(sub == PlayerStore.SUB_SETTINGS ? View.VISIBLE : View.GONE);
@@ -1670,6 +1690,7 @@ final class ProPlayerPage implements PlayerEngine.Listener {
     /** Store or accent changed (called with every app refresh). */
     void sync(EqStore.Settings s, int accent, boolean active, String permHint) {
         this.accent = accent;
+        podcasts.syncAccent(accent);
         if (ps.subTab == PlayerStore.SUB_PLAYLIST && stackedPlaylist != shouldStackPlaylist()) syncPlaylistHeader();
         ProWidgets.tintButton(smallPlaybackSource, accent, 0.4f);
         ProWidgets.tintButton(bigPlaybackSource, accent, 0.4f);
@@ -1726,6 +1747,7 @@ final class ProPlayerPage implements PlayerEngine.Listener {
 
     private void syncNow() {
         if (small == null) return;
+        if (ps.subTab == PlayerStore.SUB_PODCASTS) podcasts.syncPlayback();
         int st = engine.state();
         MediaController external = externalPlayback || (!preferLocalPlayback
                 && st != PlayerEngine.PLAYING && st != PlayerEngine.PREPARING)
@@ -1898,6 +1920,7 @@ final class ProPlayerPage implements PlayerEngine.Listener {
 
     private void updateTime() {
         if (small == null) return;
+        if (ps.subTab == PlayerStore.SUB_PODCASTS) podcasts.syncPlayback();
         long pos = engine.positionMs();
         long dur = engine.durationMs();
         for (NowViews n : new NowViews[]{small, big}) {
@@ -1956,7 +1979,7 @@ final class ProPlayerPage implements PlayerEngine.Listener {
      * so the phone test found no file list. Runs once per app start, so a "no" is not asked again.
      */
     private void autoLoadLibraryOnce() {
-        if (autoLoadTried) return;
+        if (autoLoadTried || ps.subTab == PlayerStore.SUB_PODCASTS) return;
         autoLoadTried = true;
         if (engine.queue().size() > 0) return;
         if (ps.bigView) {
@@ -2000,6 +2023,7 @@ final class ProPlayerPage implements PlayerEngine.Listener {
     }
 
     void destroy() {
+        podcasts.destroy();
         clearSunoVideo();
         engine.removeListener(this);
         libraryScanCallbacks.clear();

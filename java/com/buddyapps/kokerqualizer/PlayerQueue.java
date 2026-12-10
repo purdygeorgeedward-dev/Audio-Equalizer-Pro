@@ -33,6 +33,7 @@ final class PlayerQueue {
         long albumId;
         /** Radio only. */
         boolean radio;
+        String podcastId = "";
         String stationUuid = "";
         String favicon = "";
         String genre = "";
@@ -44,6 +45,7 @@ final class PlayerQueue {
             Track t = new Track();
             t.uri = uri; t.title = title; t.artist = artist; t.album = album;
             t.durationMs = durationMs; t.folder = folder; t.mime = mime; t.albumId = albumId;
+            t.podcastId = podcastId;
             t.radio = radio; t.stationUuid = stationUuid; t.favicon = favicon; t.genre = genre;
             t.location = location; t.bitrate = bitrate; t.codec = codec;
             return t;

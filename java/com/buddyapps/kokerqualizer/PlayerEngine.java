@@ -51,6 +51,7 @@ final class PlayerEngine {
     private MediaPlayer mp;
     /** The station playing, if radio is on; the music queue is left as it was. */
     private PlayerQueue.Track station;
+    private PlayerQueue.Track episode;
     private List<PlayerQueue.Track> stationList;
     private int stationIndex;
     private int sessionId;
@@ -67,6 +68,13 @@ final class PlayerEngine {
     private boolean resumeOnFocus;
     private boolean noisyRegistered;
     private boolean playWhenReady;
+    private final Runnable podcastCheckpoint = new Runnable() {
+        @Override public void run() {
+            if (episode == null || state != PLAYING) return;
+            savePosition();
+            main.postDelayed(this, 15000);
+        }
+    };
 
     private final BroadcastReceiver noisy = new BroadcastReceiver() {
         @Override public void onReceive(Context c, Intent i) {
@@ -135,7 +143,7 @@ final class PlayerEngine {
 
     boolean hasTrack() { return current() != null; }
 
-    PlayerQueue.Track current() { return station != null ? station : queue.current(); }
+    PlayerQueue.Track current() { return episode != null ? episode : station != null ? station : queue.current(); }
 
     String error() { return error; }
 
@@ -171,7 +179,7 @@ final class PlayerEngine {
     // ---------------------------------------------------------------------------------------------
 
     void setPlaylist(List<PlayerQueue.Track> list, int playIndex, boolean start) {
-        boolean wasPlayingMusic = station == null && state != IDLE;
+        boolean wasPlayingMusic = station == null && episode == null && state != IDLE;
         queue.setAll(list, playIndex);
         persistPlaylist();
         if (start && queue.current() != null) playIndex(queue.currentIndex());
@@ -186,13 +194,13 @@ final class PlayerEngine {
         boolean empty = queue.size() == 0;
         int n = queue.addAll(list);
         persistPlaylist();
-        if (empty && station == null && queue.current() != null) loadArtAndFormat();
+        if (empty && station == null && episode == null && queue.current() != null) loadArtAndFormat();
         changed();
         return n;
     }
 
     void removeAt(int i) {
-        boolean wasCurrent = station == null && i == queue.currentIndex();
+        boolean wasCurrent = station == null && episode == null && i == queue.currentIndex();
         queue.remove(i);
         persistPlaylist();
         if (wasCurrent) {
@@ -206,7 +214,7 @@ final class PlayerEngine {
     }
 
     void clearPlaylist() {
-        if (station == null) stop();
+        if (station == null && episode == null) stop();
         queue.clear();
         persistPlaylist();
         loadArtAndFormat();
@@ -273,6 +281,7 @@ final class PlayerEngine {
 
     void playIndex(int i) {
         if (queue.get(i) == null) return;
+        leavePodcast();
         station = null;
         stationList = null;
         queue.setCurrent(i);
@@ -289,12 +298,34 @@ final class PlayerEngine {
      */
     void playStation(List<PlayerQueue.Track> stations, int index) {
         if (stations == null || index < 0 || index >= stations.size()) return;
+        leavePodcast();
         stationList = new ArrayList<>();
         for (PlayerQueue.Track t : stations) stationList.add(t.copy());
         stationIndex = index;
         station = stationList.get(index);
         pendingSeekMs = -1;
         start(true);
+    }
+
+    boolean onPodcast() { return episode != null; }
+
+    void playEpisode(PlayerQueue.Track track) {
+        if (episode != null && episode.podcastId.equals(track.podcastId) && state != ERROR && state != IDLE) {
+            play();
+            return;
+        }
+        leavePodcast();
+        station = null;
+        stationList = null;
+        episode = track.copy();
+        pendingSeekMs = store.podcastPosition(episode.podcastId);
+        start(true);
+    }
+
+    private void leavePodcast() {
+        if (episode == null) return;
+        savePosition();
+        episode = null;
     }
 
     /** Leaves radio and goes back to the music playlist, without playing. */
@@ -359,8 +390,15 @@ final class PlayerEngine {
     void stop() {
         playWhenReady = false;
         if (mp == null && state == IDLE) return;
+        if (episode != null) savePosition();
         release();
         state = IDLE;
+        if (episode != null) {
+            pendingSeekMs = store.podcastPosition(episode.podcastId);
+            onStopped(true);
+            changed();
+            return;
+        }
         store.lastPositionMs = 0;
         pendingSeekMs = -1;
         store.saveSettings();
@@ -369,6 +407,7 @@ final class PlayerEngine {
     }
 
     void next() {
+        if (episode != null) { skipEpisodeBy(30000); return; }
         if (station != null) { stepStation(1); return; }
         int n = queue.next();
         if (n < 0) { stop(); return; }
@@ -376,6 +415,7 @@ final class PlayerEngine {
     }
 
     void previous() {
+        if (episode != null) { skipEpisodeBy(-15000); return; }
         // Past 3 seconds in, Previous restarts the track, like most players.
         if (station != null) { stepStation(-1); return; }
         if (positionMs() > 3000) { seekTo(0); return; }
@@ -390,6 +430,12 @@ final class PlayerEngine {
         start(true);
     }
 
+    private void skipEpisodeBy(long offsetMs) {
+        long destination = Math.max(0, positionMs() + offsetMs);
+        long duration = durationMs();
+        seekTo(duration > 0 ? Math.min(destination, duration) : destination);
+    }
+
     void seekTo(long ms) {
         if (onRadio()) return;
         if (mp != null && prepared) {
@@ -397,11 +443,16 @@ final class PlayerEngine {
         } else {
             pendingSeekMs = Math.max(0, ms);
         }
-        store.lastPositionMs = ms;
+        if (episode != null) store.savePodcastPosition(episode.podcastId, ms);
+        else store.lastPositionMs = ms;
         changed();
     }
 
     void savePosition() {
+        if (episode != null) {
+            if (prepared) store.savePodcastPosition(episode.podcastId, positionMs());
+            return;
+        }
         if (onRadio()) return;
         store.lastPositionMs = positionMs();
         store.lastIndex = queue.currentIndex();
@@ -508,7 +559,8 @@ final class PlayerEngine {
             changed();
             return;
         }
-        savePositionZero();
+        if (episode != null) store.savePodcastPosition(episode.podcastId, 0);
+        else savePositionZero();
         // The sleep timer's "Stop After Current Track" ends everything here.
         try {
             if (SleepTimerManager.get(app).onTrackFinished()) {
@@ -519,6 +571,14 @@ final class PlayerEngine {
                 return;
             }
         } catch (Throwable ignored) {}
+        if (episode != null) {
+            release();
+            state = IDLE;
+            pendingSeekMs = -1;
+            onStopped(true);
+            changed();
+            return;
+        }
         int n = queue.afterCompletion();
         if (n < 0) {
             release();
@@ -537,6 +597,7 @@ final class PlayerEngine {
     }
 
     private void release() {
+        main.removeCallbacks(podcastCheckpoint);
         loadGen++;
         if (mp != null) {
             final MediaPlayer old = mp;
@@ -572,6 +633,8 @@ final class PlayerEngine {
     }
 
     private void onStarted() {
+        main.removeCallbacks(podcastCheckpoint);
+        if (episode != null) main.postDelayed(podcastCheckpoint, 15000);
         if (!noisyRegistered) {
             try {
                 app.registerReceiver(noisy, new IntentFilter(AudioManager.ACTION_AUDIO_BECOMING_NOISY));
@@ -584,6 +647,7 @@ final class PlayerEngine {
     }
 
     private void onStopped(boolean dropFocus) {
+        main.removeCallbacks(podcastCheckpoint);
         if (noisyRegistered) {
             try { app.unregisterReceiver(noisy); } catch (Throwable ignored) {}
             noisyRegistered = false;
@@ -616,7 +680,7 @@ final class PlayerEngine {
         artFor = key;
         art = null;
         formatLine = "";
-        if (t == null) return;
+        if (t == null || !t.podcastId.isEmpty()) return;
         io.execute(() -> {
             final Bitmap b = t.radio ? RadioDirectory.loadLogo(app, t.favicon, 512)
                     : PlayerLibrary.embeddedArt(app, t, 640);

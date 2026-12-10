@@ -41,6 +41,7 @@ See the [changelog](CHANGELOG.md) for recent changes and the [release guide](doc
 - **Pro screen (Dec 2026)**
   - Volume, Equalizer, Presets and Player tabs in dark brushed metal with one accent colour (swatches plus a hue slider)
   - Ten built-in genre presets written for this app, favourites, search and sort
+  - **Podcasts**: open **Player → Podcasts → Add RSS feed** to subscribe to a public HTTPS audio feed. Tap an episode to listen through the EQ. Listening positions are saved on the device.
   - **Music player**: the phone's music library, folders, picked files and internet radio (Radio Browser directory), played through the equalizer, with a big now-playing view
 - **Adaptive Car Mode & Device Automation**
   - Adaptive portrait & landscape dash with giant pinned preset tiles, **🛣 Highway Boost (+3 dB)**, toggleable live visualizer backdrop, keep-screen-on, and native `MediaSession` Now Playing + song skip controls
@@ -83,7 +84,7 @@ A build without the release-key secrets is signed with a debug key: fine for tes
 | `POST_NOTIFICATIONS` *(optional)* | Persistent preset/bypass notification controls |
 | `FOREGROUND_SERVICE_MEDIA_PLAYBACK` | Keeps DSP processing active reliably in the background |
 | `RECEIVE_BOOT_COMPLETED` | Optional start-on-boot |
-| `INTERNET` | Radio Browser station directory, station logos and streams, plus public Suno video previews you load |
+| `INTERNET` | Radio Browser station directory, station logos and streams, public podcast RSS feeds and episode streams, and public Suno video previews you load |
 | `READ_MEDIA_AUDIO` / `READ_EXTERNAL_STORAGE` (≤ Android 12) *(optional)* | Music player: lists the music on the device, read only |
 
 <!-- 2026-12-08: removed with the floating orb. | `SYSTEM_ALERT_WINDOW` *(optional)* | Displays the floating 3D Orb companion over other apps | -->
@@ -104,7 +105,7 @@ built against ([audit P4-5](docs/AUDIT-2026-12-04.md#p4-5)). Android 9 is the mi
 <!-- versions:start -->
 | | |
 |---|---|
-| Version | 1.0.0-beta.12 (`versionCode` 58) |
+| Version | 1.0.0-beta.13 (`versionCode` 59) |
 | Min SDK | 28 |
 | Target SDK | 36 |
 | Compile SDK | 36 |
