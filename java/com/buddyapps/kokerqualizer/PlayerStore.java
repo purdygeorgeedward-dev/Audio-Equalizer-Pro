@@ -24,6 +24,7 @@ final class PlayerStore {
     static final int SUB_RADIO = 2;
     static final int SUB_EQ = 3;
     static final int SUB_SETTINGS = 4;
+    static final int SUB_PODCASTS = 5;
 
     private final SharedPreferences prefs;
 
@@ -49,7 +50,7 @@ final class PlayerStore {
 
     private PlayerStore(Context app) {
         prefs = app.getSharedPreferences(PREFS, Context.MODE_PRIVATE);
-        subTab = clamp(prefs.getInt("subTab", SUB_PLAYLIST), SUB_PLAYLIST, SUB_SETTINGS);
+        subTab = clamp(prefs.getInt("subTab", SUB_PLAYLIST), SUB_PLAYLIST, SUB_PODCASTS);
         bigView = prefs.getBoolean("bigView", false);
         shuffle = prefs.getBoolean("shuffle", false);
         repeat = clamp(prefs.getInt("repeat", PlayerQueue.REPEAT_OFF), PlayerQueue.REPEAT_OFF, PlayerQueue.REPEAT_ONE);
@@ -87,6 +88,29 @@ final class PlayerStore {
     // ---------------------------------------------------------------------------------------------
     // Current playlist
     // ---------------------------------------------------------------------------------------------
+
+    Map<String, String> loadPodcastSubscriptions() {
+        Map<String, String> subscriptions = new LinkedHashMap<>();
+        try {
+            JSONObject stored = new JSONObject(prefs.getString("podcasts", "{}"));
+            java.util.Iterator<String> keys = stored.keys();
+            while (keys.hasNext()) {
+                String url = keys.next();
+                subscriptions.put(url, stored.getString(url));
+            }
+        } catch (Exception ignored) {}
+        return subscriptions;
+    }
+
+    void savePodcastSubscriptions(Map<String, String> subscriptions) {
+        prefs.edit().putString("podcasts", new JSONObject(subscriptions).toString()).apply();
+    }
+
+    long podcastPosition(String id) { return prefs.getLong("podcast_position:" + id, 0L); }
+
+    void savePodcastPosition(String id, long position) {
+        prefs.edit().putLong("podcast_position:" + id, Math.max(0, position)).apply();
+    }
 
     List<PlayerQueue.Track> loadPlaylist() { return readTracks(prefs.getString("playlist", "[]")); }
 

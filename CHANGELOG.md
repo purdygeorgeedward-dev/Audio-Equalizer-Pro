@@ -5,13 +5,34 @@ All notable changes to **Audio Equalizer Pro** (formerly **Kokerqualizer**, rena
 
 ## [Unreleased]
 
-## [1.0.0-beta3] - 2026-12-10
-- Build 48: draggable Title/Artist and Artist/Duration playlist dividers; visible rows redraw during dragging.
-- Existing header sorting remains available outside divider touch zones.
-- Build and device testing pending; widths are not persisted across process restarts.
-- [Release record](docs/releases/v1.0.0-beta3.md)
+## [1.0.0-beta.14] - 2026-12-10
 
-### Installable build
+- Build 60: draggable Title/Artist and Artist/Duration dividers in the separate-column playlist editor; rows redraw during resizing.
+- Retains Beta 13 podcast support and Beta 12 improvements; restores the illustrated README and screenshots from main.
+- [Release record](docs/releases/v1.0.0-beta.14.md). Build and device verification pending.
+
+## [1.0.0-beta.13]
+
+- Adds a dedicated Podcasts screen with public RSS subscriptions, episode streaming through the EQ, saved listening positions, and 15-second back and 30-second forward controls.
+
+## [1.0.0-beta.12]
+
+The first version prepared for GitHub Releases uses Android version code **58**. It packages the same app features as the earlier `1.0.0-beta12` test build (code 57) with a standardized version name.
+
+- Full-screen playlist and radio browsing, with more room for titles and station names.
+- Improved EQ profile application and Now Playing metadata for external playback.
+- External media-session controls and optional, muted video previews for public Suno song links.
+
+### Earlier test builds
+- **1.0.0-beta12 (versionCode 57)** gives Player lists more room, stacks track titles over artists in the narrow full-screen playlist, and reduces the height of editor controls in landscape.
+- **1.0.0-beta11 (versionCode 56)** keeps the audio effect attached when it falls back to global processing, applies tapped profiles without a temporary gain dip, and follows external Now Playing metadata when the built-in player is idle.
+- **1.0.0-beta10 (versionCode 55)** adds a full-screen Radio station list with search and station controls, and frees up space for station details by removing the signal bars.
+- **1.0.0-beta9 (versionCode 54)** uses smaller playlist row text and removes the play triangle to make room for longer track titles and artist names.
+- **1.0.0-beta8 (versionCode 53)** clears the mini-player after the built-in player stops or finishes, and hides its title when external playback controls are selected.
+- **1.0.0-beta7 (versionCode 52)** enlarges the metal knob face on the launcher and Play Store icons.
+- **1.0.0-beta6 (versionCode 51)** can show a muted video preview in the cover window for a public Suno song link while the browser plays the audio.
+- **1.0.0-beta5 (versionCode 50)** adds a visible playback source button in the Player for controlling external Android media sessions such as Suno in a browser.
+- **1.0.0-beta4 (versionCode 49)** adds a color gradient to the large Now Playing spectrum, a full-screen playlist editor, and Accent color shortcuts in Settings. It also fixes flickering player icons and lets the equalizer fall back when it cannot take control of the primary effect.
 - **1.0.0-beta2 (versionCode 47)** is the second beta for the owner's phone test: the effects-priority, player list and silent Volume knob fixes below. It installs as an update over 1.0.0-beta (same release key).
 - **1.0.0-beta (versionCode 46)** is the first beta as Audio Equalizer Pro (package com.purdydesign.audioequalizerpro), for the owner's phone testing. The version name restarts at 1.0.0 for the new app; versionCode keeps rising from 45 so it installs over the 2.0.14 test build.
 - **2.0.14 (versionCode 45)** watches `android:play_audio` live while Kokerqualizer is open so an Android mute flip surfaces an immediate status banner and refreshes Audio Health Check automatically; stops/ducks Sound Test & Calibration tones on audio-focus loss while throttling route checks even without a frequency listener and routing errors through `KokerStatus`; makes YouTube track stepping/selection atomic under `YouTubeStore`'s lock; clears stale sleep-timer fade on expired restore; hardens widget `LAST_STATE` maps (`ConcurrentHashMap`), mini-widget Bluetooth refresh parity, Car Mode `RemoteBridge` single-read + backdrop unpause, and floating orb hide/touch ordering; and syncs the README version matrix for CI.

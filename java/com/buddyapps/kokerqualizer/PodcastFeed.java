@@ -1,0 +1,117 @@
+package com.buddyapps.kokerqualizer;
+
+import android.util.Xml;
+
+import org.xmlpull.v1.XmlPullParser;
+import org.xmlpull.v1.XmlPullParserException;
+
+import java.io.ByteArrayInputStream;
+import java.io.ByteArrayOutputStream;
+import java.io.IOException;
+import java.io.InputStream;
+import java.net.URL;
+import java.util.ArrayList;
+import java.util.List;
+
+import javax.net.ssl.HttpsURLConnection;
+
+/** Public RSS 2.0 audio enclosure reader. */
+final class PodcastFeed {
+    final String title;
+    final List<PlayerQueue.Track> episodes;
+
+    private PodcastFeed(String title, List<PlayerQueue.Track> episodes) {
+        this.title = title;
+        this.episodes = episodes;
+    }
+
+    static URL httpsUrl(String text) throws IOException {
+        URL url = new URL(text.trim());
+        if (!"https".equalsIgnoreCase(url.getProtocol()) || url.getHost().isEmpty()
+                || url.getUserInfo() != null) throw new IOException("Expected a public HTTPS URL");
+        return url;
+    }
+
+    static PodcastFeed fetch(String address) throws IOException, XmlPullParserException {
+        URL url = httpsUrl(address);
+        for (int redirects = 0; redirects <= 5; redirects++) {
+            HttpsURLConnection connection = (HttpsURLConnection) url.openConnection();
+            connection.setConnectTimeout(8000);
+            connection.setReadTimeout(8000);
+            connection.setInstanceFollowRedirects(false);
+            try {
+                int status = connection.getResponseCode();
+                if (status >= 300 && status < 400) {
+                    String location = connection.getHeaderField("Location");
+                    if (location == null) break;
+                    url = httpsUrl(new URL(url, location).toExternalForm());
+                    continue;
+                }
+                try (InputStream in = connection.getInputStream()) {
+                    ByteArrayOutputStream bytes = new ByteArrayOutputStream();
+                    byte[] buffer = new byte[8192];
+                    int read;
+                    while ((read = in.read(buffer)) != -1) {
+                        if (bytes.size() + read > 4 * 1024 * 1024) throw new IOException("RSS feed too large");
+                        bytes.write(buffer, 0, read);
+                    }
+                    return parse(new ByteArrayInputStream(bytes.toByteArray()), url, address);
+                }
+            } finally {
+                connection.disconnect();
+            }
+        }
+        throw new IOException("RSS redirect limit reached");
+    }
+
+    private static PodcastFeed parse(InputStream input, URL source, String subscription)
+            throws IOException, XmlPullParserException {
+        XmlPullParser xml = Xml.newPullParser();
+        xml.setFeature(XmlPullParser.FEATURE_PROCESS_DOCDECL, false);
+        xml.setInput(input, null);
+        List<PlayerQueue.Track> episodes = new ArrayList<>();
+        String show = source.getHost();
+        PlayerQueue.Track item = null;
+        String guid = "";
+        int itemDepth = 0;
+        for (int event = xml.getEventType(); event != XmlPullParser.END_DOCUMENT; event = xml.next()) {
+            if (event == XmlPullParser.START_TAG) {
+                String tag = xml.getName();
+                if ("item".equals(tag) && item == null) {
+                    item = new PlayerQueue.Track();
+                    itemDepth = xml.getDepth();
+                    guid = "";
+                } else if (item == null && "title".equals(tag) && xml.getDepth() == 3) {
+                    String title = xml.nextText().trim();
+                    if (!title.isEmpty()) show = title;
+                } else if (item != null && xml.getDepth() == itemDepth + 1) {
+                    if ("title".equals(tag)) item.title = xml.nextText().trim();
+                    else if ("guid".equals(tag)) guid = xml.nextText().trim();
+                    else if ("enclosure".equals(tag) && item.uri.isEmpty()) {
+                        String media = xml.getAttributeValue(null, "url");
+                        String type = xml.getAttributeValue(null, "type");
+                        if (media != null && (type == null || type.isEmpty() || type.startsWith("audio/")
+                                || "application/octet-stream".equals(type))) {
+                            try {
+                                item.uri = httpsUrl(new URL(source, media).toExternalForm()).toExternalForm();
+                                item.mime = type == null ? "" : type;
+                            } catch (IOException ignored) {
+                                // A feed may provide another playable enclosure.
+                            }
+                        }
+                    }
+                }
+            } else if (event == XmlPullParser.END_TAG && item != null && xml.getDepth() == itemDepth) {
+                if (!item.uri.isEmpty() && !item.title.isEmpty()) {
+                    item.artist = show;
+                    item.podcastId = subscription + "\n" + (guid.isEmpty() ? item.uri : guid);
+                    episodes.add(item);
+                    if (episodes.size() == 150) break;
+                }
+                item = null;
+            }
+        }
+        if (episodes.isEmpty()) throw new IOException("No HTTPS audio episodes found");
+        return new PodcastFeed(show, episodes);
+    }
+}

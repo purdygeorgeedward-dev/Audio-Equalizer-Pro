@@ -165,8 +165,8 @@ class ProUiController {
         });
 
         int tab = store.getSettings().proTab;
-        showTab(tab);
         tabs.setSelected(tab);
+        showTab(tab);
         return shell;
     }
 
@@ -200,6 +200,7 @@ class ProUiController {
             pageViews[EqStore.PRO_TAB_PLAYER].setVisibility(index == EqStore.PRO_TAB_PLAYER ? View.VISIBLE : View.GONE);
             playerPage.setVisible(index == EqStore.PRO_TAB_PLAYER && isShown());
         }
+        syncPlayerChrome();
         syncMiniStrip();
     }
 
@@ -216,9 +217,28 @@ class ProUiController {
         openTab(EqStore.PRO_TAB_PLAYER);
     }
 
+    private void syncPlayerChrome() {
+        boolean editor = currentTab() == EqStore.PRO_TAB_PLAYER && playerPage.isExpandedListOpen();
+        header.setVisibility(editor ? View.GONE : View.VISIBLE);
+        tabs.setVisibility(editor ? View.GONE : View.VISIBLE);
+    }
+
+    void onExpandedListChanged() {
+        syncPlayerChrome();
+        host.refreshAllUi(false);
+    }
+
+    boolean closeExpandedList() {
+        if (!isShown() || currentTab() != EqStore.PRO_TAB_PLAYER || !playerPage.isExpandedListOpen()) return false;
+        playerPage.setExpandedListOpen(false);
+        return true;
+    }
+
     /** True when the visible Pro page shows live audio (spectrum or VU meters). */
     boolean wantsVisualizer() {
-        return isShown() && currentTab() != EqStore.PRO_TAB_PRESETS;
+        int tab = currentTab();
+        return isShown() && tab != EqStore.PRO_TAB_PRESETS
+                && (tab != EqStore.PRO_TAB_PLAYER || !playerPage.isExpandedListOpen());
     }
 
     // ---------------------------------------------------------------------------------------------
@@ -337,7 +357,15 @@ class ProUiController {
     private void syncMiniStrip() {
         if (miniStrip == null || tabs == null) return;
         PlayerEngine pe = PlayerEngine.peek();
-        boolean show = pe != null && pe.hasTrack() && currentTab() != EqStore.PRO_TAB_PLAYER;
+        int state = pe == null ? PlayerEngine.IDLE : pe.state();
+        boolean localSession = state == PlayerEngine.PLAYING || state == PlayerEngine.PAUSED
+                || state == PlayerEngine.PREPARING;
+        boolean show = localSession && pe.hasTrack() && currentTab() != EqStore.PRO_TAB_PLAYER
+                && !playerPage.controlsExternalPlayback();
+        if (show && state == PlayerEngine.PAUSED) {
+            String playingPackage = KokerMediaListenerService.getActivePlayingPackage(act);
+            show = playingPackage == null || act.getPackageName().equals(playingPackage);
+        }
         miniStrip.setVisibility(show ? View.VISIBLE : View.GONE);
         if (!show) return;
         int accent = store.getSettings().uiAccent;
@@ -409,8 +437,7 @@ class ProUiController {
         host.clearUndo();
         host.resetMorphPadBase();
         store.setActivePreset(item.id);
-        engine.setAbFlatCompare(false);
-        engine.triggerSmoothRamp();
+        engine.applySelectedPreset();
         EqService.startOrRefresh(act);
         host.refreshAllUi(true);
     }

@@ -16,20 +16,7 @@ import java.util.regex.Pattern;
  * (audit P4-3). The exit-code contract is simple and CI depends on it:
  * <b>exit 0 = every assertion passed, exit 1 = at least one failed or threw.</b>
  *
- * <p>Run via:
- * <pre>
- *   mkdir -p out/test &amp;&amp; javac --release 8 -Xlint:all \
- *     -classpath "$HOME/android-sdk/platforms/android-36/android.jar" -d out/test \
- *     java/com/buddyapps/kokerqualizer/EqStore.java \
- *     java/com/buddyapps/kokerqualizer/KokerLog.java \
- *     java/com/buddyapps/kokerqualizer/AutoEqCatalog.java \
- *     java/com/buddyapps/kokerqualizer/MeasurementAnalyzer.java \
- *     java/com/buddyapps/kokerqualizer/AudioSessionGate.java \
- *     java/com/buddyapps/kokerqualizer/KokerWork.java \
- *     tests/android/util/Base64.java tests/KokerUnitTests.java &amp;&amp; \
- *     java -cp "out/test:$HOME/android-sdk/platforms/android-36/android.jar" \
- *     com.buddyapps.kokerqualizer.KokerUnitTests
- * </pre>
+ * <p>Run from the repository root using the commands in docs/TESTING.md.
  */
 public class KokerUnitTests {
     private interface Case {
@@ -901,12 +888,22 @@ public class KokerUnitTests {
         q.sort(PlayerQueue.SORT_TITLE, true);
         check("player: descending title sort", "Charlie".equals(q.get(0).title));
 
+        check("player: moving the current track keeps it selected",
+                q.swapAdjacent(1, 0) && q.currentIndex() == 0 && "Bravo".equals(q.current().title));
+        check("player: moving a neighbor out of the way keeps the playing track",
+                q.swapAdjacent(1, 0) && q.currentIndex() == 1 && "Bravo".equals(q.current().title));
+        check("player: a move beyond either end or past a neighbor is ignored",
+                !q.swapAdjacent(0, -1) && !q.swapAdjacent(2, 3) && !q.swapAdjacent(0, 2));
+
         // Shuffle plays the current track first and visits every track once.
         java.util.List<PlayerQueue.Track> many = new java.util.ArrayList<>();
         for (int i = 0; i < 12; i++) many.add(track("T" + i, "A"));
         PlayerQueue sq = new PlayerQueue(new java.util.Random(3));
         sq.setAll(many, 5);
         sq.setShuffle(true);
+        PlayerQueue.Track next = sq.get(sq.next());
+        check("player: moving a row preserves the shuffled next track",
+                sq.swapAdjacent(5, 6) && sq.currentIndex() == 6 && sq.get(sq.next()) == next);
         java.util.Set<Integer> seen = new java.util.HashSet<>();
         seen.add(sq.currentIndex());
         int idx;

@@ -1,12 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
 <adaptive-icon xmlns:android="http://schemas.android.com/apk/res/android">
     <background android:drawable="@drawable/ic_launcher_background" />
-    <!-- 2026-12-08: launcher icon is now the owner's volume knob art (eq-icon-432.png),
-         one full-bleed layer; launchers crop it to roughly the knob. The old green
-         waveform layers moved to retired/launcher-icon/.
-    <foreground android:drawable="@drawable/ic_launcher_foreground" />
-    <monochrome android:drawable="@drawable/ic_launcher_monochrome" />
-    -->
     <foreground android:drawable="@drawable/ic_launcher_knob" />
     <monochrome android:drawable="@drawable/ic_launcher_knob_monochrome" />
 </adaptive-icon>

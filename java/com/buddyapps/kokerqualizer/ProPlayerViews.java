@@ -259,23 +259,16 @@ final class ProPlayerViews {
     // =============================================================================================
     // Round or rounded metal button with one icon (transport, shuffle, repeat, view switch)
     // =============================================================================================
-    /** 2026-12-08: a soft accent halo behind an icon (the lit icons in the player mockups). */
-    private static Bitmap glowBmp;
-    private static final Paint GLOW_PAINT = new Paint(Paint.ANTI_ALIAS_FLAG | Paint.FILTER_BITMAP_FLAG);
+    private static final Paint GLOW_PAINT = new Paint(Paint.ANTI_ALIAS_FLAG);
 
-    static void glowIcon(Canvas c, String icon, float cx, float cy, float size, int color, float d) {
-        int side = Math.max(8, Math.round(size * 1.6f));
-        if (glowBmp == null || glowBmp.getWidth() < side) {
-            glowBmp = Bitmap.createBitmap(Math.max(side, Math.round(64 * d)), Math.max(side, Math.round(64 * d)),
-                    Bitmap.Config.ARGB_8888);
-        }
-        glowBmp.eraseColor(0);
-        Canvas bc = new Canvas(glowBmp);
-        ProIcons.draw(bc, icon, side / 2f, side / 2f, size, ProTheme.alpha(color, 170));
-        GLOW_PAINT.setMaskFilter(new BlurMaskFilter(Math.max(1f, size * 0.16f), BlurMaskFilter.Blur.NORMAL));
-        c.drawBitmap(glowBmp, new android.graphics.Rect(0, 0, side, side),
-                new RectF(cx - side / 2f, cy - side / 2f, cx + side / 2f, cy + side / 2f), GLOW_PAINT);
-        GLOW_PAINT.setMaskFilter(null);
+    private static void drawIconHalo(Canvas c, float cx, float cy, float size, int color) {
+        // Hardware display lists can hold on to bitmap draws after onDraw returns. A gradient
+        // keeps each icon's halo independent of later draws for other buttons.
+        float radius = size * 0.78f;
+        GLOW_PAINT.setShader(new RadialGradient(cx, cy, radius,
+                ProTheme.alpha(color, 94), ProTheme.alpha(color, 0), Shader.TileMode.CLAMP));
+        c.drawCircle(cx, cy, radius, GLOW_PAINT);
+        GLOW_PAINT.setShader(null);
     }
 
     static final class IconButton extends View {
@@ -375,7 +368,7 @@ final class ProPlayerViews {
             if (!isEnabled()) col = ProTheme.TEXT_MUTED;
             else if (lit) col = ProTheme.lighten(accent, accentIcon ? 0.4f : 0.2f);
             else col = accentIcon ? accent : color;
-            if (accentIcon && isEnabled()) glowIcon(c, icon, getWidth() / 2f, getHeight() / 2f, iconDp * d, col, d);
+            if (accentIcon && isEnabled()) drawIconHalo(c, getWidth() / 2f, getHeight() / 2f, iconDp * d, col);
             ProIcons.draw(c, icon, getWidth() / 2f, getHeight() / 2f, iconDp * d, col);
         }
 
@@ -396,6 +389,7 @@ final class ProPlayerViews {
         private final String icon;
         private final String label;
         private final TextPaint txt;
+        private boolean compact;
         private boolean lit;
         private int accent = EqStore.DEFAULT_UI_ACCENT;
 
@@ -438,10 +432,16 @@ final class ProPlayerViews {
             invalidate();
         }
 
+        void setCompact(boolean compact) {
+            if (this.compact == compact) return;
+            this.compact = compact;
+            requestLayout();
+        }
+
         @Override
         protected void onMeasure(int wSpec, int hSpec) {
             // Old: resolveSize(Math.round(54 * d), hSpec)
-            setMeasuredDimension(MeasureSpec.getSize(wSpec), resolveSize(Math.round(56 * d), hSpec));
+            setMeasuredDimension(MeasureSpec.getSize(wSpec), resolveSize(Math.round((compact ? 44 : 56) * d), hSpec));
         }
 
         @Override
@@ -457,18 +457,16 @@ final class ProPlayerViews {
             // c.drawText(label, cx, getHeight() * 0.80f, txt);
             // txt.setTextSize(size);
             int ic = lit ? ProTheme.lighten(accent, 0.35f) : accent;
-            float cx = getWidth() / 2f, cy = getHeight() * 0.35f, is = 25 * d;
+            float cx = getWidth() / 2f, cy = getHeight() * 0.35f, is = (compact ? 19 : 25) * d;
+            drawIconHalo(c, cx, cy, is, ic);
             if ("add".equals(icon)) {
                 // a plain plus: the minus bar drawn twice
-                glowIcon(c, "remove", cx, cy, is, ic, d);
                 c.save();
                 c.rotate(90, cx, cy);
-                glowIcon(c, "remove", cx, cy, is, ic, d);
                 ProIcons.draw(c, "remove", cx, cy, is, ic);
                 c.restore();
                 ProIcons.draw(c, "remove", cx, cy, is, ic);
             } else {
-                glowIcon(c, icon, cx, cy, is, ic, d);
                 ProIcons.draw(c, icon, cx, cy, is, ic);
             }
             txt.setColor(lit ? ProTheme.lighten(accent, 0.45f) : ProTheme.TEXT);
@@ -587,7 +585,7 @@ final class ProPlayerViews {
                     sel.setShader(null);
                 }
                 int ic = on ? ProTheme.lighten(accent, 0.55f) : ProTheme.TEXT;
-                if (on) glowIcon(c, icons[i], cx, getHeight() * 0.35f, 21 * d, accent, d);
+                if (on) drawIconHalo(c, cx, getHeight() * 0.35f, 21 * d, accent);
                 ProIcons.draw(c, icons[i], cx, getHeight() * 0.35f, 21 * d, ic);
                 txt.setColor(on ? ProTheme.lighten(accent, 0.6f) : ProTheme.TEXT);
                 c.drawText(labels[i], cx, getHeight() * 0.81f, txt);
@@ -865,9 +863,9 @@ final class ProPlayerViews {
         private final float d;
         Columns cols;
         final String[] cells = new String[6];
-        /** Column that shows the play mark / star / logo instead of text, or -1. */
+        /** Column that shows an icon instead of text, or -1. */
         int markCol = -1;
-        int mark;           // 0 none, 1 play mark, 2 star off, 3 star on, 4 folder icon
+        int mark;           // 0 none, 2 star off, 3 star on, 4 folder icon
         int logoCol = -1;
         Bitmap logo;
         boolean playing;
@@ -876,9 +874,6 @@ final class ProPlayerViews {
         int[] align;        // 0 left, 1 right
         /** 2026-12-08: second line under a cell (radio: genre under location), or null. */
         final String[] sub = new String[6];
-        /** 2026-12-08: column that shows signal bars (radio: stream quality), 0..4 lit. */
-        int signalCol = -1;
-        int signal;
         private int accent = EqStore.DEFAULT_UI_ACCENT;
         private final TextPaint txt;
         private final TextPaint dim;
@@ -899,6 +894,14 @@ final class ProPlayerViews {
             small = new TextPaint(ProTheme.textPaint(ctx, 13f, ProTheme.TEXT, ProTheme.FACE, 0f));
             rule.setColor(0x2EFFFFFF);
             rule.setStrokeWidth(d);
+        }
+
+        void setCompactText(boolean compact) {
+            android.util.DisplayMetrics metrics = getResources().getDisplayMetrics();
+            txt.setTextSize(android.util.TypedValue.applyDimension(
+                    android.util.TypedValue.COMPLEX_UNIT_SP, compact ? 14f : 16f, metrics));
+            dim.setTextSize(android.util.TypedValue.applyDimension(
+                    android.util.TypedValue.COMPLEX_UNIT_SP, compact ? 13f : 15.5f, metrics));
         }
 
         private final TextPaint small;
@@ -962,23 +965,10 @@ final class ProPlayerViews {
             for (int i = 0; i < l[0].length; i++) {
                 float x = l[0][i], w = l[1][i];
                 float cx = x + w / 2f;
-                if (i == signalCol) {
-                    drawSignal(c, cx, h / 2f);
-                    continue;
-                }
                 if (i == markCol && mark != 0) {
-                    if (mark == 1) {
-                        // play mark at the left, the row number still shown at the right
-                        ProIcons.draw(c, "play_arrow", x + 7 * d, h / 2f, 18 * d, onText);
-                        String n = cells[i];
-                        if (n != null && !n.isEmpty()) {
-                            txt.setColor(onText);
-                            c.drawText(n, x + w - 4 * d - txt.measureText(n), h / 2f + txt.getTextSize() * 0.35f, txt);
-                        }
-                    }
-                    else if (mark == 2) ProIcons.draw(c, "star", cx, h / 2f, 22 * d, ProTheme.TEXT_DIM);
+                    if (mark == 2) ProIcons.draw(c, "star", cx, h / 2f, 22 * d, ProTheme.TEXT_DIM);
                     else if (mark == 3) {
-                        glowIcon(c, "star_fill", cx, h / 2f, 22 * d, accent, d);
+                        drawIconHalo(c, cx, h / 2f, 22 * d, accent);
                         ProIcons.draw(c, "star_fill", cx, h / 2f, 22 * d, playing ? ProTheme.lighten(accent, 0.5f) : accent);
                     }
                     else if (mark == 4) ProIcons.draw(c, "folder", cx, h / 2f, 22 * d, accent);
@@ -993,9 +983,11 @@ final class ProPlayerViews {
                 boolean right = align != null && i < align.length && align[i] == 1;
                 if (sub[i] != null) {
                     small.setColor(playing ? onText : ProTheme.TEXT);
-                    String a = fit(s, small, w - 6 * d), b = fit(sub[i], small, w - 6 * d);
+                    TextPaint top = i == titleCol ? txt : small;
+                    top.setColor(playing ? onText : ProTheme.TEXT);
+                    String a = fit(s, top, w - 6 * d), b = fit(sub[i], small, w - 6 * d);
                     float lh = small.getTextSize() * 1.12f;
-                    c.drawText(a, x + 2 * d, h / 2f - lh * 0.15f, small);
+                    c.drawText(a, x + 2 * d, h / 2f - lh * 0.15f, top);
                     c.drawText(b, x + 2 * d, h / 2f + lh * 0.85f, small);
                     continue;
                 }
@@ -1007,17 +999,6 @@ final class ProPlayerViews {
                 c.drawText(f, tx, h / 2f + p.getTextSize() * 0.35f, p);
             }
             if (!playing) c.drawLine(0, h - d / 2f, getWidth(), h - d / 2f, rule);
-        }
-
-        private void drawSignal(Canvas c, float cx, float cy) {
-            float bw = 4.5f * d, gap = 2f * d, hMax = 20 * d;
-            float x0 = cx - (4 * bw + 3 * gap) / 2f;
-            for (int k = 0; k < 4; k++) {
-                float bh = hMax * (0.4f + 0.2f * k);
-                bg.setStyle(Paint.Style.FILL);
-                bg.setColor(k < signal ? (playing ? 0xFFFFFFFF : accent) : 0x55FFFFFF);
-                c.drawRect(x0 + k * (bw + gap), cy + hMax / 2f - bh, x0 + k * (bw + gap) + bw, cy + hMax / 2f, bg);
-            }
         }
 
         private void drawLogo(Canvas c, float x, float w, float h, float cx) {
@@ -1065,8 +1046,7 @@ final class ProPlayerViews {
                 float x = l[0][i], w = l[1][i];
                 float cx = x + w / 2f;
                 if (i == markCol && mark != 0) {
-                    if (mark == 1) ProIcons.draw(c, "play_arrow", cx - 2 * d, h / 2f, 20 * d, ProTheme.lighten(accent, 0.2f));
-                    else if (mark == 2) ProIcons.draw(c, "star", cx, h / 2f, 20 * d, ProTheme.TEXT_MUTED);
+                    if (mark == 2) ProIcons.draw(c, "star", cx, h / 2f, 20 * d, ProTheme.TEXT_MUTED);
                     else if (mark == 3) ProIcons.draw(c, "star_fill", cx, h / 2f, 20 * d, accent);
                     else if (mark == 4) ProIcons.draw(c, "folder", cx, h / 2f, 20 * d, ProTheme.TEXT_DIM);
                     continue;

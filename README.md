@@ -18,7 +18,7 @@ Switch between 5-, 10- and 15-band equalizers, adjust bass and preamp, stereo ba
 
 Play local music, browse folders, organize playlists and listen to internet radio. Discover stations through Radio Browser or enter a direct stream URL. The player includes album artwork, transport controls and visualizers.
 
-Connect to Spotify, Suno, whatever you want.
+Control compatible external media sessions, including Spotify and Suno. The Podcasts screen supports public HTTPS RSS feeds, episode streaming and saved listening positions.
 
 <p align="center">
 <img src="screenshots/now-playing.jpg" width="31%" alt="Now playing with album artwork">
@@ -28,7 +28,7 @@ Connect to Spotify, Suno, whatever you want.
 
 ### Playlist editor
 
-Drag the column dividers in the header to adjust widths (beta 3).
+Drag the column dividers in the header to adjust widths (Beta 14, in the separate-column layout).
 
 <img src="screenshots/playlist.jpg" width="100%" alt="Landscape playlist editor with title, artist and duration columns">
 
@@ -56,12 +56,14 @@ Use large preset controls in Car Mode, assign profiles to Bluetooth devices, and
 
 ## Download
 
+[GitHub Releases](https://github.com/purdygeorgeedward-dev/Audio-Equalizer-Pro/releases) provides published versions and source archives. See [release records](docs/releases/) and the [changelog](CHANGELOG.md).
+
 Get the latest successful APK build from [GitHub Actions](https://github.com/purdygeorgeedward-dev/Audio-Equalizer-Pro/actions). Download the `audio-equalizer-pro-apk` artifact, extract it and install the APK. Test builds may be debug-signed.
 
 <!-- versions:start -->
 | | |
 |---|---|
-| Version | 1.0.0-beta3 (`versionCode` 48) |
+| Version | 1.0.0-beta.14 (`versionCode` 60) |
 | Min SDK | 28 |
 | Target SDK | 36 |
 | Compile SDK | 36 |

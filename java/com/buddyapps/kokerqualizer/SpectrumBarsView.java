@@ -17,6 +17,7 @@ import android.view.View;
  */
 class SpectrumBarsView extends View {
     private static final int COLS = 56;
+    private static final int[] LEVEL_HUES = {0xFFFF6253, 0xFFFFB52B, 0xFF72F52B};
 
     private final float[] target = new float[COLS];
     private final float[] level = new float[COLS];
@@ -26,6 +27,7 @@ class SpectrumBarsView extends View {
     private int accent = EqStore.DEFAULT_UI_ACCENT;
     private String hint;
     private boolean active = true;
+    private final boolean levelHues;
 
     private final float d;
     private final Paint bar = new Paint(Paint.ANTI_ALIAS_FLAG);
@@ -35,7 +37,12 @@ class SpectrumBarsView extends View {
     private final Path glarePath = new Path();
 
     SpectrumBarsView(Context ctx) {
+        this(ctx, false);
+    }
+
+    SpectrumBarsView(Context ctx, boolean levelHues) {
         super(ctx);
+        this.levelHues = levelHues;
         d = ProTheme.dp(ctx, 1f);
         well = new MetalPanelDrawable(ctx, MetalPanelDrawable.SUNKEN, 12, accent);
         setBackground(well);
@@ -123,7 +130,7 @@ class SpectrumBarsView extends View {
         int segs = Math.max(4, (int) ((h + gap) / (seg + gap)));
         float bottom = padTop + h;
         bar.setShader(new LinearGradient(0, padTop, 0, bottom,
-                new int[]{ProTheme.barTop(accent), accent, ProTheme.barBottom(accent)},
+                levelHues ? LEVEL_HUES : new int[]{ProTheme.barTop(accent), accent, ProTheme.barBottom(accent)},
                 new float[]{0f, 0.45f, 1f}, Shader.TileMode.CLAMP));
         for (int i = 0; i < COLS; i++) {
             float x = padX + i * colW + (colW - barW) / 2f;

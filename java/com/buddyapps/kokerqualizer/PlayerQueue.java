@@ -33,6 +33,7 @@ final class PlayerQueue {
         long albumId;
         /** Radio only. */
         boolean radio;
+        String podcastId = "";
         String stationUuid = "";
         String favicon = "";
         String genre = "";
@@ -44,6 +45,7 @@ final class PlayerQueue {
             Track t = new Track();
             t.uri = uri; t.title = title; t.artist = artist; t.album = album;
             t.durationMs = durationMs; t.folder = folder; t.mime = mime; t.albumId = albumId;
+            t.podcastId = podcastId;
             t.radio = radio; t.stationUuid = stationUuid; t.favicon = favicon; t.genre = genre;
             t.location = location; t.bitrate = bitrate; t.codec = codec;
             return t;
@@ -118,6 +120,16 @@ final class PlayerQueue {
         items.clear();
         current = -1;
         order.clear();
+    }
+
+    /** Swaps neighboring tracks while keeping the current track and shuffled play order. */
+    boolean swapAdjacent(int from, int to) {
+        if (get(from) == null || get(to) == null || Math.abs(from - to) != 1) return false;
+        Collections.swap(items, from, to);
+        if (current == from) current = to;
+        else if (current == to) current = from;
+        if (shuffle) Collections.swap(order, order.indexOf(from), order.indexOf(to));
+        return true;
     }
 
     /** Moves track {@code i} so it plays right after the current one. Returns its new index. */

@@ -4,6 +4,7 @@ import android.content.Context;
 import android.content.pm.PackageManager;
 import android.media.AudioDeviceInfo;
 import android.media.AudioManager;
+import android.media.audiofx.AudioEffect;
 import android.media.audiofx.BassBoost;
 import android.media.audiofx.DynamicsProcessing;
 import android.media.audiofx.Equalizer;
@@ -42,6 +43,8 @@ public class EqEngine {
     private Visualizer visualizer;
 
     private int activeSessionId = 0;
+    private int requestedSessionId;
+    private int boundHookMode;
     private int lastOpenedMediaSession = 0;
     private int visualizerSessionId = -1;
     private boolean currentSubMode = false;
@@ -137,6 +140,16 @@ public class EqEngine {
         this.abFlatCompare = flat;
         this.compareMode = flat ? 1 : 0;
         triggerSmoothRamp();
+        applyCurrent();
+    }
+
+    /** Apply the selected profile immediately, without a temporary input-gain dip. */
+    public synchronized void applySelectedPreset() {
+        abFlatCompare = false;
+        compareMode = 0;
+        rampHandler.removeCallbacks(rampTick);
+        rampStepsLeft = 0;
+        rampGainOffsetDb = 0f;
         applyCurrent();
     }
 
@@ -331,13 +344,16 @@ public class EqEngine {
         }
 
         if (!force && (dp != null || fallbackEq != null)
-                && activeSessionId == targetSession
+                && requestedSessionId == targetSession
+                && boundHookMode == s.hookMode
                 && currentSubMode == p.carSubMode
                 && currentDpBandCount == desiredBands) {
             return;
         }
 
         releaseDsp();
+        requestedSessionId = targetSession;
+        boundHookMode = s.hookMode;
         activeSessionId = targetSession;
         currentSubMode = p.carSubMode;
         currentDpBandCount = desiredBands;
@@ -374,6 +390,7 @@ public class EqEngine {
     }
 
     private boolean tryCreateDynamicsProcessing(int sessionId, boolean subMode, int bandCount, boolean enableMbc) {
+        DynamicsProcessing candidate = null;
         try {
             DynamicsProcessing.Config.Builder builder = new DynamicsProcessing.Config.Builder(
                     DynamicsProcessing.VARIANT_FAVOR_FREQUENCY_RESOLUTION,
@@ -432,16 +449,28 @@ public class EqEngine {
             }
 
             // 2026-12-08 priority raised; old: dp = new DynamicsProcessing(0, sessionId, config);
-            dp = new DynamicsProcessing(FX_PRIORITY, sessionId, config);
-            dp.setEnabled(true);
-            try {
-                if (!dp.hasControl()) KokerLog.w(TAG, "DynamicsProcessing created without control on session " + sessionId);
-            } catch (Throwable ignored) {}
+            candidate = new DynamicsProcessing(FX_PRIORITY, sessionId, config);
+            if (!candidate.hasControl()) {
+                KokerLog.w(TAG, "DynamicsProcessing created without control on session " + sessionId);
+                return false;
+            }
+            int enableResult = candidate.setEnabled(true);
+            if (enableResult != AudioEffect.SUCCESS) {
+                KokerLog.w(TAG, "DynamicsProcessing enable failed on session " + sessionId
+                        + " with status " + enableResult);
+                return false;
+            }
+            dp = candidate;
             return true;
         } catch (Throwable t) {
             KokerLog.w(TAG, "DynamicsProcessing init failed (bands=" + bandCount + ", mbc=" + enableMbc + ")", t);
-            dp = null;
             return false;
+        } finally {
+            if (candidate != null && candidate != dp) {
+                try { candidate.release(); } catch (Throwable t) {
+                    KokerLog.w(TAG, "DynamicsProcessing cleanup failed on session " + sessionId, t);
+                }
+            }
         }
     }
 
@@ -631,6 +660,8 @@ public class EqEngine {
                 }
             } catch (Throwable t) {
                 KokerLog.w(TAG, "DynamicsProcessing apply failed", t);
+                updateStatus("Audio profile could not be applied", false);
+                return;
             }
         } else if (fallbackEq != null) {
             try {
@@ -654,6 +685,8 @@ public class EqEngine {
                 }
             } catch (Throwable t) {
                 KokerLog.w(TAG, "Fallback equalizer apply failed", t);
+                updateStatus("Audio profile could not be applied", false);
+                return;
             }
         }
 

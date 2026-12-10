@@ -192,50 +192,13 @@ Check, every release:
 <a id="run-the-tests"></a>
 ## Run the tests
 
-Compiling is not the same as testing. The harness is described in [Testing](TESTING.md); in short:
-
-```bash
-mkdir -p build/test
-javac --release 8 -classpath "$PLATFORM" -d build/test \
-    java/com/buddyapps/kokerqualizer/EqStore.java \
-    java/com/buddyapps/kokerqualizer/KokerLog.java \
-    java/com/buddyapps/kokerqualizer/AutoEqCatalog.java \
-    java/com/buddyapps/kokerqualizer/MeasurementAnalyzer.java \
-    java/com/buddyapps/kokerqualizer/AudioSessionGate.java \
-    java/com/buddyapps/kokerqualizer/KokerWork.java \
-    java/com/buddyapps/kokerqualizer/PlayerQueue.java \
-    tests/android/util/Base64.java tests/org/json/*.java tests/KokerUnitTests.java
-java -cp "build/test:$PLATFORM" com.buddyapps.kokerqualizer.KokerUnitTests
-```
-
-<!-- 2026-12-08: list updated to match .github/workflows/ci.yml. Old list ended:
-    java/com/buddyapps/kokerqualizer/YouTubeStore.java \
-    java/com/buddyapps/kokerqualizer/YouTubePlaylistSync.java \
-    java/com/buddyapps/kokerqualizer/YouTubePlayerView.java \
-    tests/android/util/Base64.java tests/KokerUnitTests.java
--->
-`tests/org/json/` holds test-only copies of `org.json`: the SDK's `android.jar` has only stubs for
-it, which throw `RuntimeException("Stub!")` when the harness runs on a plain JVM.
-
-Exit status 1 means at least one check failed. Wire this into the build script so a release cannot be
-produced from a red tree ([P4-2](AUDIT-2026-12-04.md#p4-2)).
+Run the [test harness](TESTING.md#run-it) from the repository root before packaging a release.
+The harness exits with status 1 if any check fails.
 
 <a id="release-build"></a>
 ## Release build
 
-The release contract, in order:
-
-1. **Bump** `versionCode` and `versionName` in `app.properties`.
-2. **Update** [CHANGELOG.md](../CHANGELOG.md) with a dated section — the changelog is user-facing, so
-   describe behaviour, not files.
-3. **Build and sign** as above, then `apksigner verify`.
-4. **Test** — harness green, plus a hand test of the paths in the PR checklist
-   ([CONTRIBUTING.md](../CONTRIBUTING.md#pull-request-checklist)).
-5. **Checksum** — `SHA256SUMS.txt` for the APK; the README tells users to verify against it, so it is
-   part of the product, not an afterthought.
-6. **Tag** `vX.Y.Z`, attach the APK and `SHA256SUMS.txt` to the GitHub release.
-7. **Confirm** the published artifact's `versionCode` matches what you built — never publish an APK
-   you did not just produce.
+Follow the [release guide](RELEASING.md) to version, verify, and publish a build.
 
 <a id="release-signing-in-ci"></a>
 ## Release signing in CI (2026-12-08)

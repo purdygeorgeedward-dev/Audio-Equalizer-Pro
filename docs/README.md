@@ -16,7 +16,7 @@ in the [audit's additions section](AUDIT-2026-12-04.md#post-audit-additions), th
 | fixing a bug | [Audit](AUDIT-2026-12-04.md) (find the ID) → [Roadmap](ROADMAP.md) (find the milestone) → [Architecture](ARCHITECTURE.md) (find the file) |
 | reporting a vulnerability | [SECURITY](../SECURITY.md) |
 | reviewing a PR | [PR template](../.github/PULL_REQUEST_TEMPLATE.md) → [Testing](TESTING.md#manual-test-matrix) |
-| preparing a release | [Building § Release](BUILDING.md#release-build) → [CHANGELOG](../CHANGELOG.md) → [Release notes](RELEASE-2.0.3.md) |
+| preparing a release | [Building § Release](BUILDING.md#release-build) → [CHANGELOG](../CHANGELOG.md) → [Release guide](RELEASING.md) |
 
 ## Documents
 
@@ -26,7 +26,8 @@ in the [audit's additions section](AUDIT-2026-12-04.md#post-audit-additions), th
 |---|---|
 | [ARCHITECTURE.md](ARCHITECTURE.md) | What are the pieces, who owns state, what may depend on what, where do I change X? |
 | [BUILDING.md](BUILDING.md) | How do I compile, sign, verify and release without Gradle? |
-| [RELEASE-2.0.3.md](RELEASE-2.0.3.md) | What shipped in 2.0.3, how to install or upgrade, what is not verified? |
+| [RELEASING.md](RELEASING.md) | Versioning, Android SDK targets, release checkpoints, APK verification, and publishing |
+| [RELEASE-2.0.3.md](RELEASE-2.0.3.md) | Historical notes for upstream version 2.0.3 |
 | [TESTING.md](TESTING.md) | What is tested, what is not, how do I run and extend it? |
 | [PRIVACY.md](PRIVACY.md) | What does the app collect, store, and send? |
 | [ROADMAP.md](ROADMAP.md) | What shipped in each milestone, and what is planned beyond the audit? |

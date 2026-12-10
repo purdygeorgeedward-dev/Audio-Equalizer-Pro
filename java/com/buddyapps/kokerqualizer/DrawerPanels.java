@@ -31,6 +31,7 @@ import java.util.List;
 public class DrawerPanels {
     public interface Host {
         void onStateMutated();
+        void showAccentPicker();
         void closePanel();
         void requestExportJson();
         void requestImportJson();

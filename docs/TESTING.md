@@ -33,34 +33,28 @@ which is a strong argument for keeping pure logic in classes that do not import 
 
 ## Run it
 
+Run these commands from the repository root with a JDK and the Android SDK installed. Set
+`ANDROID_HOME` or `ANDROID_SDK_ROOT` if your SDK is outside `~/android-sdk`.
+
 ```bash
-export ANDROID_HOME="$HOME/android-sdk"
-PLATFORM="$ANDROID_HOME/platforms/android-36/android.jar"
-
+SDK_ROOT="${ANDROID_HOME:-${ANDROID_SDK_ROOT:-$HOME/android-sdk}}"
+COMPILE_SDK="$(sed -n 's/^compileSdk=//p' app.properties | tail -n1)"
+PLATFORM="$SDK_ROOT/platforms/android-$COMPILE_SDK/android.jar"
 mkdir -p build/test
-javac --release 8 -classpath "$PLATFORM" -d build/test \
-    java/com/buddyapps/kokerqualizer/EqStore.java \
-    java/com/buddyapps/kokerqualizer/KokerLog.java \
-    java/com/buddyapps/kokerqualizer/AutoEqCatalog.java \
-    java/com/buddyapps/kokerqualizer/MeasurementAnalyzer.java \
-    java/com/buddyapps/kokerqualizer/YouTubeStore.java \
-    java/com/buddyapps/kokerqualizer/YouTubePlaylistSync.java \
-    java/com/buddyapps/kokerqualizer/YouTubeUrls.java \
-    java/com/buddyapps/kokerqualizer/AudioSessionGate.java \
-    java/com/buddyapps/kokerqualizer/KokerWork.java \
-    tests/android/util/Base64.java tests/KokerUnitTests.java
-
+javac --release 8 -Xlint:-options -encoding UTF-8 -classpath "$PLATFORM" -d build/test \
+  java/com/buddyapps/kokerqualizer/EqStore.java \
+  java/com/buddyapps/kokerqualizer/KokerLog.java \
+  java/com/buddyapps/kokerqualizer/AutoEqCatalog.java \
+  java/com/buddyapps/kokerqualizer/MeasurementAnalyzer.java \
+  java/com/buddyapps/kokerqualizer/AudioSessionGate.java \
+  java/com/buddyapps/kokerqualizer/KokerWork.java \
+  java/com/buddyapps/kokerqualizer/PlayerQueue.java \
+  tests/android/util/Base64.java tests/org/json/*.java tests/KokerUnitTests.java
 java -cp "build/test:$PLATFORM" com.buddyapps.kokerqualizer.KokerUnitTests
-echo "exit=$?"
 ```
 
-The same class list is documented in the header comment of `KokerUnitTests.java` — keep the two in
-sync. CI runs exactly this list ([audit P4-2](AUDIT-2026-12-04.md#p4-2), `.github/workflows/ci.yml`),
-while `build-apk.sh` owns the shipping build ([P4-1](AUDIT-2026-12-04.md#p4-1)).
-
-Only the classes actually referenced are compiled, which is why the list is explicit rather than
-`find java -name '*.java'`: compiling a `View` subclass pulls in the whole framework and fails on a
-plain JVM.
+The [CI workflow](../.github/workflows/ci.yml) runs the same harness. Keep the source list in
+sync with CI. The test-only `org.json` classes replace the Android SDK stubs on the JVM.
 
 ## What is covered
 
@@ -74,7 +68,7 @@ plain JVM.
 | Labels | `limiterCeilingLabel`, `bassStyleName`, `reverbName` — including unknown-index fallback |
 | Share codes | `KOKER1:` encode/decode round-trip |
 | Catalog | `AutoEqCatalog` profile caching |
-| YouTube parsing | playlist URL parsing across both known page schemas, and the player host allowlist (document hosts versus sign-in, media and rejected Google hosts) |
+| Player queue | Play order, shuffle, repeat, sorting, and track metadata helpers |
 | Session broadcasts | `AudioSessionGate` accepts an observed playback, delays a session the platform did not list, and rejects an unknown open that names no package |
 | Measurement capture | `PcmFramer` joins short microphone reads into one FFT frame and keeps the leftover tail |
 | Gain curve | `computeEffectiveGains` — flat preset, ±18 dB clamp, NaN/Infinity bands, tilt, loudness weight, solo window, highway boost ([P2-8](AUDIT-2026-12-04.md#p2-8)) |
@@ -116,7 +110,7 @@ Ranked by risk — these are the tests worth writing next:
 3. If it needs Android types, check whether the logic can be extracted into a pure static method
    first — that is the preferred fix, because it improves the production code too.
 4. Run the harness and confirm the exit status is `0`.
-5. If you had to add a class to the `javac` list, update the header comment and this page.
+5. If you had to add a class to the `javac` list, update CI and this page.
 
 <a id="manual-test-matrix"></a>
 ## Manual test matrix
@@ -127,6 +121,7 @@ checklist referenced from the PR template.
 | Scenario | What to confirm |
 |---|---|
 | Fresh install, no permissions | Deck loads, EQ applies, no crash, permission prompts appear one at a time |
+| Effects conflict | With another app controlling DynamicsProcessing, check that the engine tries the configured fallback and shows a blocked status if the fallback also lacks control |
 | Preset drag | No jank, curve follows the finger, sound follows the curve |
 | Rotation, portrait ↔ landscape | Deck, orb and Car Mode re-layout; no lost knob focus; an open sub-panel and the preset chip strip re-fit without a recreate ([P5-3](AUDIT-2026-12-04.md#p5-3)) |
 | Bluetooth connect / disconnect | Auto-start, assigned preset, return-to-speaker on disconnect; one connection starts the service once, not twice ([P1-1](AUDIT-2026-12-04.md#p1-1)) |
@@ -134,7 +129,7 @@ checklist referenced from the PR template.
 | Sleep timer 15 min | Audio fades and stops; survives a process death only after
 [P0-3](AUDIT-2026-12-04.md#p0-3) |
 | Widget buttons | All three work; a broadcast from another app is rejected |
-| In-app YouTube | Sign-in persists, playlist syncs, embed fallback works |
+| Built-in player | Local tracks and radio play through the EQ, and switching between them updates Now Playing |
 | Shutdown ⏻ | Effect released, orb removed, notification gone, other apps paused |
 | TalkBack | Every deck band is focusable and adjustable in 0.5 dB steps, the rotary knobs expose scroll actions, and the morph pad/orb announce their state ([P3-1](AUDIT-2026-12-04.md#p3-1)) |
 | Mic measurement | Six seconds of pink noise on speakers; a usable result shows per-band cuts; the previous preset is restored on stop and on leaving the panel; the new preset is not applied over the old one |
