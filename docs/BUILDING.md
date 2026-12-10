@@ -198,19 +198,7 @@ The harness exits with status 1 if any check fails.
 <a id="release-build"></a>
 ## Release build
 
-The release contract, in order:
-
-1. **Bump** `versionCode` and `versionName` in `app.properties`.
-2. **Update** [CHANGELOG.md](../CHANGELOG.md) with a dated section — the changelog is user-facing, so
-   describe behaviour, not files.
-3. **Build and sign** as above, then `apksigner verify`.
-4. **Test** — harness green, plus a hand test of the paths in the PR checklist
-   ([CONTRIBUTING.md](../CONTRIBUTING.md#pull-request-checklist)).
-5. **Checksum** — `SHA256SUMS.txt` for the APK; the README tells users to verify against it, so it is
-   part of the product, not an afterthought.
-6. **Tag** `vX.Y.Z`, attach the APK and `SHA256SUMS.txt` to the GitHub release.
-7. **Confirm** the published artifact's `versionCode` matches what you built — never publish an APK
-   you did not just produce.
+Follow the [release guide](RELEASING.md) to version, verify, and publish a build.
 
 <a id="release-signing-in-ci"></a>
 ## Release signing in CI (2026-12-08)

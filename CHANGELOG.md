@@ -4,7 +4,16 @@ All notable changes to **Audio Equalizer Pro** (formerly **Kokerqualizer**, rena
 <!-- 2026-12-08 old: All notable changes to **Kokerqualizer** are documented in this file. -->
 
 ## [Unreleased]
-### Installable build
+
+## [1.0.0-beta.12]
+
+The first version prepared for GitHub Releases uses Android version code **58**. It packages the same app features as the earlier `1.0.0-beta12` test build (code 57) with a standardized version name.
+
+- Full-screen playlist and radio browsing, with more room for titles and station names.
+- Improved EQ profile application and Now Playing metadata for external playback.
+- External media-session controls and optional, muted video previews for public Suno song links.
+
+### Earlier test builds
 - **1.0.0-beta12 (versionCode 57)** gives Player lists more room, stacks track titles over artists in the narrow full-screen playlist, and reduces the height of editor controls in landscape.
 - **1.0.0-beta11 (versionCode 56)** keeps the audio effect attached when it falls back to global processing, applies tapped profiles without a temporary gain dip, and follows external Now Playing metadata when the built-in player is idle.
 - **1.0.0-beta10 (versionCode 55)** adds a full-screen Radio station list with search and station controls, and frees up space for station details by removing the signal bars.

@@ -16,8 +16,7 @@ recoverable failures in the engine, store, sleep timer and Health Check, while a
 stay silent on purpose. `MainActivity` finished at 626 lines with ten controllers, and the drawer's
 `DrawerPanels.Host` callback surface stays in the activity by design.
 
-The [release notes](docs/RELEASE-2.0.3.md) cover what this build changes, how to install or upgrade,
-and what has not been verified yet.
+See the [changelog](CHANGELOG.md) for recent changes and the [release guide](docs/RELEASING.md) for versioning, release targets, and verification.
 
 ## Features
 
@@ -65,10 +64,11 @@ and what has not been verified yet.
 3. Verify the APK integrity against `SHA256SUMS.txt` attached to the release.
 4. *(Samsung tip)* Turn off Samsung's built-in **Dolby Atmos / Equalizer** in Android Sound settings if it competes with Kokerqualizer, and open **Audio Health Check** inside the app to enable optional permissions (Mic for live visualizer, Bluetooth for car auto-start, Appear on top for the 3D orb, Notification access for song skip).
 -->
-1. In this repository's **Actions** tab, open the latest **CI** run and download the `audio-equalizer-pro-apk` artifact (or run the workflow with **Run workflow**).
-2. Unzip it and open `audio-equalizer-pro-<version>.apk` on any Android 9+ device; allow installation from your browser or file manager if prompted.
-3. Verify the APK against `SHA256SUMS.txt` in the same artifact.
-4. *(Samsung tip)* Turn off Samsung's built-in **Dolby Atmos / Equalizer** in Android Sound settings if it competes with Audio Equalizer Pro, and open **Audio Health Check** inside the app to enable optional permissions (Mic for live visualizer, Bluetooth for car auto-start, Notification access for song skip).
+1. For a published build, open [GitHub Releases](https://github.com/purdygeorgeedward-dev/Audio-Equalizer-Pro/releases) and download the APK and `SHA256SUMS.txt` from the same release.
+2. Verify the APK with `sha256sum -c SHA256SUMS.txt`, then open it on your Android 9 or newer device. Allow installation from your browser or file manager if prompted.
+3. For a branch build, open the matching successful **CI** run under **Actions** and unzip the `audio-equalizer-pro-apk` artifact.
+
+An in-place upgrade requires the same package ID and signing certificate, and a higher Android version code. See the [release guide](docs/RELEASING.md#install-and-upgrade).
 
 A build without the release-key secrets is signed with a debug key: fine for testing, not for the Play Store. See [docs/BUILDING.md](docs/BUILDING.md#release-signing-in-ci).
 
@@ -99,13 +99,12 @@ what `AndroidManifest.xml` declares (2026-12-07: `REQUEST_IGNORE_BATTERY_OPTIMIZ
 
 Generated from [`app.properties`](app.properties) by `tools/readme-versions.sh`. CI fails when this
 block and the build configuration disagree, so the published levels are the ones the APK is actually
-built against ([audit P4-5](docs/AUDIT-2026-12-04.md#p4-5)). The app is tested by hand on Android 9
-through 16.
+built against ([audit P4-5](docs/AUDIT-2026-12-04.md#p4-5)). Android 9 is the minimum supported version. Device verification is tracked per release.
 
 <!-- versions:start -->
 | | |
 |---|---|
-| Version | 1.0.0-beta12 (`versionCode` 57) |
+| Version | 1.0.0-beta.12 (`versionCode` 58) |
 | Min SDK | 28 |
 | Target SDK | 36 |
 | Compile SDK | 36 |
@@ -141,7 +140,7 @@ claim traces back to the [2026-12-04 repository audit](docs/AUDIT-2026-12-04.md)
 |---|---|
 | [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md) | Module map, state ownership, intent contract, threading model, where to change what |
 | [docs/BUILDING.md](docs/BUILDING.md) | Toolchain, manual compile/dex/sign pipeline, release steps, troubleshooting |
-| [docs/RELEASE-2.0.3.md](docs/RELEASE-2.0.3.md) | What this build changes, install/upgrade steps, known limitations |
+| [docs/RELEASING.md](docs/RELEASING.md) | Version numbers, Android SDK targets, release checkpoints, signing, and publishing |
 | [docs/TESTING.md](docs/TESTING.md) | What the harness covers, how to run it, what is untested, manual test matrix |
 | [docs/PRIVACY.md](docs/PRIVACY.md) | Exactly what is stored, captured and sent — and what can be turned off |
 | [docs/ROADMAP.md](docs/ROADMAP.md) | Milestones derived from the audit — all complete |
