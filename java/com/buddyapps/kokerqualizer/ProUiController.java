@@ -229,7 +229,9 @@ class ProUiController {
     }
 
     boolean closeExpandedList() {
-        if (!isShown() || currentTab() != EqStore.PRO_TAB_PLAYER || !playerPage.isExpandedListOpen()) return false;
+        if (!isShown() || currentTab() != EqStore.PRO_TAB_PLAYER) return false;
+        if (playerPage.closeOpenFolder()) return true;
+        if (!playerPage.isExpandedListOpen()) return false;
         playerPage.setExpandedListOpen(false);
         return true;
     }

@@ -499,4 +499,13 @@
     </plurals>
     <string name="pro_linked_bands">Linked Bands</string>
     <string name="pro_linked_bands_on">Linked Bands On</string>
+    <string name="player_search_music">Search music</string>
+    <string name="player_search_music_hint">Song, artist, album, or filename</string>
+    <string name="player_search_enable_music">Allow access to music files</string>
+    <string name="player_search_start">Type to search the playlist and on-device music.</string>
+    <string name="player_search_empty">No matching songs found.</string>
+    <string name="player_search_limited">Showing the first 150 matches. Type more to narrow them down.</string>
+    <string name="player_search_add">Add to playlist</string>
+    <string name="player_col_filename">Filename</string>
+    <string name="player_folders_back">Back to folders</string>
 </resources>

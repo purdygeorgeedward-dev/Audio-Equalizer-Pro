@@ -50,6 +50,8 @@ javac --release 8 -Xlint:-options -encoding UTF-8 -classpath "$PLATFORM" -d buil
   java/com/buddyapps/kokerqualizer/AudioSessionGate.java \
   java/com/buddyapps/kokerqualizer/KokerWork.java \
   java/com/buddyapps/kokerqualizer/PlayerQueue.java \
+  java/com/buddyapps/kokerqualizer/PlaylistColumnLayout.java \
+  java/com/buddyapps/kokerqualizer/PlaylistSearch.java \
   tests/android/util/Base64.java tests/org/json/*.java tests/KokerUnitTests.java
 java -cp "build/test:$PLATFORM" com.buddyapps.kokerqualizer.KokerUnitTests
 ```

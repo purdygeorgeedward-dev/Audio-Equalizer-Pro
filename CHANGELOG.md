@@ -7,6 +7,8 @@ All notable changes to **Audio Equalizer Pro** (formerly **Kokerqualizer**, rena
 
 ## [Unreleased]
 
+- Playlist search finds local songs by title, artist, album, or filename. A compact playback strip frees space, row numbers are left-aligned, and both column dividers work in portrait. Folders open as file lists without starting playback.
+
 - Optional Linked Bands mode moves neighboring EQ bands during a drag without saving over a preset.
 
 - Radio opens with a curated Starter Dial when there is no active search. Favorites are still yours to choose.

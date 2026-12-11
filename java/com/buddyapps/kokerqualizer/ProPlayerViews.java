@@ -663,21 +663,32 @@ final class ProPlayerViews {
 
         /** 2026-12-08: columns whose left edge gets a grid line (mockup tables). */
         int[] grid = new int[0];
-        // 2026-12-10: adjustable playlist boundaries, stored as fractions of row width.
-        boolean resizable;
-        final float[] offsets;
-        Columns resizable() { resizable = true; return this; }
+        PlaylistColumnLayout playlist;
+        Columns resizable() { playlist = new PlaylistColumnLayout(); return this; }
+        float padding(float d) { return (playlist != null ? 4 : 10) * d; }
+
+        void moveDivider(int divider, float position, float width, float d) {
+            if (playlist == null) return;
+            float pad = padding(d);
+            playlist.moveDivider(divider, (position - pad) / d, Math.max(0, (width - 2f * pad) / d));
+        }
 
         Columns(float[] fixedDp, float[] weight) {
             this.fixedDp = fixedDp;
             this.weight = weight;
-            this.offsets = new float[weight.length];
         }
 
         Columns grid(int... at) { grid = at; return this; }
 
         /** Left edges and widths in px for a row {@code width} wide with {@code pad} each side. */
         float[][] layout(float width, float pad, float d) {
+            if (playlist != null) {
+                float[] w = playlist.widths(Math.max(0, (width - 2f * pad) / d));
+                float[] x = new float[w.length];
+                float at = pad;
+                for (int i = 0; i < w.length; i++) { x[i] = at; w[i] *= d; at += w[i]; }
+                return new float[][]{x, w};
+            }
             int n = fixedDp.length;
             float fixed = 0f, wsum = 0f;
             for (int i = 0; i < n; i++) { fixed += fixedDp[i] * d; wsum += weight[i]; }
@@ -688,15 +699,6 @@ final class ProPlayerViews {
                 w[i] = fixedDp[i] * d + (wsum > 0 ? rest * weight[i] / wsum : 0f);
                 x[i] = at;
                 at += w[i];
-            }
-            if (resizable) {
-                for (int g : grid) {
-                    float min = Math.min(36 * d, Math.min(w[g-1], w[g]));
-                    float delta = Math.max(min - w[g-1], Math.min(w[g] - min, offsets[g] * width));
-                    x[g] += delta;
-                    w[g-1] += delta;
-                    w[g] -= delta;
-                }
             }
             return new float[][]{x, w};
         }
@@ -737,13 +739,16 @@ final class ProPlayerViews {
         private Listener listener;
         private float downX;
         private int dragColumn = -1;
-        private float dragStart;
+        private float fingerOffset;
+        private boolean dividerMoved;
+        private final int touchSlop;
         private Runnable resizeListener;
         void setResizeListener(Runnable listener) { resizeListener = listener; }
 
         TableHeader(Context ctx) {
             super(ctx);
             d = ProTheme.dp(ctx, 1f);
+            touchSlop = android.view.ViewConfiguration.get(ctx).getScaledTouchSlop();
             // 2026-12-08: large white header words as in the mockups. Old:
             // txt = new TextPaint(ProTheme.textPaint(ctx, 10.5f, ProTheme.TEXT_DIM, ProTheme.FACE_MEDIUM, 0.14f));
             txt = new TextPaint(ProTheme.textPaint(ctx, 15f, ProTheme.TEXT, ProTheme.FACE_MEDIUM, 0f));
@@ -758,6 +763,7 @@ final class ProPlayerViews {
             this.cols = c;
             this.titles = titles;
             this.sortable = sortable;
+            requestLayout();
             invalidate();
         }
 
@@ -770,13 +776,13 @@ final class ProPlayerViews {
         @Override
         protected void onMeasure(int wSpec, int hSpec) {
             // Old: Math.round(30 * d)
-            setMeasuredDimension(MeasureSpec.getSize(wSpec), Math.round(31 * d));
+            setMeasuredDimension(MeasureSpec.getSize(wSpec), Math.round((cols != null && cols.playlist != null ? 40 : 31) * d));
         }
 
         @Override
         protected void onDraw(Canvas c) {
             if (cols == null) return;
-            float[][] l = cols.layout(getWidth(), 10 * d, d);
+            float[][] l = cols.layout(getWidth(), cols.padding(d), d);
             // 2026-12-08: dark steel header strip with grid lines (mockups).
             hbg.setShader(new LinearGradient(0, 0, 0, getHeight(), 0xFF2C2A28, 0xFF121110, Shader.TileMode.CLAMP));
             c.drawRect(0, 0, getWidth(), getHeight(), hbg);
@@ -802,6 +808,18 @@ final class ProPlayerViews {
                     } else ProIcons.draw(c, "arrow_drop_down", ax, getHeight() / 2f, 14 * d, ProTheme.TEXT_MUTED);
                 }
             }
+            if (cols.playlist != null) {
+                rule.setShader(null);
+                rule.setStrokeWidth(1.6f * d);
+                for (int g : cols.grid) {
+                    rule.setColor(ProTheme.alpha(accent, g == dragColumn ? 255 : 180));
+                    float lx = l[0][g] - 3 * d;
+                    for (int offset : new int[]{-2, 2})
+                        c.drawLine(lx + offset * d, getHeight() / 2f - 6 * d,
+                                lx + offset * d, getHeight() / 2f + 6 * d, rule);
+                }
+                rule.setStrokeWidth(d);
+            }
             rule.setShader(new LinearGradient(0, 0, getWidth(), 0,
                     new int[]{0x00FFFFFF, ProTheme.alpha(accent, 120), 0x00FFFFFF}, null, Shader.TileMode.CLAMP));
             c.drawLine(0, getHeight() - d, getWidth(), getHeight() - d, rule);
@@ -809,37 +827,45 @@ final class ProPlayerViews {
 
         @Override
         public boolean onTouchEvent(MotionEvent e) {
-            if (e.getActionMasked() == MotionEvent.ACTION_DOWN) {
+            int action = e.getActionMasked();
+            if (action == MotionEvent.ACTION_DOWN) {
                 downX = e.getX();
                 dragColumn = -1;
-                if (cols != null && cols.resizable) {
-                    float[][] l = cols.layout(getWidth(), 10 * d, d);
-                    float nearest = 12 * d;
+                dividerMoved = false;
+                if (cols != null && cols.playlist != null) {
+                    float[][] l = cols.layout(getWidth(), cols.padding(d), d);
+                    float nearest = 18 * d;
                     for (int g : cols.grid) {
                         float distance = Math.abs(downX - (l[0][g] - 3 * d));
                         if (distance < nearest) { nearest = distance; dragColumn = g; }
                     }
                     if (dragColumn >= 0) {
-                        dragStart = cols.offsets[dragColumn];
+                        fingerOffset = downX - l[0][dragColumn];
                         getParent().requestDisallowInterceptTouchEvent(true);
+                        invalidate();
                     }
                 }
                 return true;
             }
             if (dragColumn >= 0) {
-                int action = e.getActionMasked();
                 if (action == MotionEvent.ACTION_MOVE && getWidth() > 0) {
-                    cols.offsets[dragColumn] = dragStart + (e.getX() - downX) / getWidth();
-                    invalidate();
-                    if (resizeListener != null) resizeListener.run();
-                } else if (action == MotionEvent.ACTION_UP || action == MotionEvent.ACTION_CANCEL) {
+                    dividerMoved |= Math.abs(e.getX() - downX) > touchSlop;
+                    if (dividerMoved) {
+                        cols.moveDivider(dragColumn, e.getX() - fingerOffset, getWidth(), d);
+                        invalidate();
+                        if (resizeListener != null) resizeListener.run();
+                    }
+                    return true;
+                }
+                if (action == MotionEvent.ACTION_UP || action == MotionEvent.ACTION_CANCEL) {
                     dragColumn = -1;
                     getParent().requestDisallowInterceptTouchEvent(false);
+                    invalidate();
+                    if (dividerMoved || action == MotionEvent.ACTION_CANCEL) return true;
                 }
-                return true;
             }
             if (e.getActionMasked() == MotionEvent.ACTION_UP && cols != null) {
-                float[][] l = cols.layout(getWidth(), 10 * d, d);
+                float[][] l = cols.layout(getWidth(), cols.padding(d), d);
                 for (int i = 0; i < titles.length; i++) {
                     if (downX >= l[0][i] && downX < l[0][i] + l[1][i]) {
                         if (sortable[i] && listener != null) {
@@ -928,7 +954,7 @@ final class ProPlayerViews {
          */
         private void drawMockupRow(Canvas c) {
             float h = getHeight();
-            float[][] l = cols.layout(getWidth(), 10 * d, d);
+            float[][] l = cols.layout(getWidth(), cols.padding(d), d);
             if (playing) {
                 r.set(2 * d, 2 * d, getWidth() - 2 * d, h - 2 * d);
                 bg.setStyle(Paint.Style.STROKE);
@@ -994,7 +1020,7 @@ final class ProPlayerViews {
                 TextPaint p = i == titleCol ? txt : dim;
                 if (playing) p.setColor(onText);
                 else p.setColor(i == titleCol || i == 0 ? ProTheme.TEXT : 0xFFD9D2CB);
-                String f = fit(s, p, w - 8 * d);
+                String f = fit(s, p, w - (i == 0 && cols.playlist != null ? 3 : 8) * d);
                 float tx = right ? x + w - 4 * d - p.measureText(f) : x + 2 * d;
                 c.drawText(f, tx, h / 2f + p.getTextSize() * 0.35f, p);
             }
@@ -1040,7 +1066,7 @@ final class ProPlayerViews {
                 c.drawRoundRect(r, 8 * d, 8 * d, bg);
                 bg.setStyle(Paint.Style.FILL);
             }
-            float[][] l = cols.layout(getWidth(), 10 * d, d);
+            float[][] l = cols.layout(getWidth(), cols.padding(d), d);
             float base = h / 2f + txt.getTextSize() * 0.35f;
             for (int i = 0; i < l[0].length; i++) {
                 float x = l[0][i], w = l[1][i];
