@@ -44,22 +44,6 @@ written for this project: each is a short recipe of shelf and bell moves
 (listed in the source) summed and rounded to 0.5 dB. No published curve is
 used.
 
-Earlier genre curves (replaced Dec 8, 2026; kept as commented-out source)
--------------------------------------------------------------------------
-The ten genre presets first added in EqStore.createGenrePresets() (Dec 2026) take
-their 10-band gain values from published EQ guides, retrieved Dec 6-7, 2026.
-None of these pages states a licence; each preset stores only ten numeric
-gain settings, and the pages' text is not reproduced.
-- Rock, Hip-Hop, Acoustic, Vocal, Podcast, Bass Boost, Cinema ("Movies"):
-  EQ Masters, https://eqmasters.net/equalizer-settings/ (one page per genre,
-  e.g. https://eqmasters.net/equalizer-settings/rock/ and .../movies/)
-- Electronic, Classical: dB ranges from Androxus,
-  https://androxus.com/blogs/best-equalizer-settings-for-genres
-  (rounded to the 10 bands by this project)
-- Jazz: ranges from Music Guy Mixing,
-  https://www.musicguymixing.com/jazz-equalizer-settings/
-  (rounded to the 10 bands by this project)
-
 Icons
 -----
 Most Pro UI icons in ProIcons.java are path data converted from Google's
@@ -71,6 +55,6 @@ Internet radio directory (music player, Dec 2026)
 --------------------------------------------------
 Station lists come from Radio Browser (https://www.radio-browser.info/), a
 free, open community directory whose API page says it may be used "in free and
-non free software" (read Dec 7, 2026). Station names, logos and streams belong
-to the stations; the app only displays and plays them and does not record or
-store streams.
+non free software" (read Dec 7, 2026). Station names and streams belong to the
+stations; the app only lists and plays them and does not record or store
+streams. Station logos are not shown.

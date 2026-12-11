@@ -29,14 +29,11 @@ import android.widget.ListView;
 import android.widget.PopupMenu;
 import android.widget.ScrollView;
 import android.widget.TextView;
-import android.widget.VideoView;
 
 import java.util.ArrayList;
-import java.util.HashSet;
 import java.util.List;
 import java.util.Locale;
 import java.util.Map;
-import java.util.Set;
 import java.util.concurrent.ExecutorService;
 import java.util.concurrent.Executors;
 
@@ -96,7 +93,6 @@ final class ProPlayerPage implements PlayerEngine.Listener {
     private SteelSwitchView setUnplug;
     private TextView setAccent;
     private TextView setRescan;
-    private TextView setClearLogos;
     private MetalPanelDrawable setPanel;
 
     private final Adapter adapter = new Adapter();
@@ -107,11 +103,6 @@ final class ProPlayerPage implements PlayerEngine.Listener {
     private boolean preferLocalPlayback;
     private boolean showingExternalPlayback;
     private TextView smallPlaybackSource, bigPlaybackSource;
-    private TextView smallVideoButton, bigVideoButton;
-    private Uri sunoVideoUri;
-    private String externalTitle, sunoVideoTitle;
-    private int sunoVideoRequest;
-    private VideoView sunoVideoView;
     private int askAfterPermission = ASK_NONE;
     // 2026-12-08: the PLAYER tab fills an empty playlist from the music library once per app start.
     private boolean autoLoadTried;
@@ -128,8 +119,6 @@ final class ProPlayerPage implements PlayerEngine.Listener {
     private boolean radioLoading;
     private boolean radioLoadedOnce;
     private String radioError;
-    private final Set<String> logoPending = new HashSet<>();
-    private boolean logoRefreshQueued;
 
     private final Runnable ticker = new Runnable() {
         @Override public void run() {
@@ -160,7 +149,6 @@ final class ProPlayerPage implements PlayerEngine.Listener {
         // ---- List (detailed) mode -------------------------------------------------------------
         listMode = ProPages.column(ctx);
         small = new NowViews(false);
-        smallVideoButton = addSunoVideoButton(listMode);
         // 2026-12-08: tighter gaps, mockup layout. Old margins: 4, 10, 6.
         listMode.addView(small.panel, ProPages.fullWidth(ctx, 2));
         listMode.addView(small.transport, ProPages.fullWidth(ctx, 8));
@@ -187,7 +175,6 @@ final class ProPlayerPage implements PlayerEngine.Listener {
         podcasts = new PodcastsPage(ctx, engine, io, main, accent, episode -> {
             externalPlayback = false;
             preferLocalPlayback = true;
-            clearSunoVideo();
             engine.playEpisode(episode);
         });
         content.addView(podcasts.view(), match());
@@ -209,7 +196,6 @@ final class ProPlayerPage implements PlayerEngine.Listener {
         big = new NowViews(true);
         bigPlaybackSource = playbackSourceButton();
         bigCol.addView(bigPlaybackSource, ProPages.fullWidth(ctx, 2));
-        bigVideoButton = addSunoVideoButton(bigCol);
         bigCol.addView(big.panel, ProPages.fullWidth(ctx, 0));
         bigCol.addView(big.vuRow, ProPages.fullWidth(ctx, 12));
         bigCol.addView(big.spectrum, ProPages.fullWidth(ctx, 12));
@@ -233,134 +219,12 @@ final class ProPlayerPage implements PlayerEngine.Listener {
         button.setOnClickListener(v -> {
             externalPlayback = !showingExternalPlayback;
             preferLocalPlayback = !externalPlayback;
-            if (!externalPlayback) clearSunoVideo();
             if (externalPlayback && !KokerMediaListenerService.hasMediaAccess(ctx)) {
                 c.act.startActivity(new Intent(Settings.ACTION_NOTIFICATION_LISTENER_SETTINGS));
             }
             onPlayerChanged();
         });
         return button;
-    }
-
-    private TextView addSunoVideoButton(LinearLayout parent) {
-        TextView button = ProWidgets.metalButton(ctx, null, s(R.string.player_suno_video_add), accent, 13f, 9);
-        button.setMinHeight(ProTheme.dpi(ctx, 44));
-        button.setVisibility(View.GONE);
-        button.setOnClickListener(v -> {
-            if (sunoVideoUri != null) {
-                clearSunoVideo();
-                updateSunoVideoButtons();
-            } else {
-                showSunoVideoDialog();
-            }
-        });
-        parent.addView(button, ProPages.fullWidth(ctx, 2));
-        return button;
-    }
-
-    private void updateSunoVideoButtons() {
-        int label = sunoVideoUri == null ? R.string.player_suno_video_add : R.string.player_suno_video_remove;
-        smallVideoButton.setText(label);
-        bigVideoButton.setText(label);
-        smallVideoButton.setVisibility(showingExternalPlayback && !expandedListOpen
-                && ps.subTab != PlayerStore.SUB_PODCASTS ? View.VISIBLE : View.GONE);
-        bigVideoButton.setVisibility(showingExternalPlayback ? View.VISIBLE : View.GONE);
-    }
-
-    private void showSunoVideoDialog() {
-        if (externalTitle == null) {
-            hint(R.string.player_external_waiting);
-            return;
-        }
-        EditText input = dialogField(s(R.string.player_suno_video_link), "");
-        input.setInputType(InputType.TYPE_CLASS_TEXT | InputType.TYPE_TEXT_VARIATION_URI);
-        new AlertDialog.Builder(c.act)
-                .setTitle(R.string.player_suno_video_add)
-                .setView(pad(input))
-                .setPositiveButton(R.string.player_suno_video_load, (dialog, which) ->
-                        loadSunoVideo(input.getText().toString(), externalTitle))
-                .setNegativeButton(android.R.string.cancel, null)
-                .show();
-    }
-
-    private void loadSunoVideo(String link, String title) {
-        int request = ++sunoVideoRequest;
-        io.execute(() -> {
-            Uri video = null;
-            try {
-                video = SunoVideo.resolve(link);
-            } catch (java.io.IOException e) {
-                KokerLog.w("Player", "Suno video page could not load", e);
-            }
-            Uri result = video;
-            main.post(() -> {
-                if (request != sunoVideoRequest || !showingExternalPlayback) return;
-                if (result == null || title == null || !title.equals(externalTitle)) {
-                    hint(R.string.player_suno_video_unavailable);
-                    return;
-                }
-                sunoVideoUri = result;
-                sunoVideoTitle = title;
-                syncNow();
-            });
-        });
-    }
-
-    private void syncSunoVideo(boolean playing) {
-        if (sunoVideoUri != null && externalTitle != null && !sunoVideoTitle.equals(externalTitle)) {
-            clearSunoVideo();
-            updateSunoVideoButtons();
-        }
-        if (sunoVideoUri == null || externalTitle == null || !visible
-                || !root.isShown() || !root.hasWindowFocus() || expandedListOpen
-                || ps.subTab == PlayerStore.SUB_PODCASTS) {
-            releaseSunoVideoView();
-            return;
-        }
-
-        FrameLayout artBox = (ps.bigView ? big : small).artBox;
-        if (sunoVideoView == null || sunoVideoView.getParent() != artBox) {
-            if (!playing) return;
-            releaseSunoVideoView();
-            VideoView view = new VideoView(ctx);
-            sunoVideoView = view;
-            view.setAudioFocusRequest(AudioManager.AUDIOFOCUS_NONE);
-            view.setAlpha(0f);
-            view.setOnPreparedListener(player -> {
-                if (view != sunoVideoView) return;
-                player.setVolume(0f, 0f);
-                player.setLooping(true);
-                view.setAlpha(1f);
-            });
-            view.setOnErrorListener((player, what, extra) -> {
-                if (view == sunoVideoView) {
-                    clearSunoVideo();
-                    updateSunoVideoButtons();
-                    hint(R.string.player_suno_video_unavailable);
-                }
-                return true;
-            });
-            artBox.addView(view, 1, new FrameLayout.LayoutParams(
-                    ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.MATCH_PARENT, Gravity.CENTER));
-            view.setVideoURI(sunoVideoUri);
-        }
-        if (playing) sunoVideoView.start();
-        else sunoVideoView.pause();
-    }
-
-    private void releaseSunoVideoView() {
-        VideoView view = sunoVideoView;
-        if (view == null) return;
-        sunoVideoView = null;
-        view.stopPlayback();
-        ((ViewGroup) view.getParent()).removeView(view);
-    }
-
-    private void clearSunoVideo() {
-        sunoVideoRequest++;
-        sunoVideoUri = null;
-        sunoVideoTitle = null;
-        releaseSunoVideoView();
     }
 
     private void buildExpandedListBar() {
@@ -436,7 +300,6 @@ final class ProPlayerPage implements PlayerEngine.Listener {
         small.panel.setVisibility(visibility);
         small.transport.setVisibility(visibility);
         small.volumeRow.setVisibility(visibility);
-        updateSunoVideoButtons();
     }
 
     private void syncPlaylistEditorActions() {
@@ -971,7 +834,6 @@ final class ProPlayerPage implements PlayerEngine.Listener {
             boolean two = ps.subTab == PlayerStore.SUB_RADIO
                     || (ps.subTab == PlayerStore.SUB_PLAYLIST && stackedPlaylist);
             if (row.twoLine != two) { row.twoLine = two; row.requestLayout(); }
-            row.logo = null;
             row.selected = i == selected;
             switch (ps.subTab) {
                 case PlayerStore.SUB_PLAYLIST: {
@@ -1016,8 +878,6 @@ final class ProPlayerPage implements PlayerEngine.Listener {
                     row.markCol = 0;
                     row.mark = isSaved(t) ? 3 : 2;
                     row.logoCol = 1;
-                    row.logo = RadioDirectory.cachedLogo(t.favicon);
-                    if (row.logo == null) requestLogo(t.favicon);
                     PlayerQueue.Track cur = engine.current();
                     row.playing = engine.onRadio() && cur != null && cur.key().equals(t.key());
                     row.cells[2] = t.title;
@@ -1391,21 +1251,6 @@ final class ProPlayerPage implements PlayerEngine.Listener {
         });
     }
 
-    private void requestLogo(final String url) {
-        if (RadioDirectory.logoFailed(url) || logoPending.contains(url)) return;
-        logoPending.add(url);
-        final int px = ProTheme.dpi(ctx, 64);
-        io.execute(() -> {
-            RadioDirectory.loadLogo(ctx, url, px);
-            main.post(() -> {
-                logoPending.remove(url);
-                if (logoRefreshQueued) return;
-                logoRefreshQueued = true;
-                main.postDelayed(() -> { logoRefreshQueued = false; adapter.notifyDataSetChanged(); }, 250);
-            });
-        });
-    }
-
     private PlayerQueue.Track selectedStation() {
         List<PlayerQueue.Track> st = radioRows();
         return selected >= 0 && selected < st.size() ? st.get(selected) : null;
@@ -1649,13 +1494,6 @@ final class ProPlayerPage implements PlayerEngine.Listener {
         setRescan = ProWidgets.metalButton(ctx, "refresh", s(R.string.player_set_rescan), accent, 11.5f, 12);
         setRescan.setOnClickListener(v -> loadFolders(true));
         col.addView(setRescan, ProPages.fullWidth(ctx, 12));
-        setClearLogos = ProWidgets.metalButton(ctx, "delete", s(R.string.player_set_clear_logos), accent, 11.5f, 12);
-        setClearLogos.setOnClickListener(v -> {
-            RadioDirectory.clearLogoCache();
-            adapter.notifyDataSetChanged();
-            hint(R.string.player_logos_cleared);
-        });
-        col.addView(setClearLogos, ProPages.fullWidth(ctx, 8));
         TextView credit = ProPages.label(ctx, s(R.string.player_radio_credit), 11.5f, ProTheme.TEXT_MUTED, 0.02f);
         credit.setSingleLine(false);
         credit.setTypeface(ProTheme.FACE);
@@ -1698,8 +1536,6 @@ final class ProPlayerPage implements PlayerEngine.Listener {
         if (ps.subTab == PlayerStore.SUB_PLAYLIST && stackedPlaylist != shouldStackPlaylist()) syncPlaylistHeader();
         ProWidgets.tintButton(smallPlaybackSource, accent, 0.4f);
         ProWidgets.tintButton(bigPlaybackSource, accent, 0.4f);
-        ProWidgets.tintButton(smallVideoButton, accent, 0.4f);
-        ProWidgets.tintButton(bigVideoButton, accent, 0.4f);
         ProPages.tintFrame(listMode, accent);
         ProPages.tintFrame(bigCol, accent);
         subTabs.setAccent(accent);
@@ -1729,7 +1565,6 @@ final class ProPlayerPage implements PlayerEngine.Listener {
         if (setUnplug.isChecked() != ps.pauseOnUnplug) setUnplug.setChecked(ps.pauseOnUnplug, false);
         ProWidgets.tintButton(setRescan, accent, 0f);
         ProWidgets.tintButton(setAccent, accent, 0.4f);
-        ProWidgets.tintButton(setClearLogos, accent, 0f);
         syncEq();
         syncNow();
         adapter.notifyDataSetChanged();
@@ -1776,8 +1611,6 @@ final class ProPlayerPage implements PlayerEngine.Listener {
             int label = showExternal ? R.string.player_control_local : R.string.player_control_external;
             smallPlaybackSource.setText(showExternal ? R.string.player_source_local_short : R.string.player_source_browser_short);
             bigPlaybackSource.setText(label);
-            if (!showExternal) releaseSunoVideoView();
-            updateSunoVideoButtons();
         }
         if (showExternal) {
             syncExternalPlayback(external);
@@ -1865,9 +1698,6 @@ final class ProPlayerPage implements PlayerEngine.Listener {
             CharSequence title = metadata == null ? null : metadata.getDescription().getTitle();
             CharSequence artist = metadata == null ? null : metadata.getDescription().getSubtitle();
             Bitmap art = metadata == null ? null : metadata.getDescription().getIconBitmap();
-            externalTitle = title == null ? null : title.toString();
-            updateSunoVideoButtons();
-            syncSunoVideo(state != null && state.getState() == PlaybackState.STATE_PLAYING);
             for (NowViews n : new NowViews[]{small, big}) {
                 n.panelBg.setAccent(accent);
                 n.art.setAccent(accent);
@@ -1962,7 +1792,6 @@ final class ProPlayerPage implements PlayerEngine.Listener {
             main.post(ticker);
             autoLoadLibraryOnce();
         } else {
-            releaseSunoVideoView();
             hideKeyboard();
         }
     }
@@ -2028,7 +1857,6 @@ final class ProPlayerPage implements PlayerEngine.Listener {
 
     void destroy() {
         podcasts.destroy();
-        clearSunoVideo();
         engine.removeListener(this);
         libraryScanCallbacks.clear();
         main.removeCallbacksAndMessages(null);

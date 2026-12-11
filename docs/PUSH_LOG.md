@@ -146,3 +146,13 @@ Owner's ask: "Push and build a new version for testing. If possible try to write
 2. No version bump: 1.0.0-beta.14 (versionCode 60) was never built, so it is built as is. No app code changed; source is the same as c5746c1.
 3. Earlier commits a99308b..c5746c1 (README rewrite, screenshots, playlist column resizing a650302/6d1e4a0, beta3 records, merge 4d9e09b, release history c5746c1) were pushed outside this log.
 Checked before push: whole app compiles, 207 unit checks pass. Not tested on a phone. Build started next by hand (Run workflow on main) at the owner's request.
+Build: CI run #26 (Run workflow, on 6fbd23b) passed, 06:37 AM MST. 1.0.0-beta.14 (60), release-signed (CN=George Purdy, OU=Purdy Design). Artifact audio-equalizer-pro-apk kept until 2026-12-25. Superseded by 1.0.0-beta.15 below before it was handed over.
+
+## 2026-12-11 07:05 AM MST — 1.0.0-beta.15: third-party items not cleared for a paid app deleted (branch main)
+Owner's rules: "Anything not okayed for commercial use gets pulled." / "Deleted" / "Don't waste space on dead ends." Deleted outright, not commented out. Commit marked [skip ci].
+1. Suno video preview: Suno's terms forbid scraping and getting content by means Suno doesn't provide. SunoVideo.java, its Player buttons, dialog and strings, and the PRIVACY.md section deleted.
+2. Radio station logos: owned by each station, no license for use here. Logo download and cache, the "Clear station logos" setting, the saved favicon field and the PRIVACY.md item deleted; rows show the radio icon.
+3. Old genre curves: the commented-out copy of the Dec 7 curves from unlicensed EQ guide sites deleted from EqStore.java, and its section deleted from NOTICE (licenses screen).
+4. Kept: Kokerqualizer code and Material Symbols (Apache 2.0), Radio Browser (API page: "free and non free software"), owner's own knob art.
+5. app.properties 1.0.0-beta.15, versionCode 61 (old values commented). README matrix regenerated. Release notes: docs/releases/v1.0.0-beta.15.md (Krimble layout). beta.14 record now names 6fbd23b and CI #26.
+Checked before push: whole app compiles, 207 unit checks pass. Not tested on a phone. Build started next by hand at the owner's request.

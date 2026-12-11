@@ -1,9 +1,6 @@
 package com.buddyapps.kokerqualizer;
 
 import android.content.Context;
-import android.graphics.Bitmap;
-import android.graphics.BitmapFactory;
-import android.util.LruCache;
 
 import org.json.JSONArray;
 import org.json.JSONObject;
@@ -30,8 +27,7 @@ import java.util.Set;
  * every station the user plays. Search parameters and field names are from the API's published
  * spec (apis.io copy, read the same day).
  *
- * <p>Stations only play; nothing is recorded or saved. Logos are each station's own listed
- * favicon, fetched for display and kept in memory only. Call the network methods off the
+ * <p>Stations only play; nothing is recorded or saved. Call the network methods off the
  * main thread.
  */
 final class RadioDirectory {
@@ -39,15 +35,9 @@ final class RadioDirectory {
 
     private static final String DNS_NAME = "all.api.radio-browser.info";
     private static final int TIMEOUT_MS = 12000;
-    private static final int MAX_LOGO_BYTES = 512 * 1024;
 
     private static List<String> servers;
     private static long serversAt;
-    private static final LruCache<String, Bitmap> LOGOS = new LruCache<String, Bitmap>(4 * 1024 * 1024) {
-        @Override protected int sizeOf(String k, Bitmap b) { return b.getByteCount(); }
-    };
-    /** Logo URLs that failed, so a dead favicon is not fetched again on every scroll. */
-    private static final Set<String> BAD_LOGOS = Collections.synchronizedSet(new LinkedHashSet<String>());
 
     static String userAgent(Context ctx) {
         String v = "1";
@@ -159,7 +149,6 @@ final class RadioDirectory {
                 if (u.isEmpty()) u = o.optString("url", "");
                 t.uri = u.trim();
                 if (t.uri.isEmpty() || t.title.isEmpty()) continue;
-                t.favicon = o.optString("favicon", "").trim();
                 t.genre = firstTags(o.optString("tags", ""));
                 t.location = location(o.optString("state", ""), o.optString("countrycode", ""), o.optString("country", ""));
                 t.codec = o.optString("codec", "");
@@ -219,57 +208,5 @@ final class RadioDirectory {
             }
         } catch (Exception ignored) {}
         return null;
-    }
-
-    // ---------------------------------------------------------------------------------------------
-    // Station logos (from each station's own listing; memory only)
-    // ---------------------------------------------------------------------------------------------
-
-    static Bitmap cachedLogo(String url) {
-        return url == null || url.isEmpty() ? null : LOGOS.get(url);
-    }
-
-    static boolean logoFailed(String url) { return url == null || url.isEmpty() || BAD_LOGOS.contains(url); }
-
-    /** Downloads and scales one logo. Returns null when it can't be read. */
-    static Bitmap loadLogo(Context ctx, String url, int px) {
-        if (logoFailed(url)) return null;
-        Bitmap hit = LOGOS.get(url);
-        if (hit != null) return hit;
-        String lower = url.toLowerCase(Locale.ROOT);
-        if (!lower.startsWith("https://") && !lower.startsWith("http://")) { BAD_LOGOS.add(url); return null; }
-        HttpURLConnection c = null;
-        try {
-            c = (HttpURLConnection) new URL(url).openConnection();
-            c.setConnectTimeout(8000);
-            c.setReadTimeout(8000);
-            c.setInstanceFollowRedirects(true);
-            c.setRequestProperty("User-Agent", userAgent(ctx));
-            if (c.getResponseCode() / 100 != 2) throw new java.io.IOException();
-            byte[] data;
-            try (InputStream in = c.getInputStream()) { data = readAll(in, MAX_LOGO_BYTES); }
-            BitmapFactory.Options o = new BitmapFactory.Options();
-            o.inJustDecodeBounds = true;
-            BitmapFactory.decodeByteArray(data, 0, data.length, o);
-            if (o.outWidth <= 0) throw new java.io.IOException();
-            int sample = 1;
-            while (Math.max(o.outWidth, o.outHeight) / (sample * 2) >= px) sample *= 2;
-            BitmapFactory.Options o2 = new BitmapFactory.Options();
-            o2.inSampleSize = sample;
-            Bitmap b = BitmapFactory.decodeByteArray(data, 0, data.length, o2);
-            if (b == null) throw new java.io.IOException();
-            LOGOS.put(url, b);
-            return b;
-        } catch (Throwable e) {
-            BAD_LOGOS.add(url);
-            return null;
-        } finally {
-            if (c != null) c.disconnect();
-        }
-    }
-
-    static void clearLogoCache() {
-        LOGOS.evictAll();
-        BAD_LOGOS.clear();
     }
 }

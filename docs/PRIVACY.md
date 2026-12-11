@@ -14,7 +14,7 @@ Related: [Security policy](../SECURITY.md) · [Architecture](ARCHITECTURE.md) ·
 | Server operated by the project | **None** |
 | Telemetry, analytics, crash reporting | **None** — no SDKs of any kind are linked |
 | Data sold or shared | **Nothing** |
-| Data leaving the device | **None of yours.** The Player goes online for Radio, podcast feeds and episodes you choose, and Suno video links you load (see [Network](#network)) |
+| Data leaving the device | **None of yours.** The Player goes online for Radio, podcast feeds and episodes you choose (see [Network](#network)) |
 | Data stored | Presets, settings, automation rules — in private app storage, excluded from backup |
 | Account required | No |
 | Ads | No |
@@ -84,11 +84,9 @@ YouTube player and playlist sync, which were the only network users, were remove
 `INTERNET` permission. There is no server owned by the project and no telemetry.
 -->
 
-The music player uses `INTERNET` for **Radio**, public podcast feeds and episode streams, and optional Suno video previews. The app has no project server or telemetry.
+The music player uses `INTERNET` for **Radio** and public podcast feeds and episode streams. The app has no project server or telemetry.
 
 Podcasts requests the public HTTPS RSS feeds you add and the audio streams you play directly from their publishers. Subscriptions and listening positions are stored on the device.
-
-When you load a public Suno song link, the app requests that song page and streams the video listed there from Suno’s CDN. The preview is muted and the link stays in memory for the current session.
 
 When you open Radio, search, or tap a station, the app makes these requests:
 
@@ -97,9 +95,7 @@ When you open Radio, search, or tap a station, the app makes these requests:
    words (or nothing, for the popular list) and a plain user agent (`AudioEqualizerPro/<version>
    (Android)`). When you play a station it calls the directory's `/json/url/<station>` endpoint,
    which the directory uses to count plays. No account, ID or device data is sent.
-2. **Station logos:** each station's own logo address, as listed in the directory. Kept in memory
-   only (Settings › Clear station logos empties it).
-3. **The stream itself:** from the station's own server. Many stations only stream over plain
+2. **The stream itself:** from the station's own server. Many stations only stream over plain
    `http`, so the app allows cleartext connections (`res/xml/network_security_config.xml`).
 
 Any of these servers sees your IP address, as with any web request. The player only plays: it never

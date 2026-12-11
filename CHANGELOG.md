@@ -7,11 +7,16 @@ All notable changes to **Audio Equalizer Pro** (formerly **Kokerqualizer**, rena
 
 ## [Unreleased]
 
+## [1.0.0-beta.15] - 2026-12-11
+
+- Build 61. Removed third-party items not cleared for a paid app: the Suno video preview (Suno's terms forbid scraping), radio station logos (owned by the stations, no license), and the leftover copy of the old genre curves from unlicensed EQ guide sites.
+- [Release record](docs/releases/v1.0.0-beta.15.md).
+
 ## [1.0.0-beta.14] - 2026-12-10
 
 - Build 60: draggable Title/Artist and Artist/Duration dividers in the separate-column playlist editor; rows redraw during resizing.
 - Retains Beta 13 podcast support and Beta 12 improvements; restores the illustrated README and screenshots from main.
-- [Release record](docs/releases/v1.0.0-beta.14.md). Build and device verification pending.
+- [Release record](docs/releases/v1.0.0-beta.14.md). Built by CI #26; device verification pending.
 
 ## [1.0.0-beta.13]
 

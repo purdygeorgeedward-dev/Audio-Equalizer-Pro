@@ -867,7 +867,6 @@ final class ProPlayerViews {
         int markCol = -1;
         int mark;           // 0 none, 2 star off, 3 star on, 4 folder icon
         int logoCol = -1;
-        Bitmap logo;
         boolean playing;
         boolean selected;
         int titleCol = 1;
@@ -1004,21 +1003,7 @@ final class ProPlayerViews {
         private void drawLogo(Canvas c, float x, float w, float h, float cx) {
             float s = Math.min(w, h) - 8 * d;
             r.set(cx - s / 2f, h / 2f - s / 2f, cx + s / 2f, h / 2f + s / 2f);
-            if (logo != null && !logo.isRecycled()) {
-                c.save();
-                Path p = new Path();
-                p.addRoundRect(r, 5 * d, 5 * d, Path.Direction.CW);
-                c.clipPath(p);
-                bg.setColor(0xFF1A1815);
-                c.drawRect(r, bg);
-                float sc = Math.min(r.width() / logo.getWidth(), r.height() / logo.getHeight());
-                float lw = logo.getWidth() * sc, lh = logo.getHeight() * sc;
-                RectF dst = new RectF(r.centerX() - lw / 2f, r.centerY() - lh / 2f, r.centerX() + lw / 2f, r.centerY() + lh / 2f);
-                c.drawBitmap(logo, null, dst, bg);
-                c.restore();
-            } else {
-                ProIcons.draw(c, "radio", cx, h / 2f, s * 0.8f, playing ? 0xFFFFFFFF : ProTheme.TEXT_DIM);
-            }
+            ProIcons.draw(c, "radio", cx, h / 2f, s * 0.8f, playing ? 0xFFFFFFFF : ProTheme.TEXT_DIM);
         }
 
         /** The earlier row look, kept for reference (2026-12-08). */
@@ -1054,21 +1039,7 @@ final class ProPlayerViews {
                 if (i == logoCol) {
                     float s = Math.min(w, h) - 12 * d;
                     r.set(cx - s / 2f, h / 2f - s / 2f, cx + s / 2f, h / 2f + s / 2f);
-                    if (logo != null && !logo.isRecycled()) {
-                        c.save();
-                        Path p = new Path();
-                        p.addRoundRect(r, 5 * d, 5 * d, Path.Direction.CW);
-                        c.clipPath(p);
-                        bg.setColor(0xFF1A1815);
-                        c.drawRect(r, bg);
-                        float sc = Math.min(r.width() / logo.getWidth(), r.height() / logo.getHeight());
-                        float lw = logo.getWidth() * sc, lh = logo.getHeight() * sc;
-                        RectF dst = new RectF(r.centerX() - lw / 2f, r.centerY() - lh / 2f, r.centerX() + lw / 2f, r.centerY() + lh / 2f);
-                        c.drawBitmap(logo, null, dst, bg);
-                        c.restore();
-                    } else {
-                        ProIcons.draw(c, "radio", cx, h / 2f, s * 0.8f, ProTheme.TEXT_MUTED);
-                    }
+                    ProIcons.draw(c, "radio", cx, h / 2f, s * 0.8f, ProTheme.TEXT_MUTED);
                     continue;
                 }
                 String s = cells[i];

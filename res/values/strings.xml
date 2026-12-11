@@ -373,15 +373,10 @@
     <string name="player_sub_folders">Folders</string>
     <string name="player_sub_radio">Radio</string>
     <string name="player_sub_eq">EQ</string>
-    <string name="player_suno_video_add">Add Suno video</string>
-    <string name="player_suno_video_remove">Remove Suno video</string>
-    <string name="player_suno_video_link">Public Suno song link</string>
-    <string name="player_suno_video_load">Load video</string>
-    <string name="player_suno_video_unavailable">Video unavailable. Check the public song link and current track.</string>
-    <string name="player_control_external">Control Suno / browser</string>
+    <string name="player_control_external">Control browser / other app</string>
     <string name="player_control_local">Return to built-in player</string>
     <string name="player_external_controls">External playback controls</string>
-    <string name="player_external_waiting">Start playback in Suno or another app</string>
+    <string name="player_external_waiting">Start playback in another app</string>
     <string name="podcasts_title">Podcasts</string>
     <string name="podcasts_shows">Shows</string>
     <string name="podcasts_add">Add RSS feed</string>
@@ -464,8 +459,6 @@
     <string name="player_set_resume">Resume where I left off</string>
     <string name="player_set_unplug">Pause when headphones are unplugged</string>
     <string name="player_set_rescan">RESCAN MUSIC LIBRARY</string>
-    <string name="player_set_clear_logos">CLEAR STATION LOGOS</string>
-    <string name="player_logos_cleared">Station logos cleared</string>
     <string name="player_radio_credit">Radio stations are listed by Radio Browser (radio-browser.info), a free community directory. Streams and logos come from each station. The player only plays; nothing is recorded or saved.</string>
     <string name="player_mini_open">Open the player</string>
     <plurals name="player_tracks">

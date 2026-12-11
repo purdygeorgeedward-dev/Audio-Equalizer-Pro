@@ -682,7 +682,7 @@ final class PlayerEngine {
         formatLine = "";
         if (t == null || !t.podcastId.isEmpty()) return;
         io.execute(() -> {
-            final Bitmap b = t.radio ? RadioDirectory.loadLogo(app, t.favicon, 512)
+            final Bitmap b = t.radio ? null
                     : PlayerLibrary.embeddedArt(app, t, 640);
             final String line = PlayerLibrary.readFormat(app, t).line();
             main.post(() -> {

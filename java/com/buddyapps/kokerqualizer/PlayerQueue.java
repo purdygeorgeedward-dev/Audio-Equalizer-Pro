@@ -35,7 +35,6 @@ final class PlayerQueue {
         boolean radio;
         String podcastId = "";
         String stationUuid = "";
-        String favicon = "";
         String genre = "";
         String location = "";
         int bitrate;
@@ -46,7 +45,7 @@ final class PlayerQueue {
             t.uri = uri; t.title = title; t.artist = artist; t.album = album;
             t.durationMs = durationMs; t.folder = folder; t.mime = mime; t.albumId = albumId;
             t.podcastId = podcastId;
-            t.radio = radio; t.stationUuid = stationUuid; t.favicon = favicon; t.genre = genre;
+            t.radio = radio; t.stationUuid = stationUuid; t.genre = genre;
             t.location = location; t.bitrate = bitrate; t.codec = codec;
             return t;
         }

@@ -4,7 +4,8 @@ This is a record of source versions and test builds, not a list of published rel
 
 | Version as recorded | Android code | Source | What changed | Build evidence |
 |---|---:|---|---|---|
-| [1.0.0-beta.14](v1.0.0-beta.14.md) | 60 | [`4d9e09b`](https://github.com/purdygeorgeedward-dev/Audio-Equalizer-Pro/commit/4d9e09b) | Drag playlist column dividers to resize them; rows redraw as you drag. Keeps Podcasts. | No run found for this source revision |
+| [1.0.0-beta.15](v1.0.0-beta.15.md) | 61 | see push log, 2026-12-11 | Removes the Suno video preview, radio station logos and the old unlicensed genre curve copy. | see push log |
+| [1.0.0-beta.14](v1.0.0-beta.14.md) | 60 | [`6fbd23b`](https://github.com/purdygeorgeedward-dev/Audio-Equalizer-Pro/commit/6fbd23b) | Drag playlist column dividers to resize them; rows redraw as you drag. Keeps Podcasts. | [CI #26 passed](https://github.com/purdygeorgeedward-dev/Audio-Equalizer-Pro/actions/runs/48793702417) |
 | [1.0.0-beta.13](v1.0.0-beta.13.md) | 59 | [`186ad5c`](https://github.com/purdygeorgeedward-dev/Audio-Equalizer-Pro/commit/186ad5c) | Podcasts from public HTTPS RSS feeds, streaming through the EQ, and saved listening positions. | [CI #25 passed](https://github.com/purdygeorgeedward-dev/Audio-Equalizer-Pro/actions/runs/48463525590) |
 | [1.0.0-beta.12](v1.0.0-beta.12.md) | 58 | [`58694cb`](https://github.com/purdygeorgeedward-dev/Audio-Equalizer-Pro/commit/58694cb) | Standardizes the version name; carries forward the wider Player and playlist. | [CI #24 passed](https://github.com/purdygeorgeedward-dev/Audio-Equalizer-Pro/actions/runs/48462447840) |
 | [1.0.0-beta12](v1.0.0-beta12.md) | 57 | [`f8d441b`](https://github.com/purdygeorgeedward-dev/Audio-Equalizer-Pro/commit/f8d441b) | More room for the playlist; tighter landscape editor; stacked title and artist in narrow views. | [CI #22 passed](https://github.com/purdygeorgeedward-dev/Audio-Equalizer-Pro/actions/runs/48461537923) |

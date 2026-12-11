@@ -75,8 +75,7 @@ public class EqStore {
 
     /**
      * Built-in genre presets shown as cards on the Presets tab, in card order. Curves are written
-     * for this project; createGenrePresets() gives each recipe (2026-12-08; before that they came
-     * from published EQ guides).
+     * for this project; createGenrePresets() gives each recipe.
      */
     public static final String[] GENRE_IDS = new String[] {
             "genre_rock", "genre_jazz", "genre_classical", "genre_electronic", "genre_hiphop",
@@ -1666,32 +1665,6 @@ public class EqStore {
         list.addAll(createGenrePresets());
         return list;
     }
-
-    // 2026-12-08: the curves below were taken from published EQ guides with no licence, so they
-    // were replaced with curves written for this project (rights audit). Old version, kept for
-    // the record:
-    //     /**
-    //      * Genre cards for the Pro Presets tab. 10-band gains (31 Hz .. 16 kHz), researched Dec 7, 2026:
-    //      * Rock, Hip-Hop, Acoustic, Vocal, Podcast, Cinema ("Movies") and Bass Boost are the values on
-    //      * eqmasters.net's per-genre pages; Electronic and Classical follow the dB ranges on Androxus'
-    //      * genre guide; Jazz follows musicguymixing.com's jazz EQ article (50 Hz -1, 100 Hz +2..3,
-    //      * 400 Hz -2..3, 0.8-1 kHz +1..2, 4 kHz +1, 7 kHz shelf +1..2). Dynamics are left neutral so the
-    //      * curve is what the user hears; Auto Gain covers the headroom.
-    //      */
-    //     static List<EqPreset> createGenrePresets() {
-    //         List<EqPreset> list = new ArrayList<>();
-    //         list.add(genre("genre_rock", "Rock", new float[]{5f, 4f, 3f, 1f, -1f, -1f, 1f, 3f, 4f, 4f}));
-    //         list.add(genre("genre_jazz", "Jazz", new float[]{0f, 1f, 2.5f, 0f, -2.5f, 1.5f, 0.5f, 1f, 1.5f, 1.5f}));
-    //         list.add(genre("genre_classical", "Classical", new float[]{0f, 1f, 1f, 1.5f, 1f, 0f, -0.5f, -1f, 0f, 0f}));
-    //         list.add(genre("genre_electronic", "Electronic", new float[]{5f, 5f, 2f, -1f, -1f, 1f, 2f, 2f, 3f, 2f}));
-    //         list.add(genre("genre_hiphop", "Hip-Hop", new float[]{6f, 5f, 3f, 2f, -1f, -1f, 1f, 0f, 2f, 3f}));
-    //         list.add(genre("genre_acoustic", "Acoustic", new float[]{3f, 3f, 2f, 1f, 1f, 2f, 3f, 3f, 3f, 2f}));
-    //         list.add(genre("genre_vocal", "Vocal", new float[]{-3f, -2f, -1f, 1f, 3f, 4f, 4f, 3f, 1f, 0f}));
-    //         list.add(genre("genre_podcast", "Podcast", new float[]{-6f, -4f, -2f, 1f, 3f, 4f, 4f, 2f, -1f, -3f}));
-    //         list.add(genre("genre_cinema", "Cinema", new float[]{5f, 4f, 2f, 0f, 1f, 3f, 3f, 2f, 2f, 3f}));
-    //         list.add(genre("genre_bassboost", "Bass Boost", new float[]{8f, 7f, 5f, 3f, 1f, 0f, 0f, 0f, 0f, 0f}));
-    //         return list;
-    //     }
 
     /**
      * Genre cards for the Pro Presets tab. 10-band gains (31 Hz .. 16 kHz), written for this
