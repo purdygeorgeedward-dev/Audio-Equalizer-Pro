@@ -148,7 +148,7 @@ Owner's ask: "Push and build a new version for testing. If possible try to write
 Checked before push: whole app compiles, 207 unit checks pass. Not tested on a phone. Build started next by hand (Run workflow on main) at the owner's request.
 Build: CI run #26 (Run workflow, on 6fbd23b) passed, 06:37 AM MST. 1.0.0-beta.14 (60), release-signed (CN=George Purdy, OU=Purdy Design). Artifact audio-equalizer-pro-apk kept until 2026-12-25. Superseded by 1.0.0-beta.15 below before it was handed over.
 
-## 2026-12-11 07:05 AM MST — 1.0.0-beta.15: third-party items not cleared for a paid app deleted (branch main)
+## 2026-12-11 06:40 AM MST — 1.0.0-beta.15: third-party items not cleared for a paid app deleted (branch main)
 Owner's rules: "Anything not okayed for commercial use gets pulled." / "Deleted" / "Don't waste space on dead ends." Deleted outright, not commented out. Commit marked [skip ci].
 1. Suno video preview: Suno's terms forbid scraping and getting content by means Suno doesn't provide. SunoVideo.java, its Player buttons, dialog and strings, and the PRIVACY.md section deleted.
 2. Radio station logos: owned by each station, no license for use here. Logo download and cache, the "Clear station logos" setting, the saved favicon field and the PRIVACY.md item deleted; rows show the radio icon.
@@ -156,3 +156,7 @@ Owner's rules: "Anything not okayed for commercial use gets pulled." / "Deleted"
 4. Kept: Kokerqualizer code and Material Symbols (Apache 2.0), Radio Browser (API page: "free and non free software"), owner's own knob art.
 5. app.properties 1.0.0-beta.15, versionCode 61 (old values commented). README matrix regenerated. Release notes: docs/releases/v1.0.0-beta.15.md (Krimble layout). beta.14 record now names 6fbd23b and CI #26.
 Checked before push: whole app compiles, 207 unit checks pass. Not tested on a phone. Build started next by hand at the owner's request.
+Build: CI run #27 (Run workflow, on 902a47b) passed, 06:42 AM MST. APK audio-equalizer-pro-1.0.0-beta.15.apk, 1.0.0-beta.15 (61), release-signed (CN=George Purdy, OU=Purdy Design), installs over earlier betas. 207 unit checks pass. Artifact audio-equalizer-pro-apk kept until 2026-12-25. Not tested on a phone.
+
+## 2026-12-11 06:45 AM MST — build record for 1.0.0-beta.15 (branch main)
+docs/releases/v1.0.0-beta.15.md and docs/releases/README.md now name target 902a47b and CI #27. Docs only. Commit marked [skip ci].
