@@ -506,7 +506,9 @@ final class ProWidgets {
             d = ProTheme.dp(ctx, 1f);
             bg = new MetalPanelDrawable(ctx, MetalPanelDrawable.RAISED, 12, accent, 4);
             setBackground(bg);
-            title = ProTheme.textPaint(ctx, 13f, ProTheme.TEXT, ProTheme.FACE_MEDIUM, 0.14f);
+            // 2026-12-11: a little less letter spacing so more names fit at the shared size.
+            // title = ProTheme.textPaint(ctx, 13f, ProTheme.TEXT, ProTheme.FACE_MEDIUM, 0.14f);
+            title = ProTheme.textPaint(ctx, 13f, ProTheme.TEXT, ProTheme.FACE_MEDIUM, 0.06f);
             sep.setColor(0x30FFFFFF);
             sep.setStrokeWidth(d);
             setClickable(true);
@@ -525,6 +527,12 @@ final class ProWidgets {
         }
 
         void setListener(Listener l) { listener = l; }
+
+        // 2026-12-11: every card in one grid shares one title size, the smallest that fits all of
+        // their names (down to 68% of the normal size); a name still too long ends in "...".
+        private java.util.List<String> group;
+
+        void setTitleGroup(java.util.List<String> names) { group = names; invalidate(); }
 
         @Override
         protected void onMeasure(int wSpec, int hSpec) {
@@ -566,9 +574,22 @@ final class ProWidgets {
             float tx = sx + 10 * d;
             float avail = starX() - 14 * d - tx;
             float size = title.getTextSize();
-            float tw = title.measureText(preset.name.toUpperCase(java.util.Locale.US));
-            if (tw > avail && avail > 0) title.setTextSize(size * avail / tw);
-            c.drawText(preset.name.toUpperCase(java.util.Locale.US), tx, starY() + title.getTextSize() * 0.36f, title);
+            String name = preset.name.toUpperCase(java.util.Locale.US);
+            // float tw = title.measureText(preset.name.toUpperCase(java.util.Locale.US));
+            // if (tw > avail && avail > 0) title.setTextSize(size * avail / tw);
+            // c.drawText(preset.name.toUpperCase(java.util.Locale.US), tx, starY() + title.getTextSize() * 0.36f, title);
+            if (avail > 0) {
+                float scale = 1f;
+                java.util.List<String> names = group != null ? group : java.util.Collections.singletonList(preset.name);
+                for (String n : names) {
+                    float w = title.measureText(n.toUpperCase(java.util.Locale.US));
+                    if (w > avail) scale = Math.min(scale, avail / w);
+                }
+                title.setTextSize(size * Math.max(0.68f, scale));
+                name = android.text.TextUtils.ellipsize(name, new android.text.TextPaint(title), avail,
+                        android.text.TextUtils.TruncateAt.END).toString();
+            }
+            c.drawText(name, tx, starY() + title.getTextSize() * 0.36f, title);
             title.setTextSize(size);
             ProIcons.draw(c, preset.favorite ? "star_fill" : "star", starX(), starY(), 19 * d,
                     preset.favorite ? accent : ProTheme.TEXT_DIM);

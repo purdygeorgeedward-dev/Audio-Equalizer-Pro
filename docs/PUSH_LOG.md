@@ -2,14 +2,6 @@
 
 Dated notes of every push to this fork. Times are Mountain Time (El Paso).
 
-## 2026-12-11 01:56 PM MST — Small-phone fit: shorter tabs, shorter preset cards, Linked Bands on the preset row
-
-UI review item 2, approved ("All your list make sense. Do it all.").
-- Top tab row is 48dp instead of 58dp; stacked icon and label nudged to clear the underline (ProWidgets.TabBar).
-- Preset cards are 60dp instead of 76dp; title row scales with the card (ProWidgets.GenreCard).
-- Linked Bands is a small toggle at the end of the EQ preset row instead of its own full-width row; the row scrolls sideways when it doesn't fit (ProPages EQ page).
-- Old lines commented out. Compile and 377 unit checks pass. No build.
-
 ## 2026-12-06 10:35 PM MST — commit 32506dd (branch main)
 Review fixes, no version bump. Old code commented out, not deleted.
 1. Clip warning: `EqEngine.java` Visualizer now uses `SCALING_MODE_AS_PLAYED` (default normalized mode amplified quiet audio, so "CLIPS (Tap Trim)" fired falsely). Bars and meters now follow playback volume.
@@ -252,7 +244,7 @@ Owner's ask: "Unavailable" on the Compressor and Limiter cards broke across two 
 1. `ProWidgets.ToggleCard` value line is now always one line. It starts at 15 sp and shrinks only as far as needed, down to 10 sp, to fit the card; side padding 1 dp (was 4 dp). The word stays "Unavailable". On the 6.7" phone it fits at about 14 sp; on a 360 dp small phone at about 11 sp. Longer values such as "Protection on" get the same fit.
 Checked before push: compiles, unit harness 377/377 pass, Robolectric before/after (6.7" portrait, after also 360 dp small phone) in previews/unavailable-one-line-2026-12-11. Not tested on a device. No build started.
 
-## 2026-12-11 01:55 PM MST — analyzers in the accent hue (UI review item 7, branch main)
+## 2026-12-11 01:51 PM MST — analyzers in the accent hue (UI review item 7, branch main)
 Owner's ask: "Make all the analyzer display match the accent color hue, but different brightness." Old code commented out, not deleted. No version bump. Commit marked [skip ci].
 1. `SpectrumBarsView` (Now Playing big view): the red/amber/green level zones are now the accent at three brightnesses, bright at the top, accent in the middle, dark at the bottom. The other spectrum bars already used accent shades.
 2. `AnalogVuView` (Volume page and player VU meters): the over-0 dB arc, ticks and +1..+3 labels are a dark accent shade instead of red.
@@ -260,7 +252,22 @@ Owner's ask: "Make all the analyzer display match the accent color hue, but diff
 4. All follow the accent when it changes. The Butterchurn full-screen visualizer presets are left as they are (artwork, not an analyzer).
 Checked before push: compiles, unit harness 377/377 pass, Robolectric before/after (6.7" portrait: Volume, Equalizer, Now Playing) in previews/analyzer-accent-2026-12-11. Not tested on a device. No build started.
 
-## 2026-12-11 01:58 PM MST — Podcasts off the top tab row (UI review item 6, branch main)
+## 2026-12-11 01:51 PM MST — Podcasts off the top tab row (UI review item 6, branch main)
 Owner's ask: "Do it all" (the eight UI review fixes). Old code commented out, not deleted. No version bump. Commit marked [skip ci].
 1. `ProWidgets.TabBar` now has four tabs: VOLUME, EQUALIZER, PRESETS, PLAYER. Podcasts open from the Podcasts button inside the Player tab, as before. While the podcast view is open, PLAYER stays lit. A saved last tab of PODCASTS still opens the podcast view inside PLAYER.
 Checked before push: compiles, unit harness 377/377 pass. Previews for UI review items 1-6 and 8 are rendered together after the last of them (previews/ui-review-fixes-2026-12-11); before pictures are the review's own in previews/ui-review-2026-12-11. Not tested on a device. No build started.
+
+## 2026-12-11 01:56 PM MST — Small-phone fit: shorter tabs, shorter preset cards, Linked Bands on the preset row
+
+UI review item 2, approved ("All your list make sense. Do it all.").
+- Top tab row is 48dp instead of 58dp; stacked icon and label nudged to clear the underline (ProWidgets.TabBar).
+- Preset cards are 60dp instead of 76dp; title row scales with the card (ProWidgets.GenreCard).
+- Linked Bands is a small toggle at the end of the EQ preset row instead of its own full-width row; the row scrolls sideways when it doesn't fit (ProPages EQ page).
+- Old lines commented out. Compile and 377 unit checks pass. No build.
+
+## 2026-12-11 01:58 PM MST — One title size on every preset card
+
+UI review item 4, approved ("All your list make sense. Do it all.").
+- All cards in the preset grid share one title size: the largest that fits every name, down to 68% of the normal 13sp. A name still too long stays on one line and ends in "...". Letter spacing 0.14 to 0.06 (ProWidgets.GenreCard, ProPages.buildGenreGrid).
+- Also fixed the two previous entries' times (they were pushed at 01:51 PM) and moved the item 2 entry to the end, where new entries go.
+- Old lines commented out. Compile and 377 unit checks pass. No build.

@@ -846,6 +846,9 @@ final class ProPages {
                 @Override public void onStar(EqStore.EqPreset p) { c.toggleFavorite(p); }
                 @Override public void onLong(EqStore.EqPreset p, View anchor) { showRowMenu(p, anchor); }
             };
+            // 2026-12-11: one title size for the whole grid.
+            List<String> names = new ArrayList<>();
+            for (EqStore.EqPreset g : genres) names.add(g.name);
             for (int i = 0; i < genres.size(); i++) {
                 if (i % 2 == 0) {
                     row = new LinearLayout(ctx);
@@ -857,6 +860,7 @@ final class ProPages {
                 Bitmap art = ProIcons.optionalArt(ctx, p.id);
                 card.bind(p, genreIcon(p.id), art, p.id.equals(active.id), accent);
                 card.setListener(l);
+                card.setTitleGroup(names);
                 LinearLayout.LayoutParams lp = new LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.WRAP_CONTENT, 1f);
                 if (i % 2 == 1) lp.leftMargin = ProTheme.dpi(ctx, 4);
                 row.addView(card, lp);
