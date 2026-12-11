@@ -765,7 +765,8 @@ final class PodcastsPage {
     void destroy() {
         destroyed = true;
         coverWorkers.shutdownNow();
-        coverCache.clear();
+        coverCache.evictAll();
+        coverMissing.evictAll();
         request++;
     }
 }
