@@ -215,3 +215,11 @@ Checked before push: compiles, unit harness 377/377 pass, Robolectric before/aft
 Owner's ask: the podcast buttons "could be shorter. They're just words." ("Yes"). Old code commented out, not deleted. No version bump. Commit marked [skip ci].
 1. `PodcastsPage.button()` now gives its text-only buttons a 36 dp minimum height with 6 dp top and bottom padding (was 44 dp with 10 dp). This covers Discover, My Shows, More/Follow, Search, Featured, Top 20 Podcasts, See All Featured and the episode transport buttons (Back, Play, Stop, Forward), which share the same helper. The player's icon buttons are unchanged.
 Checked before push: compiles, unit harness 377/377 pass, Robolectric before/after (6.7" portrait) in previews/podcast-buttons-2026-12-11. Not tested on a device. No build started.
+
+## 2026-12-11 12:20 PM MST — adjustable podcast cover grid (branch main)
+Owner's ask: "the podcast logos should have an adjustable grid view." Old code commented out, not deleted. No version bump. Commit marked [skip ci].
+1. `PodcastsPage` cover grid (Featured, Top 20 Podcasts, and now My Shows) uses a set column count, 2 to 6, instead of auto-fit 96 dp columns. Default 3.
+2. Change it with a two-finger pinch on the grid (spread for bigger covers, pinch in for more), or the small − and + metal buttons at the right of the page heading, shown only while the grid is up. The ends grey out at 2 and 6. Saved as `podcastGridColumns` in the player prefs (`PlayerStore`), so it survives relaunch. Titles stay 12 sp, two lines, at every size.
+3. My Shows now shows its subscriptions as cover tiles in this grid; tapping one opens the feed as before. (The cover-art list rows from f3fb661 stay in the code for the search results.) While the grid shows, the list's empty view is detached so the list can't reappear under it.
+4. Strings `podcasts_grid_larger` / `podcasts_grid_smaller` for TalkBack.
+Checked before push: compiles, unit harness 377/377 pass, Robolectric previews at 2 and 6 columns (6.7" portrait, plus 6-column landscape) in previews/podcast-grid-size-2026-12-11, stand-in covers since previews have no network. Not tested on a device. No build started.

@@ -31,6 +31,7 @@ import java.util.concurrent.Executor;
 import java.util.concurrent.ExecutorService;
 import java.util.concurrent.Executors;
 import android.util.LruCache;
+import android.view.ScaleGestureDetector;
 import java.util.HashSet;
 import java.util.Set;
 
@@ -78,6 +79,11 @@ final class PodcastsPage {
     private PlayerQueue.Track scrubEpisode;
     private final TextView directorySource, featuredButton, topButton, moreFeatured;
     private final LinearLayout discoveryTabs;
+    // 2026-12-11: cover grid size (columns), set by pinch or the - / + buttons on the heading row.
+    private int gridColumns;
+    private final LinearLayout gridSize;
+    private final TextView gridSmaller, gridLarger;
+    private final List<PodcastDirectory.Show> subscriptionShows = new ArrayList<>();
     private final LinearLayout searchRow;
     private final EditText searchField;
 
@@ -113,6 +119,15 @@ final class PodcastsPage {
         headingRow.addView(headingArtwork, hap);
         headingArtwork.setVisibility(View.GONE);
         headingRow.addView(heading, new LinearLayout.LayoutParams(0, -2, 1f));
+        gridColumns = store.podcastGridColumns();
+        gridSize = new LinearLayout(ctx);
+        gridSize.setGravity(Gravity.CENTER_VERTICAL);
+        gridLarger = gridButton("−", R.string.podcasts_grid_larger, -1);
+        gridSmaller = gridButton("+", R.string.podcasts_grid_smaller, 1);
+        gridSize.addView(gridLarger);
+        gridSize.addView(gridSmaller);
+        gridSize.setVisibility(View.GONE);
+        headingRow.addView(gridSize, new LinearLayout.LayoutParams(-2, -2));
         root.addView(headingRow, ProPages.fullWidth(ctx, 2));
 
         LinearLayout toolbar = new LinearLayout(ctx);
@@ -201,9 +216,25 @@ final class PodcastsPage {
         root.addView(list, new LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, 0, 1f));
 
         chartGrid = new GridView(ctx);
-        chartGrid.setNumColumns(GridView.AUTO_FIT);
-        chartGrid.setColumnWidth(ProTheme.dpi(ctx, 96));
+        // chartGrid.setNumColumns(GridView.AUTO_FIT);
+        // chartGrid.setColumnWidth(ProTheme.dpi(ctx, 96));
+        chartGrid.setNumColumns(gridColumns);
         chartGrid.setStretchMode(GridView.STRETCH_COLUMN_WIDTH);
+        // Two-finger pinch: spread for bigger covers (fewer columns), pinch in for more.
+        final ScaleGestureDetector pinch = new ScaleGestureDetector(ctx, new ScaleGestureDetector.SimpleOnScaleGestureListener() {
+            float total = 1f;
+            @Override public boolean onScaleBegin(ScaleGestureDetector d) { total = 1f; return true; }
+            @Override public boolean onScale(ScaleGestureDetector d) {
+                total *= d.getScaleFactor();
+                if (total > 1.25f) { setGridColumns(gridColumns - 1); total = 1f; }
+                else if (total < 0.8f) { setGridColumns(gridColumns + 1); total = 1f; }
+                return true;
+            }
+        });
+        chartGrid.setOnTouchListener((v, event) -> {
+            pinch.onTouchEvent(event);
+            return event.getPointerCount() > 1 || pinch.isInProgress();
+        });
         chartGrid.setVerticalSpacing(ProTheme.dpi(ctx, 10));
         chartGrid.setHorizontalSpacing(ProTheme.dpi(ctx, 8));
         chartGrid.setVisibility(View.GONE);
@@ -322,7 +353,8 @@ final class PodcastsPage {
         }
 
         void bind(PodcastDirectory.Show show, int rank) {
-            label.setText(showTopChart ? rank + ". " + show.title : show.title);
+            // label.setText(showTopChart ? rank + ". " + show.title : show.title);
+            label.setText(showTopChart && discovery ? rank + ". " + show.title : show.title);
             fallback.setText(new String(Character.toChars(Character.toUpperCase(show.title.codePointAt(0)))));
             Bitmap image = coverCache.get(show.feed);
             cover.setImageBitmap(image);
@@ -465,10 +497,46 @@ final class PodcastsPage {
     }
 
     private void showChartGrid(boolean show) {
+        // 2026-12-11: while the grid shows, the list has no empty view, so list data changes
+        // (My Shows keeps its rows) can't make the list visible again under the grid.
+        list.setEmptyView(show ? null : empty);
         chartGrid.setVisibility(show ? View.VISIBLE : View.GONE);
+        gridSize.setVisibility(show ? View.VISIBLE : View.GONE);
+        if (show) syncGridSize();
         list.setVisibility(show ? View.GONE : View.VISIBLE);
         if (show) empty.setVisibility(View.GONE);
         else empty.setVisibility(rows.isEmpty() ? View.VISIBLE : View.GONE);
+    }
+
+    private TextView gridButton(String symbol, int description, int step) {
+        TextView b = ProWidgets.metalButton(ctx, null, symbol, accent, 16f, 6);
+        int edge = ProTheme.dpi(ctx, 36);
+        b.setPadding(0, 0, 0, 0);
+        b.setMinHeight(edge);
+        b.setMinWidth(edge);
+        b.setContentDescription(ctx.getString(description));
+        b.setOnClickListener(v -> setGridColumns(gridColumns + step));
+        LinearLayout.LayoutParams lp = new LinearLayout.LayoutParams(edge + ProTheme.dpi(ctx, 6), edge);
+        lp.leftMargin = ProTheme.dpi(ctx, 6);
+        b.setLayoutParams(lp);
+        return b;
+    }
+
+    private void setGridColumns(int columns) {
+        int next = Math.max(PlayerStore.PODCAST_GRID_MIN, Math.min(PlayerStore.PODCAST_GRID_MAX, columns));
+        if (next == gridColumns) return;
+        gridColumns = next;
+        store.savePodcastGridColumns(next);
+        chartGrid.setNumColumns(next);
+        syncGridSize();
+        chartAdapter.notifyDataSetChanged();
+    }
+
+    private void syncGridSize() {
+        gridLarger.setEnabled(gridColumns > PlayerStore.PODCAST_GRID_MIN);
+        gridSmaller.setEnabled(gridColumns < PlayerStore.PODCAST_GRID_MAX);
+        gridLarger.setAlpha(gridLarger.isEnabled() ? 1f : .4f);
+        gridSmaller.setAlpha(gridSmaller.isEnabled() ? 1f : .4f);
     }
 
     private TextView button(LinearLayout row, int label, View.OnClickListener action) {
@@ -489,8 +557,10 @@ final class PodcastsPage {
 
     void syncAccent(int accent) {
         this.accent = accent;
+        // for (TextView button : new TextView[]{discoverButton, showsButton, followButton, options,
+        //         navBack, back, play, stop, forward, moreFeatured}) {
         for (TextView button : new TextView[]{discoverButton, showsButton, followButton, options,
-                navBack, back, play, stop, forward, moreFeatured}) {
+                navBack, back, play, stop, forward, moreFeatured, gridLarger, gridSmaller}) {
             ProWidgets.tintButton(button, accent, 0.25f);
         }
         UiStyle.tintSeekBar(timeline, accent);
@@ -573,7 +643,14 @@ final class PodcastsPage {
         rows.addAll(shows.values());
         heading.setText(R.string.podcasts_title);
         empty.setText(R.string.podcasts_empty);
-        showChartGrid(false);
+        // showChartGrid(false);
+        subscriptionShows.clear();
+        for (Map.Entry<String, String> entry : shows.entrySet()) {
+            String name = entry.getValue().split("\n", 2)[0].trim();
+            subscriptionShows.add(new PodcastDirectory.Show(0, name.isEmpty() ? entry.getKey() : name, "", entry.getKey()));
+        }
+        showChartGrid(!subscriptionShows.isEmpty());
+        chartAdapter.notifyDataSetChanged();
         followButton.setVisibility(View.GONE);
         options.setVisibility(View.VISIBLE);
         adapter.notifyDataSetChanged();
@@ -592,6 +669,8 @@ final class PodcastsPage {
     }
 
     private List<PodcastDirectory.Show> gridShows() {
+        // 2026-12-11: My Shows uses the same cover grid.
+        if (isSubscriptionPage()) return subscriptionShows;
         if (showTopChart) return popular;
         return featured.subList(0, allFeatured ? featured.size() : Math.min(6, featured.size()));
     }

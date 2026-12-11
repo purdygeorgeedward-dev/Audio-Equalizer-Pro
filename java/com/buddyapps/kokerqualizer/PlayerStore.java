@@ -100,6 +100,18 @@ final class PlayerStore {
     // Current playlist
     // ---------------------------------------------------------------------------------------------
 
+    /** 2026-12-11: columns in the podcast cover grid (Featured, Top 20, My Shows), 2 to 6. */
+    static final int PODCAST_GRID_MIN = 2, PODCAST_GRID_MAX = 6;
+
+    int podcastGridColumns() {
+        return Math.max(PODCAST_GRID_MIN, Math.min(PODCAST_GRID_MAX, prefs.getInt("podcastGridColumns", 3)));
+    }
+
+    void savePodcastGridColumns(int columns) {
+        prefs.edit().putInt("podcastGridColumns",
+                Math.max(PODCAST_GRID_MIN, Math.min(PODCAST_GRID_MAX, columns))).apply();
+    }
+
     Map<String, String> loadPodcastSubscriptions() {
         Map<String, String> subscriptions = new LinkedHashMap<>();
         try {
