@@ -29,7 +29,9 @@ class MetalPanelDrawable extends Drawable {
     private final int style;
     private final float radius;
     private final float dpUnit;
-    private final float outerPad;
+    // 2026-12-11: not final, so a button in a row can drop its outer pad and touch its neighbours.
+    // private final float outerPad;
+    private float outerPad;
     private int accent;
     private float glow;           // 0..1 accent border glow
     private float topGlow;        // 0..1 short light line on the top edge
@@ -59,6 +61,12 @@ class MetalPanelDrawable extends Drawable {
         stroke.setStyle(Paint.Style.STROKE);
         glowPaint.setStyle(Paint.Style.STROKE);
     }
+
+    /**
+     * 2026-12-11: no clear space around the panel, so buttons in a row meet edge to edge
+     * ("No space. Just stick rows of buttons together."). The glow then shows only as the accent border.
+     */
+    MetalPanelDrawable flush() { outerPad = 0f; invalidateSelf(); return this; }
 
     MetalPanelDrawable glow(float v) { glow = clamp01(v); invalidateSelf(); return this; }
     MetalPanelDrawable topGlow(float v) { topGlow = clamp01(v); invalidateSelf(); return this; }

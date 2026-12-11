@@ -170,7 +170,8 @@ final class ProPlayerPage implements PlayerEngine.Listener {
         // 2026-12-08: tighter gaps, mockup layout. Old margins: 4, 10, 6.
         listMode.addView(small.panel, ProPages.fullWidth(ctx, 2));
         listMode.addView(small.transport, ProPages.fullWidth(ctx, 8));
-        listMode.addView(small.volumeRow, ProPages.fullWidth(ctx, 6));
+        // 2026-12-11: buttons and stacked button rows touch ("No space. Just stick rows of buttons together."). Old: listMode.addView(small.volumeRow, ProPages.fullWidth(ctx, 6));
+        listMode.addView(small.volumeRow, ProPages.fullWidth(ctx, 0));
 
         subTabs = new ProPlayerViews.SubTabBar(ctx,
                 new String[]{s(R.string.player_sub_playlist), s(R.string.player_sub_folders), s(R.string.player_sub_radio),
@@ -181,7 +182,8 @@ final class ProPlayerPage implements PlayerEngine.Listener {
             else selectSub(i);
         });
         // Old: listMode.addView(subTabs, ProPages.fullWidth(ctx, 10));
-        listMode.addView(subTabs, ProPages.fullWidth(ctx, 8));
+        // listMode.addView(subTabs, ProPages.fullWidth(ctx, 8));
+        listMode.addView(subTabs, ProPages.fullWidth(ctx, 0));
         buildExpandedListBar();
 
         content = new FrameLayout(ctx);
@@ -237,7 +239,8 @@ final class ProPlayerPage implements PlayerEngine.Listener {
         LinearLayout bigBottom = ProPages.column(ctx);
         bigBottom.addView(big.seekBlock, ProPages.fullWidth(ctx, 6));
         bigBottom.addView(big.transport, ProPages.fullWidth(ctx, 6));
-        bigBottom.addView(big.volumeRow, ProPages.fullWidth(ctx, 6));
+        // bigBottom.addView(big.volumeRow, ProPages.fullWidth(ctx, 6));
+        bigBottom.addView(big.volumeRow, ProPages.fullWidth(ctx, 0));
         bigMode.addView(bigBottom, new LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT,
                 ViewGroup.LayoutParams.WRAP_CONTENT));
         bigScroll.addOnLayoutChangeListener((v, l, t, r, b, ol, ot, or, ob) -> bigScroll.post(this::fitBigArt));
@@ -290,11 +293,12 @@ final class ProPlayerPage implements PlayerEngine.Listener {
         expandedListToggle.setMinHeight(ProTheme.dpi(ctx, 44));
         expandedListToggle.setOnClickListener(v -> setExpandedListOpen(!expandedListOpen));
         expandedListBar.addView(expandedListToggle);
-        listMode.addView(expandedListBar, ProPages.fullWidth(ctx, 4));
+        // listMode.addView(expandedListBar, ProPages.fullWidth(ctx, 4));
+        listMode.addView(expandedListBar, ProPages.fullWidth(ctx, 0));
     }
 
     private ProPlayerViews.IconButton playlistAction(String icon, int description, View.OnClickListener action) {
-        ProPlayerViews.IconButton button = new ProPlayerViews.IconButton(ctx, icon, 44, 21, s(description));
+        ProPlayerViews.IconButton button = new ProPlayerViews.IconButton(ctx, icon, 44, 21, s(description)).flush();
         button.setOnClickListener(action);
         playlistEditorActions.addView(button);
         return button;
@@ -374,7 +378,7 @@ final class ProPlayerPage implements PlayerEngine.Listener {
     }
 
     private ProPlayerViews.IconButton compactButton(String icon, int label, Runnable action) {
-        ProPlayerViews.IconButton b = new ProPlayerViews.IconButton(ctx, icon, 44, 18, s(label));
+        ProPlayerViews.IconButton b = new ProPlayerViews.IconButton(ctx, icon, 44, 18, s(label)).flush();
         b.setOnClickListener(v -> action.run());
         compactPlaylistStrip.addView(b);
         return b;
@@ -655,10 +659,11 @@ final class ProPlayerPage implements PlayerEngine.Listener {
             // }
             int th = isBig ? 54 : 42;
             for (ProPlayerViews.IconButton b : new ProPlayerViews.IconButton[]{prev, pause, play, next, stop}) {
-                b.boxed(60, th);
+                // 2026-12-11: buttons and stacked button rows touch ("No space. Just stick rows of buttons together.").
+                b.flush().boxed(60, th);
                 LinearLayout.LayoutParams lp = new LinearLayout.LayoutParams(0, ProTheme.dpi(ctx, th), 1f);
-                lp.leftMargin = ProTheme.dpi(ctx, 2);
-                lp.rightMargin = ProTheme.dpi(ctx, 2);
+                // lp.leftMargin = ProTheme.dpi(ctx, 2);
+                // lp.rightMargin = ProTheme.dpi(ctx, 2);
                 transport.addView(b, lp);
             }
 
@@ -682,8 +687,10 @@ final class ProPlayerPage implements PlayerEngine.Listener {
             vlp.rightMargin = ProTheme.dpi(ctx, 10);
             volumeRow.addView(volume, vlp);
             // 2026-12-08: square glowing shuffle and repeat buttons (mockups). Old size 42, icon 22, round.
-            shuffle = new ProPlayerViews.IconButton(ctx, "shuffle", 42, 24, s(R.string.player_shuffle)).boxed(56, 40);
-            repeat = new ProPlayerViews.IconButton(ctx, "repeat", 42, 24, s(R.string.player_repeat_off)).boxed(56, 40);
+            // shuffle = new ProPlayerViews.IconButton(ctx, "shuffle", 42, 24, s(R.string.player_shuffle)).boxed(56, 40);
+            // repeat = new ProPlayerViews.IconButton(ctx, "repeat", 42, 24, s(R.string.player_repeat_off)).boxed(56, 40);
+            shuffle = new ProPlayerViews.IconButton(ctx, "shuffle", 42, 24, s(R.string.player_shuffle)).flush().boxed(56, 40);
+            repeat = new ProPlayerViews.IconButton(ctx, "repeat", 42, 24, s(R.string.player_repeat_off)).flush().boxed(56, 40);
             shuffle.setOnClickListener(v -> {
                 engine.setShuffle(!engine.queue().shuffle());
                 KokerStatus.show(ctx, s(engine.queue().shuffle() ? R.string.player_shuffle_on : R.string.player_shuffle_off));
@@ -695,7 +702,7 @@ final class ProPlayerPage implements PlayerEngine.Listener {
             volumeRow.addView(shuffle);
             LinearLayout.LayoutParams rlp = new LinearLayout.LayoutParams(ViewGroup.LayoutParams.WRAP_CONTENT,
                     ViewGroup.LayoutParams.WRAP_CONTENT);
-            rlp.leftMargin = ProTheme.dpi(ctx, 8);
+            // rlp.leftMargin = ProTheme.dpi(ctx, 8);
             volumeRow.addView(repeat, rlp);
         }
     }
@@ -1225,13 +1232,14 @@ final class ProPlayerPage implements PlayerEngine.Listener {
     }
 
     private ProPlayerViews.ToolButton tool(String icon, int label, View.OnClickListener l) {
-        ProPlayerViews.ToolButton b = new ProPlayerViews.ToolButton(ctx, icon, s(label));
+        // 2026-12-11: buttons and stacked button rows touch ("No space. Just stick rows of buttons together.").
+        ProPlayerViews.ToolButton b = new ProPlayerViews.ToolButton(ctx, icon, s(label)).flush();
         b.setAccent(accent);
         b.setOnClickListener(l);
         LinearLayout.LayoutParams lp = new LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.WRAP_CONTENT, 1f);
-        int m = ProTheme.dpi(ctx, 3);
-        lp.leftMargin = m;
-        lp.rightMargin = m;
+        // int m = ProTheme.dpi(ctx, 3);
+        // lp.leftMargin = m;
+        // lp.rightMargin = m;
         buttons.addView(b, lp);
         toolButtons.add(b);
         b.setRow(toolButtons);

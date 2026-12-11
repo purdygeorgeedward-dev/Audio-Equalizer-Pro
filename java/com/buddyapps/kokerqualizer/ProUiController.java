@@ -380,14 +380,17 @@ class ProUiController {
         miniText.setEllipsize(android.text.TextUtils.TruncateAt.END);
         miniText.setPadding(ProTheme.dpi(act, 10), 0, ProTheme.dpi(act, 6), 0);
         miniStrip.addView(miniText, new LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.WRAP_CONTENT, 1f));
-        miniPlay = new ProPlayerViews.IconButton(act, "play_arrow", 38, 22, act.getString(R.string.player_play));
-        miniNext = new ProPlayerViews.IconButton(act, "skip_next", 38, 20, act.getString(R.string.player_next));
+        // 2026-12-11: the two buttons touch ("No space. Just stick rows of buttons together."). Old:
+        // miniPlay = new ProPlayerViews.IconButton(act, "play_arrow", 38, 22, act.getString(R.string.player_play));
+        // miniNext = new ProPlayerViews.IconButton(act, "skip_next", 38, 20, act.getString(R.string.player_next));
+        miniPlay = new ProPlayerViews.IconButton(act, "play_arrow", 38, 22, act.getString(R.string.player_play)).flush();
+        miniNext = new ProPlayerViews.IconButton(act, "skip_next", 38, 20, act.getString(R.string.player_next)).flush();
         miniPlay.setOnClickListener(v -> PlayerEngine.get(act).togglePlay());
         miniNext.setOnClickListener(v -> PlayerEngine.get(act).next());
         miniStrip.addView(miniPlay);
         LinearLayout.LayoutParams nlp = new LinearLayout.LayoutParams(ViewGroup.LayoutParams.WRAP_CONTENT,
                 ViewGroup.LayoutParams.WRAP_CONTENT);
-        nlp.leftMargin = ProTheme.dpi(act, 6);
+        // nlp.leftMargin = ProTheme.dpi(act, 6);
         miniStrip.addView(miniNext, nlp);
         LinearLayout.LayoutParams lp = new LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT,
                 ViewGroup.LayoutParams.WRAP_CONTENT);

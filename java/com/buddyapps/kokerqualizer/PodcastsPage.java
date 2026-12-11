@@ -147,7 +147,9 @@ final class PodcastsPage {
         showsButton = button(toolbar, R.string.podcasts_shows, v -> showSubscriptions());
         followButton = button(toolbar, R.string.podcasts_subscribe, v -> followCurrent());
         options = button(toolbar, R.string.podcasts_options, this::feedOptions);
-        root.addView(toolbar, ProPages.fullWidth(ctx, 4));
+        // 2026-12-11: stacked button rows touch ("No space. Just stick rows of buttons together."). Old:
+        // root.addView(toolbar, ProPages.fullWidth(ctx, 4));
+        root.addView(toolbar, ProPages.fullWidth(ctx, 0));
 
         searchRow = new LinearLayout(ctx);
         searchRow.setGravity(Gravity.CENTER_VERTICAL);
@@ -165,11 +167,13 @@ final class PodcastsPage {
         });
         searchRow.addView(searchField, new LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.WRAP_CONTENT, 3f));
         button(searchRow, R.string.podcasts_search, v -> submitSearch());
-        root.addView(searchRow, ProPages.fullWidth(ctx, 4));
+        // root.addView(searchRow, ProPages.fullWidth(ctx, 4));
+        root.addView(searchRow, ProPages.fullWidth(ctx, 0));
         discoveryTabs = new LinearLayout(ctx);
         featuredButton = button(discoveryTabs, R.string.podcasts_featured_tab, v -> selectCollection(false));
         topButton = button(discoveryTabs, R.string.podcasts_popular, v -> selectCollection(true));
-        root.addView(discoveryTabs, ProPages.fullWidth(ctx, 3));
+        // root.addView(discoveryTabs, ProPages.fullWidth(ctx, 3));
+        root.addView(discoveryTabs, ProPages.fullWidth(ctx, 0));
         directorySource = ProPages.label(ctx, "", 12f, ProTheme.TEXT_DIM, 0f);
         root.addView(directorySource, ProPages.fullWidth(ctx, 3));
         LinearLayout featuredActions = new LinearLayout(ctx);
@@ -663,7 +667,7 @@ final class PodcastsPage {
         b.setContentDescription(ctx.getString(description));
         b.setOnClickListener(v -> setGridColumns(gridColumns + step));
         LinearLayout.LayoutParams lp = new LinearLayout.LayoutParams(edge + ProTheme.dpi(ctx, 6), edge);
-        lp.leftMargin = ProTheme.dpi(ctx, 6);
+        // 2026-12-11: the - and + buttons touch. Old: lp.leftMargin = ProTheme.dpi(ctx, 6);
         b.setLayoutParams(lp);
         return b;
     }

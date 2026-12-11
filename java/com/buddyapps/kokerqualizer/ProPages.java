@@ -433,7 +433,8 @@ final class ProPages {
             });
             LinearLayout.LayoutParams slp = new LinearLayout.LayoutParams(
                     ViewGroup.LayoutParams.WRAP_CONTENT, ViewGroup.LayoutParams.WRAP_CONTENT);
-            slp.leftMargin = ProTheme.dpi(ctx, 8);
+            // 2026-12-11: buttons in a row touch ("No space. Just stick rows of buttons together."). Old:
+            // slp.leftMargin = ProTheme.dpi(ctx, 8);
             top.addView(saveBtn, slp);
             resetBtn = compact(ProWidgets.metalButton(ctx, "restart_alt", ctx.getString(R.string.pro_reset), EqStore.DEFAULT_UI_ACCENT, 11.5f, 10));
             resetBtn.setOnClickListener(v -> {
@@ -443,7 +444,7 @@ final class ProPages {
             });
             LinearLayout.LayoutParams rlp = new LinearLayout.LayoutParams(
                     ViewGroup.LayoutParams.WRAP_CONTENT, ViewGroup.LayoutParams.WRAP_CONTENT);
-            rlp.leftMargin = ProTheme.dpi(ctx, 8);
+            // rlp.leftMargin = ProTheme.dpi(ctx, 8);
             top.addView(resetBtn, rlp);
             // 2026-12-11: Linked Bands moved onto the preset row as a small toggle; the row scrolls sideways
             // when it doesn't fit, and the full-width Linked Bands row under it is gone.
@@ -775,7 +776,8 @@ final class ProPages {
             });
             LinearLayout.LayoutParams flp = new LinearLayout.LayoutParams(
                     ViewGroup.LayoutParams.WRAP_CONTENT, ViewGroup.LayoutParams.WRAP_CONTENT);
-            flp.leftMargin = ProTheme.dpi(ctx, 8);
+            // 2026-12-11: buttons in a row touch ("No space. Just stick rows of buttons together."). Old:
+            // flp.leftMargin = ProTheme.dpi(ctx, 8);
             tools.addView(filterBtn, flp);
 
             sortBtn = ProWidgets.metalButton(ctx, "swap_vert", "", EqStore.DEFAULT_UI_ACCENT, 12.5f, 10);
@@ -785,7 +787,7 @@ final class ProPages {
             });
             LinearLayout.LayoutParams slp = new LinearLayout.LayoutParams(
                     ViewGroup.LayoutParams.WRAP_CONTENT, ViewGroup.LayoutParams.WRAP_CONTENT);
-            slp.leftMargin = ProTheme.dpi(ctx, 8);
+            // slp.leftMargin = ProTheme.dpi(ctx, 8);
             tools.addView(sortBtn, slp);
             col.addView(tools, fullWidth(ctx, 12));
 

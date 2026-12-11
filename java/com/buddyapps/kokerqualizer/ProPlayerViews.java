@@ -313,8 +313,18 @@ final class ProPlayerViews {
             accentIcon = true;
             restGlow = 0.4f;
             bg = new MetalPanelDrawable(getContext(), MetalPanelDrawable.RAISED, 9, accent, 3);
+            if (flush) bg.flush();
             bg.glow(restGlow);
             setBackground(bg);
+            return this;
+        }
+
+        // 2026-12-11: no clear space around the face, so buttons in a row touch.
+        private boolean flush;
+
+        IconButton flush() {
+            flush = true;
+            bg.flush();
             return this;
         }
 
@@ -423,6 +433,12 @@ final class ProPlayerViews {
         }
 
         private static final float REST = 0.4f;
+
+        /** 2026-12-11: no clear space around the face, so tool buttons in a row touch. */
+        ToolButton flush() {
+            bg.flush();
+            return this;
+        }
 
         void setLit(boolean on) {
             if (lit == on) return;
@@ -550,7 +566,9 @@ final class ProPlayerViews {
             txt = ProTheme.textPaint(ctx, 15f, ProTheme.TEXT, ProTheme.FACE_MEDIUM, 0f);
             txt.setFakeBoldText(true);
             for (int i = 0; i < labels.length; i++) {
-                boxes[i] = new MetalPanelDrawable(ctx, MetalPanelDrawable.RAISED, 8, accent, 3);
+                // 2026-12-11: the tab boxes touch ("No space. Just stick rows of buttons together."). Old:
+                // boxes[i] = new MetalPanelDrawable(ctx, MetalPanelDrawable.RAISED, 8, accent, 3);
+                boxes[i] = new MetalPanelDrawable(ctx, MetalPanelDrawable.RAISED, 8, accent, 0);
                 boxes[i].setCallback(this);
             }
             txt.setTextAlign(Paint.Align.CENTER);

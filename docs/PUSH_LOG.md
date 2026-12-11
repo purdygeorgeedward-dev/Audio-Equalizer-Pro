@@ -309,3 +309,13 @@ Approved ("Podcasts should show their icon when loaded. Should be able to downlo
 - If a show's feed can't be reached, its saved episodes are listed so they still play offline.
 - The timeline shows elapsed time on the left and time left on the right, and both follow the thumb while dragging to seek.
 - Built-in Android libraries only. Old lines commented out. Compile and 377 unit checks pass. No build.
+
+## 2026-12-11 02:22 PM MST — Buttons in rows touch, stacked button rows touch
+
+Approved ("The UI has a lot of unnecessary space between buttons." / "No space. Just stick rows of buttons together.").
+- Metal button faces can drop the clear edge kept for their glow, so neighbours meet edge to edge; the glow then shows as the accent border (MetalPanelDrawable.flush, IconButton.flush, ToolButton.flush).
+- Player: the list-view transport, the Now Playing transport, shuffle and repeat, the six section tabs, the bottom tool rows (playlist, folders, radio), the playlist editor buttons, the compact playlist strip and the mini player's play/next all touch. The volume row, section tabs and Browser Playback row sit directly under each other.
+- Equalizer: Save and Reset touch the preset button. Presets: the filter and sort buttons touch the search box and each other.
+- Podcasts: the -/+ grid buttons touch, and the Discover row, search row and Featured/Top row stack with no gap.
+- Buttons keep their own sizes. Cards (preset cards, Bass/Treble/Compressor/Limiter) and list rows are not buttons in a row and keep their spacing.
+- Old lines commented out. Compile and 377 unit checks pass. No build.
