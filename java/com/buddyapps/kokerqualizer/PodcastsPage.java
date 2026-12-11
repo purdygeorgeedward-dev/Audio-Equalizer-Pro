@@ -71,6 +71,7 @@ final class PodcastsPage {
         @Override protected int sizeOf(String url, Bitmap image) { return image.getAllocationByteCount(); }
     };
     private final LruCache<String, Boolean> coverMissing = new LruCache<>(64);
+    private final PodcastCoverStore coverDisk;  // 2026-12-11: covers saved on the phone as WebP
     private final ImageView headingArtwork;
     private final Set<String> coverRequested = new HashSet<>();
     private final TextView heading, empty, position, discoverButton, showsButton, followButton, options, navBack, back, play, stop, forward;
@@ -96,6 +97,7 @@ final class PodcastsPage {
         this.main = main;
         this.accent = accent;
         shows = store.loadPodcastSubscriptions();
+        coverDisk = new PodcastCoverStore(ctx.getCacheDir());
         // 2026-12-11: podcast search and the popular list come from Podcast Index (keys put in at build).
         PodcastDirectory.configure(ctx.getString(R.string.podcastindex_api_key),
                 ctx.getString(R.string.podcastindex_api_secret), "AudioEqualizerPro/" + appVersion(ctx));
@@ -471,9 +473,19 @@ final class PodcastsPage {
         if (destroyed || coverCache.get(feed) != null || coverMissing.get(feed) != null
                 || !coverRequested.add(feed)) return;
         coverWorkers.execute(() -> {
-            Bitmap result = null;
-            try { result = PodcastArtwork.load(feed); }
-            catch (Exception ignored) { /* Missing cover: keep the title and fallback tile. */ }
+            // Bitmap result = null;
+            // try { result = PodcastArtwork.load(feed); }
+            // catch (Exception ignored) { /* Missing cover: keep the title and fallback tile. */ }
+            // 2026-12-11: phone copy first; the feed is asked only when there is none or it is due a refresh.
+            PodcastCoverStore.Entry saved = coverDisk.read(feed);
+            Bitmap result = saved.cover;
+            if (!saved.fresh) {
+                try {
+                    Bitmap fetched = PodcastArtwork.load(feed);
+                    if (fetched != null) { coverDisk.save(feed, fetched); result = fetched; }
+                    else { coverDisk.saveMissing(feed); result = null; }  // publisher has no cover now
+                } catch (Exception ignored) { /* Offline or bad feed: keep any saved cover, else the letter tile. */ }
+            }
             Bitmap bitmap = result;
             main.post(() -> {
                 if (destroyed) return;

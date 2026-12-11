@@ -223,3 +223,10 @@ Owner's ask: "the podcast logos should have an adjustable grid view." Old code c
 3. My Shows now shows its subscriptions as cover tiles in this grid; tapping one opens the feed as before. (The cover-art list rows from f3fb661 stay in the code for the search results.) While the grid shows, the list's empty view is detached so the list can't reappear under it.
 4. Strings `podcasts_grid_larger` / `podcasts_grid_smaller` for TalkBack.
 Checked before push: compiles, unit harness 377/377 pass, Robolectric previews at 2 and 6 columns (6.7" portrait, plus 6-column landscape) in previews/podcast-grid-size-2026-12-11, stand-in covers since previews have no network. Not tested on a device. No build started.
+
+## 2026-12-11 12:27 PM MST — podcast covers saved on the phone as WebP (branch main)
+Owner's ask: save covers on the phone "with compression" (WebP). Old code commented out, not deleted. No version bump. Commit marked [skip ci].
+1. New `PodcastCoverStore`: each publisher cover, already downsampled to 384 px by `PodcastArtwork`, is saved as lossy WebP quality 80 (`WEBP_LOSSY` on Android 11+, `WEBP` below 100 quality on Android 9 and 10) in the app's cache folder under podcast-covers/, named by a hash of the feed address.
+2. `PodcastsPage.requestArtwork` reads the phone copy first and only asks the feed when there is none or it is older than 30 days. A feed with no cover gets an empty marker and is asked again after 3 days. If the feed can't be reached, a saved cover is still shown. If a refresh finds the publisher removed the cover, the saved one is dropped.
+3. The folder is kept under 10 MB, oldest files removed first; Android can also clear it when storage is low.
+Checked before push: compiles, unit harness 377/377 pass, Robolectric round-trip test of save/read/refresh/missing (a flat 384 px test cover came to 906 bytes; real covers will be larger). No screen change, so no preview. Not tested on a device. No build started.
