@@ -125,7 +125,13 @@ class ProUiController {
         // 2026-12-11: fold the header and tab row away; the bar stays at the top to bring them back.
         collapseBar = new ProWidgets.CollapseBar(act);
         collapseBar.setOnClickListener(v -> {
-            store.updateSettings(x -> x.proTopCollapsed = !x.proTopCollapsed);
+            // 2026-12-11: portrait and landscape keep their own folded state; landscape starts folded.
+            // store.updateSettings(x -> x.proTopCollapsed = !x.proTopCollapsed);
+            boolean land = isLandscape();
+            store.updateSettings(x -> {
+                if (land) x.proTopCollapsedLand = !x.proTopCollapsedLand;
+                else x.proTopCollapsed = !x.proTopCollapsed;
+            });
             syncPlayerChrome();
         });
         LinearLayout.LayoutParams clp = new LinearLayout.LayoutParams(
@@ -232,12 +238,18 @@ class ProUiController {
         openTab(EqStore.PRO_TAB_PLAYER);
     }
 
+    private boolean isLandscape() {
+        return act.getResources().getConfiguration().orientation
+                == android.content.res.Configuration.ORIENTATION_LANDSCAPE;
+    }
+
     private void syncPlayerChrome() {
         boolean editor = currentTab() == EqStore.PRO_TAB_PLAYER && playerPage.isExpandedListOpen();
         // 2026-12-11: the top can also be folded away by the user (saved in settings). Old:
         // header.setVisibility(editor ? View.GONE : View.VISIBLE);
         // tabs.setVisibility(editor ? View.GONE : View.VISIBLE);
-        boolean folded = store.getSettings().proTopCollapsed;
+        // boolean folded = store.getSettings().proTopCollapsed;
+        boolean folded = isLandscape() ? store.getSettings().proTopCollapsedLand : store.getSettings().proTopCollapsed;
         header.setVisibility(editor || folded ? View.GONE : View.VISIBLE);
         tabs.setVisibility(editor || folded ? View.GONE : View.VISIBLE);
         if (collapseBar != null) {
@@ -296,6 +308,8 @@ class ProUiController {
         presetsPage.sync(s, p, accent);
         playerPage.sync(s, accent, active, permHint);
         syncMiniStrip();
+        // 2026-12-11: after a rotation, show the folded or unfolded top for the new orientation.
+        syncPlayerChrome();
     }
 
     /** Search typing: rebuild only the preset lists, not the whole screen. */

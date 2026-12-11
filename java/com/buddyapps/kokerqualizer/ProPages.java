@@ -395,6 +395,9 @@ final class ProPages {
         private SpectrumBarsView spectrum;
         private TextView presetLabel;
         private LinearLayout root;
+        // 2026-12-11: landscape two-pane layout (graph left, sliders and controls right).
+        private LinearLayout cardsRow;
+        private Boolean arrangedLand;
 
         EqPage(ProUiController c) {
             this.c = c;
@@ -475,7 +478,7 @@ final class ProPages {
                 @Override public void onCurveBandChanging(int band, float db) { bandChanging(band, db, true); }
                 @Override public void onCurveBandFinished(int band) { finishBandDrag(); }
             });
-            col.addView(curve, fullWidth(ctx, 14));
+            // 2026-12-11: placed by arrange(), portrait or landscape. Old: col.addView(curve, fullWidth(ctx, 14));
 
             // Slider bank
             sliders = new EqSliderBankView(ctx);
@@ -488,7 +491,7 @@ final class ProPages {
                     finishBandDrag();
                 }
             });
-            col.addView(sliders, fullWidth(ctx, 14));
+            // col.addView(sliders, fullWidth(ctx, 14));
 
             // Toggle cards
             LinearLayout cards = new LinearLayout(ctx);
@@ -503,7 +506,8 @@ final class ProPages {
                 if (i > 0) lp.leftMargin = ProTheme.dpi(ctx, 8);
                 cards.addView(all[i], lp);
             }
-            col.addView(cards, fullWidth(ctx, 16));
+            // col.addView(cards, fullWidth(ctx, 16));
+            cardsRow = cards;
 
             bassCard.toggle.setListener((v, on) -> c.clickEdit(p -> {
                 p.bassTiltOn = on;
@@ -552,8 +556,49 @@ final class ProPages {
             spectrum.setOnClickListener(v -> {
                 if (!c.hasAudioPermission()) c.host.requestAudioPermission();
             });
-            col.addView(spectrum, fullWidth(ctx, 16));
+            // col.addView(spectrum, fullWidth(ctx, 16));
+            arrange(isLandscape());
             return col;
+        }
+
+        private boolean isLandscape() {
+            return ctx.getResources().getConfiguration().orientation
+                    == android.content.res.Configuration.ORIENTATION_LANDSCAPE;
+        }
+
+        /** 2026-12-11: portrait keeps the old single column; landscape puts the graph (and spectrum)
+         *  on the left and the sliders and effect cards on the right. */
+        private void arrange(boolean land) {
+            if (arrangedLand != null && arrangedLand == land) return;
+            arrangedLand = land;
+            View[] parts = {curve, sliders, cardsRow, spectrum};
+            for (View v : parts) {
+                if (v.getParent() instanceof ViewGroup) ((ViewGroup) v.getParent()).removeView(v);
+            }
+            for (int i = root.getChildCount() - 1; i >= 1; i--) root.removeViewAt(i);
+            if (!land) {
+                root.addView(curve, fullWidth(ctx, 14));
+                root.addView(sliders, fullWidth(ctx, 14));
+                root.addView(cardsRow, fullWidth(ctx, 16));
+                root.addView(spectrum, fullWidth(ctx, 16));
+                return;
+            }
+            LinearLayout panes = new LinearLayout(ctx);
+            panes.setOrientation(LinearLayout.HORIZONTAL);
+            LinearLayout left = new LinearLayout(ctx);
+            left.setOrientation(LinearLayout.VERTICAL);
+            left.addView(curve, fullWidth(ctx, 0));
+            left.addView(spectrum, fullWidth(ctx, 10));
+            LinearLayout right = new LinearLayout(ctx);
+            right.setOrientation(LinearLayout.VERTICAL);
+            right.addView(sliders, fullWidth(ctx, 0));
+            right.addView(cardsRow, fullWidth(ctx, 10));
+            LinearLayout.LayoutParams llp = new LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.WRAP_CONTENT, 1f);
+            LinearLayout.LayoutParams rlp = new LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.WRAP_CONTENT, 1f);
+            rlp.leftMargin = ProTheme.dpi(ctx, 12);
+            panes.addView(left, llp);
+            panes.addView(right, rlp);
+            root.addView(panes, fullWidth(ctx, 10));
         }
 
         private TextView compact(TextView b) {
@@ -604,6 +649,7 @@ final class ProPages {
         }
 
         void sync(EqStore.Settings s, EqStore.EqPreset p, int accent, boolean active, String permHint) {
+            arrange(isLandscape());
             presetBtn.setText(p.name);
             presetBtn.setContentDescription(ctx.getString(R.string.pro_preset) + " " + p.name);
             ProWidgets.tintButton(presetBtn, accent, 0f);

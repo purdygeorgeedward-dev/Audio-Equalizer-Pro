@@ -453,6 +453,7 @@ public class EqStore {
         public boolean volumeBoost = false;       // +VOLUME_BOOST_DB input gain, limiter held on
         public int proTab = PRO_TAB_VOLUME;
         public boolean proTopCollapsed = false;   // 2026-12-11: header and tab row folded away
+        public boolean proTopCollapsedLand = true; // 2026-12-11: same, in landscape; folded by default
         public int presetSort = SORT_DEFAULT;
         public boolean presetFavOnly = false;
 
@@ -512,6 +513,7 @@ public class EqStore {
             c.volumeBoost = volumeBoost;
             c.proTab = proTab;
             c.proTopCollapsed = proTopCollapsed;
+            c.proTopCollapsedLand = proTopCollapsedLand;
             c.presetSort = presetSort;
             c.presetFavOnly = presetFavOnly;
             return c;
@@ -569,6 +571,7 @@ public class EqStore {
                 o.put("volumeBoost", volumeBoost);
                 o.put("proTab", proTab);
                 o.put("proTopCollapsed", proTopCollapsed);
+                o.put("proTopCollapsedLand", proTopCollapsedLand);
                 o.put("presetSort", presetSort);
                 o.put("presetFavOnly", presetFavOnly);
             } catch (Exception ignored) {}
@@ -654,6 +657,7 @@ public class EqStore {
             s.presetSort = Math.max(SORT_DEFAULT, Math.min(SORT_ZA, o.optInt("presetSort", SORT_DEFAULT)));
             s.presetFavOnly = o.optBoolean("presetFavOnly", false);
             s.proTopCollapsed = o.optBoolean("proTopCollapsed", false);
+            s.proTopCollapsedLand = o.optBoolean("proTopCollapsedLand", true);
             return s;
         }
     }

@@ -292,3 +292,10 @@ UI review item 3, approved ("All your list make sense. Do it all.").
 - In full-screen Now Playing, the seek bar, transport buttons and volume row stay pinned at the bottom. Only the part above them (source button, cover panel, VU meters, spectrum, Full-screen Visualizer) scrolls (ProPlayerPage bigMode).
 - The cover shrinks, down to 90dp, so the cover, title and artist panel fits above the pinned controls, and grows back to its old size when there's room (ProPlayerPage.fitBigArt).
 - Old lines commented out. Compile and 377 unit checks pass. No build.
+
+## 2026-12-11 02:07 PM MST — Landscape: two-pane Equalizer, top folded by default
+
+UI review item 1, approved ("All your list make sense. Do it all.").
+- In landscape the Equalizer page puts the EQ graph and the spectrum on the left and the sliders and the Bass, Treble, Compressor and Limiter cards on the right. Portrait keeps the single column. It switches on rotation without restarting (ProPages.EqPage.arrange).
+- Landscape keeps its own folded/unfolded top, folded by default, so the logo, status and tab row are hidden there until the user taps the bar. Portrait keeps its own saved choice (EqStore.Settings.proTopCollapsedLand, ProUiController).
+- Old lines commented out. Compile and 377 unit checks pass. No build.
