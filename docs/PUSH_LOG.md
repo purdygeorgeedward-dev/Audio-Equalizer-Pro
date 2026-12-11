@@ -251,3 +251,8 @@ Owner's ask: "Make all the analyzer display match the accent color hue, but diff
 3. `VisualizerView` (the Advanced controls screen): follows the app accent instead of each preset's own colour; the multi-colour gradient, amber hot zone, red clip zone and red CLIP light are now accent shades; idle and unlit parts are a dark accent shade instead of grey/navy.
 4. All follow the accent when it changes. The Butterchurn full-screen visualizer presets are left as they are (artwork, not an analyzer).
 Checked before push: compiles, unit harness 377/377 pass, Robolectric before/after (6.7" portrait: Volume, Equalizer, Now Playing) in previews/analyzer-accent-2026-12-11. Not tested on a device. No build started.
+
+## 2026-12-11 01:58 PM MST — Podcasts off the top tab row (UI review item 6, branch main)
+Owner's ask: "Do it all" (the eight UI review fixes). Old code commented out, not deleted. No version bump. Commit marked [skip ci].
+1. `ProWidgets.TabBar` now has four tabs: VOLUME, EQUALIZER, PRESETS, PLAYER. Podcasts open from the Podcasts button inside the Player tab, as before. While the podcast view is open, PLAYER stays lit. A saved last tab of PODCASTS still opens the podcast view inside PLAYER.
+Checked before push: compiles, unit harness 377/377 pass. Previews for UI review items 1-6 and 8 are rendered together after the last of them (previews/ui-review-fixes-2026-12-11); before pictures are the review's own in previews/ui-review-2026-12-11. Not tested on a device. No build started.

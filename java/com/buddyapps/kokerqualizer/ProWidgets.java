@@ -238,8 +238,12 @@ final class ProWidgets {
         // 2026-12-07: fourth tab, PLAYER.
         // static final String[] LABELS = new String[]{"VOLUME", "EQUALIZER", "PRESETS"};
         // static final String[] ICONS = new String[]{"volume_up", "eq_sliders", "layers"};
-        static final String[] LABELS = new String[]{"VOLUME", "EQUALIZER", "PRESETS", "PLAYER", "PODCASTS"};
-        static final String[] ICONS = new String[]{"volume_up", "eq_sliders", "layers", "library_music", "headphones"};
+        // static final String[] LABELS = new String[]{"VOLUME", "EQUALIZER", "PRESETS", "PLAYER", "PODCASTS"};
+        // static final String[] ICONS = new String[]{"volume_up", "eq_sliders", "layers", "library_music", "headphones"};
+        // 2026-12-11: PODCASTS left the top row; podcasts open from the Player tab's own Podcasts button.
+        // The podcast view still uses tab index EqStore.PRO_TAB_PODCASTS internally and lights PLAYER here.
+        static final String[] LABELS = new String[]{"VOLUME", "EQUALIZER", "PRESETS", "PLAYER"};
+        static final String[] ICONS = new String[]{"volume_up", "eq_sliders", "layers", "library_music"};
         static final int COUNT = LABELS.length;
 
         private final float d;
@@ -301,7 +305,8 @@ final class ProWidgets {
             float icon = stacked ? 21 * d : 24 * d * Math.max(0.7f, fit);
             // for (int i = 0; i < 3; i++) {
             for (int i = 0; i < COUNT; i++) {
-                boolean on = i == selected;
+                // boolean on = i == selected;
+                boolean on = i == Math.min(selected, COUNT - 1);
                 int col = on ? ProTheme.lighten(accent, 0.2f) : ProTheme.TEXT_DIM;
                 float tw = txt.measureText(LABELS[i]);
                 txt.setColor(col);
