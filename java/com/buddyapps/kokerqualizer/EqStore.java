@@ -28,6 +28,8 @@ public class EqStore {
     private static final String KEY_NEON_GREEN_MIGRATED = "neon_green_v1";
     /** One-time add of the genre built-ins to installs that already had a preset list. */
     private static final String KEY_GENRES_MIGRATED = "genre_presets_v1";
+    private static final String KEY_POP_MIGRATED = "genre_pop_v1";
+    private static final String POP_ID = "genre_pop";
 
     public static final int DEFAULT_ACCENT = 0xFF39FF14; // Neon Shocking Green!
 
@@ -80,7 +82,7 @@ public class EqStore {
      */
     public static final String[] GENRE_IDS = new String[] {
             "genre_rock", "genre_jazz", "genre_classical", "genre_electronic", "genre_hiphop",
-            "genre_acoustic", "genre_vocal", "genre_podcast", "genre_cinema", "genre_bassboost"
+            POP_ID, "genre_acoustic", "genre_vocal", "genre_podcast", "genre_cinema", "genre_bassboost"
     };
 
     public static final int ORB_DT_POPUP = 0;
@@ -705,6 +707,8 @@ public class EqStore {
         if (presets.isEmpty()) {
             presets.addAll(createDefaultPresets());
         }
+        boolean migratePop = !prefs.getBoolean(KEY_POP_MIGRATED, false);
+        if (migratePop && findPreset(POP_ID) == null) presets.add(popPreset());
 
         String bJson = prefs.getString(KEY_BT_RULES, null);
         if (bJson != null) {
@@ -766,6 +770,8 @@ public class EqStore {
             if (addMissingGenrePresets(presets) > 0) save();
             prefs.edit().putBoolean(KEY_GENRES_MIGRATED, true).apply();
         }
+        // The migration marker and preset are written in the same preferences transaction.
+        if (migratePop) save();
         if (settings.presetLocked) captureLockedSnapshot();
     }
 
@@ -852,6 +858,7 @@ public class EqStore {
                 .putString(KEY_BT_RULES, bArr.toString())
                 .putString(KEY_APP_RULES, aArr.toString())
                 .putString(KEY_SETTINGS, settingsSnap.toJson().toString())
+                .putBoolean(KEY_POP_MIGRATED, true)
                 .apply();
     }
 
@@ -1801,6 +1808,7 @@ public class EqStore {
     static List<EqPreset> createGenrePresets() {
         List<EqPreset> list = new ArrayList<>();
         list.add(genre("genre_rock", "Rock", new float[]{3.5f, 3f, 1.5f, 0f, -1.5f, -1f, 2f, 3f, 1.5f, 1.5f}));
+        list.add(popPreset());
         list.add(genre("genre_jazz", "Jazz", new float[]{0f, 0f, 1f, 1.5f, 1f, 1.5f, 1.5f, 1f, 0.5f, 1.5f}));
         list.add(genre("genre_classical", "Classical", new float[]{1f, 0.5f, 0.5f, 0f, 0f, 0f, -0.5f, -0.5f, 0f, 1f}));
         list.add(genre("genre_electronic", "Electronic", new float[]{4.5f, 3f, 1.5f, -0.5f, -1.5f, 0.5f, 1.5f, 1.5f, 1.5f, 2.5f}));
@@ -1811,6 +1819,11 @@ public class EqStore {
         list.add(genre("genre_cinema", "Cinema", new float[]{4f, 3f, 1f, 0.5f, 0.5f, 1.5f, 2.5f, 1.5f, 1f, 1.5f}));
         list.add(genre("genre_bassboost", "Bass Boost", new float[]{7.5f, 6.5f, 4f, 1.5f, 0.5f, 0f, 0f, 0f, 0f, 0f}));
         return list;
+    }
+
+    private static EqPreset popPreset() {
+        // Original tuning: light kick lift, less low-mid mud, modest vocal presence and top end.
+        return genre(POP_ID, "Pop", new float[]{1.5f, 2f, 1f, -.5f, -1f, .5f, 2f, 1.5f, 1f, 1.5f});
     }
 
     private static EqPreset genre(String id, String name, float[] b10) {

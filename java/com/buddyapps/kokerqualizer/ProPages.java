@@ -941,6 +941,7 @@ final class ProPages {
             if (id == null) return "music_note";
             switch (id) {
                 case "genre_rock": return "electric_guitar";
+                case "genre_pop": return "music_note";
                 case "genre_jazz": return "sax";
                 case "genre_classical": return "grand_piano";
                 case "genre_electronic": return "piano";

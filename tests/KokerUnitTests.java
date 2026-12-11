@@ -80,6 +80,7 @@ public class KokerUnitTests {
         runCase("preset copy, normalisation and labels", KokerUnitTests::presetCopyAndLabels);
         runCase("unsaved curves, reset and saved preset recovery", KokerUnitTests::presetEditAndReset);
         runCase("linked drag falloff, reversibility and preset isolation", KokerUnitTests::linkedBands);
+        runCase("Pop factory preset and one-time migration", KokerUnitTests::popPresetMigration);
         runCase("gain curve is flat for a flat preset", KokerUnitTests::flatCurve);
         runCase("gain curve clamps at +/-18 dB", KokerUnitTests::curveClamp);
         runCase("gain curve survives NaN and Infinity bands", KokerUnitTests::curveNonFinite);
@@ -186,6 +187,40 @@ public class KokerUnitTests {
                         default: throw new AssertionError("Unexpected prefs read " + method.getName());
                     }
                 });
+    }
+
+    private static void popPresetMigration() {
+        SharedPreferences prefs = memoryPreferences();
+        EqStore first = new EqStore(prefs);
+        EqStore.EqPreset pop = first.findPreset("genre_pop");
+        check("new installs show Pop in genre presets", pop != null && pop.builtIn
+                && "Pop".equals(pop.name) && EqStore.isGenrePreset(pop.id));
+        check("original Pop curve has 10 and 15 bands", pop.bands10.length == 10
+                && Arrays.equals(pop.bands15, EqStore.resample10To15(pop.bands10)));
+        first.setActivePreset("genre_rock");
+        EqStore.EqPreset custom = first.getActivePreset().copy("usr_my_pop", "Pop", false);
+        custom.bands10[0] = 7f;
+        first.addOrUpdatePreset(custom);
+        first.setActivePreset(custom.id);
+        first.deletePreset("genre_pop");
+        first.saveNow();
+        SharedPreferences olderInstall = memoryPreferences();
+        SharedPreferences.Editor old = olderInstall.edit();
+        for (String key : new String[]{"presets_json", "settings_json", "app_rules_json", "bt_rules_json"})
+            old.putString(key, prefs.getString(key, ""));
+        old.putBoolean("neon_green_v1", true).putBoolean("genre_presets_v1", true).apply();
+        EqStore migrated = new EqStore(olderInstall);
+        migrated.saveNow();
+        check("existing installs get the missing preset without modifying a custom Pop",
+                migrated.findPreset("genre_pop") != null && migrated.getActivePreset().id.equals(custom.id)
+                && migrated.findPreset(custom.id).bands10[0] == 7f);
+        check("upgrades contain exactly one built-in Pop",
+                new EqStore(olderInstall).getPresets().stream().filter(t -> "genre_pop".equals(t.id)).count() == 1);
+        migrated.deletePreset("genre_pop");
+        migrated.saveNow();
+        check("user-deleted Pop is not resurrected after migration", new EqStore(olderInstall).findPreset("genre_pop") == null);
+        migrated.restoreFactoryPresets();
+        check("Factory restores Pop on request", migrated.findPreset("genre_pop") != null);
     }
 
     private static void linkedBands() {
@@ -1012,8 +1047,10 @@ public class KokerUnitTests {
                 && (sc.uiAccent >>> 24) == 0xFF);
 
         java.util.List<EqStore.EqPreset> list = new java.util.ArrayList<>();
-        check("first install adds ten genres", EqStore.addMissingGenrePresets(list) == 10 && list.size() == 10);
-        check("second pass adds none", EqStore.addMissingGenrePresets(list) == 0 && list.size() == 10);
+        check("first install adds all factory genres", EqStore.addMissingGenrePresets(list) == EqStore.GENRE_IDS.length
+                && list.size() == EqStore.GENRE_IDS.length);
+        check("second pass adds none", EqStore.addMissingGenrePresets(list) == 0
+                && list.size() == EqStore.GENRE_IDS.length);
         list.remove(3);
         check("a deleted genre comes back only through the helper", EqStore.addMissingGenrePresets(list) == 1);
         boolean allOk = true;

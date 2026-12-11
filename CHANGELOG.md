@@ -7,6 +7,8 @@ All notable changes to **Audio Equalizer Pro** (formerly **Kokerqualizer**, rena
 
 ## [Unreleased]
 
+- Added a Pop factory EQ preset; existing installs receive it once without changing saved curves or selection.
+
 - Playlist search finds local songs by title, artist, album, or filename. A compact playback strip frees space, row numbers are left-aligned, and both column dividers work in portrait. Folders open as file lists without starting playback.
 
 - Optional Linked Bands mode moves neighboring EQ bands during a drag without saving over a preset.
