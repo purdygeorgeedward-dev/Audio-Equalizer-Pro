@@ -186,7 +186,10 @@ final class ProPlayerPage implements PlayerEngine.Listener {
                 new String[]{s(R.string.player_sub_playlist), s(R.string.player_sub_folders), s(R.string.player_sub_radio),
                         s(R.string.player_sub_eq), s(R.string.player_sub_settings), s(R.string.podcasts_title)},
                 new String[]{"queue_music", "folder", "radio", "eq_sliders", "settings", "headphones"});
-        subTabs.setListener(this::selectSub);
+        subTabs.setListener(i -> {
+            if (i == PlayerStore.SUB_PODCASTS) c.openTab(EqStore.PRO_TAB_PODCASTS);
+            else selectSub(i);
+        });
         // Old: listMode.addView(subTabs, ProPages.fullWidth(ctx, 10));
         listMode.addView(subTabs, ProPages.fullWidth(ctx, 8));
         buildExpandedListBar();
@@ -1168,6 +1171,24 @@ final class ProPlayerPage implements PlayerEngine.Listener {
     // Sub-tabs and buttons
     // =============================================================================================
 
+    private boolean dedicatedPodcasts;
+    private int previousMusicTab = PlayerStore.SUB_PLAYLIST;
+
+    void showPodcastDestination(boolean active) {
+        if (dedicatedPodcasts == active) return;
+        dedicatedPodcasts = active;
+        if (active) {
+            if (ps.subTab != PlayerStore.SUB_PODCASTS) previousMusicTab = ps.subTab;
+            if (expandedListOpen) setExpandedListOpen(false);
+            ps.bigView = false;
+            selectSub(PlayerStore.SUB_PODCASTS);
+        } else {
+            subTabs.setSelected(previousMusicTab);
+            selectSub(previousMusicTab);
+        }
+        applyMode();
+    }
+
     private void selectSub(int i) {
         hideKeyboard();
         ps.subTab = i;
@@ -1181,6 +1202,7 @@ final class ProPlayerPage implements PlayerEngine.Listener {
         list.setVerticalScrollBarEnabled(sub == PlayerStore.SUB_PLAYLIST);
         scrollBar.setVisibility(sub == PlayerStore.SUB_PLAYLIST ? View.GONE : View.VISIBLE);
         boolean table = sub == PlayerStore.SUB_PLAYLIST || sub == PlayerStore.SUB_FOLDERS || sub == PlayerStore.SUB_RADIO;
+        subTabs.setVisibility(dedicatedPodcasts || expandedListOpen ? View.GONE : View.VISIBLE);
         syncExpandedListBar();
         syncCompactPlayerVisibility();
         podcasts.view().setVisibility(sub == PlayerStore.SUB_PODCASTS ? View.VISIBLE : View.GONE);

@@ -412,6 +412,8 @@
     <string name="podcasts_empty">Find a show in Discover and tap Follow to save it here.</string>
     <string name="podcasts_feed_error">Couldn’t load episodes from this publisher. Try again or choose another show.</string>
     <string name="podcasts_url">https://…/feed.xml</string>
+    <string name="podcasts_follow_label">Follow %1$s in My Shows</string>
+    <string name="podcasts_following_label">Following %1$s in My Shows</string>
     <string name="podcasts_subscribe">Follow</string>
     <string name="podcasts_unsubscribe">Unfollow</string>
     <string name="podcasts_resume_row">%1$s\nResume at %2$s</string>

@@ -173,8 +173,8 @@ final class ProWidgets {
         // 2026-12-07: fourth tab, PLAYER.
         // static final String[] LABELS = new String[]{"VOLUME", "EQUALIZER", "PRESETS"};
         // static final String[] ICONS = new String[]{"volume_up", "eq_sliders", "layers"};
-        static final String[] LABELS = new String[]{"VOLUME", "EQUALIZER", "PRESETS", "PLAYER"};
-        static final String[] ICONS = new String[]{"volume_up", "eq_sliders", "layers", "library_music"};
+        static final String[] LABELS = new String[]{"VOLUME", "EQUALIZER", "PRESETS", "PLAYER", "PODCASTS"};
+        static final String[] ICONS = new String[]{"volume_up", "eq_sliders", "layers", "library_music", "headphones"};
         static final int COUNT = LABELS.length;
 
         private final float d;

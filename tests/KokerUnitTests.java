@@ -1070,13 +1070,16 @@ public class KokerUnitTests {
         check("Pro settings round-trip", sb.uiAccent == 0xFF00E5FF && sb.volumeBoost
                 && sb.proTab == EqStore.PRO_TAB_PRESETS && sb.presetSort == EqStore.SORT_ZA && sb.presetFavOnly);
         org.json.JSONObject bad = st.toJson();
+        st.proTab = EqStore.PRO_TAB_PODCASTS;
+        check("Podcast top tab survives settings round trip",
+                EqStore.Settings.fromJson(st.toJson()).proTab == EqStore.PRO_TAB_PODCASTS);
         bad.put("proTab", 9);
         bad.put("presetSort", -4);
         bad.put("uiAccent", 0x123456);
         EqStore.Settings sc = EqStore.Settings.fromJson(bad);
         // 2026-12-07: four tabs now (PLAYER is 3).
         // check("bad Pro settings clamp", sc.proTab >= 0 && sc.proTab <= 2 && sc.presetSort
-        check("bad Pro settings clamp", sc.proTab >= 0 && sc.proTab <= EqStore.PRO_TAB_PLAYER && sc.presetSort >= 0 && sc.presetSort <= 2
+        check("bad Pro settings clamp", sc.proTab >= 0 && sc.proTab == EqStore.PRO_TAB_PODCASTS && sc.presetSort >= 0 && sc.presetSort <= 2
                 && (sc.uiAccent >>> 24) == 0xFF);
 
         java.util.List<EqStore.EqPreset> list = new java.util.ArrayList<>();
