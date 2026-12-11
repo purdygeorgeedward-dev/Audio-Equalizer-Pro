@@ -902,7 +902,44 @@ final class ProPlayerPage implements PlayerEngine.Listener {
         tableCol.addView(header);
 
         FrameLayout listHolder = new FrameLayout(ctx);
-        list = new ListView(ctx);
+        // Folder dividers also drag from the table body. A tap or vertical swipe
+        // is still dispatched to ListView; only a horizontal drag claims it.
+        list = new ListView(ctx) {
+            private final int slop = android.view.ViewConfiguration.get(ctx).getScaledTouchSlop();
+            private float originX, originY;
+            private boolean possibleResize, resizing;
+
+            @Override public boolean dispatchTouchEvent(android.view.MotionEvent event) {
+                int action = event.getActionMasked();
+                if (action == android.view.MotionEvent.ACTION_DOWN) {
+                    originX = event.getX();
+                    originY = event.getY();
+                    resizing = false;
+                    possibleResize = ps.subTab == PlayerStore.SUB_FOLDERS && header.canResizeAt(originX);
+                } else if (action == android.view.MotionEvent.ACTION_MOVE && possibleResize && !resizing) {
+                    int axis = PlaylistColumnLayout.dragAxis(event.getX() - originX, event.getY() - originY, slop);
+                    if (axis > 0) {
+                        resizing = header.beginResize(originX);
+                        possibleResize = false;
+                        if (resizing) {
+                            android.view.MotionEvent cancel = android.view.MotionEvent.obtain(event);
+                            cancel.setAction(android.view.MotionEvent.ACTION_CANCEL);
+                            try { super.dispatchTouchEvent(cancel); } finally { cancel.recycle(); }
+                            requestDisallowInterceptTouchEvent(true);
+                        }
+                    } else if (axis < 0) possibleResize = false;
+                }
+                if (!resizing) return super.dispatchTouchEvent(event);
+                if (action == android.view.MotionEvent.ACTION_MOVE || action == android.view.MotionEvent.ACTION_UP)
+                    header.resizeTo(event.getX());
+                if (action == android.view.MotionEvent.ACTION_UP || action == android.view.MotionEvent.ACTION_CANCEL) {
+                    header.finishResize();
+                    requestDisallowInterceptTouchEvent(false);
+                    resizing = false;
+                }
+                return true;
+            }
+        };
         list.setDivider(null);
         list.setDividerHeight(0);
         list.setSelector(new android.graphics.drawable.ColorDrawable(0x00000000));
@@ -949,9 +986,11 @@ final class ProPlayerPage implements PlayerEngine.Listener {
     private final ProPlayerViews.Columns playlistColumns = new ProPlayerViews.Columns(
             new float[]{0, 0, 0, 0}, new float[]{0, 0, 0, 0}).grid(2, 3).resizable();
     private final ProPlayerViews.Columns folderTrackColumns = new ProPlayerViews.Columns(
-            new float[]{0, 0, 0, 0}, new float[]{0, 0, 0, 0}).grid(2, 3).resizable();
-    private static final ProPlayerViews.Columns COLS_FOLDERS = new ProPlayerViews.Columns(
-            new float[]{34, 0, 84}, new float[]{0, 1f, 0}).grid(2);
+            new float[]{0, 0, 0, 0}, new float[]{0, 0, 0, 0}).grid(2, 3)
+            .resizable(PlaylistColumnLayout.folderTracks());
+    private final ProPlayerViews.Columns folderColumns = new ProPlayerViews.Columns(
+            new float[]{0, 0, 0}, new float[]{0, 0, 0}).grid(2)
+            .resizable(PlaylistColumnLayout.folders());
     /** Star, logo, station, location over genre. */
     private static final ProPlayerViews.Columns COLS_RADIO = new ProPlayerViews.Columns(
             new float[]{30, 44, 0, 0}, new float[]{0, 0, 0.56f, 0.44f}).grid(1, 3);
@@ -1085,7 +1124,7 @@ final class ProPlayerPage implements PlayerEngine.Listener {
                         break;
                     }
                     Map.Entry<String, List<PlayerQueue.Track>> f = folders.get(i);
-                    row.cols = COLS_FOLDERS;
+                    row.cols = folderColumns;
                     row.align = new int[]{0, 0, 1};
                     row.titleCol = 1;
                     row.logoCol = -1;
@@ -1156,7 +1195,7 @@ final class ProPlayerPage implements PlayerEngine.Listener {
             syncPlaylistHeader();
         } else if (sub == PlayerStore.SUB_FOLDERS) {
             if (openedFolder == null) {
-                header.set(COLS_FOLDERS, new String[]{"", s(R.string.player_col_folder), s(R.string.player_col_tracks)},
+                header.set(folderColumns, new String[]{"", s(R.string.player_col_folder), s(R.string.player_col_tracks)},
                         new boolean[]{false, false, false});
             } else {
                 folderHeading.setText(openedFolder);

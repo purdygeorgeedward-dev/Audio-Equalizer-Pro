@@ -663,7 +663,8 @@ final class ProPlayerViews {
         /** 2026-12-08: columns whose left edge gets a grid line (mockup tables). */
         int[] grid = new int[0];
         PlaylistColumnLayout playlist;
-        Columns resizable() { playlist = new PlaylistColumnLayout(); return this; }
+        Columns resizable() { return resizable(new PlaylistColumnLayout()); }
+        Columns resizable(PlaylistColumnLayout widths) { playlist = widths; return this; }
         float padding(float d) { return (playlist != null ? 4 : 10) * d; }
 
         void moveDivider(int divider, float position, float width, float d) {
@@ -759,6 +760,7 @@ final class ProPlayerViews {
         private final Paint hbg = new Paint();
 
         void set(Columns c, String[] titles, boolean[] sortable) {
+            if (this.cols != c) finishResize();
             this.cols = c;
             this.titles = titles;
             this.sortable = sortable;
@@ -814,8 +816,8 @@ final class ProPlayerViews {
                     rule.setColor(ProTheme.alpha(accent, g == dragColumn ? 255 : 180));
                     float lx = l[0][g] - 3 * d;
                     for (int offset : new int[]{-2, 2})
-                        c.drawLine(lx + offset * d, getHeight() / 2f - 6 * d,
-                                lx + offset * d, getHeight() / 2f + 6 * d, rule);
+                        c.drawLine(lx + offset * d, getHeight() / 2f - 9 * d,
+                                lx + offset * d, getHeight() / 2f + 9 * d, rule);
                 }
                 rule.setStrokeWidth(d);
             }
@@ -824,42 +826,63 @@ final class ProPlayerViews {
             c.drawLine(0, getHeight() - d, getWidth(), getHeight() - d, rule);
         }
 
+        boolean canResizeAt(float x) { return resizeDividerAt(x) >= 0; }
+
+        private int resizeDividerAt(float x) {
+            if (cols == null || cols.playlist == null || getWidth() <= 0) return -1;
+            float[][] layout = cols.layout(getWidth(), cols.padding(d), d);
+            float nearest = 22 * d;
+            int match = -1;
+            for (int g : cols.grid) {
+                float distance = Math.abs(x - (layout[0][g] - 3 * d));
+                if (distance < nearest) { nearest = distance; match = g; }
+            }
+            return match;
+        }
+
+        boolean beginResize(float x) {
+            dragColumn = resizeDividerAt(x);
+            dividerMoved = false;
+            downX = x;
+            if (dragColumn < 0) return false;
+            float[][] layout = cols.layout(getWidth(), cols.padding(d), d);
+            fingerOffset = x - layout[0][dragColumn];
+            if (getParent() != null) getParent().requestDisallowInterceptTouchEvent(true);
+            invalidate();
+            return true;
+        }
+
+        void resizeTo(float x) {
+            if (dragColumn < 0 || getWidth() <= 0) return;
+            dividerMoved |= Math.abs(x - downX) > touchSlop;
+            if (!dividerMoved) return;
+            cols.moveDivider(dragColumn, x - fingerOffset, getWidth(), d);
+            invalidate();
+            if (resizeListener != null) resizeListener.run();
+        }
+
+        void finishResize() {
+            if (dragColumn < 0) return;
+            dragColumn = -1;
+            if (getParent() != null) getParent().requestDisallowInterceptTouchEvent(false);
+            invalidate();
+        }
+
         @Override
         public boolean onTouchEvent(MotionEvent e) {
             int action = e.getActionMasked();
             if (action == MotionEvent.ACTION_DOWN) {
-                downX = e.getX();
-                dragColumn = -1;
-                dividerMoved = false;
-                if (cols != null && cols.playlist != null) {
-                    float[][] l = cols.layout(getWidth(), cols.padding(d), d);
-                    float nearest = 18 * d;
-                    for (int g : cols.grid) {
-                        float distance = Math.abs(downX - (l[0][g] - 3 * d));
-                        if (distance < nearest) { nearest = distance; dragColumn = g; }
-                    }
-                    if (dragColumn >= 0) {
-                        fingerOffset = downX - l[0][dragColumn];
-                        getParent().requestDisallowInterceptTouchEvent(true);
-                        invalidate();
-                    }
-                }
+                beginResize(e.getX());
                 return true;
             }
             if (dragColumn >= 0) {
-                if (action == MotionEvent.ACTION_MOVE && getWidth() > 0) {
-                    dividerMoved |= Math.abs(e.getX() - downX) > touchSlop;
-                    if (dividerMoved) {
-                        cols.moveDivider(dragColumn, e.getX() - fingerOffset, getWidth(), d);
-                        invalidate();
-                        if (resizeListener != null) resizeListener.run();
-                    }
+                if (action == MotionEvent.ACTION_MOVE) {
+                    resizeTo(e.getX());
                     return true;
                 }
                 if (action == MotionEvent.ACTION_UP || action == MotionEvent.ACTION_CANCEL) {
-                    dragColumn = -1;
-                    getParent().requestDisallowInterceptTouchEvent(false);
-                    invalidate();
+                    if (action == MotionEvent.ACTION_UP) resizeTo(e.getX());
+                    finishResize();
                     if (dividerMoved || action == MotionEvent.ACTION_CANCEL) return true;
                 }
             }

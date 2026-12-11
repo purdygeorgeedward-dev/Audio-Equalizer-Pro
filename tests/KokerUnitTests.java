@@ -112,6 +112,7 @@ public class KokerUnitTests {
         runCase("player queue: order, shuffle, repeat, sort and text", KokerUnitTests::playerQueue);
 
         runCase("playlist column resizing and local song search", KokerUnitTests::playlistEditor);
+        runCase("folder dividers and scroll arbitration", KokerUnitTests::folderDividers);
 
         System.out.println("KokerUnitTests: " + passed + " assertions passed, " + failed + " failed.");
         System.exit(failed > 0 ? 1 : 0);
@@ -163,6 +164,38 @@ public class KokerUnitTests {
         check("opening a folder navigates without playing", start > 0 && end > start
                 && page.substring(start, end).contains("applySub()")
                 && !page.substring(start, end).contains("engine."));
+    }
+
+    private static void folderDividers() throws Exception {
+        for (int width : new int[]{180, 260, 328, 400, 620}) {
+            for (int dir : new int[]{-1, 1}) {
+                PlaylistColumnLayout folders = PlaylistColumnLayout.folders();
+                float[] before = folders.widths(width);
+                folders.moveDivider(2, before[0] + before[1] + dir * 16, width);
+                float[] after = folders.widths(width);
+                check("Folder/Tracks divider moves in both directions", dir * (after[1] - before[1]) > 0);
+                checkClose("Folder icon gutter does not change", after[0], before[0], .01f);
+                checkClose("Folder columns still fill table", after[0]+after[1]+after[2], width, .01f);
+                for (int divider : new int[]{2, 3}) {
+                    PlaylistColumnLayout tracks = PlaylistColumnLayout.folderTracks();
+                    float[] a = tracks.widths(width);
+                    float pos = a[0] + a[1] + (divider == 3 ? a[2] : 0);
+                    tracks.moveDivider(divider, pos + dir * 16, width);
+                    float[] b = tracks.widths(width);
+                    check("Opened folder grips move in both directions", dir * (divider == 2 ? b[1] - a[1] : a[3] - b[3]) > 0);
+                    if (divider == 2) checkClose("Duration does not shift when Filename changes", b[3], a[3], .01f);
+                    else checkClose("Filename does not shift when Duration changes", b[1], a[1], .01f);
+                }
+            }
+        }
+        check("horizontal drag claims divider", PlaylistColumnLayout.dragAxis(-30, 4, 8) == 1);
+        check("vertical drag stays a scroll", PlaylistColumnLayout.dragAxis(4, 30, 8) == -1);
+        check("slightly moving tap does not claim resize", PlaylistColumnLayout.dragAxis(3, 3, 8) == 0);
+        check("diagonal scroll wins over ambiguous resize", PlaylistColumnLayout.dragAxis(14, 12, 8) == -1);
+        String page = readSource(new File("java/com/buddyapps/kokerqualizer/ProPlayerPage.java"));
+        check("folder root header and rows share the resizable model",
+                page.contains("row.cols = folderColumns;") && page.contains("header.set(folderColumns,")
+                && page.contains(".resizable(PlaylistColumnLayout.folders())"));
     }
 
     private static SharedPreferences memoryPreferences() {
