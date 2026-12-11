@@ -61,6 +61,8 @@ final class ProPlayerPage implements PlayerEngine.Listener {
     private FrameLayout root;
     private LinearLayout listMode;
     private ScrollView bigScroll;
+    /** 2026-12-11: Now Playing = scrolling top part plus the pinned seek bar, transport and volume. */
+    private LinearLayout bigMode;
     private LinearLayout bigCol;
     private NowViews small;
     private NowViews big;
@@ -222,11 +224,24 @@ final class ProPlayerPage implements PlayerEngine.Listener {
         viz.setMinHeight(ProTheme.dpi(ctx, 44));
         viz.setOnClickListener(v -> openButterchurn());
         bigCol.addView(viz, ProPages.fullWidth(ctx, 6));
-        bigCol.addView(big.seekBlock, ProPages.fullWidth(ctx, 8));
-        bigCol.addView(big.transport, ProPages.fullWidth(ctx, 8));
-        bigCol.addView(big.volumeRow, ProPages.fullWidth(ctx, 10));
+        // 2026-12-11: the seek bar, transport and volume stay pinned at the bottom of Now Playing;
+        // only the part above them scrolls, and the cover shrinks so that part fits when it can.
+        // bigCol.addView(big.seekBlock, ProPages.fullWidth(ctx, 8));
+        // bigCol.addView(big.transport, ProPages.fullWidth(ctx, 8));
+        // bigCol.addView(big.volumeRow, ProPages.fullWidth(ctx, 10));
         bigScroll.addView(bigCol);
-        root.addView(bigScroll, match());
+        // root.addView(bigScroll, match());
+        bigMode = new LinearLayout(ctx);
+        bigMode.setOrientation(LinearLayout.VERTICAL);
+        bigMode.addView(bigScroll, new LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, 0, 1f));
+        LinearLayout bigBottom = ProPages.column(ctx);
+        bigBottom.addView(big.seekBlock, ProPages.fullWidth(ctx, 6));
+        bigBottom.addView(big.transport, ProPages.fullWidth(ctx, 6));
+        bigBottom.addView(big.volumeRow, ProPages.fullWidth(ctx, 6));
+        bigMode.addView(bigBottom, new LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT,
+                ViewGroup.LayoutParams.WRAP_CONTENT));
+        bigScroll.addOnLayoutChangeListener((v, l, t, r, b, ol, ot, or, ob) -> bigScroll.post(this::fitBigArt));
+        root.addView(bigMode, match());
 
         subTabs.setSelected(ps.subTab);
         applySub();
@@ -418,6 +433,8 @@ final class ProPlayerPage implements PlayerEngine.Listener {
         final MetalPanelDrawable panelBg;
         final ProPlayerViews.ArtView art;
         final FrameLayout artBox;
+        /** 2026-12-11: the cover's largest size; it shrinks below this to fit the screen. */
+        int artMaxSide;
         final TextView title;
         final TextView artist;
         final TextView format;
@@ -506,6 +523,7 @@ final class ProPlayerPage implements PlayerEngine.Listener {
                 android.util.DisplayMetrics dm = ctx.getResources().getDisplayMetrics();
                 int side = Math.min(Math.min(ProTheme.dpi(ctx, 300), dm.widthPixels - ProTheme.dpi(ctx, 110)),
                         (int) (dm.heightPixels * 0.27f));
+                artMaxSide = side;
                 LinearLayout.LayoutParams alp = new LinearLayout.LayoutParams(side, side);
                 alp.gravity = Gravity.CENTER_HORIZONTAL;
                 alp.topMargin = ProTheme.dpi(ctx, 10);
@@ -1828,9 +1846,26 @@ final class ProPlayerPage implements PlayerEngine.Listener {
     // Sync
     // =============================================================================================
 
+    /** 2026-12-11: shrink (or grow back) the Now Playing cover so the cover panel fits above the pinned controls. */
+    private void fitBigArt() {
+        if (big == null || big.artBox == null || bigScroll.getHeight() <= 0 || bigCol.getHeight() <= 0) return;
+        ViewGroup.LayoutParams lp = big.artBox.getLayoutParams();
+        int side = lp.width;
+        // The cover, title and artist panel fits above the pinned controls; the meters below it scroll.
+        int over = big.panel.getBottom() - bigScroll.getHeight();
+        int min = ProTheme.dpi(ctx, 90);
+        int want = Math.max(min, Math.min(big.artMaxSide, side - over));
+        if (Math.abs(want - side) > 2) {
+            lp.width = want;
+            lp.height = want;
+            big.artBox.setLayoutParams(lp);
+        }
+    }
+
     private void applyMode() {
         listMode.setVisibility(ps.bigView ? View.GONE : View.VISIBLE);
-        bigScroll.setVisibility(ps.bigView ? View.VISIBLE : View.GONE);
+        // bigScroll.setVisibility(ps.bigView ? View.VISIBLE : View.GONE);
+        bigMode.setVisibility(ps.bigView ? View.VISIBLE : View.GONE);
         if (ps.bigView) hideKeyboard();
         syncNow();
     }

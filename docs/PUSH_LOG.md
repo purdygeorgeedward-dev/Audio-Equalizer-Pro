@@ -285,3 +285,10 @@ UI review item 8, approved ("All your list make sense. Do it all.").
 - The song title in the small player strip above the playlist scrolls slowly across (Android's built-in marquee, repeating) instead of ending in "..." (ProPlayerPage.buildCompactPlaylistStrip).
 - Holding a station in the Radio list still selects it, and now also shows its full name and location in the app's status message (ProPlayerPage list long-press).
 - Old lines commented out. Compile and 377 unit checks pass. No build.
+
+## 2026-12-11 02:05 PM MST — Now Playing controls pinned to the bottom; cover shrinks to fit
+
+UI review item 3, approved ("All your list make sense. Do it all.").
+- In full-screen Now Playing, the seek bar, transport buttons and volume row stay pinned at the bottom. Only the part above them (source button, cover panel, VU meters, spectrum, Full-screen Visualizer) scrolls (ProPlayerPage bigMode).
+- The cover shrinks, down to 90dp, so the cover, title and artist panel fits above the pinned controls, and grows back to its old size when there's room (ProPlayerPage.fitBigArt).
+- Old lines commented out. Compile and 377 unit checks pass. No build.
