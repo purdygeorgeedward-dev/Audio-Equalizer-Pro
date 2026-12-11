@@ -37,6 +37,14 @@ final class PodcastCoverStore {
 
     private final File dir;
 
+    private static PodcastCoverStore shared;
+
+    /** 2026-12-11: one store shared by the podcast page and the player. */
+    static synchronized PodcastCoverStore shared(android.content.Context ctx) {
+        if (shared == null) shared = new PodcastCoverStore(ctx.getApplicationContext().getCacheDir());
+        return shared;
+    }
+
     PodcastCoverStore(File cacheDir) {
         dir = new File(cacheDir, "podcast-covers");
     }

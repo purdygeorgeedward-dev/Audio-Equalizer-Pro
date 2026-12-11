@@ -78,6 +78,12 @@ final class PodcastsPage {
     private final TextView speed;  // 2026-12-11: podcast playback speed
     private final LinearLayout playback;
     private final SeekBar timeline;
+    // 2026-12-11: show cover beside the playing episode, elapsed and remaining time under the timeline.
+    private final ImageView playingCover;
+    private final TextView elapsedLabel, remainingLabel;
+    private final PodcastDownloads downloads;
+    private final PodcastDownloads.Listener downloadsListener = this::onDownloadsChanged;
+    private boolean offlineEpisodes;
     private PlayerQueue.Track scrubEpisode;
     private final TextView directorySource, featuredButton, topButton, moreFeatured;
     private final LinearLayout discoveryTabs;
@@ -98,7 +104,10 @@ final class PodcastsPage {
         this.main = main;
         this.accent = accent;
         shows = store.loadPodcastSubscriptions();
-        coverDisk = new PodcastCoverStore(ctx.getCacheDir());
+        downloads = PodcastDownloads.get(ctx);
+        downloads.addListener(downloadsListener);
+        // coverDisk = new PodcastCoverStore(ctx.getCacheDir());
+        coverDisk = PodcastCoverStore.shared(ctx);  // 2026-12-11: shared with the player
         // 2026-12-11: podcast search and the popular list come from Podcast Index (keys put in at build).
         PodcastDirectory.configure(ctx.getString(R.string.podcastindex_api_key),
                 ctx.getString(R.string.podcastindex_api_secret), "AudioEqualizerPro/" + appVersion(ctx));
@@ -172,14 +181,21 @@ final class PodcastsPage {
 
         list = new ListView(ctx);
         adapter = new ArrayAdapter<String>(ctx, android.R.layout.simple_list_item_1, rows) {
-            @Override public int getViewTypeCount() { return 2; }
+            // 2026-12-11: a third row type, the episode row with its download button. Old: return 2;
+            @Override public int getViewTypeCount() { return 3; }
             @Override public int getItemViewType(int index) {
                 // return isSearchPage() && index < searchResults.size() ? 1 : 0;
                 // 2026-12-11: subscriptions use the same cover-art row as search results.
+                if (selectedFeed != null && index < episodes.size()) return 2;
                 if (isSearchPage() && index < searchResults.size()) return 1;
                 return isSubscriptionPage() && index < addresses.size() ? 1 : 0;
             }
             @Override public View getView(int index, View convertView, ViewGroup parent) {
+                if (getItemViewType(index) == 2) {
+                    EpisodeRow row = convertView instanceof EpisodeRow ? (EpisodeRow) convertView : new EpisodeRow();
+                    row.bind(episodes.get(index), rows.get(index));
+                    return row;
+                }
                 if (getItemViewType(index) == 1) {
                     SearchRow row = convertView instanceof SearchRow ? (SearchRow) convertView : new SearchRow();
                     // row.bind(searchResults.get(index));
@@ -266,7 +282,16 @@ final class PodcastsPage {
         playback.setOrientation(LinearLayout.VERTICAL);
         position = ProPages.label(ctx, "", 13f, ProTheme.TEXT_DIM, 0f);
         position.setEllipsize(android.text.TextUtils.TruncateAt.END);
-        playback.addView(position, ProPages.fullWidth(ctx, 2));
+        // playback.addView(position, ProPages.fullWidth(ctx, 2));
+        LinearLayout nowRow = new LinearLayout(ctx);
+        nowRow.setGravity(Gravity.CENTER_VERTICAL);
+        playingCover = artworkView();
+        int coverEdge = ProTheme.dpi(ctx, 44);
+        LinearLayout.LayoutParams pcp = new LinearLayout.LayoutParams(coverEdge, coverEdge);
+        pcp.rightMargin = ProTheme.dpi(ctx, 8);
+        nowRow.addView(playingCover, pcp);
+        nowRow.addView(position, new LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.WRAP_CONTENT, 1f));
+        playback.addView(nowRow, ProPages.fullWidth(ctx, 2));
 
         timeline = new SeekBar(ctx);
         timeline.setContentDescription(ctx.getString(R.string.podcasts_timeline));
@@ -289,6 +314,13 @@ final class PodcastsPage {
             }
         });
         playback.addView(timeline, ProPages.fullWidth(ctx, 0));
+        LinearLayout times = new LinearLayout(ctx);
+        elapsedLabel = ProPages.label(ctx, "0:00", 12f, ProTheme.TEXT, 0f);
+        remainingLabel = ProPages.label(ctx, "", 12f, ProTheme.TEXT_DIM, 0f);
+        remainingLabel.setGravity(Gravity.END);
+        times.addView(elapsedLabel, new LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.WRAP_CONTENT, 1f));
+        times.addView(remainingLabel, new LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.WRAP_CONTENT, 1f));
+        playback.addView(times, ProPages.fullWidth(ctx, 0));
         LinearLayout transport = new LinearLayout(ctx);
         back = button(transport, R.string.podcasts_back_short, v -> {
             if (engine.onPodcast()) engine.previous();
@@ -469,6 +501,95 @@ final class PodcastsPage {
         }
     }
 
+    // 2026-12-11: an episode row: its title (and resume point), and a button to save it on the phone.
+    private final class EpisodeRow extends LinearLayout {
+        private final TextView title, save;
+        private PlayerQueue.Track episode;
+
+        EpisodeRow() {
+            super(ctx);
+            setGravity(Gravity.CENTER_VERTICAL);
+            setDescendantFocusability(ViewGroup.FOCUS_BLOCK_DESCENDANTS);
+            int side = ProTheme.dpi(ctx, 8);
+            setPadding(side, side, side, side);
+            title = ProPages.label(ctx, "", 14f, ProTheme.TEXT, 0f);
+            title.setSingleLine(false);
+            title.setMaxLines(3);
+            title.setEllipsize(android.text.TextUtils.TruncateAt.END);
+            addView(title, new LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.WRAP_CONTENT, 1f));
+            save = ProWidgets.metalButton(ctx, null, "", accent, 11f, 6f);
+            save.setLetterSpacing(.015f);
+            save.setPadding(side, 0, side, 0);
+            save.setMinHeight(ProTheme.dpi(ctx, 44));
+            save.setMinWidth(ProTheme.dpi(ctx, 84));
+            save.setFocusable(false);
+            save.setOnClickListener(this::tapSave);
+            LinearLayout.LayoutParams slp = new LinearLayout.LayoutParams(-2, -2);
+            slp.leftMargin = side;
+            addView(save, slp);
+        }
+
+        void bind(PlayerQueue.Track e, String text) {
+            episode = e;
+            title.setText(text);
+            sync();
+        }
+
+        void sync() {
+            int state = downloads.state(episode.podcastId);
+            int pct = downloads.percent(episode.podcastId);
+            String label;
+            String spoken;
+            if (state == PodcastDownloads.DONE) {
+                label = ctx.getString(R.string.podcasts_downloaded);
+                spoken = ctx.getString(R.string.podcasts_downloaded_label, episode.title);
+            } else if (state == PodcastDownloads.RUNNING || state == PodcastDownloads.QUEUED) {
+                label = pct >= 0 ? ctx.getString(R.string.podcasts_download_progress, pct)
+                        : ctx.getString(R.string.podcasts_download_queued);
+                spoken = ctx.getString(R.string.podcasts_downloading_label, episode.title, label);
+            } else {
+                label = ctx.getString(R.string.podcasts_download);
+                spoken = ctx.getString(R.string.podcasts_download_label, episode.title);
+            }
+            save.setText(label);
+            save.setContentDescription(spoken);
+            ProWidgets.tintButton(save, accent, state == PodcastDownloads.DONE ? .40f : .10f);
+        }
+
+        private void tapSave(View anchor) {
+            if (episode == null) return;
+            int state = downloads.state(episode.podcastId);
+            if (state == PodcastDownloads.NONE) {
+                downloads.download(episode);
+                return;
+            }
+            PopupMenu menu = new PopupMenu(ctx, anchor);
+            menu.getMenu().add(0, 1, 0, state == PodcastDownloads.DONE
+                    ? R.string.podcasts_delete_download : R.string.podcasts_cancel_download);
+            PlayerQueue.Track chosen = episode;
+            menu.setOnMenuItemClickListener(item -> {
+                downloads.remove(chosen.podcastId);
+                if (offlineEpisodes && episodes.contains(chosen)) {
+                    int i = episodes.indexOf(chosen);
+                    episodes = new ArrayList<>(episodes);
+                    episodes.remove(i);
+                    rows.remove(i);
+                    adapter.notifyDataSetChanged();
+                }
+                return true;
+            });
+            menu.show();
+        }
+    }
+
+    private void onDownloadsChanged() {
+        if (destroyed || selectedFeed == null) return;
+        for (int i = 0; i < list.getChildCount(); i++) {
+            View child = list.getChildAt(i);
+            if (child instanceof EpisodeRow) ((EpisodeRow) child).sync();
+        }
+    }
+
     private void syncHeadingArtwork() {
         Bitmap bitmap = selectedFeed == null ? null : coverCache.get(selectedFeed);
         headingArtwork.setImageBitmap(bitmap);
@@ -503,6 +624,8 @@ final class PodcastsPage {
                 coverRequested.remove(feed);
                 if (bitmap == null) { coverMissing.put(feed, true); return; }
                 coverCache.put(feed, bitmap);
+                engine.podcastCoverSaved(feed);  // 2026-12-11: Now Playing shows the cover too
+                if (engine.onPodcast() && scrubEpisode == null) showPosition(engine.positionMs(), engine.durationMs());
                 if (feed.equals(selectedFeed)) syncHeadingArtwork();
                 if (chartGrid.getVisibility() == View.VISIBLE) chartAdapter.notifyDataSetChanged();
                 // if (isSearchPage()) {
@@ -626,8 +749,21 @@ final class PodcastsPage {
 
     private void showPosition(long elapsed, long duration) {
         if (!engine.onPodcast()) return;
-        position.setText(ctx.getString(R.string.podcasts_position, engine.current().title,
-                PlayerQueue.time(elapsed), duration > 0 ? PlayerQueue.time(duration) : "—"));
+        // 2026-12-11: the episode title beside its cover; elapsed and remaining time under the timeline.
+        // position.setText(ctx.getString(R.string.podcasts_position, engine.current().title,
+        //         PlayerQueue.time(elapsed), duration > 0 ? PlayerQueue.time(duration) : "—"));
+        PlayerQueue.Track now = engine.current();
+        position.setText(now.title);
+        elapsedLabel.setText(PlayerQueue.time(Math.max(0L, elapsed)));
+        remainingLabel.setText(duration > 0
+                ? ctx.getString(R.string.podcasts_remaining, PlayerQueue.time(Math.max(0L, duration - elapsed))) : "—");
+        timeline.setStateDescription(ctx.getString(R.string.podcasts_timeline_state,
+                PlayerQueue.time(Math.max(0L, elapsed)), duration > 0 ? PlayerQueue.time(duration) : "—"));
+        String feed = PodcastDownloads.feedOf(now.podcastId);
+        Bitmap cover = coverCache.get(feed);
+        playingCover.setImageBitmap(cover);
+        playingCover.setVisibility(cover == null ? View.GONE : View.VISIBLE);
+        if (cover == null) requestArtwork(feed);
     }
 
     private void seekEpisode(PlayerQueue.Track expected, long positionMs) {
@@ -819,6 +955,7 @@ final class PodcastsPage {
         empty.setText(R.string.player_loading);
         rows.clear();
         episodes = new ArrayList<>();
+        offlineEpisodes = false;
         showChartGrid(false);
         adapter.notifyDataSetChanged();
         int load = ++request;
@@ -835,6 +972,16 @@ final class PodcastsPage {
                 if (feed == null) {
                     empty.setText(R.string.podcasts_feed_error);
                     options.setVisibility(View.VISIBLE);
+                    // 2026-12-11: offline or the feed is down: list this show's episodes saved on the phone.
+                    List<PlayerQueue.Track> saved = downloads.savedFor(address);
+                    if (!saved.isEmpty()) {
+                        offlineEpisodes = true;
+                        episodes = saved;
+                        rows.clear();
+                        for (PlayerQueue.Track episode : episodes) rows.add(episode.title);
+                        adapter.notifyDataSetChanged();
+                        KokerStatus.show(ctx, R.string.podcasts_offline_saved);
+                    }
                     return;
                 }
                 selectedTitle = feed.title;
@@ -911,6 +1058,7 @@ final class PodcastsPage {
 
     void destroy() {
         destroyed = true;
+        downloads.removeListener(downloadsListener);
         coverWorkers.shutdownNow();
         coverCache.evictAll();
         coverMissing.evictAll();

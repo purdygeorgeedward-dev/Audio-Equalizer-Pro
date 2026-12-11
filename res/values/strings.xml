@@ -408,6 +408,20 @@
     <string name="podcasts_following">Following</string>
     <string name="podcasts_browse_back">Back to podcast browsing</string>
     <string name="podcasts_timeline">Episode playback position</string>
+    <!-- 2026-12-11: elapsed and remaining time, and saving episodes on the phone -->
+    <string name="podcasts_remaining">−%1$s</string>
+    <string name="podcasts_timeline_state">%1$s of %2$s</string>
+    <string name="podcasts_download">Download</string>
+    <string name="podcasts_downloaded">Saved</string>
+    <string name="podcasts_download_queued">Waiting</string>
+    <string name="podcasts_download_progress">%1$d%%</string>
+    <string name="podcasts_download_label">Download %1$s to your phone</string>
+    <string name="podcasts_downloaded_label">%1$s is saved on your phone. Tap to delete it.</string>
+    <string name="podcasts_downloading_label">Downloading %1$s, %2$s. Tap to stop.</string>
+    <string name="podcasts_delete_download">Delete download</string>
+    <string name="podcasts_cancel_download">Stop download</string>
+    <string name="podcasts_download_failed">The episode download didn’t finish.</string>
+    <string name="podcasts_offline_saved">Can’t reach this show’s feed. Showing its episodes saved on your phone.</string>
     <string name="podcasts_back_short">−15s</string>
     <string name="podcasts_forward_short">+30s</string>
     <string name="podcasts_back">Back 15s</string>

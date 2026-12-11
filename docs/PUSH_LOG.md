@@ -299,3 +299,13 @@ UI review item 1, approved ("All your list make sense. Do it all.").
 - In landscape the Equalizer page puts the EQ graph and the spectrum on the left and the sliders and the Bass, Treble, Compressor and Limiter cards on the right. Portrait keeps the single column. It switches on rotation without restarting (ProPages.EqPage.arrange).
 - Landscape keeps its own folded/unfolded top, folded by default, so the logo, status and tab row are hidden there until the user taps the bar. Portrait keeps its own saved choice (EqStore.Settings.proTopCollapsedLand, ProUiController).
 - Old lines commented out. Compile and 377 unit checks pass. No build.
+
+## 2026-12-11 02:16 PM MST — Podcasts: show cover, download or stream episodes, timeline with time left
+
+Approved ("Podcasts should show their icon when loaded. Should be able to download or stream episodes. Need a timeline for playback on podcasts.").
+- When an episode is playing, its show's cover (from the show's own feed, through the saved WebP cover store) sits beside the episode title on the Podcasts page and is the cover in Now Playing (PodcastsPage, PlayerEngine.loadArtAndFormat, PodcastCoverStore.shared).
+- Each episode row has a Download button. It shows Waiting, then the percent, then Saved. Tapping Saved offers Delete download; tapping a running one offers Stop download. Files go to the app's own Podcasts folder from the feed's own enclosure address, with no extra permission (new PodcastDownloads).
+- A saved episode plays from the phone; the rest stream as before (PlayerEngine.start).
+- If a show's feed can't be reached, its saved episodes are listed so they still play offline.
+- The timeline shows elapsed time on the left and time left on the right, and both follow the thumb while dragging to seek.
+- Built-in Android libraries only. Old lines commented out. Compile and 377 unit checks pass. No build.

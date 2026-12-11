@@ -156,6 +156,14 @@ final class PlayerEngine {
 
     Bitmap art() { return art; }
 
+    /** 2026-12-11: the podcast page saved a newer cover; show it if that show is playing. */
+    void podcastCoverSaved(String feed) {
+        PlayerQueue.Track t = current();
+        if (t == null || t.podcastId.isEmpty() || !PodcastDownloads.feedOf(t.podcastId).equals(feed)) return;
+        artFor = null;
+        loadArtAndFormat();
+    }
+
     String formatLine() { return formatLine; }
 
     int audioSessionId() { return sessionId; }
@@ -545,7 +553,10 @@ final class PlayerEngine {
                 main.post(() -> { if (gen == loadGen) open(t, url, gen); });
             });
         } else {
-            open(t, t.uri, gen);
+            // 2026-12-11: a podcast episode saved on the phone plays from its file; otherwise it streams.
+            // open(t, t.uri, gen);
+            java.io.File saved = t.podcastId.isEmpty() ? null : PodcastDownloads.get(app).file(t.podcastId);
+            open(t, saved != null ? Uri.fromFile(saved).toString() : t.uri, gen);
         }
     }
 
@@ -772,7 +783,21 @@ final class PlayerEngine {
         coverStatus = !store.onlineCoverArt ? R.string.cover_off
                 : (t == null || t.radio || !t.podcastId.isEmpty()) ? R.string.cover_local_only
                 : R.string.cover_checking;
-        if (t == null || !t.podcastId.isEmpty()) return;
+        // if (t == null || !t.podcastId.isEmpty()) return;
+        if (t == null) return;
+        if (!t.podcastId.isEmpty()) {
+            // 2026-12-11: a podcast shows its show's cover, from the covers saved on the phone.
+            final String feed = PodcastDownloads.feedOf(t.podcastId);
+            io.execute(() -> {
+                final Bitmap b = PodcastCoverStore.shared(app).read(feed).cover;
+                main.post(() -> {
+                    if (artworkGeneration != generation || b == null) return;
+                    art = b;
+                    changed();
+                });
+            });
+            return;
+        }
         io.execute(() -> {
             final Bitmap b = t.radio ? null
                     : PlayerLibrary.embeddedArt(app, t, 640);
