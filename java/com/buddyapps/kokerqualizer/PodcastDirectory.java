@@ -46,6 +46,8 @@ final class PodcastDirectory {
                 new Show(0, "Lore", "Aaron Mahnke", "https://rss.libsyn.com/shows/65267/destinations/259905.xml"),
                 new Show(0, "The Moth", "The Moth", "https://f.prxu.org/themoth/feed-rss.xml"),
                 new Show(0, "The Vergecast", "The Verge", "https://feeds.megaphone.fm/vergecast"),
+                new Show(0, "Area 52", "Chris Ramsay", "https://feeds.megaphone.fm/CYSRR7375513505"),
+                new Show(0, "American Alchemy with Jesse Michels", "Jesse Michels", "https://feeds.megaphone.fm/jessemichels"),
                 new Show(0, "Radiolab", "WNYC Studios", "https://feeds.simplecast.com/EmVW7VGp"),
                 new Show(0, "A Way with Words", "A Way with Words", "https://feeds.megaphone.fm/awww"),
                 new Show(0, "Wait Wait… Don’t Tell Me!", "NPR", "https://feeds.npr.org/344098539/podcast.xml"),

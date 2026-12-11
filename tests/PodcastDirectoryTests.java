@@ -43,12 +43,15 @@ public final class PodcastDirectoryTests {
                 "Discover keeps exactly the top 20 in chart order");
         require(PodcastDirectory.parseResults(new JSONObject("{}")).isEmpty(), "Empty results are safe");
         List<PodcastDirectory.Show> featured = PodcastDirectory.featuredShows();
-        require(featured.size() == 18, "Curated shows are available without loading the chart");
+        require(featured.size() == 20, "Curated shows are available without loading the chart");
         require(featured.get(2).title.equals("Double Toasted Podcast")
                 && featured.get(3).title.equals("Lore") && featured.get(4).title.equals("The Moth"),
                 "New Featured choices appear in the first six");
         require(featured.stream().anyMatch(show -> show.title.equals("A Way with Words")),
                 "A Way with Words is in the full Featured list");
+        require(featured.stream().anyMatch(show -> show.title.equals("Area 52"))
+                && featured.stream().anyMatch(show -> show.title.startsWith("American Alchemy")),
+                "Both new shows are in Featured");
         require(featured.stream().allMatch(show -> show.feed.startsWith("https://")),
                 "Only HTTPS publisher URLs in Featured");
         if (args.length == 2) {
