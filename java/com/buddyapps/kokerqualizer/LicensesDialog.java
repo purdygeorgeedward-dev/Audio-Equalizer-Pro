@@ -18,6 +18,7 @@ import java.nio.charset.StandardCharsets;
  * Licenses and credits screen (2026-12-08).
  *
  * Shows the app's NOTICE (credits: Kokerqualizer by StallionNz, Material Symbols, Radio Browser,
+ * Butterchurn (MIT, added to NOTICE 2026-12-11),
  * genre curve history) followed by the full Apache License 2.0, as section 4 of that licence asks
  * for redistributed copies. The texts are res/raw copies of the repository's NOTICE and LICENSE;
  * CI checks that the copies match.
