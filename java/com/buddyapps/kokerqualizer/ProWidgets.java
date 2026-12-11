@@ -165,6 +165,71 @@ final class ProWidgets {
     }
 
     // =====================================================================================
+    // 2026-12-11: thin bar under the tab row that folds the header and tabs away and back.
+    // A steel groove with an accent chevron: up while the top is shown, down while it is folded.
+    // =====================================================================================
+    static class CollapseBar extends View {
+        private final float d;
+        private int accent = EqStore.DEFAULT_UI_ACCENT;
+        private boolean collapsed;
+        private final Paint groove = new Paint(Paint.ANTI_ALIAS_FLAG);
+        private final Paint glow = new Paint(Paint.ANTI_ALIAS_FLAG);
+
+        CollapseBar(Context ctx) {
+            super(ctx);
+            d = ProTheme.dp(ctx, 1f);
+            groove.setStrokeCap(Paint.Cap.ROUND);
+            glow.setStrokeCap(Paint.Cap.ROUND);
+            setClickable(true);
+            setFocusable(true);
+            updateDescription();
+        }
+
+        void setAccent(int c) {
+            if (accent != c) { accent = c; invalidate(); }
+        }
+
+        void setCollapsed(boolean c) {
+            if (collapsed != c) { collapsed = c; updateDescription(); invalidate(); }
+        }
+
+        private void updateDescription() {
+            setContentDescription(getContext().getString(collapsed ? R.string.pro_top_expand : R.string.pro_top_collapse));
+        }
+
+        @Override
+        protected void onMeasure(int wSpec, int hSpec) {
+            setMeasuredDimension(MeasureSpec.getSize(wSpec), Math.round(22 * d));
+        }
+
+        @Override
+        protected void onDraw(Canvas c) {
+            float cx = getWidth() / 2f, cy = getHeight() / 2f;
+            float half = Math.min(getWidth() * 0.5f - 16 * d, 150 * d);
+            // groove on each side of the chevron
+            groove.setStrokeWidth(3 * d);
+            groove.setColor(ProTheme.METAL_DARK);
+            c.drawLine(cx - half, cy, cx - 22 * d, cy, groove);
+            c.drawLine(cx + 22 * d, cy, cx + half, cy, groove);
+            glow.setStrokeWidth(1.2f * d);
+            glow.setColor((accent & 0x00FFFFFF) | 0x66000000);
+            c.drawLine(cx - half, cy - 0.5f * d, cx - 22 * d, cy - 0.5f * d, glow);
+            c.drawLine(cx + 22 * d, cy - 0.5f * d, cx + half, cy - 0.5f * d, glow);
+            int col = isPressed() ? ProTheme.lighten(accent, 0.35f) : accent;
+            c.save();
+            if (!collapsed) c.rotate(180, cx, cy);
+            ProIcons.draw(c, "expand_more", cx, cy, 22 * d, col);
+            c.restore();
+        }
+
+        @Override
+        protected void drawableStateChanged() {
+            super.drawableStateChanged();
+            invalidate();
+        }
+    }
+
+    // =====================================================================================
     // Tabs: VOLUME | EQUALIZER | PRESETS with a glowing underline
     // =====================================================================================
     static class TabBar extends View {

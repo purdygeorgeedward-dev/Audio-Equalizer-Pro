@@ -68,6 +68,7 @@ class ProUiController {
     private LinearLayout shell;
     private ProWidgets.Header header;
     private ProWidgets.TabBar tabs;
+    private ProWidgets.CollapseBar collapseBar;  // 2026-12-11
     // 2026-12-07: four pages (PLAYER added). The player page is not in a ScrollView: its list scrolls.
     // private final View[] pageViews = new View[3];
     // private final ScrollView[] pageScrolls = new ScrollView[3];
@@ -121,6 +122,17 @@ class ProUiController {
         tlp.leftMargin = side;
         tlp.rightMargin = side;
         shell.addView(tabs, tlp);
+        // 2026-12-11: fold the header and tab row away; the bar stays at the top to bring them back.
+        collapseBar = new ProWidgets.CollapseBar(act);
+        collapseBar.setOnClickListener(v -> {
+            store.updateSettings(x -> x.proTopCollapsed = !x.proTopCollapsed);
+            syncPlayerChrome();
+        });
+        LinearLayout.LayoutParams clp = new LinearLayout.LayoutParams(
+                ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT);
+        clp.leftMargin = side;
+        clp.rightMargin = side;
+        shell.addView(collapseBar, clp);
         buildMiniStrip(side);
 
         FrameLayout pages = new FrameLayout(act);
@@ -222,8 +234,16 @@ class ProUiController {
 
     private void syncPlayerChrome() {
         boolean editor = currentTab() == EqStore.PRO_TAB_PLAYER && playerPage.isExpandedListOpen();
-        header.setVisibility(editor ? View.GONE : View.VISIBLE);
-        tabs.setVisibility(editor ? View.GONE : View.VISIBLE);
+        // 2026-12-11: the top can also be folded away by the user (saved in settings). Old:
+        // header.setVisibility(editor ? View.GONE : View.VISIBLE);
+        // tabs.setVisibility(editor ? View.GONE : View.VISIBLE);
+        boolean folded = store.getSettings().proTopCollapsed;
+        header.setVisibility(editor || folded ? View.GONE : View.VISIBLE);
+        tabs.setVisibility(editor || folded ? View.GONE : View.VISIBLE);
+        if (collapseBar != null) {
+            collapseBar.setCollapsed(folded);
+            collapseBar.setVisibility(editor ? View.GONE : View.VISIBLE);
+        }
     }
 
     void onExpandedListChanged() {
@@ -263,6 +283,7 @@ class ProUiController {
             shellBg.invalidateSelf();
             tabs.setAccent(accent);
             header.setAccent(accent);
+            if (collapseBar != null) collapseBar.setAccent(accent);
         }
         if (tabs.getSelectedTab() != s.proTab) {
             tabs.setSelected(s.proTab);

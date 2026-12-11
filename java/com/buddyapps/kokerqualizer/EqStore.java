@@ -452,6 +452,7 @@ public class EqStore {
         public int uiAccent = DEFAULT_UI_ACCENT;  // one app-wide accent the user picks
         public boolean volumeBoost = false;       // +VOLUME_BOOST_DB input gain, limiter held on
         public int proTab = PRO_TAB_VOLUME;
+        public boolean proTopCollapsed = false;   // 2026-12-11: header and tab row folded away
         public int presetSort = SORT_DEFAULT;
         public boolean presetFavOnly = false;
 
@@ -510,6 +511,7 @@ public class EqStore {
             c.uiAccent = uiAccent;
             c.volumeBoost = volumeBoost;
             c.proTab = proTab;
+            c.proTopCollapsed = proTopCollapsed;
             c.presetSort = presetSort;
             c.presetFavOnly = presetFavOnly;
             return c;
@@ -566,6 +568,7 @@ public class EqStore {
                 o.put("uiAccent", uiAccent);
                 o.put("volumeBoost", volumeBoost);
                 o.put("proTab", proTab);
+                o.put("proTopCollapsed", proTopCollapsed);
                 o.put("presetSort", presetSort);
                 o.put("presetFavOnly", presetFavOnly);
             } catch (Exception ignored) {}
@@ -650,6 +653,7 @@ public class EqStore {
             s.proTab = Math.max(PRO_TAB_VOLUME, Math.min(PRO_TAB_PODCASTS, o.optInt("proTab", PRO_TAB_VOLUME)));
             s.presetSort = Math.max(SORT_DEFAULT, Math.min(SORT_ZA, o.optInt("presetSort", SORT_DEFAULT)));
             s.presetFavOnly = o.optBoolean("presetFavOnly", false);
+            s.proTopCollapsed = o.optBoolean("proTopCollapsed", false);
             return s;
         }
     }

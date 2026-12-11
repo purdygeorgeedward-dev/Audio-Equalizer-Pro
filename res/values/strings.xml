@@ -499,6 +499,9 @@
         <item quantity="one">Found %d track</item>
         <item quantity="other">Found %d tracks</item>
     </plurals>
+    <!-- 2026-12-11: bar that folds the header and tab row away -->
+    <string name="pro_top_collapse">Hide the top bar</string>
+    <string name="pro_top_expand">Show the top bar</string>
     <string name="pro_linked_bands">Linked Bands</string>
     <string name="pro_linked_bands_on">Linked Bands On</string>
     <string name="player_search_music">Search music</string>
