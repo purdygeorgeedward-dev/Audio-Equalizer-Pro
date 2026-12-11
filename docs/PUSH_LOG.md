@@ -278,3 +278,10 @@ UI review item 5, approved ("All your list make sense. Do it all.").
 - The bottom-row Search button on the playlist shows only the magnifier, in a slightly narrower button, so it no longer cuts off as "Searc...". It still reads "Search music" to TalkBack (ProPlayerViews.ToolButton.setIconOnly, ProPlayerPage.rebuildButtons).
 - Every button in that row now uses one label size, so "Remove" no longer comes out smaller than the rest (ToolButton.setRow).
 - Old lines commented out. Compile and 377 unit checks pass. No build.
+
+## 2026-12-11 02:01 PM MST — Long titles scroll in the player strip; hold a radio station for its full name
+
+UI review item 8, approved ("All your list make sense. Do it all.").
+- The song title in the small player strip above the playlist scrolls slowly across (Android's built-in marquee, repeating) instead of ending in "..." (ProPlayerPage.buildCompactPlaylistStrip).
+- Holding a station in the Radio list still selects it, and now also shows its full name and location in the app's status message (ProPlayerPage list long-press).
+- Old lines commented out. Compile and 377 unit checks pass. No build.

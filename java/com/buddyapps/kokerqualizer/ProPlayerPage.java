@@ -333,7 +333,13 @@ final class ProPlayerPage implements PlayerEngine.Listener {
         compactPlaylistStrip = new LinearLayout(ctx);
         compactPlaylistStrip.setGravity(Gravity.CENTER_VERTICAL);
         compactPlaylistTitle = ProPages.label(ctx, s(R.string.player_now_nothing), 13f, ProTheme.TEXT, 0f);
-        compactPlaylistTitle.setEllipsize(android.text.TextUtils.TruncateAt.END);
+        // 2026-12-11: a long title scrolls slowly across the strip instead of ending in "...".
+        // compactPlaylistTitle.setEllipsize(android.text.TextUtils.TruncateAt.END);
+        compactPlaylistTitle.setSingleLine(true);
+        compactPlaylistTitle.setEllipsize(android.text.TextUtils.TruncateAt.MARQUEE);
+        compactPlaylistTitle.setMarqueeRepeatLimit(-1);
+        compactPlaylistTitle.setHorizontallyScrolling(true);
+        compactPlaylistTitle.setSelected(true);
         compactPlaylistStrip.addView(compactPlaylistTitle, new LinearLayout.LayoutParams(0, -2, 1f));
         compactPrev = compactButton("skip_previous", R.string.player_prev,
                 () -> transport(PlaybackState.ACTION_SKIP_TO_PREVIOUS, engine::previous));
@@ -831,6 +837,15 @@ final class ProPlayerPage implements PlayerEngine.Listener {
             adapter.notifyDataSetChanged();
             syncPlaylistEditorActions();
             UiStyle.hapticTick(view, ctx);
+            // 2026-12-11: holding a radio station shows its full name and place.
+            if (ps.subTab == PlayerStore.SUB_RADIO) {
+                List<PlayerQueue.Track> st = radioRows();
+                if (pos >= 0 && pos < st.size()) {
+                    PlayerQueue.Track t = st.get(pos);
+                    String where = t.location == null ? "" : t.location.trim();
+                    KokerStatus.showLong(ctx, where.isEmpty() ? t.title : t.title + "\n" + where);
+                }
+            }
             return true;
         });
         listHolder.addView(list, match());
