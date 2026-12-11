@@ -110,8 +110,58 @@ public class KokerUnitTests {
         // 2026-12-07: music player tab
         runCase("player queue: order, shuffle, repeat, sort and text", KokerUnitTests::playerQueue);
 
+        runCase("playlist column resizing and local song search", KokerUnitTests::playlistEditor);
+
         System.out.println("KokerUnitTests: " + passed + " assertions passed, " + failed + " failed.");
         System.exit(failed > 0 ? 1 : 0);
+    }
+
+    private static void playlistEditor() throws Exception {
+        for (int width : new int[]{180, 260, 328, 400, 620}) {
+            PlaylistColumnLayout layout = new PlaylistColumnLayout();
+            float[] original = layout.widths(width);
+            check("small row number gutter", original[0] <= 18f);
+            layout.setTrackCount(1268);
+            float[] w = layout.widths(width);
+            check("number gutter grows only for digits", w[0] >= original[0] && w[0] <= 38f);
+            float first = w[0] + w[1], second = first + w[2];
+            layout.moveDivider(2, first - 25, width);
+            float[] left = layout.widths(width);
+            check("Title/Artist divider moves independently", left[1] < w[1] && Math.abs(left[3] - w[3]) < .01f);
+            layout.moveDivider(3, second - 20, width);
+            float[] right = layout.widths(width);
+            check("Artist/Duration divider moves independently", right[3] > left[3] && Math.abs(right[1] - left[1]) < .01f);
+            for (int divider : new int[]{2, 3}) {
+                for (float x : new float[]{-1000, 1200}) {
+                    layout.moveDivider(divider, x, width);
+                    float[] pinned = layout.widths(width);
+                    check("clamped dividers cannot overlap", pinned[1] > 0 && pinned[2] > 0 && pinned[3] > 0);
+                    checkClose("shared columns consume exact width", pinned[0]+pinned[1]+pinned[2]+pinned[3],width,.01f);
+                }
+            }
+        }
+        PlayerQueue.Track queued = new PlayerQueue.Track();
+        queued.uri = "content://music/1"; queued.title = "Décember"; queued.artist = "Jezzy";
+        PlayerQueue.Track local = new PlayerQueue.Track();
+        local.uri = "content://music/2"; local.title = "Another Song"; local.artist = "Jezzy";
+        local.album = "Winter"; local.fileName = "december-final.flac";
+        PlayerQueue.Track stream = new PlayerQueue.Track();
+        stream.uri = "https://example.com/stream"; stream.title = "December"; stream.radio = true;
+        List<PlayerQueue.Track> results = PlaylistSearch.find("JEZZY december", Arrays.asList(queued),
+                Arrays.asList(local, queued.copy(), stream));
+        check("search aliases and accents, playlist first, duplicate skipped",
+                results.size() == 2 && results.get(0) == queued && results.get(1) == local);
+        check("filename and album can find a track outside the playlist",
+                PlaylistSearch.find("final.flac winter", Arrays.asList(queued), Arrays.asList(local)).size() == 1);
+        check("no music permission still searches the queue",
+                PlaylistSearch.find("december", Arrays.asList(queued), null).size() == 1);
+        check("blank query does not scan matches", PlaylistSearch.find("   ", Arrays.asList(queued), null).isEmpty());
+        String page = readSource(new File("java/com/buddyapps/kokerqualizer/ProPlayerPage.java"));
+        int start = page.indexOf("private void openFolder(int position)");
+        int end = page.indexOf("boolean closeOpenFolder()", start);
+        check("opening a folder navigates without playing", start > 0 && end > start
+                && page.substring(start, end).contains("applySub()")
+                && !page.substring(start, end).contains("engine."));
     }
 
     private static SharedPreferences memoryPreferences() {
@@ -174,6 +224,7 @@ public class KokerUnitTests {
         EqStore.EqPreset rock = store.getActivePreset();
         float[] saved = rock.bands10.clone();
         store.updateSettings(settings -> settings.linkedBands = true);
+        store.saveNow();
         check("link preference persists independently", new EqStore(prefs).getSettings().linkedBands);
         rock.bands10 = drag.move(rock, rock.bands10, 5, 1, 9f, EqStore.MAX_GAIN_DB);
         rock.bands15 = EqStore.resample10To15(rock.bands10);

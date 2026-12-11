@@ -497,6 +497,17 @@
         <item quantity="one">Found %d track</item>
         <item quantity="other">Found %d tracks</item>
     </plurals>
+    <string name="pro_linked_bands">Linked Bands</string>
+    <string name="pro_linked_bands_on">Linked Bands On</string>
+    <string name="player_search_music">Search music</string>
+    <string name="player_search_music_hint">Song, artist, album, or filename</string>
+    <string name="player_search_enable_music">Allow access to music files</string>
+    <string name="player_search_start">Type to search the playlist and on-device music.</string>
+    <string name="player_search_empty">No matching songs found.</string>
+    <string name="player_search_limited">Showing the first 150 matches. Type more to narrow them down.</string>
+    <string name="player_search_add">Add to playlist</string>
+    <string name="player_col_filename">Filename</string>
+    <string name="player_folders_back">Back to folders</string>
     <string name="viz_open">Full-screen Visualizer</string>
     <string name="viz_local_only">Play a local track to try the full-screen visualizer.</string>
     <string name="viz_aurora">Aurora Tunnel</string>
@@ -505,6 +516,4 @@
     <string name="viz_previous">Prev</string>
     <string name="viz_next">Next</string>
     <string name="viz_close">Close</string>
-    <string name="pro_linked_bands">Linked Bands</string>
-    <string name="pro_linked_bands_on">Linked Bands On</string>
 </resources>

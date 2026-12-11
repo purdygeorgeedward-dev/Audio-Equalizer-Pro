@@ -57,7 +57,7 @@ final class PlayerLibrary {
                 MediaStore.Audio.Media.DURATION,
                 MediaStore.Audio.Media.ALBUM_ID,
                 MediaStore.Audio.Media.MIME_TYPE,
-                folderCol
+                folderCol, MediaStore.MediaColumns.DISPLAY_NAME
         };
         try (Cursor c = cr.query(base, cols, MediaStore.Audio.Media.IS_MUSIC + " != 0", null,
                 MediaStore.Audio.Media.TITLE + " COLLATE NOCASE ASC")) {
@@ -73,6 +73,8 @@ final class PlayerLibrary {
                 t.albumId = c.getLong(5);
                 t.mime = c.getString(6) == null ? "" : c.getString(6);
                 t.folder = folderOf(c.getString(7), Build.VERSION.SDK_INT >= 29);
+                t.fileName = clean(c.getString(8));
+                if (t.title.isEmpty()) t.title = t.fileName;
                 out.add(t);
             }
         } catch (Throwable ignored) {}
@@ -134,6 +136,7 @@ final class PlayerLibrary {
             int dot = name == null ? -1 : name.lastIndexOf('.');
             t.title = name == null ? "" : (dot > 0 ? name.substring(0, dot) : name);
         }
+        t.fileName = clean(name);
         t.folder = "Picked files";
         return t;
     }

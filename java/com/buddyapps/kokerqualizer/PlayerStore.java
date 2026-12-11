@@ -179,6 +179,7 @@ final class PlayerStore {
                 o.put("al", t.album);
                 o.put("d", t.durationMs);
                 o.put("f", t.folder);
+                o.put("filename", t.fileName);
                 o.put("m", t.mime);
                 o.put("ai", t.albumId);
                 if (t.radio) {
@@ -211,6 +212,7 @@ final class PlayerStore {
                 t.album = o.optString("al", "");
                 t.durationMs = o.optLong("d", 0L);
                 t.folder = o.optString("f", "");
+                t.fileName = o.optString("filename", "");
                 t.mime = o.optString("m", "");
                 t.albumId = o.optLong("ai", 0L);
                 t.radio = o.optBoolean("r", false);
