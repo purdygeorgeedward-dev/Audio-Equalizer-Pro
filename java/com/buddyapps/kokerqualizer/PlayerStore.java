@@ -40,6 +40,7 @@ final class PlayerStore {
     long lastPositionMs;
     boolean resume = true;
     boolean pauseOnUnplug = true;
+    boolean onlineCoverArt = false;
     boolean radioFavoritesOnly;
     String radioQuery = "";
 
@@ -61,6 +62,7 @@ final class PlayerStore {
         lastPositionMs = prefs.getLong("lastPositionMs", 0L);
         resume = prefs.getBoolean("resume", true);
         pauseOnUnplug = prefs.getBoolean("pauseOnUnplug", true);
+        onlineCoverArt = prefs.getBoolean("onlineCoverArt", false);
         radioFavoritesOnly = prefs.getBoolean("radioFavoritesOnly", false);
         radioQuery = prefs.getString("radioQuery", "");
     }
@@ -80,6 +82,7 @@ final class PlayerStore {
                 .putLong("lastPositionMs", lastPositionMs)
                 .putBoolean("resume", resume)
                 .putBoolean("pauseOnUnplug", pauseOnUnplug)
+                .putBoolean("onlineCoverArt", onlineCoverArt)
                 .putBoolean("radioFavoritesOnly", radioFavoritesOnly)
                 .putString("radioQuery", radioQuery == null ? "" : radioQuery)
                 .apply();

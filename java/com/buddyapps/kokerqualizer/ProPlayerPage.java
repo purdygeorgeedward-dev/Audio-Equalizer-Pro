@@ -106,6 +106,7 @@ final class ProPlayerPage implements PlayerEngine.Listener {
     private MetalPanelDrawable eqPanel;
     private SteelSwitchView setResume;
     private SteelSwitchView setUnplug;
+    private SteelSwitchView setOnlineCover;
     private TextView setAccent;
     private TextView setRescan;
     private TextView setClearLogos;
@@ -1826,6 +1827,10 @@ final class ProPlayerPage implements PlayerEngine.Listener {
         col.addView(setAccent, ProPages.fullWidth(ctx, 6));
         setResume = switchRow(col, R.string.player_set_resume, (v, on) -> { ps.resume = on; ps.saveSettings(); });
         setUnplug = switchRow(col, R.string.player_set_unplug, (v, on) -> { ps.pauseOnUnplug = on; ps.saveSettings(); });
+        setOnlineCover = switchRow(col, R.string.player_online_cover, (v, on) -> engine.setOnlineCoverArt(on));
+        TextView coverNotice = ProPages.label(ctx, s(R.string.player_online_cover_notice), 12f, ProTheme.TEXT_DIM, 0f);
+        coverNotice.setSingleLine(false);
+        col.addView(coverNotice, ProPages.fullWidth(ctx, 8));
         setRescan = ProWidgets.metalButton(ctx, "refresh", s(R.string.player_set_rescan), accent, 11.5f, 12);
         setRescan.setOnClickListener(v -> loadFolders(true));
         col.addView(setRescan, ProPages.fullWidth(ctx, 12));
@@ -1906,8 +1911,10 @@ final class ProPlayerPage implements PlayerEngine.Listener {
         setPanel.setAccent(accent);
         setResume.setAccent(accent);
         setUnplug.setAccent(accent);
+        setOnlineCover.setAccent(accent);
         if (setResume.isChecked() != ps.resume) setResume.setChecked(ps.resume, false);
         if (setUnplug.isChecked() != ps.pauseOnUnplug) setUnplug.setChecked(ps.pauseOnUnplug, false);
+        if (setOnlineCover.isChecked() != ps.onlineCoverArt) setOnlineCover.setChecked(ps.onlineCoverArt, false);
         ProWidgets.tintButton(setRescan, accent, 0f);
         ProWidgets.tintButton(setAccent, accent, 0.4f);
         ProWidgets.tintButton(setClearLogos, accent, 0f);

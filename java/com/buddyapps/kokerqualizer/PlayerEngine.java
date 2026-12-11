@@ -62,6 +62,9 @@ final class PlayerEngine {
     private int loadGen;
     private Bitmap art;
     private String artFor;
+    private volatile int artworkGeneration;
+    private final ExecutorService coverIo = Executors.newSingleThreadExecutor();
+    private final OnlineCoverArt coverCatalog = new OnlineCoverArt();
     private String formatLine = "";
     private MediaSession session;
     private AudioFocusRequest focusRequest;
@@ -710,10 +713,20 @@ final class PlayerEngine {
     // Art and format line (read from the file itself, off the main thread)
     // ---------------------------------------------------------------------------------------------
 
+    void setOnlineCoverArt(boolean enabled) {
+        if (store.onlineCoverArt == enabled) return;
+        store.onlineCoverArt = enabled;
+        store.saveSettings();
+        artFor = null;
+        loadArtAndFormat();
+        changed();
+    }
+
     private void loadArtAndFormat() {
         final PlayerQueue.Track t = current();
         final String key = t == null ? null : t.key();
         if (key != null && key.equals(artFor)) return;
+        final int generation = ++artworkGeneration;
         artFor = key;
         art = null;
         formatLine = "";
@@ -723,9 +736,28 @@ final class PlayerEngine {
                     : PlayerLibrary.embeddedArt(app, t, 640);
             final String line = PlayerLibrary.readFormat(app, t).line();
             main.post(() -> {
-                if (!key.equals(artFor)) return;
+                if (artworkGeneration != generation) return;
                 art = b;
                 formatLine = line;
+                changed();
+                if (b == null && store.onlineCoverArt) {
+                    AlbumArtMatch lookup = AlbumArtMatch.forTrack(t);
+                    if (lookup != null) loadOnlineCover(lookup, generation);
+                }
+            });
+        });
+    }
+
+    private void loadOnlineCover(AlbumArtMatch lookup, int generation) {
+        coverIo.execute(() -> {
+            if (artworkGeneration != generation) return;
+            Bitmap found;
+            try { found = coverCatalog.find(lookup); }
+            catch (Exception ignored) { return; }  // Offline or missing: keep the local placeholder.
+            if (found == null) return;
+            main.post(() -> {
+                if (artworkGeneration != generation || !store.onlineCoverArt || art != null) return;
+                art = found;
                 changed();
             });
         });

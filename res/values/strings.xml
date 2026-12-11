@@ -516,4 +516,6 @@
     <string name="viz_previous">Prev</string>
     <string name="viz_next">Next</string>
     <string name="viz_close">Close</string>
+    <string name="player_online_cover">Look up missing covers (test)</string>
+    <string name="player_online_cover_notice">When enabled, the app sends artist and album name (or single title) to MusicBrainz if a local track has no embedded cover. It loads art from the Cover Art Archive. No audio or file paths are sent.</string>
 </resources>
