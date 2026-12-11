@@ -130,7 +130,10 @@ class SpectrumBarsView extends View {
         int segs = Math.max(4, (int) ((h + gap) / (seg + gap)));
         float bottom = padTop + h;
         bar.setShader(new LinearGradient(0, padTop, 0, bottom,
-                levelHues ? LEVEL_HUES : new int[]{ProTheme.barTop(accent), accent, ProTheme.barBottom(accent)},
+                // levelHues ? LEVEL_HUES : new int[]{ProTheme.barTop(accent), accent, ProTheme.barBottom(accent)},
+                // 2026-12-11: no red/amber/green; the level zones are the accent hue at three brightnesses.
+                levelHues ? new int[]{ProTheme.lighten(accent, 0.6f), accent, ProTheme.darken(accent, 0.4f)}
+                        : new int[]{ProTheme.barTop(accent), accent, ProTheme.barBottom(accent)},
                 new float[]{0f, 0.45f, 1f}, Shader.TileMode.CLAMP));
         for (int i = 0; i < COLS; i++) {
             float x = padX + i * colW + (colW - barW) / 2f;

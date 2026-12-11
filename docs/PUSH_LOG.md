@@ -243,3 +243,11 @@ Checked before push: compiles, unit harness 377/377 pass, Robolectric preview wi
 Owner's ask: "Unavailable" on the Compressor and Limiter cards broke across two lines ("Yes."). Old code commented out, not deleted. No version bump. Commit marked [skip ci].
 1. `ProWidgets.ToggleCard` value line is now always one line. It starts at 15 sp and shrinks only as far as needed, down to 10 sp, to fit the card; side padding 1 dp (was 4 dp). The word stays "Unavailable". On the 6.7" phone it fits at about 14 sp; on a 360 dp small phone at about 11 sp. Longer values such as "Protection on" get the same fit.
 Checked before push: compiles, unit harness 377/377 pass, Robolectric before/after (6.7" portrait, after also 360 dp small phone) in previews/unavailable-one-line-2026-12-11. Not tested on a device. No build started.
+
+## 2026-12-11 01:55 PM MST — analyzers in the accent hue (UI review item 7, branch main)
+Owner's ask: "Make all the analyzer display match the accent color hue, but different brightness." Old code commented out, not deleted. No version bump. Commit marked [skip ci].
+1. `SpectrumBarsView` (Now Playing big view): the red/amber/green level zones are now the accent at three brightnesses, bright at the top, accent in the middle, dark at the bottom. The other spectrum bars already used accent shades.
+2. `AnalogVuView` (Volume page and player VU meters): the over-0 dB arc, ticks and +1..+3 labels are a dark accent shade instead of red.
+3. `VisualizerView` (the Advanced controls screen): follows the app accent instead of each preset's own colour; the multi-colour gradient, amber hot zone, red clip zone and red CLIP light are now accent shades; idle and unlit parts are a dark accent shade instead of grey/navy.
+4. All follow the accent when it changes. The Butterchurn full-screen visualizer presets are left as they are (artwork, not an analyzer).
+Checked before push: compiles, unit harness 377/377 pass, Robolectric before/after (6.7" portrait: Volume, Equalizer, Now Playing) in previews/analyzer-accent-2026-12-11. Not tested on a device. No build started.

@@ -181,7 +181,8 @@ public class VisualizerView extends View {
         if (w <= 0 || h <= 0) return;
 
         float pad = UiStyle.dpf(getContext(), 8);
-        int col = eqActive ? accentColor : 0xFF475569;
+        // int col = eqActive ? accentColor : 0xFF475569;
+        int col = eqActive ? accentColor : ProTheme.darken(accentColor, 0.55f);  // 2026-12-11: accent hue only
 
         // Subtle horizontal scope grid
         for (int i = 1; i <= 3; i++) {
@@ -211,7 +212,8 @@ public class VisualizerView extends View {
         if (gradientBars && eqActive) {
             barPaint.setShader(new LinearGradient(
                     pad, 0, w - pad, 0,
-                    new int[]{UiStyle.ACCENT_GREEN, 0xFF00E5FF, 0xFFB388FF, 0xFFFF2E93},
+                    // new int[]{UiStyle.ACCENT_GREEN, 0xFF00E5FF, 0xFFB388FF, 0xFFFF2E93},
+                    new int[]{ProTheme.darken(col, 0.45f), col, ProTheme.lighten(col, 0.35f), ProTheme.lighten(col, 0.6f)},
                     new float[]{0f, 0.35f, 0.70f, 1f},
                     Shader.TileMode.CLAMP));
         } else {
@@ -378,15 +380,19 @@ public class VisualizerView extends View {
         float cy = h * 0.45f;
         float r = UiStyle.dpf(getContext(), 6.5f);
         if (clipping) {
-            ledPaint.setColor(0x55FF1744);
+            // ledPaint.setColor(0x55FF1744);
+            ledPaint.setColor(EqStore.withAlpha(ProTheme.lighten(col, 0.6f), 0x55));
             canvas.drawCircle(cx, cy, r * 1.8f, ledPaint);
-            ledPaint.setColor(0xFFFF1744);
+            // ledPaint.setColor(0xFFFF1744);
+            ledPaint.setColor(ProTheme.lighten(col, 0.6f));
         } else {
-            ledPaint.setColor(0xFF28171D);
+            // ledPaint.setColor(0xFF28171D);
+            ledPaint.setColor(ProTheme.darken(col, 0.85f));
         }
         canvas.drawCircle(cx, cy, r, ledPaint);
 
-        textPaint.setColor(clipping ? 0xFFFF5252 : UiStyle.TEXT_MUTED);
+        // textPaint.setColor(clipping ? 0xFFFF5252 : UiStyle.TEXT_MUTED);
+        textPaint.setColor(clipping ? ProTheme.lighten(col, 0.6f) : UiStyle.TEXT_MUTED);
         textPaint.setTextAlign(Paint.Align.CENTER);
         canvas.drawText("CLIP", cx, cy + UiStyle.dpf(getContext(), 18f), textPaint);
         textPaint.setTextAlign(Paint.Align.LEFT);
@@ -403,14 +409,17 @@ public class VisualizerView extends View {
             boolean lit = i < litCount || (i == peakIdx && peak > 0.05f);
             int segCol;
             float frac = (float) i / segs;
+            // 2026-12-11: hot and clip zones are brighter accent, not amber and red. Old:
+            // if (frac > 0.85f) segCol = 0xFFFF1744; else if (frac > 0.65f) segCol = 0xFFFFB300;
             if (frac > 0.85f) {
-                segCol = 0xFFFF1744; // Red clip zone
+                segCol = ProTheme.lighten(col, 0.6f);  // clip zone
             } else if (frac > 0.65f) {
-                segCol = 0xFFFFB300; // Amber hot zone
+                segCol = ProTheme.lighten(col, 0.3f);  // hot zone
             } else {
                 segCol = col;        // Active neon preset color
             }
-            ledPaint.setColor(lit ? segCol : 0xFF1A202E);
+            // ledPaint.setColor(lit ? segCol : 0xFF1A202E);
+            ledPaint.setColor(lit ? segCol : ProTheme.darken(col, 0.85f));
             rectF.set(x, top, x + segW, top + rowH);
             canvas.drawRoundRect(rectF, rad, rad, ledPaint);
         }

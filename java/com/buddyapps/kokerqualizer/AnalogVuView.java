@@ -126,6 +126,7 @@ class AnalogVuView extends View {
         ink.setStrokeWidth(1.6f * d);
         float zeroPos = dbToScale(0f);
         c.drawArc(arcRect, -90 - half, 2 * half * zeroPos, false, ink);
+        red.setColor(ProTheme.darken(accent, 0.45f));  // 2026-12-11: over-0 dB zone in the accent hue (was red 0xFFC62828)
         red.setStrokeWidth(3.2f * d);
         c.drawArc(arcRect, -90 - half + 2 * half * zeroPos, 2 * half * (1f - zeroPos), false, red);
 
@@ -147,7 +148,8 @@ class AnalogVuView extends View {
             if (major) {
                 float rl = radius + 9 * d;
                 String t = db > 0 ? "+" + db : String.valueOf(db);
-                label.setColor(db > 0 ? 0xFF8E1B1B : 0xFF24170C);
+                // label.setColor(db > 0 ? 0xFF8E1B1B : 0xFF24170C);
+                label.setColor(db > 0 ? ProTheme.darken(accent, 0.6f) : 0xFF24170C);  // 2026-12-11
                 c.drawText(t, px + (float) Math.cos(ang) * rl,
                         py + (float) Math.sin(ang) * rl + label.getTextSize() * 0.35f, label);
             }

@@ -182,7 +182,8 @@ class MainVisualizerController {
             host.resetDeckGlow();
         }
         if (vizCard != null) vizCard.setVisibility(s.compactDeckMode ? View.GONE : View.VISIBLE);
-        int accent = p.accentColor;
+        // int accent = p.accentColor;
+        int accent = s.uiAccent;  // 2026-12-11: the analyzer follows the app accent, not the preset's own color
         visualizerView.setMode(s.visualizerMode);
         visualizerView.setAccentColor(accent);
         visualizerView.setEqActive(active);
