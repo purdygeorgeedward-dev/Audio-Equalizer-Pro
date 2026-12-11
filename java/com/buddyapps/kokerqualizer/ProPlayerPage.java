@@ -89,6 +89,8 @@ final class ProPlayerPage implements PlayerEngine.Listener {
     private String radioPendingQuery = "";
     private ProPlayerViews.TableHeader header;
     private ListView list;
+    /** 2026-12-11: playlist title text size in sp; the other columns and the row height follow it. */
+    private float playlistTextSp = PlayerStore.PLAYLIST_TEXT_DEFAULT;
     private TextView empty;
     private LinearLayout buttons;
     private final List<ProPlayerViews.ToolButton> toolButtons = new ArrayList<>();
@@ -808,13 +810,42 @@ final class ProPlayerPage implements PlayerEngine.Listener {
         FrameLayout listHolder = new FrameLayout(ctx);
         // Folder dividers also drag from the table body. A tap or vertical swipe
         // is still dispatched to ListView; only a horizontal drag claims it.
+        playlistTextSp = ps.playlistTextSize();
         list = new ListView(ctx) {
             private final int slop = android.view.ViewConfiguration.get(ctx).getScaledTouchSlop();
             private float originX, originY;
             private boolean possibleResize, resizing;
+            // 2026-12-11: two fingers on the playlist set its text size.
+            private boolean pinching;
+            private final android.view.ScaleGestureDetector pinch = new android.view.ScaleGestureDetector(ctx,
+                    new android.view.ScaleGestureDetector.SimpleOnScaleGestureListener() {
+                        @Override public boolean onScale(android.view.ScaleGestureDetector g) {
+                            setPlaylistTextSize(playlistTextSp * g.getScaleFactor(), false);
+                            return true;
+                        }
+                    });
 
             @Override public boolean dispatchTouchEvent(android.view.MotionEvent event) {
                 int action = event.getActionMasked();
+                if (ps.subTab == PlayerStore.SUB_PLAYLIST) {
+                    pinch.onTouchEvent(event);
+                    if (!pinching && event.getPointerCount() > 1 && !resizing) {
+                        pinching = true;
+                        possibleResize = false;
+                        android.view.MotionEvent cancel = android.view.MotionEvent.obtain(event);
+                        cancel.setAction(android.view.MotionEvent.ACTION_CANCEL);
+                        try { super.dispatchTouchEvent(cancel); } finally { cancel.recycle(); }
+                        requestDisallowInterceptTouchEvent(true);
+                    }
+                    if (pinching) {
+                        if (action == android.view.MotionEvent.ACTION_UP || action == android.view.MotionEvent.ACTION_CANCEL) {
+                            pinching = false;
+                            requestDisallowInterceptTouchEvent(false);
+                            setPlaylistTextSize(playlistTextSp, true);
+                        }
+                        return true;
+                    }
+                }
                 if (action == android.view.MotionEvent.ACTION_DOWN) {
                     originX = event.getX();
                     originY = event.getY();
@@ -1002,7 +1033,12 @@ final class ProPlayerPage implements PlayerEngine.Listener {
                 });
             }
             row.setAccent(accent);
-            row.setCompactText(ps.subTab == PlayerStore.SUB_PLAYLIST);
+            // 2026-12-11: playlist text size (pinch or ⋮ > Playlist text size); 14 sp was the compact size. Old:
+            // row.setCompactText(ps.subTab == PlayerStore.SUB_PLAYLIST);
+            if (ps.subTab == PlayerStore.SUB_PLAYLIST) {
+                float k = playlistTextSp / PlayerStore.PLAYLIST_TEXT_DEFAULT;
+                row.setTextSizes(playlistTextSp, 13f * k, 13f * k, k);
+            } else row.setTextSizes(16f, 15.5f, 13f, 1f);
             for (int k = 0; k < row.cells.length; k++) row.cells[k] = null;
             // 2026-12-08: second lines and signal bars (radio mockup) are off unless set below.
             for (int k = 0; k < row.sub.length; k++) row.sub[k] = null;
@@ -1247,6 +1283,36 @@ final class ProPlayerPage implements PlayerEngine.Listener {
     }
 
     private void hint(int id) { KokerStatus.show(ctx, s(id)); }
+
+    /** 2026-12-11: sets the playlist text size (12-18 sp); saves it when {@code save}. */
+    private void setPlaylistTextSize(float sp, boolean save) {
+        float v = Math.round(PlayerStore.clampText(sp) * 2f) / 2f;
+        if (save) ps.savePlaylistTextSize(v);
+        if (v == playlistTextSp) return;
+        playlistTextSp = v;
+        if (ps.subTab == PlayerStore.SUB_PLAYLIST) adapter.notifyDataSetChanged();
+    }
+
+    /** 2026-12-11: ⋮ > Playlist text size. */
+    void showPlaylistTextSize() {
+        final int min = Math.round(PlayerStore.PLAYLIST_TEXT_MIN), max = Math.round(PlayerStore.PLAYLIST_TEXT_MAX);
+        String[] names = new String[max - min + 1];
+        int checked = -1;
+        for (int i = 0; i < names.length; i++) {
+            int sp = min + i;
+            names[i] = sp == Math.round(PlayerStore.PLAYLIST_TEXT_DEFAULT)
+                    ? ctx.getString(R.string.player_text_size_default, sp) : String.valueOf(sp);
+            if (Math.round(playlistTextSp) == sp) checked = i;
+        }
+        new AlertDialog.Builder(c.act)
+                .setTitle(R.string.player_text_size)
+                .setSingleChoiceItems(names, checked, (dd, which) -> {
+                    setPlaylistTextSize(min + which, true);
+                    dd.dismiss();
+                })
+                .setNegativeButton(android.R.string.cancel, null)
+                .show();
+    }
 
     // ---------------------------------------------------------------------------------------------
     // Playlist actions

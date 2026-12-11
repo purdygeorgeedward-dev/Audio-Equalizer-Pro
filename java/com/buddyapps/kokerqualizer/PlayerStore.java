@@ -108,6 +108,22 @@ final class PlayerStore {
     static final int PODCAST_GRID_MIN = 2, PODCAST_GRID_MAX = 6;
 
     /** 2026-12-11: the episode image grid keeps its own size. */
+    /** 2026-12-11: playlist text size in sp (title column); pinch or the menu sets it. */
+    static final float PLAYLIST_TEXT_MIN = 12f, PLAYLIST_TEXT_MAX = 18f, PLAYLIST_TEXT_DEFAULT = 14f;
+
+    float playlistTextSize() {
+        return clampText(prefs.getFloat("playlistTextSize", PLAYLIST_TEXT_DEFAULT));
+    }
+
+    void savePlaylistTextSize(float sp) {
+        prefs.edit().putFloat("playlistTextSize", clampText(sp)).apply();
+    }
+
+    static float clampText(float sp) {
+        if (Float.isNaN(sp)) return PLAYLIST_TEXT_DEFAULT;
+        return Math.max(PLAYLIST_TEXT_MIN, Math.min(PLAYLIST_TEXT_MAX, sp));
+    }
+
     int podcastEpisodeGridColumns() {
         return Math.max(PODCAST_GRID_MIN, Math.min(PODCAST_GRID_MAX, prefs.getInt("podcastEpisodeGridColumns", 3)));
     }

@@ -14,13 +14,15 @@ import java.util.Arrays;
  * Each cover is the publisher's feed art, already downsampled to 384 px by {@link PodcastArtwork},
  * saved as lossy WebP (quality 80) in the app's cache folder, named by a hash of the feed address.
  * A feed with no cover gets an empty ".none" marker, so it isn't fetched again for a while.
- * Covers refresh after 30 days; "no cover" is retried after 3 days. The folder is kept under 10 MB,
- * oldest first. Android may also clear the cache folder itself when storage runs low.
+ * Covers refresh after 30 days; "no cover" is retried after 3 days. The folder is kept under 100 MB
+ * (2026-12-11, owner: "100mb"; was 10 MB), oldest first. Android may also clear the cache folder itself when storage runs low.
  */
 final class PodcastCoverStore {
     static final long REFRESH_MS = 30L * 24 * 60 * 60 * 1000;
     static final long MISSING_RETRY_MS = 3L * 24 * 60 * 60 * 1000;
-    static final long MAX_BYTES = 10L * 1024 * 1024;
+    // 2026-12-11: episode images share this folder (owner: "100mb"). Old:
+    // static final long MAX_BYTES = 10L * 1024 * 1024;
+    static final long MAX_BYTES = 100L * 1024 * 1024;
     private static final int QUALITY = 80;
 
     /** What the phone has for one feed. */

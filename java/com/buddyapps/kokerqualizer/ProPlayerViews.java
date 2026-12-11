@@ -998,12 +998,34 @@ final class ProPlayerViews {
             rule.setStrokeWidth(d);
         }
 
-        void setCompactText(boolean compact) {
+        // 2026-12-11: replaced by setTextSizes (playlist text size can be pinched or picked). Old:
+        // void setCompactText(boolean compact) {
+        //     android.util.DisplayMetrics metrics = getResources().getDisplayMetrics();
+        //     txt.setTextSize(android.util.TypedValue.applyDimension(
+        //             android.util.TypedValue.COMPLEX_UNIT_SP, compact ? 14f : 16f, metrics));
+        //     dim.setTextSize(android.util.TypedValue.applyDimension(
+        //             android.util.TypedValue.COMPLEX_UNIT_SP, compact ? 13f : 15.5f, metrics));
+        // }
+
+        /** Row height scale, 1 for the usual height. */
+        private float heightScale = 1f;
+
+        /**
+         * 2026-12-11: title, other columns and small text in sp, and the row height scale.
+         * The playlist scales all of them together; other lists use 16 / 15.5 / 13 and 1.
+         */
+        void setTextSizes(float titleSp, float otherSp, float smallSp, float rowScale) {
             android.util.DisplayMetrics metrics = getResources().getDisplayMetrics();
             txt.setTextSize(android.util.TypedValue.applyDimension(
-                    android.util.TypedValue.COMPLEX_UNIT_SP, compact ? 14f : 16f, metrics));
+                    android.util.TypedValue.COMPLEX_UNIT_SP, titleSp, metrics));
             dim.setTextSize(android.util.TypedValue.applyDimension(
-                    android.util.TypedValue.COMPLEX_UNIT_SP, compact ? 13f : 15.5f, metrics));
+                    android.util.TypedValue.COMPLEX_UNIT_SP, otherSp, metrics));
+            small.setTextSize(android.util.TypedValue.applyDimension(
+                    android.util.TypedValue.COMPLEX_UNIT_SP, smallSp, metrics));
+            if (heightScale != rowScale) {
+                heightScale = rowScale;
+                requestLayout();
+            }
         }
 
         private final TextPaint small;
@@ -1015,7 +1037,9 @@ final class ProPlayerViews {
         protected void onMeasure(int wSpec, int hSpec) {
             // 2026-12-08: shorter rows so many fit on a phone (owner: "There is no playlist view").
             // Old: Math.round(44 * d)
-            setMeasuredDimension(MeasureSpec.getSize(wSpec), Math.round((twoLine ? 44 : 33) * d));
+            // 2026-12-11: height follows the playlist text size. Old:
+            // setMeasuredDimension(MeasureSpec.getSize(wSpec), Math.round((twoLine ? 44 : 33) * d));
+            setMeasuredDimension(MeasureSpec.getSize(wSpec), Math.round((twoLine ? 44 : 33) * heightScale * d));
         }
 
         @Override

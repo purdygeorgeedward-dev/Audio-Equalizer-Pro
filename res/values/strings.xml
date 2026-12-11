@@ -282,6 +282,9 @@
     <string name="pro_menu_tools">All tools</string>
     <!-- 2026-12-08: licenses and credits screen -->
     <string name="pro_menu_licenses">Licenses and credits</string>
+    <!-- 2026-12-11: playlist text size (⋮ menu and its picker). -->
+    <string name="player_text_size">Playlist text size</string>
+    <string name="player_text_size_default">%1$d (default)</string>
     <string name="licenses_title">Licenses and credits</string>
     <string name="licenses_intro">Audio Equalizer Pro %1$s by Purdy Design. Built on Kokerqualizer by StallionNz, used under the Apache License 2.0.</string>
     <string name="licenses_credits">Credits and notices</string>

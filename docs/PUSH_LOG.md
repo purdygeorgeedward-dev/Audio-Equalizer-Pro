@@ -327,3 +327,11 @@ Approved ("Some podcasts have images for each episode... Those should be availab
 - Each tile shows the episode's own image from the feed (itunes:image inside the item) when it has one, else the show cover, else its letter. Under it: the title (3 lines) and the Download / Waiting / NN% / Saved button. Tap a tile to play.
 - Episode images are saved in the existing WebP cover cache (q80, 384 px, 30-day refresh, 10 MB cap unchanged), and a downloaded episode keeps its image link so it shows offline.
 - Built-in Android libraries only. Old lines commented out. Compile and 377 unit checks pass. No build.
+
+## 2026-12-11 03:40 PM MST — Playlist text size (pinch and ⋮ menu), cover cache 100 MB
+
+Approved (playlist pinch plus a Text size menu choice: "Yes"; cover cache cap: "Yes", then "100mb").
+- Pinch on the playlist sets its text size from 12 to 18 sp in half steps; the artist and time columns and the row height follow it in the same ratio. The size is remembered.
+- ⋮ > Playlist text size picks the same value from 12 to 18 (14 is the default, the size the playlist already used). The old fixed compact playlist text (14/13 sp) is folded into this setting.
+- The podcast cover and episode image cache cap goes from 10 MB to 100 MB (WebP q80, oldest dropped first; Android can still clear the cache folder when storage runs low).
+- Built-in Android libraries only. Old lines commented out. Compile and 377 unit checks pass. No build.
