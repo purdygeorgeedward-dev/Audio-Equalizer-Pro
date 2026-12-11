@@ -3,6 +3,8 @@
 All notable changes to **Audio Equalizer Pro** (formerly **Kokerqualizer**, renamed 2026-12-08) are documented in this file.
 <!-- 2026-12-08 old: All notable changes to **Kokerqualizer** are documented in this file. -->
 
+[Beta version history and CI runs](docs/releases/README.md)
+
 ## [Unreleased]
 
 ## [1.0.0-beta.14] - 2026-12-10
@@ -13,7 +15,8 @@ All notable changes to **Audio Equalizer Pro** (formerly **Kokerqualizer**, rena
 
 ## [1.0.0-beta.13]
 
-- Adds a dedicated Podcasts screen with public RSS subscriptions, episode streaming through the EQ, saved listening positions, and 15-second back and 30-second forward controls.
+- Build 59: adds a dedicated Podcasts screen with public RSS subscriptions, episode streaming through the EQ, saved listening positions, and 15-second back and 30-second forward controls.
+- [Version notes](docs/releases/v1.0.0-beta.13.md). CI passed; device verification pending.
 
 ## [1.0.0-beta.12]
 
@@ -33,6 +36,7 @@ The first version prepared for GitHub Releases uses Android version code **58**.
 - **1.0.0-beta6 (versionCode 51)** can show a muted video preview in the cover window for a public Suno song link while the browser plays the audio.
 - **1.0.0-beta5 (versionCode 50)** adds a visible playback source button in the Player for controlling external Android media sessions such as Suno in a browser.
 - **1.0.0-beta4 (versionCode 49)** adds a color gradient to the large Now Playing spectrum, a full-screen playlist editor, and Accent color shortcuts in Settings. It also fixes flickering player icons and lets the equalizer fall back when it cannot take control of the primary effect.
+- **1.0.0-beta3 (versionCode 48)** was a separate playlist-resizing revision. The work was merged into Beta 14; no build was found for the code 48 revision.
 - **1.0.0-beta2 (versionCode 47)** is the second beta for the owner's phone test: the effects-priority, player list and silent Volume knob fixes below. It installs as an update over 1.0.0-beta (same release key).
 - **1.0.0-beta (versionCode 46)** is the first beta as Audio Equalizer Pro (package com.purdydesign.audioequalizerpro), for the owner's phone testing. The version name restarts at 1.0.0 for the new app; versionCode keeps rising from 45 so it installs over the 2.0.14 test build.
 - **2.0.14 (versionCode 45)** watches `android:play_audio` live while Kokerqualizer is open so an Android mute flip surfaces an immediate status banner and refreshes Audio Health Check automatically; stops/ducks Sound Test & Calibration tones on audio-focus loss while throttling route checks even without a frequency listener and routing errors through `KokerStatus`; makes YouTube track stepping/selection atomic under `YouTubeStore`'s lock; clears stale sleep-timer fade on expired restore; hardens widget `LAST_STATE` maps (`ConcurrentHashMap`), mini-widget Bluetooth refresh parity, Car Mode `RemoteBridge` single-read + backdrop unpause, and floating orb hide/touch ordering; and syncs the README version matrix for CI.
