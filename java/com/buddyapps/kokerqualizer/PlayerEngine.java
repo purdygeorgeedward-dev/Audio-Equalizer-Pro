@@ -318,6 +318,34 @@ final class PlayerEngine {
 
     boolean onPodcast() { return episode != null; }
 
+    // 2026-12-11: podcast playback speed, through the platform's own MediaPlayer.setPlaybackParams
+    // (time-stretch with pitch kept). The EQ sits on the player's audio session, which speed doesn't change.
+    static final float[] PODCAST_SPEEDS = {0.75f, 1f, 1.25f, 1.5f, 1.75f, 2f};
+
+    static float snapPodcastSpeed(float speed) {
+        float best = 1f;
+        for (float s : PODCAST_SPEEDS) if (Math.abs(s - speed) < Math.abs(best - speed)) best = s;
+        return best;
+    }
+
+    float podcastSpeed() { return store.podcastSpeed; }
+
+    void setPodcastSpeed(float speed) {
+        store.podcastSpeed = snapPodcastSpeed(speed);
+        store.saveSettings();
+        applySpeed();
+        changed();
+    }
+
+    private float playSpeed() { return episode != null ? store.podcastSpeed : 1f; }
+
+    /** Only while playing: on a prepared player a non-zero speed also starts playback. */
+    private void applySpeed() {
+        if (mp == null || !prepared || state != PLAYING || episode == null) return;
+        try { mp.setPlaybackParams(mp.getPlaybackParams().setSpeed(store.podcastSpeed)); }
+        catch (Throwable ignored) { /* Speed not supported for this stream: keep normal speed. */ }
+    }
+
     void playEpisode(PlayerQueue.Track track) {
         if (episode != null && episode.podcastId.equals(track.podcastId) && state != ERROR && state != IDLE) {
             play();
@@ -367,6 +395,7 @@ final class PlayerEngine {
             if (!requestFocus()) return;
             try { mp.start(); } catch (Throwable t) { fail(t); return; }
             state = PLAYING;
+            applySpeed();  // 2026-12-11
             if (takeOver) KokerMediaListenerService.pausePlayingExternalMedia(app);
             onStarted();
             changed();
@@ -546,6 +575,7 @@ final class PlayerEngine {
                     if (!requestFocus()) { state = PAUSED; changed(); return; }
                     try { x.start(); } catch (Throwable e) { fail(e); return; }
                     state = PLAYING;
+                    applySpeed();  // 2026-12-11
                     if (takeOverWhenReady) KokerMediaListenerService.pausePlayingExternalMedia(app);
                     onStarted();
                 } else {
@@ -817,7 +847,8 @@ final class PlayerEngine {
         if (!t.radio) actions |= PlaybackState.ACTION_SEEK_TO;
         s.setPlaybackState(new PlaybackState.Builder()
                 .setActions(actions)
-                .setState(ps, positionMs(), state == PLAYING ? 1f : 0f)
+                // .setState(ps, positionMs(), state == PLAYING ? 1f : 0f)
+                .setState(ps, positionMs(), state == PLAYING ? playSpeed() : 0f)
                 .build());
         MediaMetadata.Builder m = new MediaMetadata.Builder()
                 .putString(MediaMetadata.METADATA_KEY_TITLE, t.title)

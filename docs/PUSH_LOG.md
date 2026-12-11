@@ -230,3 +230,11 @@ Owner's ask: save covers on the phone "with compression" (WebP). Old code commen
 2. `PodcastsPage.requestArtwork` reads the phone copy first and only asks the feed when there is none or it is older than 30 days. A feed with no cover gets an empty marker and is asked again after 3 days. If the feed can't be reached, a saved cover is still shown. If a refresh finds the publisher removed the cover, the saved one is dropped.
 3. The folder is kept under 10 MB, oldest files removed first; Android can also clear it when storage is low.
 Checked before push: compiles, unit harness 377/377 pass, Robolectric round-trip test of save/read/refresh/missing (a flat 384 px test cover came to 906 bytes; real covers will be larger). No screen change, so no preview. Not tested on a device. No build started.
+
+## 2026-12-11 12:36 PM MST — podcast playback speed (branch main)
+Owner's ask: podcast playback speed ("Definitely!"). Old code commented out, not deleted. No version bump. Commit marked [skip ci].
+1. New speed button at the right end of the podcast transport row (after −15s, Play, Stop, +30s), same metal style. Each tap steps 0.75× → 1× → 1.25× → 1.5× → 1.75× → 2× → back to 0.75×. TalkBack reads "Playback speed 1.5×. Tap to change."
+2. `PlayerEngine` applies it with the platform's own `MediaPlayer.setPlaybackParams` (pitch kept), only for podcast episodes and only while playing, because the Android reference says a non-zero speed on a prepared player is the same as start(). It is reapplied on every start and resume. Music and radio always play at 1×. The media session reports the real speed, so lock-screen progress keeps pace.
+3. Saved as `podcastSpeed` in the player prefs (`PlayerStore`), so it survives relaunch.
+4. EQ: the speed change happens inside the player and doesn't change its audio session, which is what the equalizer attaches to. Not checked on a device.
+Checked before push: compiles, unit harness 377/377 pass, Robolectric preview with an episode loaded at 1.5× in previews/podcast-speed-2026-12-11. Not tested on a device. No build started.

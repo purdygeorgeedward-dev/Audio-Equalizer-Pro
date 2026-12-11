@@ -43,6 +43,8 @@ final class PlayerStore {
     boolean onlineCoverArt = false;
     boolean radioFavoritesOnly;
     String radioQuery = "";
+    /** 2026-12-11: podcast playback speed (one of PlayerEngine.PODCAST_SPEEDS); music always plays at 1x. */
+    float podcastSpeed = 1f;
 
     static synchronized PlayerStore get(Context ctx) {
         if (instance == null) instance = new PlayerStore(ctx.getApplicationContext());
@@ -67,6 +69,7 @@ final class PlayerStore {
         onlineCoverArt = false;
         radioFavoritesOnly = prefs.getBoolean("radioFavoritesOnly", false);
         radioQuery = prefs.getString("radioQuery", "");
+        podcastSpeed = PlayerEngine.snapPodcastSpeed(prefs.getFloat("podcastSpeed", 1f));
         // 2026-12-11: playlist and folder column divider positions, saved between runs.
         columnOffsets = prefs.getString("playlistColumns", "");
     }
@@ -89,6 +92,7 @@ final class PlayerStore {
                 .putBoolean("onlineCoverArt", onlineCoverArt)
                 .putBoolean("radioFavoritesOnly", radioFavoritesOnly)
                 .putString("radioQuery", radioQuery == null ? "" : radioQuery)
+                .putFloat("podcastSpeed", podcastSpeed)
                 .putString("playlistColumns", columnOffsets == null ? "" : columnOffsets)
                 .apply();
     }

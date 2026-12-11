@@ -75,6 +75,7 @@ final class PodcastsPage {
     private final ImageView headingArtwork;
     private final Set<String> coverRequested = new HashSet<>();
     private final TextView heading, empty, position, discoverButton, showsButton, followButton, options, navBack, back, play, stop, forward;
+    private final TextView speed;  // 2026-12-11: podcast playback speed
     private final LinearLayout playback;
     private final SeekBar timeline;
     private PlayerQueue.Track scrubEpisode;
@@ -303,6 +304,16 @@ final class PodcastsPage {
             if (engine.onPodcast()) engine.next();
         });
         forward.setContentDescription(ctx.getString(R.string.podcasts_forward));
+        // 2026-12-11: tap steps through 0.75x to 2x; saved across launches.
+        speed = button(transport, R.string.podcasts_speed_default, v -> {
+            float now = engine.podcastSpeed();
+            float[] steps = PlayerEngine.PODCAST_SPEEDS;
+            int i = 0;
+            while (i < steps.length && steps[i] != now) i++;
+            engine.setPodcastSpeed(steps[(i + 1) % steps.length]);
+            syncSpeed();
+        });
+        syncSpeed();
         playback.addView(transport, ProPages.fullWidth(ctx, 4));
         root.addView(playback, ProPages.fullWidth(ctx, 0));
 
@@ -572,7 +583,7 @@ final class PodcastsPage {
         // for (TextView button : new TextView[]{discoverButton, showsButton, followButton, options,
         //         navBack, back, play, stop, forward, moreFeatured}) {
         for (TextView button : new TextView[]{discoverButton, showsButton, followButton, options,
-                navBack, back, play, stop, forward, moreFeatured, gridLarger, gridSmaller}) {
+                navBack, back, play, stop, forward, speed, moreFeatured, gridLarger, gridSmaller}) {
             ProWidgets.tintButton(button, accent, 0.25f);
         }
         UiStyle.tintSeekBar(timeline, accent);
@@ -602,6 +613,15 @@ final class PodcastsPage {
                 || state == PlayerEngine.PREPARING);
         play.setEnabled(state != PlayerEngine.PREPARING);
         play.setText(engine.isPlaying() ? R.string.player_pause : R.string.player_play);
+        syncSpeed();
+    }
+
+    private void syncSpeed() {
+        float s = engine.podcastSpeed();
+        String label = (s == Math.round(s) ? String.valueOf(Math.round(s))
+                : new java.math.BigDecimal(Float.toString(s)).stripTrailingZeros().toPlainString()) + "×";
+        speed.setText(label);
+        speed.setContentDescription(ctx.getString(R.string.podcasts_speed_label, label));
     }
 
     private void showPosition(long elapsed, long duration) {

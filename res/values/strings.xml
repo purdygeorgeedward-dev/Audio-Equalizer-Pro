@@ -382,6 +382,9 @@
     <string name="player_external_waiting">Start playback in another app</string>
     <string name="podcasts_title">Podcasts</string>
     <string name="podcasts_shows">My Shows</string>
+    <!-- 2026-12-11: podcast playback speed button -->
+    <string name="podcasts_speed_default">1×</string>
+    <string name="podcasts_speed_label">Playback speed %1$s. Tap to change.</string>
     <!-- 2026-12-11: podcast cover grid size buttons -->
     <string name="podcasts_grid_larger">Larger covers</string>
     <string name="podcasts_grid_smaller">Smaller covers</string>
