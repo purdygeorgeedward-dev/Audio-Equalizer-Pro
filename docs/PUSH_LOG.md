@@ -204,3 +204,9 @@ Owner's ask: make the top section collapsible ("Can you add it?"). Old code comm
 2. State saved as `proTopCollapsed` in settings (EqStore copy/JSON), so it survives relaunch. Works in portrait and landscape; hidden in the preset editor as before.
 3. Strings `pro_top_collapse` / `pro_top_expand` for TalkBack.
 Checked before push: compiles, unit harness 377/377 pass, Robolectric previews at 6.7" portrait and landscape (before, shown, folded) in previews/collapsible-top-2026-12-11. Not tested on a device. No build started.
+
+## 2026-12-11 12:10 PM MST — cover art for podcast subscriptions (branch main)
+Owner's ask: subscriptions should show pictures like Featured ("Fix it."). Old code commented out, not deleted. No version bump. Commit marked [skip ci].
+1. `PodcastsPage` My Shows list now uses the search-result row (52 dp cover, title) instead of a plain text line, without the Follow button. Cover is the publisher's own feed art, loaded by the saved feed address through the existing `PodcastArtwork` loader and cover cache; the letter tile shows until it loads or when the feed has none. Nothing comes from a directory.
+2. The cover-loaded callback now refreshes subscription rows as well as search rows.
+Checked before push: compiles, unit harness 377/377 pass, Robolectric before/after preview (6.7" portrait, stand-in covers since previews have no network) in previews/podcast-subscription-art-2026-12-11. Not tested on a device. No build started.

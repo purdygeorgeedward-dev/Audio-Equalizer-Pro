@@ -156,12 +156,25 @@ final class PodcastsPage {
         adapter = new ArrayAdapter<String>(ctx, android.R.layout.simple_list_item_1, rows) {
             @Override public int getViewTypeCount() { return 2; }
             @Override public int getItemViewType(int index) {
-                return isSearchPage() && index < searchResults.size() ? 1 : 0;
+                // return isSearchPage() && index < searchResults.size() ? 1 : 0;
+                // 2026-12-11: subscriptions use the same cover-art row as search results.
+                if (isSearchPage() && index < searchResults.size()) return 1;
+                return isSubscriptionPage() && index < addresses.size() ? 1 : 0;
             }
             @Override public View getView(int index, View convertView, ViewGroup parent) {
                 if (getItemViewType(index) == 1) {
                     SearchRow row = convertView instanceof SearchRow ? (SearchRow) convertView : new SearchRow();
-                    row.bind(searchResults.get(index));
+                    // row.bind(searchResults.get(index));
+                    if (isSearchPage()) {
+                        row.follow.setVisibility(View.VISIBLE);
+                        row.bind(searchResults.get(index));
+                    } else {
+                        // Saved subscription: publisher feed art by its saved address, letter tile until it loads.
+                        String feed = addresses.get(index);
+                        String name = rows.get(index).split("\n", 2)[0].trim();
+                        row.bind(new PodcastDirectory.Show(0, name.isEmpty() ? feed : name, "", feed));
+                        row.follow.setVisibility(View.GONE);
+                    }
                     return row;
                 }
                 TextView row = (TextView) super.getView(index, convertView instanceof TextView ? convertView : null, parent);
@@ -329,6 +342,11 @@ final class PodcastsPage {
         return discovery && selectedFeed == null && !searchTerm.isEmpty();
     }
 
+    // 2026-12-11: the saved-shows list (Shows button).
+    private boolean isSubscriptionPage() {
+        return !discovery && selectedFeed == null;
+    }
+
     private final class SearchRow extends LinearLayout {
         private final ImageView cover;
         private final TextView placeholder, title, creator, follow;
@@ -432,7 +450,8 @@ final class PodcastsPage {
                 coverCache.put(feed, bitmap);
                 if (feed.equals(selectedFeed)) syncHeadingArtwork();
                 if (chartGrid.getVisibility() == View.VISIBLE) chartAdapter.notifyDataSetChanged();
-                if (isSearchPage()) {
+                // if (isSearchPage()) {
+                if (isSearchPage() || isSubscriptionPage()) {
                     for (int i = 0; i < list.getChildCount(); i++) {
                         View child = list.getChildAt(i);
                         if (child instanceof SearchRow) {
