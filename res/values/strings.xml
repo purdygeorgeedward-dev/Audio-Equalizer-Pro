@@ -497,4 +497,6 @@
         <item quantity="one">Found %d track</item>
         <item quantity="other">Found %d tracks</item>
     </plurals>
+    <string name="pro_linked_bands">Linked Bands</string>
+    <string name="pro_linked_bands_on">Linked Bands On</string>
 </resources>

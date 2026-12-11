@@ -26,7 +26,7 @@ import java.util.Locale;
 
 public class EqDeckView extends View {
     public interface Listener {
-        void onBandChanging(int bandIndex, float gainDb);
+        void onBandChanging(int bandIndex, float gainDb, boolean drag);
         void onBandChangeFinished();
         void onBandLongPress(int bandIndex, String freqLabel, float currentDb);
         void onLockedTouch();
@@ -70,7 +70,7 @@ public class EqDeckView extends View {
             // Restore value prior to accidental down-jump before opening precision dialog
             gains[pendingLpBand] = preLpDb;
             if (listener != null) {
-                listener.onBandChanging(pendingLpBand, preLpDb);
+                if (bandMutatedInDrag) listener.onBandChanging(pendingLpBand, preLpDb, true);
                 String[] labels = activeLabels();
                 String fLbl = labels[pendingLpBand];
                 fLbl = fLbl.endsWith("k") ? (fLbl + "Hz") : (fLbl + " Hz");
@@ -393,7 +393,7 @@ public class EqDeckView extends View {
         if (Math.abs(next - gains[idx]) < 0.01f) return false;
         gains[idx] = next;
         if (listener != null) {
-            listener.onBandChanging(idx, next);
+            listener.onBandChanging(idx, next, false);
             listener.onBandChangeFinished();
         }
         updateA11y();
@@ -609,7 +609,7 @@ public class EqDeckView extends View {
                 pendingLpBand = -1;
                 UiStyle.hapticTick(this, getContext());
                 if (listener != null) {
-                    listener.onBandChanging(idx, 0f);
+                    listener.onBandChanging(idx, 0f, false);
                     listener.onBandChangeFinished();
                 }
                 invalidate();
@@ -694,7 +694,7 @@ public class EqDeckView extends View {
             lastHapticStep = step;
             UiStyle.hapticTick(this, getContext());
         }
-        if (listener != null) listener.onBandChanging(idx, newDb);
+        if (listener != null) listener.onBandChanging(idx, newDb, true);
         updateA11y();
         invalidate();
     }

@@ -24,6 +24,7 @@ class EqSliderBankView extends View {
     interface Listener {
         void onSliderChanging(int band, float db);
         void onSliderFinished(int band);
+        void onSliderReset(int band);
     }
 
     static final String[] HZ = new String[]{"31 Hz", "62 Hz", "125 Hz", "250 Hz", "500 Hz",
@@ -70,8 +71,7 @@ class EqSliderBankView extends View {
                 if (b < 0 || listener == null) return false;
                 bands[b] = 0f;
                 invalidate();
-                listener.onSliderChanging(b, 0f);
-                listener.onSliderFinished(b);
+                listener.onSliderReset(b);
                 return true;
             }
         });
