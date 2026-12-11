@@ -48,6 +48,9 @@ final class PodcastDirectory {
                 new Show(0, "The Vergecast", "The Verge", "https://feeds.megaphone.fm/vergecast"),
                 new Show(0, "Area 52", "Chris Ramsay", "https://feeds.megaphone.fm/CYSRR7375513505"),
                 new Show(0, "American Alchemy with Jesse Michels", "Jesse Michels", "https://feeds.megaphone.fm/jessemichels"),
+                new Show(0, "The Best of Coast to Coast AM", "iHeartPodcasts and Coast to Coast AM",
+                        "https://www.omnycontent.com/d/playlist/e73c998e-6e60-432f-8610-ae210140c5b1/"
+                                + "61c1535a-56bb-431a-ad6b-ae2b00350f5c/b95f0c24-c199-4939-b52c-ae2b00350f65/podcast.rss"),
                 new Show(0, "Radiolab", "WNYC Studios", "https://feeds.simplecast.com/EmVW7VGp"),
                 new Show(0, "A Way with Words", "A Way with Words", "https://feeds.megaphone.fm/awww"),
                 new Show(0, "Wait Wait… Don’t Tell Me!", "NPR", "https://feeds.npr.org/344098539/podcast.xml"),
