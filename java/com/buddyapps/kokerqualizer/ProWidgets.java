@@ -378,13 +378,37 @@ final class ProWidgets {
             LayoutParams tlp = new LayoutParams(Math.round(66 * d), Math.round(34 * d));
             tlp.topMargin = Math.round(6 * d);
             addView(toggle, tlp);
-            value = new TextView(ctx);
+            // value = new TextView(ctx);
+            // 2026-12-11: one line always; text shrinks from 15sp down to 10sp to fit the card
+            // ("Unavailable" broke across two lines on Compressor and Limiter).
+            value = new TextView(ctx) {
+                @Override protected void onMeasure(int widthSpec, int heightSpec) {
+                    int avail = MeasureSpec.getSize(widthSpec) - getPaddingLeft() - getPaddingRight();
+                    if (MeasureSpec.getMode(widthSpec) != MeasureSpec.UNSPECIFIED && avail > 0) {
+                        float sp = getResources().getDisplayMetrics().scaledDensity;
+                        float px = 15f * sp, min = 10f * sp;
+                        android.text.TextPaint fit = new android.text.TextPaint(getPaint());
+                        fit.setTextSize(px);
+                        String text = getText().toString();
+                        while (px > min && fit.measureText(text) > avail) {
+                            px = Math.max(min, px - 0.5f * sp);
+                            fit.setTextSize(px);
+                        }
+                        if (Math.abs(getTextSize() - px) > 0.1f)
+                            setTextSize(android.util.TypedValue.COMPLEX_UNIT_PX, px);
+                    }
+                    super.onMeasure(widthSpec, heightSpec);
+                }
+            };
+            value.setMaxLines(1);
+            value.setEllipsize(android.text.TextUtils.TruncateAt.END);
             value.setTextColor(ProTheme.lighten(EqStore.DEFAULT_UI_ACCENT, 0.3f));
             value.setTextSize(15f);
             value.setGravity(Gravity.CENTER);
             value.setTypeface(ProTheme.FACE);
             int vp = Math.round(4 * d);
-            value.setPadding(vp, vp, vp, 0);
+            // value.setPadding(vp, vp, vp, 0);
+            value.setPadding(Math.round(d), vp, Math.round(d), 0);  // 2026-12-11: room for one-line values
             addView(value, new LayoutParams(LayoutParams.MATCH_PARENT, LayoutParams.WRAP_CONTENT));
             setContentDescription(title);
         }

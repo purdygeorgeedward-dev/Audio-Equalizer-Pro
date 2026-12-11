@@ -238,3 +238,8 @@ Owner's ask: podcast playback speed ("Definitely!"). Old code commented out, not
 3. Saved as `podcastSpeed` in the player prefs (`PlayerStore`), so it survives relaunch.
 4. EQ: the speed change happens inside the player and doesn't change its audio session, which is what the equalizer attaches to. Not checked on a device.
 Checked before push: compiles, unit harness 377/377 pass, Robolectric preview with an episode loaded at 1.5× in previews/podcast-speed-2026-12-11. Not tested on a device. No build started.
+
+## 2026-12-11 12:45 PM MST — "Unavailable" kept on one line (branch main)
+Owner's ask: "Unavailable" on the Compressor and Limiter cards broke across two lines ("Yes."). Old code commented out, not deleted. No version bump. Commit marked [skip ci].
+1. `ProWidgets.ToggleCard` value line is now always one line. It starts at 15 sp and shrinks only as far as needed, down to 10 sp, to fit the card; side padding 1 dp (was 4 dp). The word stays "Unavailable". On the 6.7" phone it fits at about 14 sp; on a 360 dp small phone at about 11 sp. Longer values such as "Protection on" get the same fit.
+Checked before push: compiles, unit harness 377/377 pass, Robolectric before/after (6.7" portrait, after also 360 dp small phone) in previews/unavailable-one-line-2026-12-11. Not tested on a device. No build started.
