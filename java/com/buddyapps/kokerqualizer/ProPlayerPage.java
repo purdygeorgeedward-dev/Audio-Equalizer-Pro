@@ -681,9 +681,17 @@ final class ProPlayerPage implements PlayerEngine.Listener {
         header.setResizeListener(() -> {
             if (list != null) for (int i = 0; i < list.getChildCount(); i++) list.getChildAt(i).invalidate();
         });
+        // 2026-12-11: save the playlist column widths when a divider is let go, and restore them.
+        ps.restoreColumnOffsets(COLS_PLAYLIST.offsets);
+        header.setResizeDoneListener(() -> {
+            ps.storeColumnOffsets(COLS_PLAYLIST.offsets);
+            ps.saveSettings();
+        });
         tableCol.addView(header);
 
-        FrameLayout listHolder = new FrameLayout(ctx);
+        // 2026-12-11: the list holder lets the column lines in the rows be dragged too. Old:
+        // FrameLayout listHolder = new FrameLayout(ctx);
+        FrameLayout listHolder = new ProPlayerViews.DividerDragFrame(ctx, header);
         list = new ListView(ctx);
         list.setDivider(null);
         list.setDividerHeight(0);

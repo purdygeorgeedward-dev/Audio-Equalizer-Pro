@@ -36,7 +36,7 @@ floating orb, Car Mode, YouTube playback, Bluetooth automation — hangs off tha
                               │
   Audio                 EqEngine (DynamicsProcessing + fallbacks, Visualizer capture)
                               │
-  Runtime               EqService (foreground mediaPlayback, state broadcast, timers)
+  Runtime               EqService (foreground specialUse, state broadcast, timers)
 ```
 
 The dependency rule is one-way: **entry points → controllers → state → engine**. Nothing below

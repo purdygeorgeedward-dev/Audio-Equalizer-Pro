@@ -571,8 +571,12 @@ public class EqService extends Service {
     private boolean ensureForeground() {
         Notification n = buildNotification();
         try {
-            if (Build.VERSION.SDK_INT >= 29) {
-                startForeground(NOTIF_ID, n, ServiceInfo.FOREGROUND_SERVICE_TYPE_MEDIA_PLAYBACK);
+            // 2026-12-11: special use, not media playback; this service plays no audio.
+            // Old: if (Build.VERSION.SDK_INT >= 29) {
+            // Old:     startForeground(NOTIF_ID, n, ServiceInfo.FOREGROUND_SERVICE_TYPE_MEDIA_PLAYBACK);
+            // Old: } else {
+            if (Build.VERSION.SDK_INT >= 34) {
+                startForeground(NOTIF_ID, n, ServiceInfo.FOREGROUND_SERVICE_TYPE_SPECIAL_USE);
             } else {
                 startForeground(NOTIF_ID, n);
             }

@@ -160,3 +160,14 @@ Build: CI run #27 (Run workflow, on 902a47b) passed, 06:42 AM MST. APK audio-equ
 
 ## 2026-12-11 06:45 AM MST — build record for 1.0.0-beta.15 (branch main)
 docs/releases/v1.0.0-beta.15.md and docs/releases/README.md now name target 902a47b and CI #27. Docs only. Commit marked [skip ci].
+
+## 2026-12-11 08:45 AM MST — approved flaw fixes 2-8 (branch main)
+Owner approved each item in his answer to the flaw report. Old code commented out. No version bump. Commit marked [skip ci].
+2. EQ service type: EqService now runs as a special-use foreground service, not media playback (it plays no audio). AndroidManifest.xml adds FOREGROUND_SERVICE_SPECIAL_USE and the service's PROPERTY_SPECIAL_USE_FGS_SUBTYPE text; EqService.ensureForeground passes FOREGROUND_SERVICE_TYPE_SPECIAL_USE on Android 14+. PlayerService keeps mediaPlayback.
+3. Volume knob: VolumeKnobView.onDraw returns when the knob radius is zero or less, and ProTheme.drawSteel skips a zero radius.
+4. ci.yml: pull_request trigger commented out; builds start only from Run workflow.
+5. Playlist dividers: grab area 24 dp in the header (was 12); a sideways drag on a column line in the list rows moves it too (ProPlayerViews.DividerDragFrame); the stored offset is pulled back to the limit, so no dead zone.
+6. Playlist column widths saved in PlayerStore ("playlistColumns") when a divider is let go, restored on start.
+7. Podcasts: PodcastFeed accepts http and https feeds and episodes; error text and PRIVACY.md updated.
+8. docs/RELEASING.md: version code rule; branch codes set on their branches in separate pushes.
+Checked before push: whole app compiles, 207 unit checks pass. Not tested on a phone. No build started.

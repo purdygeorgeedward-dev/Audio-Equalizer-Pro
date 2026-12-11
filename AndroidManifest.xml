@@ -16,6 +16,9 @@
     <uses-permission android:name="android.permission.RECORD_AUDIO" />
     <uses-permission android:name="android.permission.FOREGROUND_SERVICE" />
     <uses-permission android:name="android.permission.FOREGROUND_SERVICE_MEDIA_PLAYBACK" />
+    <!-- 2026-12-11: the equalizer service keeps the EQ running in the background but plays no audio,
+         so it uses the special-use type; the music player keeps media playback. -->
+    <uses-permission android:name="android.permission.FOREGROUND_SERVICE_SPECIAL_USE" />
     <uses-permission android:name="android.permission.POST_NOTIFICATIONS" />
     <uses-permission android:name="android.permission.BLUETOOTH" android:maxSdkVersion="30" />
     <uses-permission android:name="android.permission.BLUETOOTH_CONNECT" />
@@ -63,11 +66,23 @@
             android:launchMode="singleTop"
             android:configChanges="orientation|screenSize|keyboardHidden" />
 
+        <!-- 2026-12-11: was mediaPlayback, but this service plays nothing; Play allows mediaPlayback only
+             for playback the user started.
         <service
             android:name=".EqService"
             android:exported="false"
             android:stopWithTask="false"
             android:foregroundServiceType="mediaPlayback" />
+        -->
+        <service
+            android:name=".EqService"
+            android:exported="false"
+            android:stopWithTask="false"
+            android:foregroundServiceType="specialUse">
+            <property
+                android:name="android.app.PROPERTY_SPECIAL_USE_FGS_SUBTYPE"
+                android:value="Keeps the user's system-wide equalizer applied to audio from other apps while this app is in the background. It plays no audio itself." />
+        </service>
 
         <!-- 2026-12-07: the music player's playback and its media notification. -->
         <service

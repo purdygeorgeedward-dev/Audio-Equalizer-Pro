@@ -225,6 +225,8 @@ final class ProTheme {
      * and falls back to a conic gradient that reads as the same spun-metal finish.
      */
     static synchronized void drawSteel(Canvas c, Context ctx, float cx, float cy, float r, boolean shadow) {
+        // 2026-12-11: RadialGradient throws on a zero or negative radius.
+        if (r <= 0f) return;
         if (shadow) {
             SHADOW_PAINT.setShader(new RadialGradient(cx, cy + r * 0.18f, r * 1.25f,
                     new int[]{0xB0000000, 0x60000000, 0x00000000}, new float[]{0.55f, 0.8f, 1f},

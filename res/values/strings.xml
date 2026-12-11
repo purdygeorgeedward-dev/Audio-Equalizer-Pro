@@ -385,7 +385,8 @@
     <string name="podcasts_forward">Ahead 30s</string>
     <string name="podcasts_position">%1$s · %2$s / %3$s</string>
     <string name="podcasts_empty">Add a public RSS feed to see its episodes.</string>
-    <string name="podcasts_feed_error">Couldn’t load episodes. Check the public HTTPS RSS link.</string>
+    <!-- 2026-12-11: http feeds allowed. Old: Couldn’t load episodes. Check the public HTTPS RSS link. -->
+    <string name="podcasts_feed_error">Couldn’t load episodes. Check the RSS link.</string>
     <string name="podcasts_url">https://…/feed.xml</string>
     <string name="podcasts_subscribe">Subscribe</string>
     <string name="podcasts_unsubscribe">Unsubscribe</string>

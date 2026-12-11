@@ -63,6 +63,8 @@ final class PlayerStore {
         pauseOnUnplug = prefs.getBoolean("pauseOnUnplug", true);
         radioFavoritesOnly = prefs.getBoolean("radioFavoritesOnly", false);
         radioQuery = prefs.getString("radioQuery", "");
+        // 2026-12-11: playlist column divider positions (fractions of row width), saved between runs.
+        columnOffsets = prefs.getString("playlistColumns", "");
     }
 
     private static int clamp(int v, int lo, int hi) { return Math.max(lo, Math.min(hi, v)); }
@@ -82,7 +84,36 @@ final class PlayerStore {
                 .putBoolean("pauseOnUnplug", pauseOnUnplug)
                 .putBoolean("radioFavoritesOnly", radioFavoritesOnly)
                 .putString("radioQuery", radioQuery == null ? "" : radioQuery)
+                .putString("playlistColumns", columnOffsets == null ? "" : columnOffsets)
                 .apply();
+    }
+
+    /** 2026-12-11: saved playlist divider offsets, as comma-separated fractions of row width. */
+    String columnOffsets = "";
+
+    /** 2026-12-11: copies the saved divider offsets into {@code into}; unknown or bad values stay 0. */
+    void restoreColumnOffsets(float[] into) {
+        if (into == null || columnOffsets == null || columnOffsets.isEmpty()) return;
+        String[] parts = columnOffsets.split(",");
+        for (int i = 0; i < into.length && i < parts.length; i++) {
+            try {
+                float v = Float.parseFloat(parts[i].trim());
+                into[i] = (Float.isNaN(v) || Float.isInfinite(v)) ? 0f : Math.max(-1f, Math.min(1f, v));
+            } catch (NumberFormatException ignored) {
+                into[i] = 0f;
+            }
+        }
+    }
+
+    /** 2026-12-11: remembers the divider offsets; saveSettings writes them. */
+    void storeColumnOffsets(float[] from) {
+        if (from == null) return;
+        StringBuilder b = new StringBuilder();
+        for (int i = 0; i < from.length; i++) {
+            if (i > 0) b.append(',');
+            b.append(String.format(java.util.Locale.ROOT, "%.4f", from[i]));
+        }
+        columnOffsets = b.toString();
     }
 
     // ---------------------------------------------------------------------------------------------

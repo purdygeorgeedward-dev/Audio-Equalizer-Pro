@@ -106,6 +106,9 @@ class VolumeKnobView extends View {
         float arcR = R - 24 * d;
         float wellR = arcR - 10 * d;
         float knobR = wellR - 10 * d;
+        // 2026-12-11: a view too small for the knob would give a zero or negative radius, and
+        // RadialGradient throws on that. Draw nothing until the view has room.
+        if (knobR <= 0f) return;
 
         // dark recessed disc behind everything
         well.setShader(new RadialGradient(cx, cy, R, new int[]{0xFF141210, 0xFF0B0A09, 0x00000000},

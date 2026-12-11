@@ -6,7 +6,8 @@ on:
   # push:
   #   branches: ["**"]
   #   tags: ["v*"]
-  pull_request:
+  # 2026-12-11: pull requests no longer start a build; owner starts every build.
+  # pull_request:
   workflow_dispatch:
     inputs:
       attach_draft_assets:

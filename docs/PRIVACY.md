@@ -86,7 +86,7 @@ YouTube player and playlist sync, which were the only network users, were remove
 
 The music player uses `INTERNET` for **Radio** and public podcast feeds and episode streams. The app has no project server or telemetry.
 
-Podcasts requests the public HTTPS RSS feeds you add and the audio streams you play directly from their publishers. Subscriptions and listening positions are stored on the device.
+Podcasts requests the public RSS feeds you add (http or https) and the audio streams you play directly from their publishers. Subscriptions and listening positions are stored on the device.
 
 When you open Radio, search, or tap a station, the app makes these requests:
 

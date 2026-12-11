@@ -17,6 +17,8 @@ import android.text.TextUtils;
 import android.view.KeyEvent;
 import android.view.MotionEvent;
 import android.view.View;
+import android.view.ViewConfiguration;
+import android.widget.FrameLayout;
 import android.view.accessibility.AccessibilityNodeInfo;
 
 import java.util.Locale;
@@ -677,7 +679,13 @@ final class ProPlayerViews {
         Columns grid(int... at) { grid = at; return this; }
 
         /** Left edges and widths in px for a row {@code width} wide with {@code pad} each side. */
-        float[][] layout(float width, float pad, float d) {
+        float[][] layout(float width, float pad, float d) { return layout(width, pad, d, false); }
+
+        /**
+         * 2026-12-11: with {@code storeLimited} each divider's stored offset is pulled back to where the
+         * limit actually put it, so a divider dragged past its limit doesn't leave a dead zone behind.
+         */
+        float[][] layout(float width, float pad, float d, boolean storeLimited) {
             int n = fixedDp.length;
             float fixed = 0f, wsum = 0f;
             for (int i = 0; i < n; i++) { fixed += fixedDp[i] * d; wsum += weight[i]; }
@@ -693,6 +701,7 @@ final class ProPlayerViews {
                 for (int g : grid) {
                     float min = Math.min(36 * d, Math.min(w[g-1], w[g]));
                     float delta = Math.max(min - w[g-1], Math.min(w[g] - min, offsets[g] * width));
+                    if (storeLimited && width > 0f) offsets[g] = delta / width;
                     x[g] += delta;
                     w[g-1] += delta;
                     w[g] -= delta;
@@ -740,6 +749,52 @@ final class ProPlayerViews {
         private float dragStart;
         private Runnable resizeListener;
         void setResizeListener(Runnable listener) { resizeListener = listener; }
+        /** 2026-12-11: called once when a divider is let go, so the page can save the widths. */
+        private Runnable resizeDoneListener;
+        void setResizeDoneListener(Runnable listener) { resizeDoneListener = listener; }
+
+        /**
+         * 2026-12-11: the divider near header x within {@code reach} px, or -1. Only the playlist
+         * columns can be resized.
+         */
+        int dividerAt(float x, float reach) {
+            if (cols == null || !cols.resizable || getWidth() <= 0) return -1;
+            float[][] l = cols.layout(getWidth(), 10 * d, d);
+            int found = -1;
+            float nearest = reach;
+            for (int g : cols.grid) {
+                if (g <= 0 || g >= l[0].length) continue;
+                float distance = Math.abs(x - (l[0][g] - 3 * d));
+                if (distance < nearest) { nearest = distance; found = g; }
+            }
+            return found;
+        }
+
+        /** 2026-12-11: start dragging divider {@code g} from header x {@code startX}. */
+        void beginDrag(int g, float startX) {
+            downX = startX;
+            dragColumn = g;
+            dragStart = cols.offsets[g];
+            if (getParent() != null) getParent().requestDisallowInterceptTouchEvent(true);
+        }
+
+        /** 2026-12-11: follow the finger at header x {@code x}; the stored offset stays within limits. */
+        void dragTo(float x) {
+            if (dragColumn < 0 || cols == null || getWidth() <= 0) return;
+            cols.offsets[dragColumn] = dragStart + (x - downX) / getWidth();
+            cols.layout(getWidth(), 10 * d, d, true);
+            invalidate();
+            if (resizeListener != null) resizeListener.run();
+        }
+
+        /** 2026-12-11: let go of the divider. */
+        void endDrag() {
+            if (dragColumn < 0) return;
+            dragColumn = -1;
+            if (getParent() != null) getParent().requestDisallowInterceptTouchEvent(false);
+            if (cols != null && getWidth() > 0) cols.layout(getWidth(), 10 * d, d, true);
+            if (resizeDoneListener != null) resizeDoneListener.run();
+        }
 
         TableHeader(Context ctx) {
             super(ctx);
@@ -809,33 +864,48 @@ final class ProPlayerViews {
 
         @Override
         public boolean onTouchEvent(MotionEvent e) {
+            // 2026-12-11: drag logic moved into dividerAt / beginDrag / dragTo / endDrag so the list
+            // rows can drag the same dividers, and the grab area is wider (24 dp, was 12 dp). Old:
+            // if (e.getActionMasked() == MotionEvent.ACTION_DOWN) {
+            //     downX = e.getX();
+            //     dragColumn = -1;
+            //     if (cols != null && cols.resizable) {
+            //         float[][] l = cols.layout(getWidth(), 10 * d, d);
+            //         float nearest = 12 * d;
+            //         for (int g : cols.grid) {
+            //             float distance = Math.abs(downX - (l[0][g] - 3 * d));
+            //             if (distance < nearest) { nearest = distance; dragColumn = g; }
+            //         }
+            //         if (dragColumn >= 0) {
+            //             dragStart = cols.offsets[dragColumn];
+            //             getParent().requestDisallowInterceptTouchEvent(true);
+            //         }
+            //     }
+            //     return true;
+            // }
+            // if (dragColumn >= 0) {
+            //     int action = e.getActionMasked();
+            //     if (action == MotionEvent.ACTION_MOVE && getWidth() > 0) {
+            //         cols.offsets[dragColumn] = dragStart + (e.getX() - downX) / getWidth();
+            //         invalidate();
+            //         if (resizeListener != null) resizeListener.run();
+            //     } else if (action == MotionEvent.ACTION_UP || action == MotionEvent.ACTION_CANCEL) {
+            //         dragColumn = -1;
+            //         getParent().requestDisallowInterceptTouchEvent(false);
+            //     }
+            //     return true;
+            // }
             if (e.getActionMasked() == MotionEvent.ACTION_DOWN) {
                 downX = e.getX();
                 dragColumn = -1;
-                if (cols != null && cols.resizable) {
-                    float[][] l = cols.layout(getWidth(), 10 * d, d);
-                    float nearest = 12 * d;
-                    for (int g : cols.grid) {
-                        float distance = Math.abs(downX - (l[0][g] - 3 * d));
-                        if (distance < nearest) { nearest = distance; dragColumn = g; }
-                    }
-                    if (dragColumn >= 0) {
-                        dragStart = cols.offsets[dragColumn];
-                        getParent().requestDisallowInterceptTouchEvent(true);
-                    }
-                }
+                int g = dividerAt(downX, 24 * d);
+                if (g >= 0) beginDrag(g, downX);
                 return true;
             }
             if (dragColumn >= 0) {
                 int action = e.getActionMasked();
-                if (action == MotionEvent.ACTION_MOVE && getWidth() > 0) {
-                    cols.offsets[dragColumn] = dragStart + (e.getX() - downX) / getWidth();
-                    invalidate();
-                    if (resizeListener != null) resizeListener.run();
-                } else if (action == MotionEvent.ACTION_UP || action == MotionEvent.ACTION_CANCEL) {
-                    dragColumn = -1;
-                    getParent().requestDisallowInterceptTouchEvent(false);
-                }
+                if (action == MotionEvent.ACTION_MOVE) dragTo(e.getX());
+                else if (action == MotionEvent.ACTION_UP || action == MotionEvent.ACTION_CANCEL) endDrag();
                 return true;
             }
             if (e.getActionMasked() == MotionEvent.ACTION_UP && cols != null) {
@@ -856,6 +926,72 @@ final class ProPlayerViews {
 
         @Override
         public boolean performClick() { return super.performClick(); }
+    }
+
+    /**
+     * 2026-12-11: holds the list under the header and lets a sideways drag that starts on a column line
+     * in the rows move that divider, the same as dragging it in the header. An up-and-down drag still
+     * scrolls the list.
+     */
+    static final class DividerDragFrame extends FrameLayout {
+        private final TableHeader header;
+        private final int slop;
+        private final float reach;
+        private final int[] at = new int[2];
+        private int candidate = -1;
+        private boolean dragging;
+        private float downRawX, downRawY;
+
+        DividerDragFrame(Context ctx, TableHeader header) {
+            super(ctx);
+            this.header = header;
+            slop = ViewConfiguration.get(ctx).getScaledTouchSlop();
+            reach = ProTheme.dp(ctx, 18f);
+        }
+
+        private float headerX(float rawX) {
+            header.getLocationOnScreen(at);
+            return rawX - at[0];
+        }
+
+        @Override
+        public boolean onInterceptTouchEvent(MotionEvent e) {
+            switch (e.getActionMasked()) {
+                case MotionEvent.ACTION_DOWN:
+                    dragging = false;
+                    downRawX = e.getRawX();
+                    downRawY = e.getRawY();
+                    candidate = header.dividerAt(headerX(downRawX), reach);
+                    return false;
+                case MotionEvent.ACTION_MOVE:
+                    if (candidate < 0 || dragging) return dragging;
+                    float dx = e.getRawX() - downRawX, dy = e.getRawY() - downRawY;
+                    if (Math.abs(dx) > slop && Math.abs(dx) > Math.abs(dy)) {
+                        dragging = true;
+                        header.beginDrag(candidate, headerX(downRawX));
+                        header.dragTo(headerX(e.getRawX()));
+                        return true;
+                    }
+                    if (Math.abs(dy) > slop) candidate = -1;
+                    return false;
+                default:
+                    candidate = -1;
+                    return false;
+            }
+        }
+
+        @Override
+        public boolean onTouchEvent(MotionEvent e) {
+            if (!dragging) return false;
+            int action = e.getActionMasked();
+            if (action == MotionEvent.ACTION_MOVE) header.dragTo(headerX(e.getRawX()));
+            else if (action == MotionEvent.ACTION_UP || action == MotionEvent.ACTION_CANCEL) {
+                dragging = false;
+                candidate = -1;
+                header.endDrag();
+            }
+            return true;
+        }
     }
 
     /** One table row. The page fills {@link #cells} and flags, then invalidates. */

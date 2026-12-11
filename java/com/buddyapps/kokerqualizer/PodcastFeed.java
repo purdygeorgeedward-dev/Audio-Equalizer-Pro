@@ -13,7 +13,8 @@ import java.net.URL;
 import java.util.ArrayList;
 import java.util.List;
 
-import javax.net.ssl.HttpsURLConnection;
+// 2026-12-11: feeds may be plain http, like radio streams. Old: import javax.net.ssl.HttpsURLConnection;
+import java.net.HttpURLConnection;
 
 /** Public RSS 2.0 audio enclosure reader. */
 final class PodcastFeed {
@@ -25,17 +26,25 @@ final class PodcastFeed {
         this.episodes = episodes;
     }
 
-    static URL httpsUrl(String text) throws IOException {
+    // 2026-12-11: podcasts accept http as well as https, as radio streams do. Old:
+    // static URL httpsUrl(String text) throws IOException {
+    //     URL url = new URL(text.trim());
+    //     if (!"https".equalsIgnoreCase(url.getProtocol()) || url.getHost().isEmpty()
+    //             || url.getUserInfo() != null) throw new IOException("Expected a public HTTPS URL");
+    //     return url;
+    // }
+    static URL webUrl(String text) throws IOException {
         URL url = new URL(text.trim());
-        if (!"https".equalsIgnoreCase(url.getProtocol()) || url.getHost().isEmpty()
-                || url.getUserInfo() != null) throw new IOException("Expected a public HTTPS URL");
+        String protocol = url.getProtocol();
+        if (!("https".equalsIgnoreCase(protocol) || "http".equalsIgnoreCase(protocol)) || url.getHost().isEmpty()
+                || url.getUserInfo() != null) throw new IOException("Expected a public http or https URL");
         return url;
     }
 
     static PodcastFeed fetch(String address) throws IOException, XmlPullParserException {
-        URL url = httpsUrl(address);
+        URL url = webUrl(address);
         for (int redirects = 0; redirects <= 5; redirects++) {
-            HttpsURLConnection connection = (HttpsURLConnection) url.openConnection();
+            HttpURLConnection connection = (HttpURLConnection) url.openConnection();
             connection.setConnectTimeout(8000);
             connection.setReadTimeout(8000);
             connection.setInstanceFollowRedirects(false);
@@ -44,7 +53,7 @@ final class PodcastFeed {
                 if (status >= 300 && status < 400) {
                     String location = connection.getHeaderField("Location");
                     if (location == null) break;
-                    url = httpsUrl(new URL(url, location).toExternalForm());
+                    url = webUrl(new URL(url, location).toExternalForm());
                     continue;
                 }
                 try (InputStream in = connection.getInputStream()) {
@@ -93,7 +102,7 @@ final class PodcastFeed {
                         if (media != null && (type == null || type.isEmpty() || type.startsWith("audio/")
                                 || "application/octet-stream".equals(type))) {
                             try {
-                                item.uri = httpsUrl(new URL(source, media).toExternalForm()).toExternalForm();
+                                item.uri = webUrl(new URL(source, media).toExternalForm()).toExternalForm();
                                 item.mime = type == null ? "" : type;
                             } catch (IOException ignored) {
                                 // A feed may provide another playable enclosure.
@@ -111,7 +120,7 @@ final class PodcastFeed {
                 item = null;
             }
         }
-        if (episodes.isEmpty()) throw new IOException("No HTTPS audio episodes found");
+        if (episodes.isEmpty()) throw new IOException("No audio episodes found");
         return new PodcastFeed(show, episodes);
     }
 }
