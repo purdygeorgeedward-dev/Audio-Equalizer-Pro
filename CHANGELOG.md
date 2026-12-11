@@ -7,6 +7,8 @@ All notable changes to **Audio Equalizer Pro** (formerly **Kokerqualizer**, rena
 
 ## [Unreleased]
 
+- Podcasts opens to a top-20 chart grid with publisher cover art and title tiles when art is unavailable.
+
 - Beta 16 candidate (build 62): discover popular podcasts and search by show or creator. Browse episodes before following. My Shows holds followed podcasts; manual feed links remain in More.
 - Active browser playback takes over the player and pauses local audio without losing its place. Stop also silences the local player and can pause a browser that does not expose Stop.
 - Accent Color uses a rainbow-wheel icon and ten new swatches; existing saved colors stay unchanged.

@@ -24,6 +24,7 @@ import javax.net.ssl.HttpsURLConnection;
 final class PodcastDirectory {
     private static final String INDEX = "https://itunes.apple.com/";
     private static final String CHART = "https://rss.marketingtools.apple.com/api/v2/us/podcasts/top/25/podcasts.json";
+    static final int CHART_SIZE = 20;
     private static final int MAX_BYTES = 1024 * 1024;
 
     static final class Show {
@@ -39,6 +40,7 @@ final class PodcastDirectory {
 
     static List<Show> starterShows() {
         return Arrays.asList(
+                new Show(0, "The Joe Rogan Experience", "Joe Rogan", "https://feeds.megaphone.fm/GLT1412515089"),
                 new Show(0, "The Daily", "The New York Times", "https://feeds.simplecast.com/Sl5CSM3S"),
                 new Show(0, "Planet Money", "NPR", "https://feeds.npr.org/510289/podcast.xml"),
                 new Show(0, "Crime Junkie", "Audiochuck", "https://feeds.simplecast.com/qm_9xx0g"),
@@ -85,7 +87,10 @@ final class PodcastDirectory {
         List<Show> ordered = new ArrayList<>();
         for (long id : ids) {
             Show show = byId.get(id);
-            if (show != null) ordered.add(show);
+            if (show != null) {
+                ordered.add(show);
+                if (ordered.size() == CHART_SIZE) break;
+            }
         }
         return ordered;
     }

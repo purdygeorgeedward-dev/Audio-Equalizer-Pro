@@ -32,6 +32,15 @@ public final class PodcastDirectoryTests {
         require(ids.equals(Arrays.asList(22L, 11L, 77L)), "Keep only unique valid chart IDs");
         List<PodcastDirectory.Show> ordered = PodcastDirectory.restoreChartOrder(ids, shows);
         require(ordered.size() == 2 && ordered.get(0).id == 22, "Respect chart order and skip unavailable shows");
+        java.util.ArrayList<Long> bigChart = new java.util.ArrayList<>();
+        java.util.ArrayList<PodcastDirectory.Show> bigLookup = new java.util.ArrayList<>();
+        for (long k = 1; k <= 25; k++) {
+            bigChart.add(k);
+            bigLookup.add(0, new PodcastDirectory.Show(k, "Show " + k, "", "https://example.com/" + k));
+        }
+        List<PodcastDirectory.Show> top = PodcastDirectory.restoreChartOrder(bigChart, bigLookup);
+        require(top.size() == 20 && top.get(0).id == 1 && top.get(19).id == 20,
+                "Discover keeps exactly the top 20 in chart order");
         require(PodcastDirectory.parseResults(new JSONObject("{}")).isEmpty(), "Empty results are safe");
         require(PodcastDirectory.starterShows().size() >= 4, "Instant offline starter list");
         if (args.length == 2) {

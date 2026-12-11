@@ -1,6 +1,12 @@
 package com.buddyapps.kokerqualizer;
 
 import android.app.AlertDialog;
+import android.graphics.Bitmap;
+import android.widget.BaseAdapter;
+import android.widget.GridView;
+import android.widget.ImageView;
+import android.widget.FrameLayout;
+import android.widget.AbsListView;
 import android.content.Context;
 import android.os.Handler;
 import android.text.InputFilter;
@@ -21,6 +27,11 @@ import java.util.ArrayList;
 import java.util.List;
 import java.util.Map;
 import java.util.concurrent.Executor;
+import java.util.concurrent.ExecutorService;
+import java.util.concurrent.Executors;
+import java.util.HashMap;
+import java.util.HashSet;
+import java.util.Set;
 
 final class PodcastsPage {
     private final Context ctx;
@@ -47,6 +58,12 @@ final class PodcastsPage {
     private int accent;
     private final LinearLayout root;
     private final ArrayAdapter<String> adapter;
+    private final ListView list;
+    private final GridView chartGrid;
+    private final BaseAdapter chartAdapter;
+    private final ExecutorService coverWorkers = Executors.newFixedThreadPool(3);
+    private final Map<String, Bitmap> coverCache = new HashMap<>();
+    private final Set<String> coverRequested = new HashSet<>();
     private final TextView heading, empty, position, discoverButton, showsButton, followButton, options, back, play, forward;
     private final TextView directorySource;
     private final LinearLayout searchRow;
@@ -96,7 +113,7 @@ final class PodcastsPage {
         directorySource = ProPages.label(ctx, "", 12f, ProTheme.TEXT_DIM, 0f);
         root.addView(directorySource, ProPages.fullWidth(ctx, 3));
 
-        ListView list = new ListView(ctx);
+        list = new ListView(ctx);
         adapter = new ArrayAdapter<String>(ctx, android.R.layout.simple_list_item_1, rows) {
             @Override public View getView(int index, View convertView, ViewGroup parent) {
                 TextView row = (TextView) super.getView(index, convertView, parent);
@@ -122,6 +139,33 @@ final class PodcastsPage {
         list.setEmptyView(empty);
         root.addView(list, new LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, 0, 1f));
 
+        chartGrid = new GridView(ctx);
+        chartGrid.setNumColumns(GridView.AUTO_FIT);
+        chartGrid.setColumnWidth(ProTheme.dpi(ctx, 96));
+        chartGrid.setStretchMode(GridView.STRETCH_COLUMN_WIDTH);
+        chartGrid.setVerticalSpacing(ProTheme.dpi(ctx, 10));
+        chartGrid.setHorizontalSpacing(ProTheme.dpi(ctx, 8));
+        chartGrid.setVisibility(View.GONE);
+        chartAdapter = new BaseAdapter() {
+            @Override public int getCount() { return popular.size(); }
+            @Override public PodcastDirectory.Show getItem(int row) { return popular.get(row); }
+            @Override public long getItemId(int row) { return row; }
+            @Override public View getView(int row, View view, ViewGroup parent) {
+                CoverTile tile = view instanceof CoverTile ? (CoverTile) view : new CoverTile();
+                PodcastDirectory.Show show = getItem(row);
+                tile.bind(show, row + 1);
+                return tile;
+            }
+        };
+        chartGrid.setAdapter(chartAdapter);
+        chartGrid.setOnItemClickListener((parent, tile, index, id) -> {
+            if (index < popular.size()) {
+                PodcastDirectory.Show show = popular.get(index);
+                openFeed(show.feed, show.title, false);
+            }
+        });
+        root.addView(chartGrid, new LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, 0, 1f));
+
         position = ProPages.label(ctx, "", 13f, ProTheme.TEXT_DIM, 0f);
         position.setEllipsize(android.text.TextUtils.TruncateAt.END);
         root.addView(position, ProPages.fullWidth(ctx, 2));
@@ -140,9 +184,72 @@ final class PodcastsPage {
     void onShown() {
         if (!shown) {
             shown = true;
-            if (shows.isEmpty()) showDiscovery(true);
+            showDiscovery(true);
         }
         syncPlayback();
+    }
+
+    private final class CoverTile extends LinearLayout {
+        private final ImageView cover;
+        private final TextView fallback, label;
+
+        CoverTile() {
+            super(ctx);
+            setOrientation(VERTICAL);
+            setLayoutParams(new AbsListView.LayoutParams(
+                    ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT));
+            FrameLayout art = new FrameLayout(ctx) {
+                @Override protected void onMeasure(int width, int height) {
+                    int edge = MeasureSpec.getSize(width);
+                    super.onMeasure(width, MeasureSpec.makeMeasureSpec(edge, MeasureSpec.EXACTLY));
+                }
+            };
+            art.setBackgroundColor(0xff242424);
+            cover = new ImageView(ctx);
+            cover.setScaleType(ImageView.ScaleType.FIT_CENTER);
+            cover.setImportantForAccessibility(View.IMPORTANT_FOR_ACCESSIBILITY_NO);
+            art.addView(cover, new FrameLayout.LayoutParams(
+                    ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.MATCH_PARENT));
+            fallback = ProPages.label(ctx, "", 22f, ProTheme.TEXT_DIM, 0.02f);
+            fallback.setGravity(Gravity.CENTER);
+            fallback.setImportantForAccessibility(View.IMPORTANT_FOR_ACCESSIBILITY_NO);
+            art.addView(fallback, new FrameLayout.LayoutParams(
+                    ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.MATCH_PARENT));
+            addView(art, new LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT));
+            label = ProPages.label(ctx, "", 12f, ProTheme.TEXT, 0f);
+            label.setSingleLine(false);
+            label.setLines(2);
+            label.setEllipsize(android.text.TextUtils.TruncateAt.END);
+            addView(label, ProPages.fullWidth(ctx, 3));
+        }
+
+        void bind(PodcastDirectory.Show show, int rank) {
+            label.setText(usingStarterList ? show.title : rank + ". " + show.title);
+            fallback.setText(new String(Character.toChars(Character.toUpperCase(show.title.codePointAt(0)))));
+            Bitmap image = coverCache.get(show.feed);
+            cover.setImageBitmap(image);
+            fallback.setVisibility(image == null ? VISIBLE : GONE);
+            if (image == null && coverRequested.add(show.feed)) {
+                coverWorkers.execute(() -> {
+                    Bitmap result = null;
+                    try { result = PodcastArtwork.load(show.feed); }
+                    catch (Exception ignored) { /* Missing cover: keep the title and fallback tile. */ }
+                    Bitmap found = result;
+                    main.post(() -> {
+                        if (destroyed || found == null) return;
+                        coverCache.put(show.feed, found);
+                        if (chartGrid.getVisibility() == View.VISIBLE) chartAdapter.notifyDataSetChanged();
+                    });
+                });
+            }
+        }
+    }
+
+    private void showChartGrid(boolean show) {
+        chartGrid.setVisibility(show ? View.VISIBLE : View.GONE);
+        list.setVisibility(show ? View.GONE : View.VISIBLE);
+        if (show) empty.setVisibility(View.GONE);
+        else empty.setVisibility(rows.isEmpty() ? View.VISIBLE : View.GONE);
     }
 
     private TextView button(LinearLayout row, int label, View.OnClickListener action) {
@@ -185,6 +292,7 @@ final class PodcastsPage {
         rows.addAll(shows.values());
         heading.setText(R.string.podcasts_title);
         empty.setText(R.string.podcasts_empty);
+        showChartGrid(false);
         followButton.setVisibility(View.GONE);
         options.setVisibility(View.VISIBLE);
         adapter.notifyDataSetChanged();
@@ -240,6 +348,8 @@ final class PodcastsPage {
         }
         empty.setText(browsing ? R.string.podcasts_directory_error : searchStatus);
         adapter.notifyDataSetChanged();
+        showChartGrid(browsing);
+        if (browsing) chartAdapter.notifyDataSetChanged();
     }
 
     private void loadDirectory(String term) {
@@ -286,6 +396,7 @@ final class PodcastsPage {
         empty.setText(R.string.player_loading);
         rows.clear();
         episodes = new ArrayList<>();
+        showChartGrid(false);
         adapter.notifyDataSetChanged();
         int load = ++request;
         io.execute(() -> {
@@ -372,6 +483,8 @@ final class PodcastsPage {
 
     void destroy() {
         destroyed = true;
+        coverWorkers.shutdownNow();
+        coverCache.clear();
         request++;
     }
 }
