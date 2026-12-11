@@ -5,7 +5,7 @@ final class AccentThemes {
     private AccentThemes() {}
 
     /** Swatch colours, in ProTheme.ACCENTS order, and their theme overlays. */
-    static final int[] SWATCH_COLORS = {0xFFFF8A1F, 0xFFFFB300, 0xFFFF3D3D, 0xFFFF4FA3, 0xFFB388FF, 0xFF448AFF, 0xFF00E5FF, 0xFF1DE9B6, 0xFF39FF14, 0xFFE6E6E6};
+    static final int[] SWATCH_COLORS = {0xFFFF0000, 0xFFFF6600, 0xFFFFD400, 0xFF00FF19, 0xFF00EAFF, 0xFF00AEFF, 0xFF004CFF, 0xFF3C00FF, 0xFFFF00D4, 0xFFD6FAFF};
     static final int[] SWATCH_THEMES = {R.style.AccentTheme_s0, R.style.AccentTheme_s1, R.style.AccentTheme_s2, R.style.AccentTheme_s3, R.style.AccentTheme_s4, R.style.AccentTheme_s5, R.style.AccentTheme_s6, R.style.AccentTheme_s7, R.style.AccentTheme_s8, R.style.AccentTheme_s9};
     /** Hue overlays, one per 10 degrees from 0. */
     static final int HUE_STEP = 10;

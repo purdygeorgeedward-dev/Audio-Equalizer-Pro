@@ -38,22 +38,11 @@ final class ProTheme {
     static final int TEXT_DIM = 0xFFB9B0A8;
     static final int TEXT_MUTED = 0xFF7D756E;
 
-    /** Accent choices for the picker. The first is the mockup orange and the default. */
-    static final int[] ACCENTS = new int[] {
-            EqStore.DEFAULT_UI_ACCENT, // Mockup orange
-            0xFFFFB300, // Amber
-            0xFFFF3D3D, // Signal red
-            0xFFFF4FA3, // Hot pink
-            0xFFB388FF, // Violet
-            0xFF448AFF, // Electric blue
-            0xFF00E5FF, // Cyan
-            0xFF1DE9B6, // Teal
-            0xFF39FF14, // Neon green (the old app default)
-            0xFFE6E6E6, // Silver
-    };
+    /** Accent choices in picker order, shared with the generated dialog themes. */
+    static final int[] ACCENTS = AccentThemes.SWATCH_COLORS;
     static final String[] ACCENT_NAMES = new String[] {
-            "Mockup Orange", "Amber", "Signal Red", "Hot Pink", "Violet",
-            "Electric Blue", "Cyan", "Teal", "Neon Green", "Silver"
+            "Red", "Orange", "Yellow", "Green", "Cyan",
+            "Sky Blue", "Blue", "Violet", "Magenta", "Ice Blue"
     };
 
     static int accent(Context ctx) {
@@ -87,9 +76,10 @@ final class ProTheme {
         for (int i = 0; i < AccentThemes.SWATCH_COLORS.length; i++) {
             if (AccentThemes.SWATCH_COLORS[i] == color) return AccentThemes.SWATCH_THEMES[i];
         }
+        if (color == EqStore.DEFAULT_UI_ACCENT) return R.style.AccentTheme_default;
         float[] hsv = new float[3];
         android.graphics.Color.colorToHSV(color, hsv);
-        if (hsv[1] < 0.25f) return AccentThemes.SWATCH_THEMES[AccentThemes.SWATCH_THEMES.length - 1]; // silver
+        if (hsv[1] < 0.25f) return R.style.AccentTheme_neutral;
         int i = Math.round(hsv[0] / AccentThemes.HUE_STEP) % AccentThemes.HUE_THEMES.length;
         return AccentThemes.HUE_THEMES[i];
     }
