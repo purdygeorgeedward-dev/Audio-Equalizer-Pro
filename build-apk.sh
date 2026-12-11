@@ -101,6 +101,7 @@ if [ -n "$APPLICATION_ID" ]; then
     echo "==> package ID $APPLICATION_ID (code package $MANIFEST_PKG)"
 fi
 "$AAPT2" link \
+    -A assets \
     -o "$OUT/base.apk" \
     -I "$ANDROID_JAR" \
     --manifest AndroidManifest.xml \

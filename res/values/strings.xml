@@ -497,4 +497,12 @@
         <item quantity="one">Found %d track</item>
         <item quantity="other">Found %d tracks</item>
     </plurals>
+    <string name="viz_open">Full-screen Visualizer</string>
+    <string name="viz_local_only">Play a local track to try the full-screen visualizer.</string>
+    <string name="viz_aurora">Aurora Tunnel</string>
+    <string name="viz_ember">Ember Current</string>
+    <string name="viz_orbit">Indigo Orbit</string>
+    <string name="viz_previous">Prev</string>
+    <string name="viz_next">Next</string>
+    <string name="viz_close">Close</string>
 </resources>

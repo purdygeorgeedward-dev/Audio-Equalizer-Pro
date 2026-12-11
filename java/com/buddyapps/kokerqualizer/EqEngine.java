@@ -82,6 +82,12 @@ public class EqEngine {
     private static final int MAX_CLIP_COUNT = 9;
 
     private volatile VisualizerListener vizListener;
+    private volatile java.util.function.Consumer<byte[]> rawWaveformListener;
+
+    void setRawWaveformListener(java.util.function.Consumer<byte[]> listener) {
+        rawWaveformListener = listener;
+    }
+
     private StatusListener statusListener;
 
     private final float[] smoothBars = new float[24];
@@ -827,6 +833,8 @@ public class EqEngine {
                 @Override
                 public void onWaveFormDataCapture(Visualizer v, byte[] waveform, int samplingRate) {
                     processWave(waveform);
+                    java.util.function.Consumer<byte[]> observer = rawWaveformListener;
+                    if (observer != null) observer.accept(waveform);
                 }
 
                 @Override

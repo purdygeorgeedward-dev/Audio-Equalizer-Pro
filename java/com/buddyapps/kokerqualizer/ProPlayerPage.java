@@ -89,6 +89,7 @@ final class ProPlayerPage implements PlayerEngine.Listener {
     private View eqBox;
     private View settingsBox;
     private PodcastsPage podcasts;
+    private ButterchurnDialog butterchurn;
     private EqMiniView eqMini;
     private TextView eqName;
     private SteelSwitchView eqSwitch;
@@ -217,6 +218,10 @@ final class ProPlayerPage implements PlayerEngine.Listener {
         bigCol.addView(big.panel, ProPages.fullWidth(ctx, 0));
         bigCol.addView(big.vuRow, ProPages.fullWidth(ctx, 12));
         bigCol.addView(big.spectrum, ProPages.fullWidth(ctx, 12));
+        TextView viz = ProWidgets.metalButton(ctx, null, s(R.string.viz_open), accent, 13f, 9);
+        viz.setMinHeight(ProTheme.dpi(ctx, 44));
+        viz.setOnClickListener(v -> openButterchurn());
+        bigCol.addView(viz, ProPages.fullWidth(ctx, 6));
         bigCol.addView(big.seekBlock, ProPages.fullWidth(ctx, 8));
         bigCol.addView(big.transport, ProPages.fullWidth(ctx, 8));
         bigCol.addView(big.volumeRow, ProPages.fullWidth(ctx, 10));
@@ -2072,7 +2077,22 @@ final class ProPlayerPage implements PlayerEngine.Listener {
         radioSearch.clearFocus();
     }
 
+    private void openButterchurn() {
+        if (butterchurn != null) return;
+        if (externalPlayback || !engine.isPlaying() || engine.onPodcast() || engine.onRadio()) {
+            hint(R.string.viz_local_only);
+            return;
+        }
+        if (!c.hasAudioPermission()) {
+            c.host.requestAudioPermission();
+            return;
+        }
+        butterchurn = new ButterchurnDialog(c.act, c.engine, accent, () -> butterchurn = null);
+        butterchurn.show();
+    }
+
     void destroy() {
+        if (butterchurn != null) butterchurn.dismiss();
         podcasts.destroy();
         clearSunoVideo();
         engine.removeListener(this);
