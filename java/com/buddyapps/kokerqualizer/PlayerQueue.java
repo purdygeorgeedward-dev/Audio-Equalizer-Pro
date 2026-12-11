@@ -40,6 +40,8 @@ final class PlayerQueue {
         String location = "";
         int bitrate;
         String codec = "";
+        /** 2026-12-11: podcast only, the episode's own image address from its feed (itunes:image), or "". */
+        String art = "";
 
         Track copy() {
             Track t = new Track();
@@ -48,6 +50,7 @@ final class PlayerQueue {
             t.podcastId = podcastId;
             t.radio = radio; t.stationUuid = stationUuid; t.genre = genre;
             t.location = location; t.bitrate = bitrate; t.codec = codec;
+            t.art = art;
             return t;
         }
 

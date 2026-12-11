@@ -90,6 +90,17 @@ final class PodcastFeed {
                 } else if (item != null && xml.getDepth() == itemDepth + 1) {
                     if ("title".equals(tag)) item.title = xml.nextText().trim();
                     else if ("guid".equals(tag)) guid = xml.nextText().trim();
+                    // 2026-12-11: an episode's own image (itunes:image href), shown in the episode grid.
+                    else if ("image".equals(tag) && item.art.isEmpty()) {
+                        String href = xml.getAttributeValue(null, "href");
+                        if (href != null && !href.trim().isEmpty()) {
+                            try {
+                                item.art = webUrl(new URL(source, href.trim()).toExternalForm()).toExternalForm();
+                            } catch (IOException ignored) {
+                                // No usable image: the tile shows the show's cover.
+                            }
+                        }
+                    }
                     else if ("enclosure".equals(tag) && item.uri.isEmpty()) {
                         String media = xml.getAttributeValue(null, "url");
                         String type = xml.getAttributeValue(null, "type");

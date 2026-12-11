@@ -208,6 +208,7 @@ final class PodcastDownloads {
                 t.artist = o.optString("show");
                 t.uri = o.optString("uri");
                 t.mime = o.optString("mime");
+                t.art = o.optString("art");
                 if (!t.podcastId.isEmpty()) saved.put(t.podcastId, t);
             }
         } catch (Exception e) {
@@ -226,6 +227,7 @@ final class PodcastDownloads {
                 o.put("show", t.artist);
                 o.put("uri", t.uri);
                 o.put("mime", t.mime);
+                o.put("art", t.art);
                 a.put(o);
             }
             File tmp = new File(dir, "downloads.json.tmp");

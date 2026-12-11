@@ -319,3 +319,11 @@ Approved ("The UI has a lot of unnecessary space between buttons." / "No space. 
 - Podcasts: the -/+ grid buttons touch, and the Discover row, search row and Featured/Top row stack with no gap.
 - Buttons keep their own sizes. Cards (preset cards, Bass/Treble/Compressor/Limiter) and list rows are not buttons in a row and keep their spacing.
 - Old lines commented out. Compile and 377 unit checks pass. No build.
+
+## 2026-12-11 03:05 PM MST — Podcast episode images in a pinch-zoom grid, saved for offline
+
+Approved ("Some podcasts have images for each episode... Those should be available like the logos, grids with pinch zoom." / "And save the images of the episodes if they have them.").
+- A show's episode list is now a cover grid like the show logos: pinch or -/+ for 2-6 columns, remembered separately from the show grid.
+- Each tile shows the episode's own image from the feed (itunes:image inside the item) when it has one, else the show cover, else its letter. Under it: the title (3 lines) and the Download / Waiting / NN% / Saved button. Tap a tile to play.
+- Episode images are saved in the existing WebP cover cache (q80, 384 px, 30-day refresh, 10 MB cap unchanged), and a downloaded episode keeps its image link so it shows offline.
+- Built-in Android libraries only. Old lines commented out. Compile and 377 unit checks pass. No build.

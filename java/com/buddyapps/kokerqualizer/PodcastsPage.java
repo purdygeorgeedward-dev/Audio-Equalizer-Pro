@@ -84,6 +84,14 @@ final class PodcastsPage {
     private final PodcastDownloads downloads;
     private final PodcastDownloads.Listener downloadsListener = this::onDownloadsChanged;
     private boolean offlineEpisodes;
+    // 2026-12-11: an open show's episodes show as an image grid (each episode's own image, else the
+    // show's cover), with its own remembered size; images are saved on the phone with the covers.
+    private int episodeColumns;
+    private final LruCache<String, Bitmap> episodeArt = new LruCache<String, Bitmap>(6 * 1024 * 1024) {
+        @Override protected int sizeOf(String url, Bitmap image) { return image.getAllocationByteCount(); }
+    };
+    private final LruCache<String, Boolean> episodeArtMissing = new LruCache<>(256);
+    private final Set<String> episodeArtRequested = new HashSet<>();
     private PlayerQueue.Track scrubEpisode;
     private final TextView directorySource, featuredButton, topButton, moreFeatured;
     private final LinearLayout discoveryTabs;
@@ -132,6 +140,7 @@ final class PodcastsPage {
         headingArtwork.setVisibility(View.GONE);
         headingRow.addView(heading, new LinearLayout.LayoutParams(0, -2, 1f));
         gridColumns = store.podcastGridColumns();
+        episodeColumns = store.podcastEpisodeGridColumns();
         gridSize = new LinearLayout(ctx);
         gridSize.setGravity(Gravity.CENTER_VERTICAL);
         gridLarger = gridButton("−", R.string.podcasts_grid_larger, -1);
@@ -249,8 +258,10 @@ final class PodcastsPage {
             @Override public boolean onScaleBegin(ScaleGestureDetector d) { total = 1f; return true; }
             @Override public boolean onScale(ScaleGestureDetector d) {
                 total *= d.getScaleFactor();
-                if (total > 1.25f) { setGridColumns(gridColumns - 1); total = 1f; }
-                else if (total < 0.8f) { setGridColumns(gridColumns + 1); total = 1f; }
+                // if (total > 1.25f) { setGridColumns(gridColumns - 1); total = 1f; }
+                // else if (total < 0.8f) { setGridColumns(gridColumns + 1); total = 1f; }
+                if (total > 1.25f) { setGridColumns(columns() - 1); total = 1f; }
+                else if (total < 0.8f) { setGridColumns(columns() + 1); total = 1f; }
                 return true;
             }
         });
@@ -262,18 +273,31 @@ final class PodcastsPage {
         chartGrid.setHorizontalSpacing(ProTheme.dpi(ctx, 8));
         chartGrid.setVisibility(View.GONE);
         chartAdapter = new BaseAdapter() {
-            @Override public int getCount() { return gridShows().size(); }
-            @Override public PodcastDirectory.Show getItem(int row) { return gridShows().get(row); }
+            // @Override public int getCount() { return gridShows().size(); }
+            // 2026-12-11: with a show open, the grid holds its episodes.
+            @Override public int getCount() { return selectedFeed != null ? episodes.size() : gridShows().size(); }
+            @Override public int getViewTypeCount() { return 2; }
+            @Override public int getItemViewType(int row) { return selectedFeed != null ? 1 : 0; }
+            @Override public Object getItem(int row) { return selectedFeed != null ? episodes.get(row) : gridShows().get(row); }
             @Override public long getItemId(int row) { return row; }
             @Override public View getView(int row, View view, ViewGroup parent) {
+                if (selectedFeed != null) {
+                    EpisodeTile tile = view instanceof EpisodeTile ? (EpisodeTile) view : new EpisodeTile();
+                    tile.bind(episodes.get(row), row < rows.size() ? rows.get(row) : episodes.get(row).title);
+                    return tile;
+                }
                 CoverTile tile = view instanceof CoverTile ? (CoverTile) view : new CoverTile();
-                PodcastDirectory.Show show = getItem(row);
+                PodcastDirectory.Show show = (PodcastDirectory.Show) getItem(row);
                 tile.bind(show, row + 1);
                 return tile;
             }
         };
         chartGrid.setAdapter(chartAdapter);
         chartGrid.setOnItemClickListener((parent, tile, index, id) -> {
+            if (selectedFeed != null) {
+                if (index < episodes.size()) playEpisode.accept(episodes.get(index));
+                return;
+            }
             List<PodcastDirectory.Show> choices = gridShows();
             if (index < choices.size()) {
                 PodcastDirectory.Show show = choices.get(index);
@@ -540,50 +564,156 @@ final class PodcastsPage {
         }
 
         void sync() {
-            int state = downloads.state(episode.podcastId);
-            int pct = downloads.percent(episode.podcastId);
-            String label;
-            String spoken;
-            if (state == PodcastDownloads.DONE) {
-                label = ctx.getString(R.string.podcasts_downloaded);
-                spoken = ctx.getString(R.string.podcasts_downloaded_label, episode.title);
-            } else if (state == PodcastDownloads.RUNNING || state == PodcastDownloads.QUEUED) {
-                label = pct >= 0 ? ctx.getString(R.string.podcasts_download_progress, pct)
-                        : ctx.getString(R.string.podcasts_download_queued);
-                spoken = ctx.getString(R.string.podcasts_downloading_label, episode.title, label);
-            } else {
-                label = ctx.getString(R.string.podcasts_download);
-                spoken = ctx.getString(R.string.podcasts_download_label, episode.title);
-            }
-            save.setText(label);
-            save.setContentDescription(spoken);
-            ProWidgets.tintButton(save, accent, state == PodcastDownloads.DONE ? .40f : .10f);
+            if (episode != null) syncSaveButton(save, episode);
         }
 
         private void tapSave(View anchor) {
-            if (episode == null) return;
-            int state = downloads.state(episode.podcastId);
-            if (state == PodcastDownloads.NONE) {
-                downloads.download(episode);
-                return;
-            }
-            PopupMenu menu = new PopupMenu(ctx, anchor);
-            menu.getMenu().add(0, 1, 0, state == PodcastDownloads.DONE
-                    ? R.string.podcasts_delete_download : R.string.podcasts_cancel_download);
-            PlayerQueue.Track chosen = episode;
-            menu.setOnMenuItemClickListener(item -> {
-                downloads.remove(chosen.podcastId);
-                if (offlineEpisodes && episodes.contains(chosen)) {
-                    int i = episodes.indexOf(chosen);
-                    episodes = new ArrayList<>(episodes);
-                    episodes.remove(i);
-                    rows.remove(i);
-                    adapter.notifyDataSetChanged();
-                }
-                return true;
-            });
-            menu.show();
+            if (episode != null) tapSaveButton(anchor, episode);
         }
+    }
+
+    /** 2026-12-11: Download, Waiting, NN% or Saved, on an episode row or tile. */
+    private void syncSaveButton(TextView save, PlayerQueue.Track episode) {
+        int state = downloads.state(episode.podcastId);
+        int pct = downloads.percent(episode.podcastId);
+        String label;
+        String spoken;
+        if (state == PodcastDownloads.DONE) {
+            label = ctx.getString(R.string.podcasts_downloaded);
+            spoken = ctx.getString(R.string.podcasts_downloaded_label, episode.title);
+        } else if (state == PodcastDownloads.RUNNING || state == PodcastDownloads.QUEUED) {
+            label = pct >= 0 ? ctx.getString(R.string.podcasts_download_progress, pct)
+                    : ctx.getString(R.string.podcasts_download_queued);
+            spoken = ctx.getString(R.string.podcasts_downloading_label, episode.title, label);
+        } else {
+            label = ctx.getString(R.string.podcasts_download);
+            spoken = ctx.getString(R.string.podcasts_download_label, episode.title);
+        }
+        save.setText(label);
+        save.setContentDescription(spoken);
+        ProWidgets.tintButton(save, accent, state == PodcastDownloads.DONE ? .40f : .10f);
+    }
+
+    /** 2026-12-11: starts a download, or offers to stop it or delete the saved file. */
+    private void tapSaveButton(View anchor, PlayerQueue.Track episode) {
+        int state = downloads.state(episode.podcastId);
+        if (state == PodcastDownloads.NONE) {
+            downloads.download(episode);
+            if (!episode.art.isEmpty()) requestEpisodeArt(episode.art);  // its image is kept with it
+            return;
+        }
+        PopupMenu menu = new PopupMenu(ctx, anchor);
+        menu.getMenu().add(0, 1, 0, state == PodcastDownloads.DONE
+                ? R.string.podcasts_delete_download : R.string.podcasts_cancel_download);
+        PlayerQueue.Track chosen = episode;
+        menu.setOnMenuItemClickListener(item -> {
+            downloads.remove(chosen.podcastId);
+            if (offlineEpisodes && episodes.contains(chosen)) {
+                int i = episodes.indexOf(chosen);
+                episodes = new ArrayList<>(episodes);
+                episodes.remove(i);
+                rows.remove(i);
+                adapter.notifyDataSetChanged();
+                chartAdapter.notifyDataSetChanged();
+            }
+            return true;
+        });
+        menu.show();
+    }
+
+    // 2026-12-11: one episode in the image grid: its own image (else the show's cover), its title
+    // and resume point, and the download button.
+    private final class EpisodeTile extends LinearLayout {
+        private final ImageView cover;
+        private final TextView fallback, label, save;
+        private PlayerQueue.Track episode;
+
+        EpisodeTile() {
+            super(ctx);
+            setOrientation(VERTICAL);
+            setLayoutParams(new AbsListView.LayoutParams(
+                    ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT));
+            FrameLayout art = new FrameLayout(ctx) {
+                @Override protected void onMeasure(int width, int height) {
+                    int edge = MeasureSpec.getSize(width);
+                    super.onMeasure(width, MeasureSpec.makeMeasureSpec(edge, MeasureSpec.EXACTLY));
+                }
+            };
+            art.setBackgroundColor(0xff242424);
+            cover = new ImageView(ctx);
+            cover.setScaleType(ImageView.ScaleType.CENTER_CROP);
+            cover.setImportantForAccessibility(View.IMPORTANT_FOR_ACCESSIBILITY_NO);
+            art.addView(cover, new FrameLayout.LayoutParams(
+                    ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.MATCH_PARENT));
+            fallback = ProPages.label(ctx, "", 22f, ProTheme.TEXT_DIM, 0.02f);
+            fallback.setGravity(Gravity.CENTER);
+            fallback.setImportantForAccessibility(View.IMPORTANT_FOR_ACCESSIBILITY_NO);
+            art.addView(fallback, new FrameLayout.LayoutParams(
+                    ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.MATCH_PARENT));
+            addView(art, new LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT));
+            label = ProPages.label(ctx, "", 12f, ProTheme.TEXT, 0f);
+            label.setSingleLine(false);
+            label.setLines(3);
+            label.setEllipsize(android.text.TextUtils.TruncateAt.END);
+            addView(label, ProPages.fullWidth(ctx, 3));
+            save = ProWidgets.metalButton(ctx, null, "", accent, 11f, 6);
+            save.setLetterSpacing(.015f);
+            save.setPadding(ProTheme.dpi(ctx, 2), 0, ProTheme.dpi(ctx, 2), 0);
+            save.setMinHeight(ProTheme.dpi(ctx, 36));
+            save.setAutoSizeTextTypeUniformWithConfiguration(8, 11, 1, android.util.TypedValue.COMPLEX_UNIT_SP);
+            save.setFocusable(false);
+            save.setOnClickListener(v -> { if (episode != null) tapSaveButton(v, episode); });
+            addView(save, ProPages.fullWidth(ctx, 2));
+            setDescendantFocusability(ViewGroup.FOCUS_BLOCK_DESCENDANTS);
+        }
+
+        void bind(PlayerQueue.Track e, String text) {
+            episode = e;
+            label.setText(text);
+            setContentDescription(e.title);
+            Bitmap image = e.art.isEmpty() ? null : episodeArt.get(e.art);
+            if (image == null) {
+                if (!e.art.isEmpty()) requestEpisodeArt(e.art);
+                String feed = PodcastDownloads.feedOf(e.podcastId);
+                image = coverCache.get(feed);
+                if (image == null) requestArtwork(feed);
+            }
+            cover.setImageBitmap(image);
+            String name = e.artist.isEmpty() ? e.title : e.artist;
+            fallback.setText(name.isEmpty() ? "" : new String(Character.toChars(Character.toUpperCase(name.codePointAt(0)))));
+            fallback.setVisibility(image == null ? VISIBLE : GONE);
+            sync();
+        }
+
+        void sync() {
+            if (episode != null) syncSaveButton(save, episode);
+        }
+    }
+
+    /** 2026-12-11: an episode's own image, from the phone if saved, else from the publisher. */
+    private void requestEpisodeArt(String url) {
+        if (destroyed || url.isEmpty() || episodeArt.get(url) != null || episodeArtMissing.get(url) != null
+                || !episodeArtRequested.add(url)) return;
+        String key = "episode\n" + url;
+        coverWorkers.execute(() -> {
+            PodcastCoverStore.Entry saved = coverDisk.read(key);
+            Bitmap result = saved.cover;
+            if (!saved.fresh) {
+                try {
+                    Bitmap fetched = PodcastArtwork.loadImage(url);
+                    if (fetched != null) { coverDisk.save(key, fetched); result = fetched; }
+                    else { coverDisk.saveMissing(key); result = null; }
+                } catch (Exception ignored) { /* Offline: keep any saved image, else the show's cover. */ }
+            }
+            Bitmap bitmap = result;
+            main.post(() -> {
+                if (destroyed) return;
+                episodeArtRequested.remove(url);
+                if (bitmap == null) { episodeArtMissing.put(url, true); return; }
+                episodeArt.put(url, bitmap);
+                if (chartGrid.getVisibility() == View.VISIBLE && selectedFeed != null) chartAdapter.notifyDataSetChanged();
+            });
+        });
     }
 
     private void onDownloadsChanged() {
@@ -591,6 +721,10 @@ final class PodcastsPage {
         for (int i = 0; i < list.getChildCount(); i++) {
             View child = list.getChildAt(i);
             if (child instanceof EpisodeRow) ((EpisodeRow) child).sync();
+        }
+        for (int i = 0; i < chartGrid.getChildCount(); i++) {
+            View child = chartGrid.getChildAt(i);
+            if (child instanceof EpisodeTile) ((EpisodeTile) child).sync();
         }
     }
 
@@ -651,6 +785,7 @@ final class PodcastsPage {
         // (My Shows keeps its rows) can't make the list visible again under the grid.
         list.setEmptyView(show ? null : empty);
         chartGrid.setVisibility(show ? View.VISIBLE : View.GONE);
+        if (show) chartGrid.setNumColumns(columns());  // 2026-12-11: episodes keep their own size
         gridSize.setVisibility(show ? View.VISIBLE : View.GONE);
         if (show) syncGridSize();
         list.setVisibility(show ? View.GONE : View.VISIBLE);
@@ -665,26 +800,40 @@ final class PodcastsPage {
         b.setMinHeight(edge);
         b.setMinWidth(edge);
         b.setContentDescription(ctx.getString(description));
-        b.setOnClickListener(v -> setGridColumns(gridColumns + step));
+        // b.setOnClickListener(v -> setGridColumns(gridColumns + step));
+        b.setOnClickListener(v -> setGridColumns(columns() + step));
         LinearLayout.LayoutParams lp = new LinearLayout.LayoutParams(edge + ProTheme.dpi(ctx, 6), edge);
         // 2026-12-11: the - and + buttons touch. Old: lp.leftMargin = ProTheme.dpi(ctx, 6);
         b.setLayoutParams(lp);
         return b;
     }
 
+    /** 2026-12-11: the size of the grid now showing: shows, or an open show's episodes. */
+    private int columns() { return selectedFeed != null ? episodeColumns : gridColumns; }
+
     private void setGridColumns(int columns) {
         int next = Math.max(PlayerStore.PODCAST_GRID_MIN, Math.min(PlayerStore.PODCAST_GRID_MAX, columns));
-        if (next == gridColumns) return;
-        gridColumns = next;
-        store.savePodcastGridColumns(next);
+        // if (next == gridColumns) return;
+        // gridColumns = next;
+        // store.savePodcastGridColumns(next);
+        if (next == columns()) return;
+        if (selectedFeed != null) {
+            episodeColumns = next;
+            store.savePodcastEpisodeGridColumns(next);
+        } else {
+            gridColumns = next;
+            store.savePodcastGridColumns(next);
+        }
         chartGrid.setNumColumns(next);
         syncGridSize();
         chartAdapter.notifyDataSetChanged();
     }
 
     private void syncGridSize() {
-        gridLarger.setEnabled(gridColumns > PlayerStore.PODCAST_GRID_MIN);
-        gridSmaller.setEnabled(gridColumns < PlayerStore.PODCAST_GRID_MAX);
+        // gridLarger.setEnabled(gridColumns > PlayerStore.PODCAST_GRID_MIN);
+        // gridSmaller.setEnabled(gridColumns < PlayerStore.PODCAST_GRID_MAX);
+        gridLarger.setEnabled(columns() > PlayerStore.PODCAST_GRID_MIN);
+        gridSmaller.setEnabled(columns() < PlayerStore.PODCAST_GRID_MAX);
         gridLarger.setAlpha(gridLarger.isEnabled() ? 1f : .4f);
         gridSmaller.setAlpha(gridSmaller.isEnabled() ? 1f : .4f);
     }
@@ -984,6 +1133,8 @@ final class PodcastsPage {
                         rows.clear();
                         for (PlayerQueue.Track episode : episodes) rows.add(episode.title);
                         adapter.notifyDataSetChanged();
+                        showChartGrid(true);
+                        chartAdapter.notifyDataSetChanged();
                         KokerStatus.show(ctx, R.string.podcasts_offline_saved);
                     }
                     return;
@@ -999,6 +1150,9 @@ final class PodcastsPage {
                             episode.title, PlayerQueue.time(saved)));
                 }
                 adapter.notifyDataSetChanged();
+                // 2026-12-11: episodes show as an image grid, like the show covers.
+                showChartGrid(!episodes.isEmpty());
+                chartAdapter.notifyDataSetChanged();
             });
         });
     }

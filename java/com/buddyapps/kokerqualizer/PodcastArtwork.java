@@ -14,7 +14,8 @@ import java.net.URL;
 
 import javax.net.ssl.HttpsURLConnection;
 
-/** Reads publisher-supplied channel artwork, never episode media or directory artwork. */
+// 2026-12-11: episode images too. Old: /** Reads publisher-supplied channel artwork, never episode media or directory artwork. */
+/** Reads publisher-supplied show and episode artwork from the feed, never episode media or directory artwork. */
 final class PodcastArtwork {
     private static final int MAX_HEADER = 256 * 1024;
     private static final int MAX_IMAGE = 2 * 1024 * 1024;
@@ -24,7 +25,15 @@ final class PodcastArtwork {
     static Bitmap load(String feed) throws Exception {
         URL cover = read(feed, MAX_HEADER, PodcastArtwork::findCover);
         if (cover == null) return null;
-        return read(cover.toExternalForm(), MAX_IMAGE, (in, ignored) -> {
+        return loadImage(cover.toExternalForm());
+    }
+
+    /**
+     * 2026-12-11: one image from the publisher's own address, downsampled to 384 px. Used for the
+     * show cover and for an episode's own image (itunes:image on the item).
+     */
+    static Bitmap loadImage(String address) throws Exception {
+        return read(address, MAX_IMAGE, (in, ignored) -> {
             ByteArrayOutputStream out = new ByteArrayOutputStream();
             byte[] buffer = new byte[8192];
             for (int n; (n = in.read(buffer)) != -1;) out.write(buffer, 0, n);

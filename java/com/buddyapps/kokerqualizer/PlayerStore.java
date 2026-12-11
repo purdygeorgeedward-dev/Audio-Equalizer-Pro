@@ -107,6 +107,16 @@ final class PlayerStore {
     /** 2026-12-11: columns in the podcast cover grid (Featured, Top 20, My Shows), 2 to 6. */
     static final int PODCAST_GRID_MIN = 2, PODCAST_GRID_MAX = 6;
 
+    /** 2026-12-11: the episode image grid keeps its own size. */
+    int podcastEpisodeGridColumns() {
+        return Math.max(PODCAST_GRID_MIN, Math.min(PODCAST_GRID_MAX, prefs.getInt("podcastEpisodeGridColumns", 3)));
+    }
+
+    void savePodcastEpisodeGridColumns(int columns) {
+        prefs.edit().putInt("podcastEpisodeGridColumns",
+                Math.max(PODCAST_GRID_MIN, Math.min(PODCAST_GRID_MAX, columns))).apply();
+    }
+
     int podcastGridColumns() {
         return Math.max(PODCAST_GRID_MIN, Math.min(PODCAST_GRID_MAX, prefs.getInt("podcastGridColumns", 3)));
     }
