@@ -8,6 +8,7 @@ All notable changes to **Audio Equalizer Pro** (formerly **Kokerqualizer**, rena
 ## [Unreleased]
 
 - Beta 16 candidate (build 62): discover popular podcasts and search by show or creator. Browse episodes before following. My Shows holds followed podcasts; manual feed links remain in More.
+- Active browser playback takes over the player and pauses local audio without losing its place. Stop also silences the local player and can pause a browser that does not expose Stop.
 
 - Beta 15 candidate (build 61): EQ edits stay live without overwriting a saved preset. Switching away discards unsaved edits; Reset recovers the factory tuning for built-ins or the saved curve for custom presets.
 - Bass and Treble now start with an audible (+3 dB) adjustment when turned on without a configured amount. Compressor and Limiter explain when the current audio effect backend is unavailable or another mode is applying protection.

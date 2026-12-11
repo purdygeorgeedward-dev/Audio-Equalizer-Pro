@@ -1751,6 +1751,7 @@ final class ProPlayerPage implements PlayerEngine.Listener {
 
     private void syncNow() {
         if (small == null) return;
+        if (engine.consumeExternalHandoff()) preferLocalPlayback = false;
         if (ps.subTab == PlayerStore.SUB_PODCASTS) podcasts.syncPlayback();
         int st = engine.state();
         MediaController external = externalPlayback || (!preferLocalPlayback
@@ -1838,10 +1839,21 @@ final class ProPlayerPage implements PlayerEngine.Listener {
             return;
         }
         MediaController controller = KokerMediaListenerService.getActiveController(ctx, true);
-        if (controller == null) return;
         try {
+            // Stop must also silence any local player left running behind this panel.
+            if (action == PlaybackState.ACTION_STOP) local.run();
+            if (controller == null) return;
             PlaybackState state = controller.getPlaybackState();
-            if (state == null || (state.getActions() & action) == 0) return;
+            if (state == null) return;
+            long available = state.getActions();
+            if (action == PlaybackState.ACTION_STOP && (available & action) == 0
+                    && (available & (PlaybackState.ACTION_PAUSE | PlaybackState.ACTION_PLAY_PAUSE)) != 0
+                    && (state.getState() == PlaybackState.STATE_PLAYING
+                        || state.getState() == PlaybackState.STATE_BUFFERING)) {
+                controller.getTransportControls().pause();
+                return;
+            }
+            if ((available & action) == 0) return;
             MediaController.TransportControls controls = controller.getTransportControls();
             if (action == PlaybackState.ACTION_PLAY) controls.play();
             else if (action == PlaybackState.ACTION_PAUSE) controls.pause();
@@ -1885,7 +1897,12 @@ final class ProPlayerPage implements PlayerEngine.Listener {
                 n.next.setEnabled((actions & PlaybackState.ACTION_SKIP_TO_NEXT) != 0);
                 n.play.setEnabled((actions & PlaybackState.ACTION_PLAY) != 0);
                 n.pause.setEnabled((actions & PlaybackState.ACTION_PAUSE) != 0);
-                n.stop.setEnabled((actions & PlaybackState.ACTION_STOP) != 0);
+                boolean externalCanPause = state != null
+                        && (state.getState() == PlaybackState.STATE_PLAYING
+                            || state.getState() == PlaybackState.STATE_BUFFERING)
+                        && (actions & (PlaybackState.ACTION_PAUSE | PlaybackState.ACTION_PLAY_PAUSE)) != 0;
+                n.stop.setEnabled((actions & PlaybackState.ACTION_STOP) != 0 || externalCanPause
+                        || engine.state() == PlayerEngine.PLAYING || engine.state() == PlayerEngine.PREPARING);
                 n.play.setLit(state != null && state.getState() == PlaybackState.STATE_PLAYING);
                 n.pause.setLit(state != null && state.getState() == PlaybackState.STATE_PAUSED);
                 n.shuffle.setEnabled(false);

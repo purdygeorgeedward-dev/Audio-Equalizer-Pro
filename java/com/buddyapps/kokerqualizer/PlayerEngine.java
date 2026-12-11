@@ -68,6 +68,8 @@ final class PlayerEngine {
     private boolean resumeOnFocus;
     private boolean noisyRegistered;
     private boolean playWhenReady;
+    private boolean takeOverWhenReady;
+    private boolean externalHandoff;
     private final Runnable podcastCheckpoint = new Runnable() {
         @Override public void run() {
             if (episode == null || state != PLAYING) return;
@@ -86,12 +88,13 @@ final class PlayerEngine {
         if (change == AudioManager.AUDIOFOCUS_LOSS) {
             resumeOnFocus = false;
             pause();
-        } else if (change == AudioManager.AUDIOFOCUS_LOSS_TRANSIENT) {
+        } else if (change == AudioManager.AUDIOFOCUS_LOSS_TRANSIENT
+                || change == AudioManager.AUDIOFOCUS_LOSS_TRANSIENT_CAN_DUCK) {
             boolean was = state == PLAYING;
             pause();
             resumeOnFocus = was;
         } else if (change == AudioManager.AUDIOFOCUS_GAIN) {
-            if (resumeOnFocus) { resumeOnFocus = false; play(); }
+            if (resumeOnFocus) { resumeOnFocus = false; play(false); }
         }
     };
 
@@ -279,7 +282,9 @@ final class PlayerEngine {
     // Transport
     // ---------------------------------------------------------------------------------------------
 
-    void playIndex(int i) {
+    void playIndex(int i) { playIndex(i, true); }
+
+    private void playIndex(int i, boolean takeOver) {
         if (queue.get(i) == null) return;
         leavePodcast();
         station = null;
@@ -289,7 +294,7 @@ final class PlayerEngine {
         store.lastPositionMs = 0;
         store.saveSettings();
         pendingSeekMs = -1;
-        start(true);
+        start(true, takeOver);
     }
 
     /**
@@ -347,25 +352,47 @@ final class PlayerEngine {
         else play();
     }
 
-    void play() {
+    void play() { play(true); }
+
+    private void play(boolean takeOver) {
         if (current() == null) {
-            if (queue.size() > 0) playIndex(0);
+            if (queue.size() > 0) playIndex(0, takeOver);
             return;
         }
         if (mp != null && prepared && state != ERROR) {
             if (!requestFocus()) return;
             try { mp.start(); } catch (Throwable t) { fail(t); return; }
             state = PLAYING;
+            if (takeOver) KokerMediaListenerService.pausePlayingExternalMedia(app);
             onStarted();
             changed();
         } else if (state != PREPARING) {
-            start(true);
+            start(true, takeOver);
         } else {
             playWhenReady = true;
+            takeOverWhenReady |= takeOver;
         }
     }
 
+    void onExternalPlaybackStarted() {
+        externalHandoff = true;
+        boolean playing = state == PLAYING || (state == PREPARING && playWhenReady);
+        if (playing || resumeOnFocus) {
+            resumeOnFocus = false;
+            abandonFocus();
+        }
+        if (playing) pause();
+        else changed();
+    }
+
+    boolean consumeExternalHandoff() {
+        boolean handoff = externalHandoff;
+        externalHandoff = false;
+        return handoff;
+    }
+
     void pause() {
+        resumeOnFocus = false;
         playWhenReady = false;
         if (state == PLAYING && mp != null) {
             try { mp.pause(); } catch (Throwable ignored) {}
@@ -388,6 +415,7 @@ final class PlayerEngine {
     }
 
     void stop() {
+        resumeOnFocus = false;
         playWhenReady = false;
         if (mp == null && state == IDLE) return;
         if (episode != null) savePosition();
@@ -463,13 +491,16 @@ final class PlayerEngine {
     // MediaPlayer
     // ---------------------------------------------------------------------------------------------
 
-    private void start(boolean play) {
+    private void start(boolean play) { start(play, play); }
+
+    private void start(boolean play, boolean takeOver) {
         final PlayerQueue.Track t = current();
         if (t == null) return;
         release();
         error = null;
         state = PREPARING;
         playWhenReady = play;
+        takeOverWhenReady = takeOver;
         final int gen = ++loadGen;
         loadArtAndFormat();
         changed();
@@ -511,6 +542,7 @@ final class PlayerEngine {
                     if (!requestFocus()) { state = PAUSED; changed(); return; }
                     try { x.start(); } catch (Throwable e) { fail(e); return; }
                     state = PLAYING;
+                    if (takeOverWhenReady) KokerMediaListenerService.pausePlayingExternalMedia(app);
                     onStarted();
                 } else {
                     state = PAUSED;
@@ -588,7 +620,7 @@ final class PlayerEngine {
             changed();
             return;
         }
-        playIndex(n);
+        playIndex(n, false);
     }
 
     private void savePositionZero() {
@@ -625,6 +657,7 @@ final class PlayerEngine {
                             .setUsage(AudioAttributes.USAGE_MEDIA)
                             .setContentType(AudioAttributes.CONTENT_TYPE_MUSIC)
                             .build())
+                    .setWillPauseWhenDucked(true)
                     .setOnAudioFocusChangeListener(focusListener, main)
                     .build();
         }
@@ -652,10 +685,14 @@ final class PlayerEngine {
             try { app.unregisterReceiver(noisy); } catch (Throwable ignored) {}
             noisyRegistered = false;
         }
-        if (dropFocus && am != null && focusRequest != null && !resumeOnFocus) {
+        if (dropFocus && !resumeOnFocus) abandonFocus();
+        PlayerService.update(app, false);
+    }
+
+    private void abandonFocus() {
+        if (am != null && focusRequest != null) {
             try { am.abandonAudioFocusRequest(focusRequest); } catch (Throwable ignored) {}
         }
-        PlayerService.update(app, false);
     }
 
     /** Full stop for app shutdown: release everything and drop the notification. */

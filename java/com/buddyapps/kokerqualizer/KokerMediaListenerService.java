@@ -5,6 +5,7 @@ import android.content.Context;
 import android.media.AudioManager;
 import android.media.MediaMetadata;
 import android.media.session.MediaController;
+import android.media.session.MediaSession;
 import android.media.session.MediaSessionManager;
 import android.media.session.PlaybackState;
 import android.os.Handler;
@@ -14,10 +15,153 @@ import android.provider.Settings;
 import android.service.notification.NotificationListenerService;
 import android.view.KeyEvent;
 
+import java.util.ArrayList;
+import java.util.HashMap;
 import java.util.List;
+import java.util.Map;
 
 public class KokerMediaListenerService extends NotificationListenerService {
     private static final Handler MAIN_HANDLER = new Handler(Looper.getMainLooper());
+
+    private MediaSessionManager sessionManager;
+    private boolean destroyed;
+    private final Map<MediaSession.Token, WatchedSession> externalSessions = new HashMap<>();
+    private final MediaSessionManager.OnActiveSessionsChangedListener sessionsListener =
+            this::updateWatchedSessions;
+
+    @Override public void onListenerConnected() {
+        super.onListenerConnected();
+        MAIN_HANDLER.post(() -> {
+            if (destroyed) return;
+            clearWatchedSessions();
+            try {
+                sessionManager = getSystemService(MediaSessionManager.class);
+                if (sessionManager == null) return;
+                ComponentName component = new ComponentName(this, KokerMediaListenerService.class);
+                sessionManager.addOnActiveSessionsChangedListener(sessionsListener, component, MAIN_HANDLER);
+                updateWatchedSessions(sessionManager.getActiveSessions(component));
+            } catch (RuntimeException ignored) {
+                clearWatchedSessions();
+            }
+        });
+    }
+
+    @Override public void onListenerDisconnected() {
+        MAIN_HANDLER.post(this::clearWatchedSessions);
+        super.onListenerDisconnected();
+    }
+
+    @Override public void onDestroy() {
+        destroyed = true;
+        clearWatchedSessions();
+        super.onDestroy();
+    }
+
+    private void clearWatchedSessions() {
+        if (sessionManager != null) {
+            try { sessionManager.removeOnActiveSessionsChangedListener(sessionsListener); }
+            catch (RuntimeException ignored) {}
+            sessionManager = null;
+        }
+        for (WatchedSession watched : externalSessions.values()) watched.close();
+        externalSessions.clear();
+    }
+
+    private void updateWatchedSessions(List<MediaController> controllers) {
+        if (sessionManager == null) return;
+        List<MediaSession.Token> removed = new ArrayList<>(externalSessions.keySet());
+        if (controllers != null) for (MediaController controller : controllers) {
+            if (getPackageName().equals(controller.getPackageName())) {
+                release(controller);
+                continue;
+            }
+            MediaSession.Token token = controller.getSessionToken();
+            removed.remove(token);
+            WatchedSession previous = externalSessions.get(token);
+            if (previous != null) {
+                if (previous.controller != controller) release(controller);
+                continue;
+            }
+            WatchedSession watched = new WatchedSession(controller);
+            externalSessions.put(token, watched);
+            try {
+                controller.registerCallback(watched, MAIN_HANDLER);
+                // Snapshot the current state, including sessions first published once playing.
+                watched.onPlaybackStateChanged(controller.getPlaybackState());
+            } catch (RuntimeException ignored) {
+                externalSessions.remove(token);
+                watched.close();
+            }
+        }
+        for (MediaSession.Token token : removed) externalSessions.remove(token).close();
+    }
+
+    private final class WatchedSession extends MediaController.Callback {
+        final MediaController controller;
+        private boolean playing;
+
+        WatchedSession(MediaController controller) { this.controller = controller; }
+
+        @Override public void onPlaybackStateChanged(PlaybackState state) {
+            if (externalSessions.get(controller.getSessionToken()) != this) return;
+            boolean nowPlaying = isPlaying(state);
+            if (nowPlaying && !playing) {
+                // Compare against current state so an already queued callback cannot undo
+                // a successful handoff in the other direction.
+                try {
+                    if (!isPlaying(controller.getPlaybackState())) return;
+                } catch (RuntimeException ignored) {
+                    return;
+                }
+                playing = true;
+                PlayerEngine local = PlayerEngine.peek();
+                if (local != null) local.onExternalPlaybackStarted();
+            } else {
+                playing = nowPlaying;
+            }
+        }
+
+        @Override public void onSessionDestroyed() {
+            if (externalSessions.remove(controller.getSessionToken(), this)) close();
+        }
+
+        void close() {
+            try { controller.unregisterCallback(this); }
+            catch (RuntimeException ignored) {}
+            release(controller);
+        }
+    }
+
+    private static boolean isPlaying(PlaybackState state) {
+        return state != null && state.getState() == PlaybackState.STATE_PLAYING;
+    }
+
+    /** An explicit local play may take over a controllable, actively playing session. */
+    static void pausePlayingExternalMedia(Context ctx) {
+        if (!hasMediaAccess(ctx)) return;
+        try {
+            MediaSessionManager manager = ctx.getSystemService(MediaSessionManager.class);
+            if (manager == null) return;
+            List<MediaController> controllers = manager.getActiveSessions(
+                    new ComponentName(ctx, KokerMediaListenerService.class));
+            if (controllers == null) return;
+            for (MediaController controller : controllers) {
+                try {
+                    if (ctx.getPackageName().equals(controller.getPackageName())) continue;
+                    PlaybackState state = controller.getPlaybackState();
+                    if (isPlaying(state) && (state.getActions()
+                            & (PlaybackState.ACTION_PAUSE | PlaybackState.ACTION_PLAY_PAUSE)) != 0) {
+                        controller.getTransportControls().pause();
+                    }
+                } catch (RuntimeException ignored) {
+                } finally {
+                    release(controller);
+                }
+            }
+        } catch (RuntimeException ignored) {
+            // No listener permission or session access: leave Android audio focus in charge.
+        }
+    }
 
     public static boolean hasMediaAccess(Context ctx) {
         try {
