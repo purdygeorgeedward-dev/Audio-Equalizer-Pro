@@ -278,7 +278,9 @@ final class ProWidgets {
 
         @Override
         protected void onMeasure(int wSpec, int hSpec) {
-            setMeasuredDimension(MeasureSpec.getSize(wSpec), Math.round(58 * d));
+            // 2026-12-11: 48dp instead of 58dp so more of each page fits.
+            // setMeasuredDimension(MeasureSpec.getSize(wSpec), Math.round(58 * d));
+            setMeasuredDimension(MeasureSpec.getSize(wSpec), Math.round(48 * d));
         }
 
         @Override
@@ -312,8 +314,11 @@ final class ProWidgets {
                 txt.setColor(col);
                 if (stacked) {
                     float cx = w * i + w / 2f;
-                    ProIcons.draw(c, ICONS[i], cx, y - 8 * d, icon, on ? accent : ProTheme.TEXT_DIM);
-                    c.drawText(LABELS[i], cx - tw / 2f, y + 12 * d + txt.getTextSize() * 0.36f, txt);
+                    // 2026-12-11: nudged for the 48dp row so the label clears the underline.
+                    // ProIcons.draw(c, ICONS[i], cx, y - 8 * d, icon, on ? accent : ProTheme.TEXT_DIM);
+                    // c.drawText(LABELS[i], cx - tw / 2f, y + 12 * d + txt.getTextSize() * 0.36f, txt);
+                    ProIcons.draw(c, ICONS[i], cx, y - 9 * d, icon, on ? accent : ProTheme.TEXT_DIM);
+                    c.drawText(LABELS[i], cx - tw / 2f, y + 10 * d + txt.getTextSize() * 0.36f, txt);
                 } else {
                     float total = icon + 10 * d + tw;
                     float x0 = w * i + (w - total) / 2f;
@@ -523,11 +528,14 @@ final class ProWidgets {
 
         @Override
         protected void onMeasure(int wSpec, int hSpec) {
-            setMeasuredDimension(MeasureSpec.getSize(wSpec), Math.round(76 * d));
+            // 2026-12-11: preset cards 60dp instead of 76dp.
+            // setMeasuredDimension(MeasureSpec.getSize(wSpec), Math.round(76 * d));
+            setMeasuredDimension(MeasureSpec.getSize(wSpec), Math.round(60 * d));
         }
 
         private float starX() { return getWidth() - 20 * d; }
-        private float starY() { return 24 * d; }
+        // private float starY() { return 24 * d; }
+        private float starY() { return Math.min(24 * d, getHeight() * 0.32f); }
 
         @Override
         protected void onDraw(Canvas c) {

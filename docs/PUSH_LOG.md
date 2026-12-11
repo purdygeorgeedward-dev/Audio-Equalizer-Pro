@@ -2,6 +2,14 @@
 
 Dated notes of every push to this fork. Times are Mountain Time (El Paso).
 
+## 2026-12-11 01:56 PM MST — Small-phone fit: shorter tabs, shorter preset cards, Linked Bands on the preset row
+
+UI review item 2, approved ("All your list make sense. Do it all.").
+- Top tab row is 48dp instead of 58dp; stacked icon and label nudged to clear the underline (ProWidgets.TabBar).
+- Preset cards are 60dp instead of 76dp; title row scales with the card (ProWidgets.GenreCard).
+- Linked Bands is a small toggle at the end of the EQ preset row instead of its own full-width row; the row scrolls sideways when it doesn't fit (ProPages EQ page).
+- Old lines commented out. Compile and 377 unit checks pass. No build.
+
 ## 2026-12-06 10:35 PM MST — commit 32506dd (branch main)
 Review fixes, no version bump. Old code commented out, not deleted.
 1. Clip warning: `EqEngine.java` Visualizer now uses `SCALING_MODE_AS_PLAYED` (default normalized mode amplified quiet audio, so "CLIPS (Tap Trim)" fired falsely). Bars and meters now follow playback volume.

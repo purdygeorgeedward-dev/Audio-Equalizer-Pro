@@ -442,17 +442,32 @@ final class ProPages {
                     ViewGroup.LayoutParams.WRAP_CONTENT, ViewGroup.LayoutParams.WRAP_CONTENT);
             rlp.leftMargin = ProTheme.dpi(ctx, 8);
             top.addView(resetBtn, rlp);
-            col.addView(top, fullWidth(ctx, 6));
+            // 2026-12-11: Linked Bands moved onto the preset row as a small toggle; the row scrolls sideways
+            // when it doesn't fit, and the full-width Linked Bands row under it is gone.
+            // col.addView(top, fullWidth(ctx, 6));
+            presetBtn.setMinWidth(ProTheme.dpi(ctx, 110));
 
             linkedToggle = new android.widget.Switch(ctx);
             linkedToggle.setText(R.string.pro_linked_bands);
             linkedToggle.setTextColor(ProTheme.TEXT);
+            linkedToggle.setTextSize(12f);
+            linkedToggle.setSwitchPadding(ProTheme.dpi(ctx, 4));
             linkedToggle.setMinHeight(ProTheme.dpi(ctx, 48));
             linkedToggle.setOnClickListener(v -> {
                 linkedDrag.finish();
                 c.store.updateSettings(s -> s.linkedBands = linkedToggle.isChecked());
             });
-            col.addView(linkedToggle, fullWidth(ctx, 2));
+            // col.addView(linkedToggle, fullWidth(ctx, 2));
+            LinearLayout.LayoutParams llp = new LinearLayout.LayoutParams(
+                    ViewGroup.LayoutParams.WRAP_CONTENT, ViewGroup.LayoutParams.WRAP_CONTENT);
+            llp.leftMargin = ProTheme.dpi(ctx, 8);
+            top.addView(linkedToggle, llp);
+            android.widget.HorizontalScrollView topScroll = new android.widget.HorizontalScrollView(ctx);
+            topScroll.setFillViewport(true);
+            topScroll.setHorizontalScrollBarEnabled(false);
+            topScroll.addView(top, new ViewGroup.LayoutParams(
+                    ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT));
+            col.addView(topScroll, fullWidth(ctx, 6));
 
             // Curve graph
             curve = new EqCurveGraphView(ctx);
