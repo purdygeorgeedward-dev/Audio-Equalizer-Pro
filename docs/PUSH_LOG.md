@@ -185,3 +185,9 @@ Owner approved: "Push all pending items and build, document all, then write the 
 4. Default accent nudged from hue 29 (#FF8A1F) to hue 35 (#FFA21F), same saturation and brightness: EqStore.DEFAULT_UI_ACCENT, styles.xml, gen-accent-themes.py and accent_themes.xml. A saved #FF8A1F moves to the new default.
 5. app.properties 1.0.0-beta.16, versionCode 63 (above 61 built and 62 in the unbuilt branch files). RELEASING.md code list updated. The 08:45 entry's "branch codes set on their branches in separate pushes" did not happen; the branches were merged instead. README matrix regenerated, CHANGELOG section, PRIVACY.md network section rewritten, PodcastDirectoryTests moved to Podcast Index parsing.
 Checked before push: whole app compiles, 377 unit checks pass, PodcastDirectoryTests pass, XML parses, NOTICE copies match, README matrix check passes. Not tested on a phone.
+
+## 2026-12-11 08:58 AM MST — release notes and build record for 1.0.0-beta.16 (branch main)
+Build: CI run #28 (Run workflow, on 46fd405) passed, 08:52 AM MST. APK audio-equalizer-pro-1.0.0-beta.16.apk, 1.0.0-beta.16 (63), release-signed (CN=George Purdy, OU=Purdy Design). 377 unit checks pass. Podcast Index key not set (no repo secrets yet), so podcast search reports it isn't set up. Artifact audio-equalizer-pro-apk kept until 2026-12-25. Not tested on a phone.
+1. docs/releases/v1.0.0-beta.16.md (Krimble layout) and docs/releases/README.md row.
+2. Tag v1.0.0-beta.16 pushed at 46fd405 at the owner's request. No GitHub release created.
+Docs only. Commit marked [skip ci].
