@@ -438,6 +438,28 @@ final class ProPlayerViews {
             requestLayout();
         }
 
+        // 2026-12-11: buttons in one row share a label size.
+        private java.util.List<ToolButton> row;
+
+        void setRow(java.util.List<ToolButton> buttons) { row = buttons; }
+
+        private float labelScale() {
+            if (iconOnly) return 1f;
+            float maxW = getWidth() - 6 * d;
+            float w = txt.measureText(label);
+            return w > maxW && w > 0 ? Math.max(0.8f, maxW / w) : 1f;
+        }
+
+        // 2026-12-11: icon-only variant (the playlist's Search button shows just the magnifier).
+        // The label stays as the spoken description.
+        private boolean iconOnly;
+
+        void setIconOnly(boolean on) {
+            if (iconOnly == on) return;
+            iconOnly = on;
+            invalidate();
+        }
+
         @Override
         protected void onMeasure(int wSpec, int hSpec) {
             // Old: resolveSize(Math.round(54 * d), hSpec)
@@ -458,6 +480,13 @@ final class ProPlayerViews {
             // txt.setTextSize(size);
             int ic = lit ? ProTheme.lighten(accent, 0.35f) : accent;
             float cx = getWidth() / 2f, cy = getHeight() * 0.35f, is = (compact ? 19 : 25) * d;
+            if (iconOnly) {
+                cy = getHeight() / 2f;
+                is = (compact ? 24 : 30) * d;
+                drawIconHalo(c, cx, cy, is, ic);
+                ProIcons.draw(c, icon, cx, cy, is, ic);
+                return;
+            }
             drawIconHalo(c, cx, cy, is, ic);
             if ("add".equals(icon)) {
                 // a plain plus: the minus bar drawn twice
@@ -473,7 +502,11 @@ final class ProPlayerViews {
             float size = txt.getTextSize();
             float maxW = getWidth() - 6 * d;
             // Shrink only as far as 80% on a very narrow button, so the label stays readable.
-            if (txt.measureText(label) > maxW) txt.setTextSize(Math.max(size * 0.8f, size * maxW / txt.measureText(label)));
+            // if (txt.measureText(label) > maxW) txt.setTextSize(Math.max(size * 0.8f, size * maxW / txt.measureText(label)));
+            // 2026-12-11: every button in one row uses the same label size, the smallest any of them needs.
+            float scale = labelScale();
+            if (row != null) for (ToolButton b : row) if (b != this && b.getWidth() > 0) scale = Math.min(scale, b.labelScale());
+            txt.setTextSize(size * scale);
             c.drawText(fit(label, txt, maxW), cx, getHeight() * 0.84f, txt);
             txt.setTextSize(size);
         }

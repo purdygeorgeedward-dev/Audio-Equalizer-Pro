@@ -1145,7 +1145,13 @@ final class ProPlayerPage implements PlayerEngine.Listener {
         toolButtons.clear();
         switch (ps.subTab) {
             case PlayerStore.SUB_PLAYLIST:
-                if (!expandedListOpen) tool("search", R.string.player_search_music, v -> openPlaylistSearch());
+                // 2026-12-11: Search is a magnifier icon only, in a narrower button, so it no longer cuts off.
+                // if (!expandedListOpen) tool("search", R.string.player_search_music, v -> openPlaylistSearch());
+                if (!expandedListOpen) {
+                    ProPlayerViews.ToolButton search = tool("search", R.string.player_search_music, v -> openPlaylistSearch());
+                    search.setIconOnly(true);
+                    ((LinearLayout.LayoutParams) search.getLayoutParams()).weight = 0.7f;
+                }
                 // 2026-12-08: plain plus as in the mockups. Old: tool("add_circle", R.string.player_add, this::onAdd);
                 tool("add", R.string.player_add, this::onAdd);
                 tool("remove", R.string.player_remove, this::onRemove);
@@ -1195,6 +1201,7 @@ final class ProPlayerPage implements PlayerEngine.Listener {
         lp.rightMargin = m;
         buttons.addView(b, lp);
         toolButtons.add(b);
+        b.setRow(toolButtons);
         return b;
     }
 

@@ -271,3 +271,10 @@ UI review item 4, approved ("All your list make sense. Do it all.").
 - All cards in the preset grid share one title size: the largest that fits every name, down to 68% of the normal 13sp. A name still too long stays on one line and ends in "...". Letter spacing 0.14 to 0.06 (ProWidgets.GenreCard, ProPages.buildGenreGrid).
 - Also fixed the two previous entries' times (they were pushed at 01:51 PM) and moved the item 2 entry to the end, where new entries go.
 - Old lines commented out. Compile and 377 unit checks pass. No build.
+
+## 2026-12-11 02:01 PM MST — Playlist Search button is a magnifier icon
+
+UI review item 5, approved ("All your list make sense. Do it all.").
+- The bottom-row Search button on the playlist shows only the magnifier, in a slightly narrower button, so it no longer cuts off as "Searc...". It still reads "Search music" to TalkBack (ProPlayerViews.ToolButton.setIconOnly, ProPlayerPage.rebuildButtons).
+- Every button in that row now uses one label size, so "Remove" no longer comes out smaller than the rest (ToolButton.setRow).
+- Old lines commented out. Compile and 377 unit checks pass. No build.
