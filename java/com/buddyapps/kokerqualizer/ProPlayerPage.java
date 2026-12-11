@@ -1641,6 +1641,8 @@ final class ProPlayerPage implements PlayerEngine.Listener {
         col.setPadding(p, ProTheme.dpi(ctx, 8), p, p);
         col.addView(new ProWidgets.SectionTitle(ctx, up(R.string.player_sub_settings), null, 12f, true), ProPages.fullWidth(ctx, 0));
         setAccent = ProWidgets.metalButton(ctx, null, s(R.string.pro_menu_accent), accent, 14f, 12);
+        setAccent.setCompoundDrawablesRelativeWithIntrinsicBounds(R.drawable.ic_accent_wheel, 0, 0, 0);
+        setAccent.setCompoundDrawablePadding(ProTheme.dpi(ctx, 10));
         setAccent.setMinHeight(ProTheme.dpi(ctx, 44));
         setAccent.setOnClickListener(v -> c.showAccentPicker());
         col.addView(setAccent, ProPages.fullWidth(ctx, 6));
