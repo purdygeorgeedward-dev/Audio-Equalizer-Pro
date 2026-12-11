@@ -13,8 +13,8 @@ Related: [Security policy](../SECURITY.md) · [Architecture](ARCHITECTURE.md) ·
 |---|---|
 | Server operated by the project | **None** |
 | Telemetry, analytics, crash reporting | **None** — no SDKs of any kind are linked |
-| Data sold or shared | **Nothing** |
-| Data leaving the device | **None of yours.** The Player goes online for Radio, podcast feeds and episodes you choose, and Suno video links you load (see [Network](#network)) |
+| Data sold or shared | No data sold. Searches and media requests go directly to the services described below. |
+| Data leaving the device | The Player contacts radio and podcast services for searches and playback, and loads Suno video links you choose (see [Network](#network)) |
 | Data stored | Presets, settings, automation rules — in private app storage, excluded from backup |
 | Account required | No |
 | Ads | No |
@@ -86,7 +86,7 @@ YouTube player and playlist sync, which were the only network users, were remove
 
 The music player uses `INTERNET` for **Radio**, public podcast feeds and episode streams, and optional Suno video previews. The app has no project server or telemetry.
 
-Podcasts requests the public HTTPS RSS feeds you add and the audio streams you play directly from their publishers. Subscriptions and listening positions are stored on the device.
+Podcasts uses Apple Podcasts directory metadata for Discover. Opening Discover fetches the public U.S. chart; submitted search text goes to Apple only when you tap Search or submit from the keyboard. No account, subscriptions, or listening history is sent with these requests. Selecting a show opens its public HTTPS feed directly from its publisher. Episodes play from the publisher, and subscriptions and positions are stored on your device.
 
 When you load a public Suno song link, the app requests that song page and streams the video listed there from Suno’s CDN. The preview is muted and the link stays in memory for the current session.
 

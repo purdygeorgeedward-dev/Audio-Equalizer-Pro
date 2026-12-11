@@ -3,10 +3,13 @@ package com.buddyapps.kokerqualizer;
 import android.app.AlertDialog;
 import android.content.Context;
 import android.os.Handler;
+import android.text.InputFilter;
 import android.text.InputType;
 import android.view.Gravity;
 import android.view.View;
 import android.view.ViewGroup;
+import android.view.inputmethod.EditorInfo;
+import android.view.inputmethod.InputMethodManager;
 import android.widget.ArrayAdapter;
 import android.widget.EditText;
 import android.widget.LinearLayout;
@@ -30,12 +33,24 @@ final class PodcastsPage {
     private final List<String> addresses = new ArrayList<>();
     private List<PlayerQueue.Track> episodes = new ArrayList<>();
     private String selectedFeed;
+    private String selectedTitle;
+    private boolean discovery;
+    private boolean shown;
+    private boolean popularLoaded;
+    private boolean usingStarterList = true;
+    private List<PodcastDirectory.Show> popular = PodcastDirectory.starterShows();
+    private List<PodcastDirectory.Show> searchResults = new ArrayList<>();
+    private String searchTerm = "";
+    private int searchStatus = R.string.podcasts_no_matches;
     private int request;
     private boolean destroyed;
     private int accent;
     private final LinearLayout root;
     private final ArrayAdapter<String> adapter;
-    private final TextView heading, empty, position, showsButton, addButton, options, back, play, forward;
+    private final TextView heading, empty, position, discoverButton, showsButton, followButton, options, back, play, forward;
+    private final TextView directorySource;
+    private final LinearLayout searchRow;
+    private final EditText searchField;
 
     PodcastsPage(Context ctx, PlayerEngine engine, Executor io, Handler main, int accent,
                  java.util.function.Consumer<PlayerQueue.Track> playEpisode) {
@@ -55,10 +70,31 @@ final class PodcastsPage {
         root.addView(heading, ProPages.fullWidth(ctx, 2));
 
         LinearLayout toolbar = new LinearLayout(ctx);
+        discoverButton = button(toolbar, R.string.podcasts_discover, v -> tapDiscover());
         showsButton = button(toolbar, R.string.podcasts_shows, v -> showSubscriptions());
-        addButton = button(toolbar, R.string.podcasts_add, v -> addFeed());
+        followButton = button(toolbar, R.string.podcasts_subscribe, v -> followCurrent());
         options = button(toolbar, R.string.podcasts_options, this::feedOptions);
         root.addView(toolbar, ProPages.fullWidth(ctx, 4));
+
+        searchRow = new LinearLayout(ctx);
+        searchRow.setGravity(Gravity.CENTER_VERTICAL);
+        searchField = new EditText(ctx);
+        searchField.setSingleLine();
+        searchField.setFilters(new InputFilter[]{new InputFilter.LengthFilter(120)});
+        searchField.setTextColor(ProTheme.TEXT);
+        searchField.setHintTextColor(ProTheme.TEXT_DIM);
+        searchField.setHint(R.string.podcasts_search_hint);
+        searchField.setImeOptions(EditorInfo.IME_ACTION_SEARCH);
+        searchField.setOnEditorActionListener((v, action, event) -> {
+            if (action != EditorInfo.IME_ACTION_SEARCH) return false;
+            submitSearch();
+            return true;
+        });
+        searchRow.addView(searchField, new LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.WRAP_CONTENT, 3f));
+        button(searchRow, R.string.podcasts_search, v -> submitSearch());
+        root.addView(searchRow, ProPages.fullWidth(ctx, 4));
+        directorySource = ProPages.label(ctx, "", 12f, ProTheme.TEXT_DIM, 0f);
+        root.addView(directorySource, ProPages.fullWidth(ctx, 3));
 
         ListView list = new ListView(ctx);
         adapter = new ArrayAdapter<String>(ctx, android.R.layout.simple_list_item_1, rows) {
@@ -73,8 +109,11 @@ final class PodcastsPage {
         };
         list.setAdapter(adapter);
         list.setOnItemClickListener((parent, row, index, id) -> {
-            if (selectedFeed == null) openFeed(addresses.get(index));
-            else playEpisode.accept(episodes.get(index));
+            if (selectedFeed == null) {
+                if (index < addresses.size()) openFeed(addresses.get(index), rows.get(index).split("\n", 2)[0], false);
+            } else if (index < episodes.size()) {
+                playEpisode.accept(episodes.get(index));
+            }
         });
         empty = ProPages.label(ctx, "", 14f, ProTheme.TEXT_DIM, 0f);
         empty.setSingleLine(false);
@@ -98,6 +137,14 @@ final class PodcastsPage {
 
     View view() { return root; }
 
+    void onShown() {
+        if (!shown) {
+            shown = true;
+            if (shows.isEmpty()) showDiscovery(true);
+        }
+        syncPlayback();
+    }
+
     private TextView button(LinearLayout row, int label, View.OnClickListener action) {
         TextView button = ProWidgets.metalButton(ctx, null, ctx.getString(label), accent, 12f, 8);
         button.setMinHeight(ProTheme.dpi(ctx, 44));
@@ -108,7 +155,7 @@ final class PodcastsPage {
 
     void syncAccent(int accent) {
         this.accent = accent;
-        for (TextView button : new TextView[]{showsButton, addButton, options, back, play, forward}) {
+        for (TextView button : new TextView[]{discoverButton, showsButton, followButton, options, back, play, forward}) {
             ProWidgets.tintButton(button, accent, 0.25f);
         }
     }
@@ -128,22 +175,114 @@ final class PodcastsPage {
     private void showSubscriptions() {
         request++;
         selectedFeed = null;
+        selectedTitle = null;
+        discovery = false;
+        searchRow.setVisibility(View.GONE);
+        directorySource.setVisibility(View.GONE);
         addresses.clear();
         addresses.addAll(shows.keySet());
         rows.clear();
         rows.addAll(shows.values());
         heading.setText(R.string.podcasts_title);
         empty.setText(R.string.podcasts_empty);
-        showsButton.setVisibility(View.GONE);
-        options.setVisibility(View.GONE);
+        followButton.setVisibility(View.GONE);
+        options.setVisibility(View.VISIBLE);
         adapter.notifyDataSetChanged();
     }
 
-    private void openFeed(String address) {
+    private void tapDiscover() {
+        if (discovery && selectedFeed == null && !searchTerm.isEmpty()) {
+            searchTerm = "";
+            searchField.setText("");
+        }
+        showDiscovery(true);
+    }
+
+    private void showDiscovery(boolean refresh) {
+        request++;
+        selectedFeed = null;
+        selectedTitle = null;
+        discovery = true;
+        followButton.setVisibility(View.GONE);
+        options.setVisibility(View.VISIBLE);
+        searchRow.setVisibility(View.VISIBLE);
+        directorySource.setVisibility(View.VISIBLE);
+        renderDiscovery();
+        if (refresh && (searchTerm.isEmpty() ? !popularLoaded : searchStatus == R.string.player_loading)) {
+            loadDirectory(searchTerm);
+        }
+    }
+
+    private void submitSearch() {
+        String term = searchField.getText().toString().trim();
+        InputMethodManager keyboard = (InputMethodManager) ctx.getSystemService(Context.INPUT_METHOD_SERVICE);
+        if (keyboard != null) keyboard.hideSoftInputFromWindow(searchField.getWindowToken(), 0);
+        searchField.clearFocus();
+        if (term.isEmpty() && popularLoaded) {
+            searchTerm = "";
+            showDiscovery(false);
+        } else {
+            loadDirectory(term);
+        }
+    }
+
+    private void renderDiscovery() {
+        boolean browsing = searchTerm.isEmpty();
+        heading.setText(browsing ? (usingStarterList ? R.string.podcasts_featured : R.string.podcasts_popular)
+                : R.string.podcasts_results);
+        directorySource.setText(browsing && usingStarterList ? R.string.podcasts_featured_hint
+                : R.string.podcasts_directory_source);
+        rows.clear();
+        addresses.clear();
+        for (PodcastDirectory.Show show : browsing ? popular : searchResults) {
+            addresses.add(show.feed);
+            rows.add(show.creator.isEmpty() ? show.title : show.title + "\n" + show.creator);
+        }
+        empty.setText(browsing ? R.string.podcasts_directory_error : searchStatus);
+        adapter.notifyDataSetChanged();
+    }
+
+    private void loadDirectory(String term) {
+        final boolean browsing = term.isEmpty();
+        searchTerm = term;
+        if (!browsing) {
+            searchResults = new ArrayList<>();
+            searchStatus = R.string.player_loading;
+        }
+        renderDiscovery();
+        final int load = ++request;
+        io.execute(() -> {
+            List<PodcastDirectory.Show> result = null;
+            try {
+                result = browsing ? PodcastDirectory.popular() : PodcastDirectory.search(term);
+            } catch (Exception e) {
+                KokerLog.w("Podcasts", "Podcast directory could not load", e);
+            }
+            List<PodcastDirectory.Show> found = result;
+            main.post(() -> {
+                if (destroyed || load != request || !discovery || selectedFeed != null) return;
+                if (browsing && found != null) {
+                    popular = found;
+                    popularLoaded = true;
+                    usingStarterList = false;
+                } else if (!browsing) {
+                    searchResults = found == null ? new ArrayList<>() : found;
+                    searchStatus = found == null ? R.string.podcasts_directory_error : R.string.podcasts_no_matches;
+                }
+                renderDiscovery();
+            });
+        });
+    }
+
+    private void openFeed(String address, String title, boolean followAfterLoad) {
         selectedFeed = address;
-        showsButton.setVisibility(View.VISIBLE);
-        options.setVisibility(shows.containsKey(address) ? View.VISIBLE : View.GONE);
-        heading.setText(shows.containsKey(address) ? shows.get(address) : ctx.getString(R.string.podcasts_title));
+        selectedTitle = null;
+        followButton.setVisibility(View.GONE);
+        options.setVisibility(View.VISIBLE);
+        searchRow.setVisibility(View.GONE);
+        directorySource.setVisibility(View.GONE);
+        heading.setText(shows.containsKey(address) ? shows.get(address)
+                : (title == null ? ctx.getString(R.string.podcasts_title) : title));
         empty.setText(R.string.player_loading);
         rows.clear();
         episodes = new ArrayList<>();
@@ -164,9 +303,9 @@ final class PodcastsPage {
                     options.setVisibility(View.VISIBLE);
                     return;
                 }
-                shows.put(address, feed.title);
-                store.savePodcastSubscriptions(shows);
-                options.setVisibility(View.VISIBLE);
+                selectedTitle = feed.title;
+                if (followAfterLoad) followCurrent();
+                syncFollowButton();
                 heading.setText(feed.title);
                 episodes = feed.episodes;
                 for (PlayerQueue.Track episode : episodes) {
@@ -179,6 +318,21 @@ final class PodcastsPage {
         });
     }
 
+    private void syncFollowButton() {
+        boolean ready = selectedFeed != null && selectedTitle != null;
+        boolean followed = ready && shows.containsKey(selectedFeed);
+        followButton.setText(followed ? R.string.podcasts_following : R.string.podcasts_subscribe);
+        followButton.setEnabled(ready && !followed);
+        followButton.setVisibility(ready ? View.VISIBLE : View.GONE);
+    }
+
+    private void followCurrent() {
+        if (selectedFeed == null || selectedTitle == null) return;
+        shows.put(selectedFeed, selectedTitle);
+        store.savePodcastSubscriptions(shows);
+        syncFollowButton();
+    }
+
     private void addFeed() {
         EditText url = new EditText(ctx);
         url.setSingleLine();
@@ -189,7 +343,7 @@ final class PodcastsPage {
                 .setView(url)
                 .setPositiveButton(R.string.podcasts_subscribe, (dialog, which) -> {
                     String address = url.getText().toString().trim();
-                    if (!address.isEmpty()) openFeed(address);
+                    if (!address.isEmpty()) openFeed(address, null, true);
                 })
                 .setNegativeButton(android.R.string.cancel, null)
                 .show();
@@ -197,16 +351,19 @@ final class PodcastsPage {
 
     private void feedOptions(View anchor) {
         String address = selectedFeed;
-        if (address == null) return;
         PopupMenu menu = new PopupMenu(ctx, anchor);
-        menu.getMenu().add(0, 1, 0, R.string.player_refresh);
-        if (shows.containsKey(address)) menu.getMenu().add(0, 2, 1, R.string.podcasts_unsubscribe);
+        menu.getMenu().add(0, 3, 0, R.string.podcasts_add);
+        if (address != null) {
+            menu.getMenu().add(0, 1, 1, R.string.player_refresh);
+            if (shows.containsKey(address)) menu.getMenu().add(0, 2, 2, R.string.podcasts_unsubscribe);
+        }
         menu.setOnMenuItemClickListener(item -> {
-            if (item.getItemId() == 1) openFeed(address);
+            if (item.getItemId() == 3) addFeed();
+            else if (item.getItemId() == 1) openFeed(address, selectedTitle, false);
             else {
                 shows.remove(address);
                 store.savePodcastSubscriptions(shows);
-                showSubscriptions();
+                syncFollowButton();
             }
             return true;
         });

@@ -1055,7 +1055,7 @@ final class ProPlayerPage implements PlayerEngine.Listener {
         syncExpandedListBar();
         syncCompactPlayerVisibility();
         podcasts.view().setVisibility(sub == PlayerStore.SUB_PODCASTS ? View.VISIBLE : View.GONE);
-        if (sub == PlayerStore.SUB_PODCASTS) podcasts.syncPlayback();
+        if (sub == PlayerStore.SUB_PODCASTS) podcasts.onShown();
         tableBox.setVisibility(table ? View.VISIBLE : View.GONE);
         eqBox.setVisibility(sub == PlayerStore.SUB_EQ ? View.VISIBLE : View.GONE);
         settingsBox.setVisibility(sub == PlayerStore.SUB_SETTINGS ? View.VISIBLE : View.GONE);
