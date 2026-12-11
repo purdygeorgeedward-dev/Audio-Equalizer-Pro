@@ -189,5 +189,5 @@ Checked before push: whole app compiles, 377 unit checks pass, PodcastDirectoryT
 ## 2026-12-11 08:58 AM MST — release notes and build record for 1.0.0-beta.16 (branch main)
 Build: CI run #28 (Run workflow, on 46fd405) passed, 08:52 AM MST. APK audio-equalizer-pro-1.0.0-beta.16.apk, 1.0.0-beta.16 (63), release-signed (CN=George Purdy, OU=Purdy Design). 377 unit checks pass. Podcast Index key not set (no repo secrets yet), so podcast search reports it isn't set up. Artifact audio-equalizer-pro-apk kept until 2026-12-25. Not tested on a phone.
 1. docs/releases/v1.0.0-beta.16.md (Krimble layout) and docs/releases/README.md row.
-2. Tag v1.0.0-beta.16 pushed at 46fd405 at the owner's request. No GitHub release created.
+2. Tag v1.0.0-beta.16 at 46fd405 was requested by the owner, but GitHub refused the tag push from this environment (HTTP 403, git push and API both). Not on GitHub; the owner creates it. No GitHub release created.
 Docs only. Commit marked [skip ci].
