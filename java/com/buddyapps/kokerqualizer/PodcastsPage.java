@@ -473,9 +473,13 @@ final class PodcastsPage {
 
     private TextView button(LinearLayout row, int label, View.OnClickListener action) {
         TextView button = ProWidgets.metalButton(ctx, null, ctx.getString(label), accent, 12f, 8);
-        button.setMinHeight(ProTheme.dpi(ctx, 44));
+        // button.setMinHeight(ProTheme.dpi(ctx, 44));
+        // 2026-12-11: text-only buttons sized to their one line of text (36dp, was 44dp plus 10dp padding).
+        button.setMinHeight(ProTheme.dpi(ctx, 36));
         int side = ProTheme.dpi(ctx, 3);
-        button.setPadding(side, button.getPaddingTop(), side, button.getPaddingBottom());
+        // button.setPadding(side, button.getPaddingTop(), side, button.getPaddingBottom());
+        int tall = ProTheme.dpi(ctx, 6);
+        button.setPadding(side, tall, side, tall);
         button.setLetterSpacing(0.02f);
         button.setAutoSizeTextTypeUniformWithConfiguration(9, 12, 1, android.util.TypedValue.COMPLEX_UNIT_SP);
         button.setOnClickListener(action);

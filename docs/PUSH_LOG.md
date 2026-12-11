@@ -210,3 +210,8 @@ Owner's ask: subscriptions should show pictures like Featured ("Fix it."). Old c
 1. `PodcastsPage` My Shows list now uses the search-result row (52 dp cover, title) instead of a plain text line, without the Follow button. Cover is the publisher's own feed art, loaded by the saved feed address through the existing `PodcastArtwork` loader and cover cache; the letter tile shows until it loads or when the feed has none. Nothing comes from a directory.
 2. The cover-loaded callback now refreshes subscription rows as well as search rows.
 Checked before push: compiles, unit harness 377/377 pass, Robolectric before/after preview (6.7" portrait, stand-in covers since previews have no network) in previews/podcast-subscription-art-2026-12-11. Not tested on a device. No build started.
+
+## 2026-12-11 12:14 PM MST — shorter text buttons on the podcast page (branch main)
+Owner's ask: the podcast buttons "could be shorter. They're just words." ("Yes"). Old code commented out, not deleted. No version bump. Commit marked [skip ci].
+1. `PodcastsPage.button()` now gives its text-only buttons a 36 dp minimum height with 6 dp top and bottom padding (was 44 dp with 10 dp). This covers Discover, My Shows, More/Follow, Search, Featured, Top 20 Podcasts, See All Featured and the episode transport buttons (Back, Play, Stop, Forward), which share the same helper. The player's icon buttons are unchanged.
+Checked before push: compiles, unit harness 377/377 pass, Robolectric before/after (6.7" portrait) in previews/podcast-buttons-2026-12-11. Not tested on a device. No build started.
