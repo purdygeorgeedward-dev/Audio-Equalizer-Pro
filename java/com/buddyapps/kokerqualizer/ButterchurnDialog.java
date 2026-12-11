@@ -3,6 +3,7 @@ package com.buddyapps.kokerqualizer;
 import android.app.Activity;
 import android.app.Dialog;
 import android.graphics.Color;
+import android.os.Build;
 import android.os.Handler;
 import android.os.Looper;
 import android.util.Base64;
@@ -44,11 +45,20 @@ final class ButterchurnDialog {
         LinearLayout root = new LinearLayout(activity);
         root.setOrientation(LinearLayout.VERTICAL);
         root.setBackgroundColor(Color.BLACK);
+        // This dialog has its own window, separate from the player's inset-aware activity.
+        // Reserve space for the status bar, camera cutout and navigation on all rotations.
+        Window window = dialog.getWindow();
+        if (window != null && Build.VERSION.SDK_INT >= 30) {
+            window.setDecorFitsSystemWindows(false);
+        }
+        root.setPadding(ProTheme.dpi(activity, 8), 0, ProTheme.dpi(activity, 8), 0);
+        UiStyle.applyEdgeToEdgeInsets(root, root, ProTheme.dpi(activity, 4), root, 0);
         LinearLayout controls = new LinearLayout(activity);
         controls.setGravity(android.view.Gravity.CENTER_VERTICAL);
         root.addView(controls, ProPages.fullWidth(activity, 0));
         TextView prev = ProWidgets.metalButton(activity, null, activity.getString(R.string.viz_previous), accent, 12, 8);
         prev.setOnClickListener(v -> select(preset - 1));
+        prev.setMinHeight(ProTheme.dpi(activity, 48));
         controls.addView(prev);
         name = ProPages.label(activity, activity.getString(LABELS[0]), 14, ProTheme.TEXT, 0);
         name.setGravity(android.view.Gravity.CENTER);
@@ -56,10 +66,12 @@ final class ButterchurnDialog {
         controls.addView(name, new LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.WRAP_CONTENT, 1));
         TextView next = ProWidgets.metalButton(activity, null, activity.getString(R.string.viz_next), accent, 12, 8);
         next.setOnClickListener(v -> select(preset + 1));
+        next.setMinHeight(ProTheme.dpi(activity, 48));
         controls.addView(next);
         TextView close = ProWidgets.metalButton(activity, null, activity.getString(android.R.string.cancel), accent, 12, 8);
         close.setText(R.string.viz_close);
         close.setOnClickListener(v -> dismiss());
+        close.setMinHeight(ProTheme.dpi(activity, 48));
         controls.addView(close);
 
         canvas = new WebView(activity) {
@@ -106,6 +118,7 @@ final class ButterchurnDialog {
         if (window != null) {
             window.setLayout(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.MATCH_PARENT);
             window.addFlags(WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON);
+            window.getDecorView().requestApplyInsets();
         }
         // Draw from the existing playback observer, not another player or audio route.
         eq.setRawWaveformListener(this::offer);

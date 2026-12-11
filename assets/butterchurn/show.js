@@ -63,8 +63,10 @@
   let selected = 0;
   const cappedSize = () => {
     const w = Math.max(1, canvas.clientWidth), h = Math.max(1, canvas.clientHeight);
-    const scale = Math.min(1, 640 / Math.max(w, h));
-    return [Math.round(w * scale), Math.round(h * scale)];
+    // CSS pixels can be much smaller than the actual screen on Android. Cap the
+    // GPU work without stretching the fixed 300-by-150 default WebGL buffer.
+    const scale = Math.min(window.devicePixelRatio || 1, 960 / Math.max(w, h));
+    return [Math.max(1, Math.round(w * scale)), Math.max(1, Math.round(h * scale))];
   };
   const fail = message => {
     running = false;
@@ -110,7 +112,13 @@
   };
   window.addEventListener('resize', () => {
     if (viz && document.body.dataset.state !== 'failed') {
-      try { viz.setRendererSize(...cappedSize()); }
+      const [width, height] = cappedSize();
+      if (canvas.width === width && canvas.height === height) return;
+      try {
+        canvas.width = width;
+        canvas.height = height;
+        viz.setRendererSize(width, height);
+      }
       catch (_) { fail('Couldn’t resize the visualizer.'); }
     }
   });
@@ -120,6 +128,8 @@
     if (!window.butterchurn) throw new Error('Bundle missing');
     audio = new (window.AudioContext || window.webkitAudioContext)();
     const [width, height] = cappedSize();
+    canvas.width = width;
+    canvas.height = height;
     viz = (window.butterchurn.default || window.butterchurn).createVisualizer(audio, canvas,
       { width, height, pixelRatio: 1, meshWidth: 28, meshHeight: 20 });
     viz.loadPreset(programs[selected](), 0);
