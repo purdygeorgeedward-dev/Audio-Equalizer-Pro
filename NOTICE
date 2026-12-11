@@ -58,3 +58,40 @@ free, open community directory whose API page says it may be used "in free and
 non free software" (read Dec 7, 2026). Station names and streams belong to the
 stations; the app only lists and plays them and does not record or store
 streams. Station logos are not shown.
+
+Podcast search (Podcast Index, added Dec 11, 2026)
+--------------------------------------------------
+Podcast search and the popular list come from Podcast Index
+(https://podcastindex.org/), which says its core index "will always be
+available for free, for any use" (read Dec 11, 2026). The app shows only show
+names, creators and public feed links from it. Shows, episodes and artwork
+belong to their publishers; the app plays episodes and shows each show's
+artwork from the publisher's own feed.
+
+Visualizer (Butterchurn, added Dec 11, 2026)
+--------------------------------------------
+The full-screen visualizer bundles Butterchurn 2.6.7
+(https://github.com/jberg/butterchurn), assets/butterchurn/butterchurn.min.js.
+Its licence follows, as the licence asks:
+
+MIT License
+
+Copyright (c) 2013-2018 Jordan Berg
+
+Permission is hereby granted, free of charge, to any person obtaining a copy
+of this software and associated documentation files (the "Software"), to deal
+in the Software without restriction, including without limitation the rights
+to use, copy, modify, merge, publish, distribute, sublicense, and/or sell
+copies of the Software, and to permit persons to whom the Software is
+furnished to do so, subject to the following conditions:
+
+The above copyright notice and this permission notice shall be included in all
+copies or substantial portions of the Software.
+
+THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
+IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
+FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
+AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
+LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
+OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
+SOFTWARE.

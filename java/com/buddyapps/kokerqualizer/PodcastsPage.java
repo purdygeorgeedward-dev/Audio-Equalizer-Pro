@@ -1,23 +1,38 @@
 package com.buddyapps.kokerqualizer;
 
 import android.app.AlertDialog;
+import android.graphics.Bitmap;
+import android.widget.BaseAdapter;
+import android.widget.GridView;
+import android.widget.ImageView;
+import android.widget.FrameLayout;
+import android.widget.AbsListView;
 import android.content.Context;
 import android.os.Handler;
+import android.text.InputFilter;
 import android.text.InputType;
 import android.view.Gravity;
 import android.view.View;
 import android.view.ViewGroup;
+import android.view.inputmethod.EditorInfo;
+import android.view.inputmethod.InputMethodManager;
 import android.widget.ArrayAdapter;
 import android.widget.EditText;
 import android.widget.LinearLayout;
 import android.widget.ListView;
 import android.widget.PopupMenu;
+import android.widget.SeekBar;
 import android.widget.TextView;
 
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Map;
 import java.util.concurrent.Executor;
+import java.util.concurrent.ExecutorService;
+import java.util.concurrent.Executors;
+import android.util.LruCache;
+import java.util.HashSet;
+import java.util.Set;
 
 final class PodcastsPage {
     private final Context ctx;
@@ -30,12 +45,41 @@ final class PodcastsPage {
     private final List<String> addresses = new ArrayList<>();
     private List<PlayerQueue.Track> episodes = new ArrayList<>();
     private String selectedFeed;
+    private String selectedTitle;
+    private boolean discovery;
+    private boolean shown;
+    private boolean popularLoaded;
+    private boolean showTopChart;
+    private boolean allFeatured;
+    private int chartStatus = R.string.player_loading;
+    private final List<PodcastDirectory.Show> featured = PodcastDirectory.featuredShows();
+    private List<PodcastDirectory.Show> popular = new ArrayList<>();
+    private List<PodcastDirectory.Show> searchResults = new ArrayList<>();
+    private String searchTerm = "";
+    private int searchStatus = R.string.podcasts_no_matches;
     private int request;
     private boolean destroyed;
     private int accent;
     private final LinearLayout root;
     private final ArrayAdapter<String> adapter;
-    private final TextView heading, empty, position, showsButton, addButton, options, back, play, forward;
+    private final ListView list;
+    private final GridView chartGrid;
+    private final BaseAdapter chartAdapter;
+    private final ExecutorService coverWorkers = Executors.newFixedThreadPool(3);
+    private final LruCache<String, Bitmap> coverCache = new LruCache<String, Bitmap>(8 * 1024 * 1024) {
+        @Override protected int sizeOf(String url, Bitmap image) { return image.getAllocationByteCount(); }
+    };
+    private final LruCache<String, Boolean> coverMissing = new LruCache<>(64);
+    private final ImageView headingArtwork;
+    private final Set<String> coverRequested = new HashSet<>();
+    private final TextView heading, empty, position, discoverButton, showsButton, followButton, options, navBack, back, play, stop, forward;
+    private final LinearLayout playback;
+    private final SeekBar timeline;
+    private PlayerQueue.Track scrubEpisode;
+    private final TextView directorySource, featuredButton, topButton, moreFeatured;
+    private final LinearLayout discoveryTabs;
+    private final LinearLayout searchRow;
+    private final EditText searchField;
 
     PodcastsPage(Context ctx, PlayerEngine engine, Executor io, Handler main, int accent,
                  java.util.function.Consumer<PlayerQueue.Track> playEpisode) {
@@ -46,24 +90,81 @@ final class PodcastsPage {
         this.main = main;
         this.accent = accent;
         shows = store.loadPodcastSubscriptions();
+        // 2026-12-11: podcast search and the popular list come from Podcast Index (keys put in at build).
+        PodcastDirectory.configure(ctx.getString(R.string.podcastindex_api_key),
+                ctx.getString(R.string.podcastindex_api_secret), "AudioEqualizerPro/" + appVersion(ctx));
 
         root = new LinearLayout(ctx);
         root.setOrientation(LinearLayout.VERTICAL);
         heading = ProPages.label(ctx, "", 17f, ProTheme.TEXT, 0f);
         heading.setEllipsize(android.text.TextUtils.TruncateAt.END);
         heading.setAccessibilityHeading(true);
-        root.addView(heading, ProPages.fullWidth(ctx, 2));
+        LinearLayout headingRow = new LinearLayout(ctx);
+        headingRow.setGravity(Gravity.CENTER_VERTICAL);
+        navBack = ProWidgets.metalButton(ctx, null, "‹", accent, 20f, 6);
+        navBack.setContentDescription(ctx.getString(R.string.podcasts_browse_back));
+        navBack.setMinHeight(ProTheme.dpi(ctx, 44));
+        navBack.setOnClickListener(v -> navigateBack());
+        headingRow.addView(navBack, new LinearLayout.LayoutParams(ProTheme.dpi(ctx, 48), -2));
+        headingArtwork = artworkView();
+        int headingEdge = ProTheme.dpi(ctx, 44);
+        LinearLayout.LayoutParams hap = new LinearLayout.LayoutParams(headingEdge, headingEdge);
+        hap.rightMargin = ProTheme.dpi(ctx, 8);
+        headingRow.addView(headingArtwork, hap);
+        headingArtwork.setVisibility(View.GONE);
+        headingRow.addView(heading, new LinearLayout.LayoutParams(0, -2, 1f));
+        root.addView(headingRow, ProPages.fullWidth(ctx, 2));
 
         LinearLayout toolbar = new LinearLayout(ctx);
+        discoverButton = button(toolbar, R.string.podcasts_discover, v -> tapDiscover());
         showsButton = button(toolbar, R.string.podcasts_shows, v -> showSubscriptions());
-        addButton = button(toolbar, R.string.podcasts_add, v -> addFeed());
+        followButton = button(toolbar, R.string.podcasts_subscribe, v -> followCurrent());
         options = button(toolbar, R.string.podcasts_options, this::feedOptions);
         root.addView(toolbar, ProPages.fullWidth(ctx, 4));
 
-        ListView list = new ListView(ctx);
+        searchRow = new LinearLayout(ctx);
+        searchRow.setGravity(Gravity.CENTER_VERTICAL);
+        searchField = new EditText(ctx);
+        searchField.setSingleLine();
+        searchField.setFilters(new InputFilter[]{new InputFilter.LengthFilter(120)});
+        searchField.setTextColor(ProTheme.TEXT);
+        searchField.setHintTextColor(ProTheme.TEXT_DIM);
+        searchField.setHint(R.string.podcasts_search_hint);
+        searchField.setImeOptions(EditorInfo.IME_ACTION_SEARCH);
+        searchField.setOnEditorActionListener((v, action, event) -> {
+            if (action != EditorInfo.IME_ACTION_SEARCH) return false;
+            submitSearch();
+            return true;
+        });
+        searchRow.addView(searchField, new LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.WRAP_CONTENT, 3f));
+        button(searchRow, R.string.podcasts_search, v -> submitSearch());
+        root.addView(searchRow, ProPages.fullWidth(ctx, 4));
+        discoveryTabs = new LinearLayout(ctx);
+        featuredButton = button(discoveryTabs, R.string.podcasts_featured_tab, v -> selectCollection(false));
+        topButton = button(discoveryTabs, R.string.podcasts_popular, v -> selectCollection(true));
+        root.addView(discoveryTabs, ProPages.fullWidth(ctx, 3));
+        directorySource = ProPages.label(ctx, "", 12f, ProTheme.TEXT_DIM, 0f);
+        root.addView(directorySource, ProPages.fullWidth(ctx, 3));
+        LinearLayout featuredActions = new LinearLayout(ctx);
+        moreFeatured = button(featuredActions, R.string.podcasts_more_featured, v -> {
+            allFeatured = true;
+            renderDiscovery();
+        });
+        root.addView(featuredActions, ProPages.fullWidth(ctx, 3));
+
+        list = new ListView(ctx);
         adapter = new ArrayAdapter<String>(ctx, android.R.layout.simple_list_item_1, rows) {
+            @Override public int getViewTypeCount() { return 2; }
+            @Override public int getItemViewType(int index) {
+                return isSearchPage() && index < searchResults.size() ? 1 : 0;
+            }
             @Override public View getView(int index, View convertView, ViewGroup parent) {
-                TextView row = (TextView) super.getView(index, convertView, parent);
+                if (getItemViewType(index) == 1) {
+                    SearchRow row = convertView instanceof SearchRow ? (SearchRow) convertView : new SearchRow();
+                    row.bind(searchResults.get(index));
+                    return row;
+                }
+                TextView row = (TextView) super.getView(index, convertView instanceof TextView ? convertView : null, parent);
                 row.setTextColor(ProTheme.TEXT);
                 row.setTextSize(14f);
                 row.setMaxLines(3);
@@ -73,8 +174,11 @@ final class PodcastsPage {
         };
         list.setAdapter(adapter);
         list.setOnItemClickListener((parent, row, index, id) -> {
-            if (selectedFeed == null) openFeed(addresses.get(index));
-            else playEpisode.accept(episodes.get(index));
+            if (selectedFeed == null) {
+                if (index < addresses.size()) openFeed(addresses.get(index), rows.get(index).split("\n", 2)[0], false);
+            } else if (index < episodes.size()) {
+                playEpisode.accept(episodes.get(index));
+            }
         });
         empty = ProPages.label(ctx, "", 14f, ProTheme.TEXT_DIM, 0f);
         empty.setSingleLine(false);
@@ -83,14 +187,78 @@ final class PodcastsPage {
         list.setEmptyView(empty);
         root.addView(list, new LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, 0, 1f));
 
+        chartGrid = new GridView(ctx);
+        chartGrid.setNumColumns(GridView.AUTO_FIT);
+        chartGrid.setColumnWidth(ProTheme.dpi(ctx, 96));
+        chartGrid.setStretchMode(GridView.STRETCH_COLUMN_WIDTH);
+        chartGrid.setVerticalSpacing(ProTheme.dpi(ctx, 10));
+        chartGrid.setHorizontalSpacing(ProTheme.dpi(ctx, 8));
+        chartGrid.setVisibility(View.GONE);
+        chartAdapter = new BaseAdapter() {
+            @Override public int getCount() { return gridShows().size(); }
+            @Override public PodcastDirectory.Show getItem(int row) { return gridShows().get(row); }
+            @Override public long getItemId(int row) { return row; }
+            @Override public View getView(int row, View view, ViewGroup parent) {
+                CoverTile tile = view instanceof CoverTile ? (CoverTile) view : new CoverTile();
+                PodcastDirectory.Show show = getItem(row);
+                tile.bind(show, row + 1);
+                return tile;
+            }
+        };
+        chartGrid.setAdapter(chartAdapter);
+        chartGrid.setOnItemClickListener((parent, tile, index, id) -> {
+            List<PodcastDirectory.Show> choices = gridShows();
+            if (index < choices.size()) {
+                PodcastDirectory.Show show = choices.get(index);
+                openFeed(show.feed, show.title, false);
+            }
+        });
+        root.addView(chartGrid, new LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, 0, 1f));
+
+        playback = new LinearLayout(ctx);
+        playback.setOrientation(LinearLayout.VERTICAL);
         position = ProPages.label(ctx, "", 13f, ProTheme.TEXT_DIM, 0f);
         position.setEllipsize(android.text.TextUtils.TruncateAt.END);
-        root.addView(position, ProPages.fullWidth(ctx, 2));
+        playback.addView(position, ProPages.fullWidth(ctx, 2));
+
+        timeline = new SeekBar(ctx);
+        timeline.setContentDescription(ctx.getString(R.string.podcasts_timeline));
+        timeline.setMinimumHeight(ProTheme.dpi(ctx, 44));
+        UiStyle.tintSeekBar(timeline, accent);
+        timeline.setOnSeekBarChangeListener(new SeekBar.OnSeekBarChangeListener() {
+            @Override public void onStartTrackingTouch(SeekBar bar) {
+                scrubEpisode = engine.onPodcast() ? engine.current() : null;
+            }
+            @Override public void onProgressChanged(SeekBar bar, int progress, boolean fromUser) {
+                if (!fromUser) return;
+                if (scrubEpisode == null) seekEpisode(engine.current(), progress);
+                else if (scrubEpisode == engine.current()) showPosition(progress, engine.durationMs());
+            }
+            @Override public void onStopTrackingTouch(SeekBar bar) {
+                PlayerQueue.Track expected = scrubEpisode;
+                scrubEpisode = null;
+                seekEpisode(expected, bar.getProgress());
+                syncPlayback();
+            }
+        });
+        playback.addView(timeline, ProPages.fullWidth(ctx, 0));
         LinearLayout transport = new LinearLayout(ctx);
-        back = button(transport, R.string.podcasts_back, v -> engine.previous());
-        play = button(transport, R.string.player_play, v -> engine.togglePlay());
-        forward = button(transport, R.string.podcasts_forward, v -> engine.next());
-        root.addView(transport, ProPages.fullWidth(ctx, 4));
+        back = button(transport, R.string.podcasts_back_short, v -> {
+            if (engine.onPodcast()) engine.previous();
+        });
+        back.setContentDescription(ctx.getString(R.string.podcasts_back));
+        play = button(transport, R.string.player_play, v -> {
+            if (engine.onPodcast()) engine.togglePlay();
+        });
+        stop = button(transport, R.string.player_stop, v -> {
+            if (engine.onPodcast()) engine.stop();
+        });
+        forward = button(transport, R.string.podcasts_forward_short, v -> {
+            if (engine.onPodcast()) engine.next();
+        });
+        forward.setContentDescription(ctx.getString(R.string.podcasts_forward));
+        playback.addView(transport, ProPages.fullWidth(ctx, 4));
+        root.addView(playback, ProPages.fullWidth(ctx, 0));
 
         showSubscriptions();
         syncPlayback();
@@ -98,9 +266,199 @@ final class PodcastsPage {
 
     View view() { return root; }
 
+    void onShown() {
+        if (!shown) {
+            shown = true;
+            showDiscovery(true);
+        }
+        syncPlayback();
+    }
+
+    private final class CoverTile extends LinearLayout {
+        private final ImageView cover;
+        private final TextView fallback, label;
+
+        CoverTile() {
+            super(ctx);
+            setOrientation(VERTICAL);
+            setLayoutParams(new AbsListView.LayoutParams(
+                    ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT));
+            FrameLayout art = new FrameLayout(ctx) {
+                @Override protected void onMeasure(int width, int height) {
+                    int edge = MeasureSpec.getSize(width);
+                    super.onMeasure(width, MeasureSpec.makeMeasureSpec(edge, MeasureSpec.EXACTLY));
+                }
+            };
+            art.setBackgroundColor(0xff242424);
+            cover = new ImageView(ctx);
+            cover.setScaleType(ImageView.ScaleType.FIT_CENTER);
+            cover.setImportantForAccessibility(View.IMPORTANT_FOR_ACCESSIBILITY_NO);
+            art.addView(cover, new FrameLayout.LayoutParams(
+                    ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.MATCH_PARENT));
+            fallback = ProPages.label(ctx, "", 22f, ProTheme.TEXT_DIM, 0.02f);
+            fallback.setGravity(Gravity.CENTER);
+            fallback.setImportantForAccessibility(View.IMPORTANT_FOR_ACCESSIBILITY_NO);
+            art.addView(fallback, new FrameLayout.LayoutParams(
+                    ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.MATCH_PARENT));
+            addView(art, new LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT));
+            label = ProPages.label(ctx, "", 12f, ProTheme.TEXT, 0f);
+            label.setSingleLine(false);
+            label.setLines(2);
+            label.setEllipsize(android.text.TextUtils.TruncateAt.END);
+            addView(label, ProPages.fullWidth(ctx, 3));
+        }
+
+        void bind(PodcastDirectory.Show show, int rank) {
+            label.setText(showTopChart ? rank + ". " + show.title : show.title);
+            fallback.setText(new String(Character.toChars(Character.toUpperCase(show.title.codePointAt(0)))));
+            Bitmap image = coverCache.get(show.feed);
+            cover.setImageBitmap(image);
+            fallback.setVisibility(image == null ? VISIBLE : GONE);
+            requestArtwork(show.feed);
+        }
+    }
+
+    private ImageView artworkView() {
+        ImageView view = new ImageView(ctx);
+        view.setScaleType(ImageView.ScaleType.FIT_CENTER);
+        view.setImportantForAccessibility(View.IMPORTANT_FOR_ACCESSIBILITY_NO);
+        return view;
+    }
+
+    private boolean isSearchPage() {
+        return discovery && selectedFeed == null && !searchTerm.isEmpty();
+    }
+
+    private final class SearchRow extends LinearLayout {
+        private final ImageView cover;
+        private final TextView placeholder, title, creator, follow;
+        private PodcastDirectory.Show show;
+
+        SearchRow() {
+            super(ctx);
+            setGravity(Gravity.CENTER_VERTICAL);
+            setDescendantFocusability(ViewGroup.FOCUS_BLOCK_DESCENDANTS);
+            int side = ProTheme.dpi(ctx, 8);
+            setPadding(side, side, side, side);
+            final FrameLayout art = new FrameLayout(ctx);
+            art.setBackgroundColor(0xff242424);
+            cover = artworkView();
+            placeholder = ProPages.label(ctx, "", 19f, ProTheme.TEXT_DIM, 0f);
+            placeholder.setGravity(Gravity.CENTER);
+            placeholder.setImportantForAccessibility(View.IMPORTANT_FOR_ACCESSIBILITY_NO);
+            art.addView(placeholder, new FrameLayout.LayoutParams(-1, -1));
+            art.addView(cover, new FrameLayout.LayoutParams(-1, -1));
+            int edge = ProTheme.dpi(ctx, 52);
+            addView(art, new LinearLayout.LayoutParams(edge, edge));
+
+            LinearLayout text = new LinearLayout(ctx);
+            text.setOrientation(VERTICAL);
+            text.setPadding(side, 0, side, 0);
+            title = ProPages.label(ctx, "", 14f, ProTheme.TEXT, 0f);
+            title.setSingleLine(false);
+            title.setMaxLines(2);
+            title.setEllipsize(android.text.TextUtils.TruncateAt.END);
+            creator = ProPages.label(ctx, "", 12f, ProTheme.TEXT_DIM, 0f);
+            creator.setEllipsize(android.text.TextUtils.TruncateAt.END);
+            text.addView(title, ProPages.fullWidth(ctx, 0));
+            text.addView(creator, ProPages.fullWidth(ctx, 0));
+            addView(text, new LinearLayout.LayoutParams(0, -2, 1f));
+
+            follow = ProWidgets.metalButton(ctx, null, "", accent, 11f, 6f);
+            follow.setLetterSpacing(.015f);
+            follow.setPadding(side, 0, side, 0);
+            follow.setMinHeight(ProTheme.dpi(ctx, 48));
+            // Keep the row tappable for episodes while the button handles its own touch.
+            follow.setFocusable(false);
+            follow.setOnClickListener(v -> {
+                PodcastDirectory.Show chosen = show;
+                if (chosen != null) {
+                    followShow(chosen.feed, chosen.title);
+                    syncFollow();
+                }
+            });
+            addView(follow, new LinearLayout.LayoutParams(-2, -2));
+        }
+
+        void bind(PodcastDirectory.Show result) {
+            show = result;
+            title.setText(result.title);
+            creator.setText(result.creator);
+            creator.setVisibility(result.creator.isEmpty() ? View.GONE : View.VISIBLE);
+            placeholder.setText(new String(Character.toChars(Character.toUpperCase(result.title.codePointAt(0)))));
+            showArtwork(coverCache.get(result.feed));
+            syncFollow();
+            requestArtwork(result.feed);
+        }
+
+        void syncFollow() {
+            boolean following = shows.containsKey(show.feed);
+            follow.setText(following ? R.string.podcasts_following : R.string.podcasts_subscribe);
+            follow.setContentDescription(ctx.getString(following ? R.string.podcasts_following_label
+                    : R.string.podcasts_follow_label, show.title));
+            follow.setEnabled(!following);
+            ProWidgets.tintButton(follow, accent, following ? .10f : .40f);
+        }
+
+        void showArtwork(Bitmap bitmap) {
+            cover.setImageBitmap(bitmap);
+            placeholder.setVisibility(bitmap == null ? View.VISIBLE : View.GONE);
+        }
+    }
+
+    private void syncHeadingArtwork() {
+        Bitmap bitmap = selectedFeed == null ? null : coverCache.get(selectedFeed);
+        headingArtwork.setImageBitmap(bitmap);
+        headingArtwork.setVisibility(bitmap == null ? View.GONE : View.VISIBLE);
+    }
+
+    private static String appVersion(Context ctx) {
+        try { return ctx.getPackageManager().getPackageInfo(ctx.getPackageName(), 0).versionName; }
+        catch (Exception e) { return "1"; }
+    }
+
+    private void requestArtwork(String feed) {
+        if (destroyed || coverCache.get(feed) != null || coverMissing.get(feed) != null
+                || !coverRequested.add(feed)) return;
+        coverWorkers.execute(() -> {
+            Bitmap result = null;
+            try { result = PodcastArtwork.load(feed); }
+            catch (Exception ignored) { /* Missing cover: keep the title and fallback tile. */ }
+            Bitmap bitmap = result;
+            main.post(() -> {
+                if (destroyed) return;
+                coverRequested.remove(feed);
+                if (bitmap == null) { coverMissing.put(feed, true); return; }
+                coverCache.put(feed, bitmap);
+                if (feed.equals(selectedFeed)) syncHeadingArtwork();
+                if (chartGrid.getVisibility() == View.VISIBLE) chartAdapter.notifyDataSetChanged();
+                if (isSearchPage()) {
+                    for (int i = 0; i < list.getChildCount(); i++) {
+                        View child = list.getChildAt(i);
+                        if (child instanceof SearchRow) {
+                            SearchRow row = (SearchRow) child;
+                            if (row.show != null && feed.equals(row.show.feed)) row.showArtwork(bitmap);
+                        }
+                    }
+                }
+            });
+        });
+    }
+
+    private void showChartGrid(boolean show) {
+        chartGrid.setVisibility(show ? View.VISIBLE : View.GONE);
+        list.setVisibility(show ? View.GONE : View.VISIBLE);
+        if (show) empty.setVisibility(View.GONE);
+        else empty.setVisibility(rows.isEmpty() ? View.VISIBLE : View.GONE);
+    }
+
     private TextView button(LinearLayout row, int label, View.OnClickListener action) {
         TextView button = ProWidgets.metalButton(ctx, null, ctx.getString(label), accent, 12f, 8);
         button.setMinHeight(ProTheme.dpi(ctx, 44));
+        int side = ProTheme.dpi(ctx, 3);
+        button.setPadding(side, button.getPaddingTop(), side, button.getPaddingBottom());
+        button.setLetterSpacing(0.02f);
+        button.setAutoSizeTextTypeUniformWithConfiguration(9, 12, 1, android.util.TypedValue.COMPLEX_UNIT_SP);
         button.setOnClickListener(action);
         row.addView(button, new LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.WRAP_CONTENT, 1f));
         return button;
@@ -108,45 +466,226 @@ final class PodcastsPage {
 
     void syncAccent(int accent) {
         this.accent = accent;
-        for (TextView button : new TextView[]{showsButton, addButton, options, back, play, forward}) {
+        for (TextView button : new TextView[]{discoverButton, showsButton, followButton, options,
+                navBack, back, play, stop, forward, moreFeatured}) {
             ProWidgets.tintButton(button, accent, 0.25f);
         }
+        UiStyle.tintSeekBar(timeline, accent);
+        syncDiscoveryTabs();
     }
 
     void syncPlayback() {
         boolean hasEpisode = engine.onPodcast();
-        position.setText(hasEpisode ? ctx.getString(R.string.podcasts_position, engine.current().title,
-                PlayerQueue.time(engine.positionMs()), PlayerQueue.time(engine.durationMs())) : "");
-        if (hasEpisode && engine.state() == PlayerEngine.ERROR) position.setText(engine.error());
-        position.setVisibility(hasEpisode ? View.VISIBLE : View.GONE);
-        back.setVisibility(hasEpisode ? View.VISIBLE : View.GONE);
-        play.setVisibility(hasEpisode ? View.VISIBLE : View.GONE);
-        forward.setVisibility(hasEpisode ? View.VISIBLE : View.GONE);
+        playback.setVisibility(hasEpisode ? View.VISIBLE : View.GONE);
+        if (!hasEpisode) return;
+        int state = engine.state();
+        boolean error = state == PlayerEngine.ERROR;
+        long duration = engine.durationMs();
+        boolean canSeek = !error && duration > 0;
+        if (scrubEpisode != null && scrubEpisode != engine.current()) timeline.setEnabled(false);
+        else timeline.setEnabled(canSeek);
+        if (scrubEpisode == null) {
+            int max = (int) Math.min(Integer.MAX_VALUE, Math.max(1L, duration));
+            if (timeline.getMax() != max) timeline.setMax(max);
+            timeline.setProgress(canSeek ? (int) Math.max(0L, Math.min(max, engine.positionMs())) : 0);
+            showPosition(engine.positionMs(), duration);
+        }
+        if (error) position.setText(engine.error());
+        back.setEnabled(!error && state != PlayerEngine.PREPARING);
+        forward.setEnabled(!error && state != PlayerEngine.PREPARING);
+        stop.setEnabled(state == PlayerEngine.PLAYING || state == PlayerEngine.PAUSED
+                || state == PlayerEngine.PREPARING);
+        play.setEnabled(state != PlayerEngine.PREPARING);
         play.setText(engine.isPlaying() ? R.string.player_pause : R.string.player_play);
+    }
+
+    private void showPosition(long elapsed, long duration) {
+        if (!engine.onPodcast()) return;
+        position.setText(ctx.getString(R.string.podcasts_position, engine.current().title,
+                PlayerQueue.time(elapsed), duration > 0 ? PlayerQueue.time(duration) : "—"));
+    }
+
+    private void seekEpisode(PlayerQueue.Track expected, long positionMs) {
+        if (expected == null || !engine.onPodcast() || engine.current() != expected
+                || engine.state() == PlayerEngine.ERROR) return;
+        long duration = engine.durationMs();
+        if (duration > 0) engine.seekTo(Math.max(0L, Math.min(Math.min(duration, Integer.MAX_VALUE), positionMs)));
+    }
+
+    boolean navigateBack() {
+        if (selectedFeed != null) {
+            if (discovery) showDiscovery(true);
+            else showSubscriptions();
+            return true;
+        }
+        if (discovery && (!searchTerm.isEmpty() || showTopChart)) {
+            selectCollection(false);
+            return true;
+        }
+        if (!discovery) {
+            showDiscovery(true);
+            return true;
+        }
+        return false;
+    }
+
+    private void syncNavBack() {
+        syncHeadingArtwork();
+        navBack.setVisibility(selectedFeed != null || !discovery
+                || !searchTerm.isEmpty() || showTopChart ? View.VISIBLE : View.GONE);
     }
 
     private void showSubscriptions() {
         request++;
         selectedFeed = null;
+        selectedTitle = null;
+        discovery = false;
+        searchRow.setVisibility(View.GONE);
+        directorySource.setVisibility(View.GONE);
+        discoveryTabs.setVisibility(View.GONE);
+        moreFeatured.setVisibility(View.GONE);
         addresses.clear();
         addresses.addAll(shows.keySet());
         rows.clear();
         rows.addAll(shows.values());
         heading.setText(R.string.podcasts_title);
         empty.setText(R.string.podcasts_empty);
-        showsButton.setVisibility(View.GONE);
-        options.setVisibility(View.GONE);
+        showChartGrid(false);
+        followButton.setVisibility(View.GONE);
+        options.setVisibility(View.VISIBLE);
         adapter.notifyDataSetChanged();
+        syncNavBack();
     }
 
-    private void openFeed(String address) {
+    private void tapDiscover() {
+        selectCollection(false);
+    }
+
+    private void selectCollection(boolean top) {
+        showTopChart = top;
+        searchTerm = "";
+        searchField.setText("");
+        showDiscovery(!top || !popularLoaded);
+    }
+
+    private List<PodcastDirectory.Show> gridShows() {
+        if (showTopChart) return popular;
+        return featured.subList(0, allFeatured ? featured.size() : Math.min(6, featured.size()));
+    }
+
+    private void syncDiscoveryTabs() {
+        boolean browsing = discovery && selectedFeed == null && searchTerm.isEmpty();
+        featuredButton.setSelected(browsing && !showTopChart);
+        topButton.setSelected(browsing && showTopChart);
+        ProWidgets.tintButton(featuredButton, accent, featuredButton.isSelected() ? 0.85f : 0.25f);
+        ProWidgets.tintButton(topButton, accent, topButton.isSelected() ? 0.85f : 0.25f);
+    }
+
+    private void showDiscovery(boolean refresh) {
+        request++;
+        selectedFeed = null;
+        selectedTitle = null;
+        discovery = true;
+        followButton.setVisibility(View.GONE);
+        options.setVisibility(View.VISIBLE);
+        searchRow.setVisibility(View.VISIBLE);
+        directorySource.setVisibility(View.VISIBLE);
+        renderDiscovery();
+        if (refresh && (searchTerm.isEmpty() ? showTopChart && !popularLoaded : searchStatus == R.string.player_loading)) {
+            loadDirectory(searchTerm);
+        }
+    }
+
+    private void submitSearch() {
+        String term = searchField.getText().toString().trim();
+        InputMethodManager keyboard = (InputMethodManager) ctx.getSystemService(Context.INPUT_METHOD_SERVICE);
+        if (keyboard != null) keyboard.hideSoftInputFromWindow(searchField.getWindowToken(), 0);
+        searchField.clearFocus();
+        if (term.isEmpty()) selectCollection(false);
+        else loadDirectory(term);
+    }
+
+    private void renderDiscovery() {
+        syncNavBack();
+        boolean browsing = searchTerm.isEmpty();
+        discoveryTabs.setVisibility(View.VISIBLE);
+        moreFeatured.setVisibility(browsing && !showTopChart && !allFeatured ? View.VISIBLE : View.GONE);
+        syncDiscoveryTabs();
+        heading.setText(browsing ? (showTopChart ? R.string.podcasts_popular : R.string.podcasts_featured)
+                : R.string.podcasts_results);
+        directorySource.setText(browsing && !showTopChart ? R.string.podcasts_featured_hint
+                : R.string.podcasts_directory_source);
+        rows.clear();
+        addresses.clear();
+        if (!browsing) {
+            for (PodcastDirectory.Show show : searchResults) {
+                addresses.add(show.feed);
+                rows.add(show.creator.isEmpty() ? show.title : show.title + "\n" + show.creator);
+            }
+        }
+        empty.setText(browsing ? chartStatus : searchStatus);
+        adapter.notifyDataSetChanged();
+        showChartGrid(browsing && !gridShows().isEmpty());
+        if (browsing) chartAdapter.notifyDataSetChanged();
+    }
+
+    private void loadDirectory(String term) {
+        final boolean browsing = term.isEmpty();
+        searchTerm = term;
+        if (browsing) chartStatus = R.string.player_loading;
+        if (!browsing) {
+            searchResults = new ArrayList<>();
+            searchStatus = R.string.player_loading;
+        }
+        renderDiscovery();
+        final int load = ++request;
+        io.execute(() -> {
+            List<PodcastDirectory.Show> result = null;
+            try {
+                result = browsing ? PodcastDirectory.popular() : PodcastDirectory.search(term);
+            } catch (Exception e) {
+                KokerLog.w("Podcasts", "Podcast directory could not load", e);
+            }
+            List<PodcastDirectory.Show> found = result;
+            main.post(() -> {
+                if (destroyed || load != request || !discovery || selectedFeed != null) return;
+                // 2026-12-11: say so plainly when this build has no Podcast Index key.
+                int failed = PodcastDirectory.available() ? R.string.podcasts_directory_error
+                        : R.string.podcasts_directory_not_set_up;
+                if (browsing) {
+                    // Old: chartStatus = R.string.podcasts_directory_error;
+                    chartStatus = failed;
+                    if (found != null) {
+                        popular = found;
+                        popularLoaded = true;
+                    }
+                } else {
+                    searchResults = found == null ? new ArrayList<>() : found;
+                    // Old: searchStatus = found == null ? R.string.podcasts_directory_error : R.string.podcasts_no_matches;
+                    searchStatus = found == null ? failed : R.string.podcasts_no_matches;
+                }
+                renderDiscovery();
+            });
+        });
+    }
+
+    private void openFeed(String address, String title, boolean followAfterLoad) {
         selectedFeed = address;
-        showsButton.setVisibility(View.VISIBLE);
-        options.setVisibility(shows.containsKey(address) ? View.VISIBLE : View.GONE);
-        heading.setText(shows.containsKey(address) ? shows.get(address) : ctx.getString(R.string.podcasts_title));
+        syncNavBack();
+        requestArtwork(address);
+        selectedTitle = null;
+        followButton.setVisibility(View.GONE);
+        options.setVisibility(View.VISIBLE);
+        searchRow.setVisibility(View.GONE);
+        directorySource.setVisibility(View.GONE);
+        discoveryTabs.setVisibility(View.GONE);
+        moreFeatured.setVisibility(View.GONE);
+        heading.setText(shows.containsKey(address) ? shows.get(address)
+                : (title == null ? ctx.getString(R.string.podcasts_title) : title));
         empty.setText(R.string.player_loading);
         rows.clear();
         episodes = new ArrayList<>();
+        showChartGrid(false);
         adapter.notifyDataSetChanged();
         int load = ++request;
         io.execute(() -> {
@@ -164,9 +703,9 @@ final class PodcastsPage {
                     options.setVisibility(View.VISIBLE);
                     return;
                 }
-                shows.put(address, feed.title);
-                store.savePodcastSubscriptions(shows);
-                options.setVisibility(View.VISIBLE);
+                selectedTitle = feed.title;
+                if (followAfterLoad) followCurrent();
+                syncFollowButton();
                 heading.setText(feed.title);
                 episodes = feed.episodes;
                 for (PlayerQueue.Track episode : episodes) {
@@ -179,6 +718,26 @@ final class PodcastsPage {
         });
     }
 
+    private void syncFollowButton() {
+        boolean ready = selectedFeed != null && selectedTitle != null;
+        boolean followed = ready && shows.containsKey(selectedFeed);
+        followButton.setText(followed ? R.string.podcasts_following : R.string.podcasts_subscribe);
+        followButton.setEnabled(ready && !followed);
+        followButton.setVisibility(ready ? View.VISIBLE : View.GONE);
+    }
+
+    private void followCurrent() {
+        if (selectedFeed == null || selectedTitle == null) return;
+        followShow(selectedFeed, selectedTitle);
+        syncFollowButton();
+    }
+
+    private void followShow(String feed, String title) {
+        if (shows.containsKey(feed)) return;
+        shows.put(feed, title);
+        store.savePodcastSubscriptions(shows);
+    }
+
     private void addFeed() {
         EditText url = new EditText(ctx);
         url.setSingleLine();
@@ -189,7 +748,7 @@ final class PodcastsPage {
                 .setView(url)
                 .setPositiveButton(R.string.podcasts_subscribe, (dialog, which) -> {
                     String address = url.getText().toString().trim();
-                    if (!address.isEmpty()) openFeed(address);
+                    if (!address.isEmpty()) openFeed(address, null, true);
                 })
                 .setNegativeButton(android.R.string.cancel, null)
                 .show();
@@ -197,16 +756,19 @@ final class PodcastsPage {
 
     private void feedOptions(View anchor) {
         String address = selectedFeed;
-        if (address == null) return;
         PopupMenu menu = new PopupMenu(ctx, anchor);
-        menu.getMenu().add(0, 1, 0, R.string.player_refresh);
-        if (shows.containsKey(address)) menu.getMenu().add(0, 2, 1, R.string.podcasts_unsubscribe);
+        menu.getMenu().add(0, 3, 0, R.string.podcasts_add);
+        if (address != null) {
+            menu.getMenu().add(0, 1, 1, R.string.player_refresh);
+            if (shows.containsKey(address)) menu.getMenu().add(0, 2, 2, R.string.podcasts_unsubscribe);
+        }
         menu.setOnMenuItemClickListener(item -> {
-            if (item.getItemId() == 1) openFeed(address);
+            if (item.getItemId() == 3) addFeed();
+            else if (item.getItemId() == 1) openFeed(address, selectedTitle, false);
             else {
                 shows.remove(address);
                 store.savePodcastSubscriptions(shows);
-                showSubscriptions();
+                syncFollowButton();
             }
             return true;
         });
@@ -215,6 +777,9 @@ final class PodcastsPage {
 
     void destroy() {
         destroyed = true;
+        coverWorkers.shutdownNow();
+        coverCache.evictAll();
+        coverMissing.evictAll();
         request++;
     }
 }

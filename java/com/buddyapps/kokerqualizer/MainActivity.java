@@ -348,7 +348,7 @@ public class MainActivity extends Activity implements DrawerPanels.Host {
             @Override public void onMorphCommitted() {
                 EqStore.EqPreset p = store.getActivePreset();
                 if (p != null) {
-                    store.addOrUpdatePreset(p);
+                    store.updateWorkingPreset(p);
                     EqService.startOrRefresh(MainActivity.this);
                 }
                 refreshUndoRedoPills();
@@ -518,7 +518,7 @@ public class MainActivity extends Activity implements DrawerPanels.Host {
             closePanel();
         } else if (advancedShown) {
             setAdvancedShown(false);
-        } else if (!proCtrl.closeExpandedList()) {
+        } else if (!proCtrl.closePlayerNavigation()) {
             // Don't webView.goBack(): each song is its own page, so Back was starting the previous song.
             // 2026-12-07: in-app YouTube player removed (YouTube developer policies; equalizer only).
             // YouTubePlayerView.flushCookiesNow();
@@ -630,7 +630,7 @@ public class MainActivity extends Activity implements DrawerPanels.Host {
         resetMorphPadBase();
         EqStore.EqPreset p = store.getActivePreset();
         if (p != null) {
-            store.addOrUpdatePreset(p);
+            store.updateWorkingPreset(p);
             EqService.startOrRefresh(this);
         }
         refreshUndoRedoPills();

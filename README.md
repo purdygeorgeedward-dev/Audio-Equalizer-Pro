@@ -18,7 +18,7 @@ Switch between 5-, 10- and 15-band equalizers, adjust bass and preamp, stereo ba
 
 Play local music, browse folders, organize playlists and listen to internet radio. Discover stations through Radio Browser or enter a direct stream URL. The player includes album artwork, transport controls and visualizers.
 
-Control compatible external media sessions, such as Spotify. The Podcasts screen supports public HTTPS RSS feeds, episode streaming and saved listening positions.
+Control compatible external media sessions, such as Spotify. Discover podcasts, search by show or creator, and follow favorites. The Podcasts screen streams public episodes over http or https and remembers where you stopped. You can still add a show by feed URL.
 
 <p align="center">
 <img src="screenshots/now-playing.jpg" width="31%" alt="Now playing with album artwork">
@@ -63,7 +63,7 @@ Get the latest successful APK build from [GitHub Actions](https://github.com/pur
 <!-- versions:start -->
 | | |
 |---|---|
-| Version | 1.0.0-beta.15 (`versionCode` 61) |
+| Version | 1.0.0-beta.16 (`versionCode` 63) |
 | Min SDK | 28 |
 | Target SDK | 36 |
 | Compile SDK | 36 |

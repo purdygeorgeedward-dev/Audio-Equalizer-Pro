@@ -7,6 +7,19 @@ All notable changes to **Audio Equalizer Pro** (formerly **Kokerqualizer**, rena
 
 ## [Unreleased]
 
+## [1.0.0-beta.16] - 2026-12-11
+
+- Build 63. Merges the podcast discovery, visualizer and preset-reset work into main, with the owner-approved fixes from the Dec 11 flaw review.
+- Podcasts has its own tab: Featured shows, a Popular list and search by show or creator from Podcast Index (replaces the Apple Podcasts directory; needs the build's Podcast Index key). Show artwork comes from each publisher's own feed. Browse episodes before following; scrubbing and transport controls; http and https feeds.
+- Offline Butterchurn visualizer (MIT, credited in Licenses and credits).
+- Live EQ edits stay separate from saved presets; Reset restores the factory or saved curve. Bass and Treble start at +3 dB when turned on with no amount set.
+- Optional Linked Bands drag, a Pop factory preset, playlist search, a compact playback strip, a curated Radio Starter Dial, ten accent swatches with a rainbow-wheel icon, and browser and built-in playback no longer overlap.
+- Default orange nudged from hue 29 (#FF8A1F) to hue 35 (#FFA21F), closer to the mockups' glow. A saved old default follows it.
+- Playlist and folder column dividers drag from the header and the rows, with no dead zone, and their widths are saved.
+- The equalizer service runs as a special-use foreground service instead of media playback (it plays no audio). The volume knob no longer fails at zero size. Pull requests no longer start a CI build.
+- Left off: online album cover lookup (no source cleared for a paid app).
+- [Release record](docs/releases/v1.0.0-beta.16.md).
+
 ## [1.0.0-beta.15] - 2026-12-11
 
 - Build 61. Removed third-party items not cleared for a paid app: the Suno video preview (Suno's terms forbid scraping), radio station logos (owned by the stations, no license), and the leftover copy of the old genre curves from unlicensed EQ guide sites.

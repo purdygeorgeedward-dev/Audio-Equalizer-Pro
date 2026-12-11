@@ -13,8 +13,8 @@ Related: [Security policy](../SECURITY.md) · [Architecture](ARCHITECTURE.md) ·
 |---|---|
 | Server operated by the project | **None** |
 | Telemetry, analytics, crash reporting | **None** — no SDKs of any kind are linked |
-| Data sold or shared | **Nothing** |
-| Data leaving the device | **None of yours.** The Player goes online for Radio, podcast feeds and episodes you choose (see [Network](#network)) |
+| Data sold or shared | **Nothing.** Searches and media requests go directly to the services described below. |
+| Data leaving the device | **None of yours.** The Player sends the search words you type to the radio and podcast directories, and fetches feeds, artwork and streams you choose (see [Network](#network)) |
 | Data stored | Presets, settings, automation rules — in private app storage, excluded from backup |
 | Account required | No |
 | Ads | No |
@@ -86,7 +86,22 @@ YouTube player and playlist sync, which were the only network users, were remove
 
 The music player uses `INTERNET` for **Radio** and public podcast feeds and episode streams. The app has no project server or telemetry.
 
-Podcasts requests the public RSS feeds you add (http or https) and the audio streams you play directly from their publishers. Subscriptions and listening positions are stored on the device.
+<!-- 2026-12-11: merged with feature/butterchurn-visualizer. The branch's Apple Podcasts directory,
+online album cover lookup (MusicBrainz / Cover Art Archive) and Suno paragraphs no longer apply:
+the directory is now Podcast Index, cover lookup is left off, Suno video was deleted in beta.15. -->
+Podcasts uses [Podcast Index](https://podcastindex.org/) for Discover search and the popular list.
+The search words you submit (only when you tap Search or submit from the keyboard), the app's
+user agent (`AudioEqualizerPro/<version>`) and the app's own Podcast Index API key go to
+Podcast Index. No account, subscriptions or listening history is sent. Builds made without a
+Podcast Index key make no directory requests and say search isn't set up.
+
+Show artwork comes from each publisher's own public feed and image host, over http or https, and is
+cached in memory. Selecting a show opens its public feed (http or https) directly from its
+publisher. Episodes play from the publisher, and subscriptions and listening positions are stored on
+your device.
+
+The app does not look up album covers online. Local tracks show their embedded art or the
+placeholder.
 
 When you open Radio, search, or tap a station, the app makes these requests:
 

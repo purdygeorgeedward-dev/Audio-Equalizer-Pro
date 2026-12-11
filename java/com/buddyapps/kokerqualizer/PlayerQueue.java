@@ -29,6 +29,7 @@ final class PlayerQueue {
         String album = "";
         long durationMs;
         String folder = "";
+        String fileName = "";
         String mime = "";
         long albumId;
         /** Radio only. */
@@ -43,7 +44,7 @@ final class PlayerQueue {
         Track copy() {
             Track t = new Track();
             t.uri = uri; t.title = title; t.artist = artist; t.album = album;
-            t.durationMs = durationMs; t.folder = folder; t.mime = mime; t.albumId = albumId;
+            t.durationMs = durationMs; t.folder = folder; t.fileName = fileName; t.mime = mime; t.albumId = albumId;
             t.podcastId = podcastId;
             t.radio = radio; t.stationUuid = stationUuid; t.genre = genre;
             t.location = location; t.bitrate = bitrate; t.codec = codec;

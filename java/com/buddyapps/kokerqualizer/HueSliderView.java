@@ -14,7 +14,7 @@ import android.view.View;
 /**
  * Hue-only colour slider for the Pro accent picker (2026-12-06).
  * A rainbow bar with a round thumb filled with the picked colour. Saturation and
- * brightness are fixed at the mockup orange's values (0xFFFF8A1F: S 0.88, V 1.0), so
+ * brightness are fixed at the mockup orange's values (0xFFFFA21F since 2026-12-11, was 0xFFFF8A1F: S 0.88, V 1.0), so
  * every hue glows as strongly as the mockups. Left/right keys move it 5 degrees.
  */
 class HueSliderView extends View {

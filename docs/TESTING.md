@@ -43,12 +43,15 @@ PLATFORM="$SDK_ROOT/platforms/android-$COMPILE_SDK/android.jar"
 mkdir -p build/test
 javac --release 8 -Xlint:-options -encoding UTF-8 -classpath "$PLATFORM" -d build/test \
   java/com/buddyapps/kokerqualizer/EqStore.java \
+  java/com/buddyapps/kokerqualizer/LinkedBandDrag.java \
   java/com/buddyapps/kokerqualizer/KokerLog.java \
   java/com/buddyapps/kokerqualizer/AutoEqCatalog.java \
   java/com/buddyapps/kokerqualizer/MeasurementAnalyzer.java \
   java/com/buddyapps/kokerqualizer/AudioSessionGate.java \
   java/com/buddyapps/kokerqualizer/KokerWork.java \
   java/com/buddyapps/kokerqualizer/PlayerQueue.java \
+  java/com/buddyapps/kokerqualizer/PlaylistColumnLayout.java \
+  java/com/buddyapps/kokerqualizer/PlaylistSearch.java \
   tests/android/util/Base64.java tests/org/json/*.java tests/KokerUnitTests.java
 java -cp "build/test:$PLATFORM" com.buddyapps.kokerqualizer.KokerUnitTests
 ```

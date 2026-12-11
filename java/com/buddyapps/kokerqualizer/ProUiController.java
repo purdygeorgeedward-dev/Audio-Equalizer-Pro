@@ -194,11 +194,14 @@ class ProUiController {
         }
         if (index != EqStore.PRO_TAB_PRESETS) presetsPage.hideKeyboard();
         // 2026-12-08: slim header on the PLAYER tab so the track list has room.
-        if (header != null) header.setCompact(index == EqStore.PRO_TAB_PLAYER);
+        boolean podcasts = index == EqStore.PRO_TAB_PODCASTS;
+        boolean player = index == EqStore.PRO_TAB_PLAYER || podcasts;
+        if (header != null) header.setCompact(player);
         // 2026-12-07: player tab
         if (pageViews[EqStore.PRO_TAB_PLAYER] != null) {
-            pageViews[EqStore.PRO_TAB_PLAYER].setVisibility(index == EqStore.PRO_TAB_PLAYER ? View.VISIBLE : View.GONE);
-            playerPage.setVisible(index == EqStore.PRO_TAB_PLAYER && isShown());
+            if (player) playerPage.showPodcastDestination(podcasts);
+            pageViews[EqStore.PRO_TAB_PLAYER].setVisibility(player ? View.VISIBLE : View.GONE);
+            playerPage.setVisible(player && isShown());
         }
         syncPlayerChrome();
         syncMiniStrip();
@@ -228,8 +231,15 @@ class ProUiController {
         host.refreshAllUi(false);
     }
 
-    boolean closeExpandedList() {
-        if (!isShown() || currentTab() != EqStore.PRO_TAB_PLAYER || !playerPage.isExpandedListOpen()) return false;
+    boolean closePlayerNavigation() {
+        if (!isShown()) return false;
+        if (currentTab() == EqStore.PRO_TAB_PODCASTS) {
+            if (!playerPage.closePodcastPage()) openTab(EqStore.PRO_TAB_PLAYER);
+            return true;
+        }
+        if (currentTab() != EqStore.PRO_TAB_PLAYER) return false;
+        if (playerPage.closePodcastPage() || playerPage.closeOpenFolder()) return true;
+        if (!playerPage.isExpandedListOpen()) return false;
         playerPage.setExpandedListOpen(false);
         return true;
     }
@@ -237,7 +247,7 @@ class ProUiController {
     /** True when the visible Pro page shows live audio (spectrum or VU meters). */
     boolean wantsVisualizer() {
         int tab = currentTab();
-        return isShown() && tab != EqStore.PRO_TAB_PRESETS
+        return isShown() && tab != EqStore.PRO_TAB_PRESETS && tab != EqStore.PRO_TAB_PODCASTS
                 && (tab != EqStore.PRO_TAB_PLAYER || !playerPage.isExpandedListOpen());
     }
 
@@ -361,7 +371,7 @@ class ProUiController {
         boolean localSession = state == PlayerEngine.PLAYING || state == PlayerEngine.PAUSED
                 || state == PlayerEngine.PREPARING;
         boolean show = localSession && pe.hasTrack() && currentTab() != EqStore.PRO_TAB_PLAYER
-                && !playerPage.controlsExternalPlayback();
+                && currentTab() != EqStore.PRO_TAB_PODCASTS && !playerPage.controlsExternalPlayback();
         if (show && state == PlayerEngine.PAUSED) {
             String playingPackage = KokerMediaListenerService.getActivePlayingPackage(act);
             show = playingPackage == null || act.getPackageName().equals(playingPackage);
@@ -394,7 +404,7 @@ class ProUiController {
 
     interface Edit { void apply(EqStore.EqPreset p); }
 
-    /** One-shot change: undo point, mutate, save, push to the service, redraw. */
+    /** One-shot change: undo point, edit the working sound, update the service, redraw. */
     boolean clickEdit(Edit e) {
         EqStore.EqPreset p = store.getActivePreset();
         if (p == null) return false;
@@ -406,7 +416,24 @@ class ProUiController {
         host.pushUndo(p);
         e.apply(p);
         host.resetMorphPadBase();
-        store.addOrUpdatePreset(p);
+        if (!store.updateWorkingPreset(p)) return false;
+        engine.applyCurrent();
+        EqService.startOrRefresh(act);
+        host.refreshAllUi(true);
+        return true;
+    }
+
+    boolean resetPreset() {
+        EqStore.EqPreset previous = store.getActivePreset();
+        if (previous == null) return false;
+        if (store.getSettings().presetLocked) {
+            host.showLockedToast();
+            return false;
+        }
+        host.pushUndo(previous);
+        if (!store.resetActivePreset()) return false;
+        host.resetMorphPadBase();
+        engine.applySelectedPreset();
         EqService.startOrRefresh(act);
         host.refreshAllUi(true);
         return true;

@@ -91,6 +91,27 @@ echo "==> build-tools $BUILD_TOOLS"
 echo "==> aapt2 compile"
 "$AAPT2" compile --dir res -o "$OUT/res.zip"
 
+# 2026-12-11: Podcast Index credentials come from the environment (CI secrets), never the source.
+# They go into an overlay that replaces the empty strings in res/values/podcastindex.xml.
+PI_OVERLAY=()
+if [ -n "${PODCASTINDEX_API_KEY:-}" ] && [ -n "${PODCASTINDEX_API_SECRET:-}" ]; then
+    PI_RES="$OUT/pi-res/values"
+    mkdir -p "$PI_RES"
+    xml_escape() { printf '%s' "$1" | sed -e 's/&/\&amp;/g' -e 's/</\&lt;/g' -e 's/>/\&gt;/g' -e "s/'/\\\\'/g" -e 's/"/\\"/g'; }
+    {
+        echo '<?xml version="1.0" encoding="utf-8"?>'
+        echo '<resources>'
+        echo "    <string name=\"podcastindex_api_key\" translatable=\"false\">$(xml_escape "$PODCASTINDEX_API_KEY")</string>"
+        echo "    <string name=\"podcastindex_api_secret\" translatable=\"false\">$(xml_escape "$PODCASTINDEX_API_SECRET")</string>"
+        echo '</resources>'
+    } > "$PI_RES/podcastindex.xml"
+    "$AAPT2" compile --dir "$OUT/pi-res" -o "$OUT/pi-res.zip"
+    PI_OVERLAY=(-R "$OUT/pi-res.zip")
+    echo "==> Podcast Index key: set"
+else
+    echo "==> Podcast Index key: not set (podcast search will say it isn't set up)"
+fi
+
 echo "==> aapt2 link"
 # 2026-12-08: --rename-manifest-package sets the installed package ID from app.properties while
 # R and the Java classes stay in the manifest's own package (--custom-package keeps R there).
@@ -101,10 +122,12 @@ if [ -n "$APPLICATION_ID" ]; then
     echo "==> package ID $APPLICATION_ID (code package $MANIFEST_PKG)"
 fi
 "$AAPT2" link \
+    -A assets \
     -o "$OUT/base.apk" \
     -I "$ANDROID_JAR" \
     --manifest AndroidManifest.xml \
     -R "$OUT/res.zip" \
+    ${PI_OVERLAY[@]+"${PI_OVERLAY[@]}"} \
     --java "$GEN" \
     --min-sdk-version "$MIN_SDK" \
     --target-sdk-version "$TARGET_SDK" \

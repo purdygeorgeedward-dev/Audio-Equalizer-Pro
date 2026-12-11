@@ -40,6 +40,7 @@ final class PlayerStore {
     long lastPositionMs;
     boolean resume = true;
     boolean pauseOnUnplug = true;
+    boolean onlineCoverArt = false;
     boolean radioFavoritesOnly;
     String radioQuery = "";
 
@@ -61,9 +62,12 @@ final class PlayerStore {
         lastPositionMs = prefs.getLong("lastPositionMs", 0L);
         resume = prefs.getBoolean("resume", true);
         pauseOnUnplug = prefs.getBoolean("pauseOnUnplug", true);
+        // 2026-12-11: online cover lookup left off (no source cleared for a paid app). Old:
+        // onlineCoverArt = prefs.getBoolean("onlineCoverArt", app.getResources().getBoolean(R.bool.cover_lookup_default));
+        onlineCoverArt = false;
         radioFavoritesOnly = prefs.getBoolean("radioFavoritesOnly", false);
         radioQuery = prefs.getString("radioQuery", "");
-        // 2026-12-11: playlist column divider positions (fractions of row width), saved between runs.
+        // 2026-12-11: playlist and folder column divider positions, saved between runs.
         columnOffsets = prefs.getString("playlistColumns", "");
     }
 
@@ -82,39 +86,15 @@ final class PlayerStore {
                 .putLong("lastPositionMs", lastPositionMs)
                 .putBoolean("resume", resume)
                 .putBoolean("pauseOnUnplug", pauseOnUnplug)
+                .putBoolean("onlineCoverArt", onlineCoverArt)
                 .putBoolean("radioFavoritesOnly", radioFavoritesOnly)
                 .putString("radioQuery", radioQuery == null ? "" : radioQuery)
                 .putString("playlistColumns", columnOffsets == null ? "" : columnOffsets)
                 .apply();
     }
 
-    /** 2026-12-11: saved playlist divider offsets, as comma-separated fractions of row width. */
+    /** 2026-12-11: saved column divider positions for the playlist and folder tables (see PlaylistColumnLayout). */
     String columnOffsets = "";
-
-    /** 2026-12-11: copies the saved divider offsets into {@code into}; unknown or bad values stay 0. */
-    void restoreColumnOffsets(float[] into) {
-        if (into == null || columnOffsets == null || columnOffsets.isEmpty()) return;
-        String[] parts = columnOffsets.split(",");
-        for (int i = 0; i < into.length && i < parts.length; i++) {
-            try {
-                float v = Float.parseFloat(parts[i].trim());
-                into[i] = (Float.isNaN(v) || Float.isInfinite(v)) ? 0f : Math.max(-1f, Math.min(1f, v));
-            } catch (NumberFormatException ignored) {
-                into[i] = 0f;
-            }
-        }
-    }
-
-    /** 2026-12-11: remembers the divider offsets; saveSettings writes them. */
-    void storeColumnOffsets(float[] from) {
-        if (from == null) return;
-        StringBuilder b = new StringBuilder();
-        for (int i = 0; i < from.length; i++) {
-            if (i > 0) b.append(',');
-            b.append(String.format(java.util.Locale.ROOT, "%.4f", from[i]));
-        }
-        columnOffsets = b.toString();
-    }
 
     // ---------------------------------------------------------------------------------------------
     // Current playlist
@@ -210,6 +190,7 @@ final class PlayerStore {
                 o.put("al", t.album);
                 o.put("d", t.durationMs);
                 o.put("f", t.folder);
+                o.put("filename", t.fileName);
                 o.put("m", t.mime);
                 o.put("ai", t.albumId);
                 if (t.radio) {
@@ -241,6 +222,7 @@ final class PlayerStore {
                 t.album = o.optString("al", "");
                 t.durationMs = o.optLong("d", 0L);
                 t.folder = o.optString("f", "");
+                t.fileName = o.optString("filename", "");
                 t.mime = o.optString("m", "");
                 t.albumId = o.optLong("ai", 0L);
                 t.radio = o.optBoolean("r", false);

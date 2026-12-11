@@ -1,9 +1,16 @@
 package com.buddyapps.kokerqualizer;
 
+import android.content.SharedPreferences;
+
 import java.io.File;
+import java.lang.reflect.Proxy;
 import java.nio.charset.StandardCharsets;
 import java.nio.file.Files;
+import java.util.Arrays;
+import java.util.HashMap;
 import java.util.List;
+import java.util.Map;
+import java.util.concurrent.ConcurrentHashMap;
 import java.util.Random;
 import java.util.regex.Matcher;
 import java.util.regex.Pattern;
@@ -71,6 +78,9 @@ public class KokerUnitTests {
         // 2026-12-07: in-app YouTube player removed (moved to retired/youtube/); its tests are retired with it.
         // runCase("YouTube playlist and watch URL parsing", KokerUnitTests::youTubeUrls);
         runCase("preset copy, normalisation and labels", KokerUnitTests::presetCopyAndLabels);
+        runCase("unsaved curves, reset and saved preset recovery", KokerUnitTests::presetEditAndReset);
+        runCase("linked drag falloff, reversibility and preset isolation", KokerUnitTests::linkedBands);
+        runCase("Pop factory preset and one-time migration", KokerUnitTests::popPresetMigration);
         runCase("gain curve is flat for a flat preset", KokerUnitTests::flatCurve);
         runCase("gain curve clamps at +/-18 dB", KokerUnitTests::curveClamp);
         runCase("gain curve survives NaN and Infinity bands", KokerUnitTests::curveNonFinite);
@@ -101,8 +111,245 @@ public class KokerUnitTests {
         // 2026-12-07: music player tab
         runCase("player queue: order, shuffle, repeat, sort and text", KokerUnitTests::playerQueue);
 
+        runCase("playlist column resizing and local song search", KokerUnitTests::playlistEditor);
+        runCase("folder dividers and scroll arbitration", KokerUnitTests::folderDividers);
+
         System.out.println("KokerUnitTests: " + passed + " assertions passed, " + failed + " failed.");
-        if (failed > 0) System.exit(1);
+        System.exit(failed > 0 ? 1 : 0);
+    }
+
+    private static void playlistEditor() throws Exception {
+        for (int width : new int[]{180, 260, 328, 400, 620}) {
+            PlaylistColumnLayout layout = new PlaylistColumnLayout();
+            float[] original = layout.widths(width);
+            check("small row number gutter", original[0] <= 18f);
+            layout.setTrackCount(1268);
+            float[] w = layout.widths(width);
+            check("number gutter grows only for digits", w[0] >= original[0] && w[0] <= 38f);
+            float first = w[0] + w[1], second = first + w[2];
+            layout.moveDivider(2, first - 25, width);
+            float[] left = layout.widths(width);
+            check("Title/Artist divider moves independently", left[1] < w[1] && Math.abs(left[3] - w[3]) < .01f);
+            layout.moveDivider(3, second - 20, width);
+            float[] right = layout.widths(width);
+            check("Artist/Duration divider moves independently", right[3] > left[3] && Math.abs(right[1] - left[1]) < .01f);
+            for (int divider : new int[]{2, 3}) {
+                for (float x : new float[]{-1000, 1200}) {
+                    layout.moveDivider(divider, x, width);
+                    float[] pinned = layout.widths(width);
+                    check("clamped dividers cannot overlap", pinned[1] > 0 && pinned[2] > 0 && pinned[3] > 0);
+                    checkClose("shared columns consume exact width", pinned[0]+pinned[1]+pinned[2]+pinned[3],width,.01f);
+                }
+            }
+        }
+        PlayerQueue.Track queued = new PlayerQueue.Track();
+        queued.uri = "content://music/1"; queued.title = "Décember"; queued.artist = "Jezzy";
+        PlayerQueue.Track local = new PlayerQueue.Track();
+        local.uri = "content://music/2"; local.title = "Another Song"; local.artist = "Jezzy";
+        local.album = "Winter"; local.fileName = "december-final.flac";
+        PlayerQueue.Track stream = new PlayerQueue.Track();
+        stream.uri = "https://example.com/stream"; stream.title = "December"; stream.radio = true;
+        List<PlayerQueue.Track> results = PlaylistSearch.find("JEZZY december", Arrays.asList(queued),
+                Arrays.asList(local, queued.copy(), stream));
+        check("search aliases and accents, playlist first, duplicate skipped",
+                results.size() == 2 && results.get(0) == queued && results.get(1) == local);
+        check("filename and album can find a track outside the playlist",
+                PlaylistSearch.find("final.flac winter", Arrays.asList(queued), Arrays.asList(local)).size() == 1);
+        check("no music permission still searches the queue",
+                PlaylistSearch.find("december", Arrays.asList(queued), null).size() == 1);
+        check("blank query does not scan matches", PlaylistSearch.find("   ", Arrays.asList(queued), null).isEmpty());
+        String page = readSource(new File("java/com/buddyapps/kokerqualizer/ProPlayerPage.java"));
+        int start = page.indexOf("private void openFolder(int position)");
+        int end = page.indexOf("boolean closeOpenFolder()", start);
+        check("opening a folder navigates without playing", start > 0 && end > start
+                && page.substring(start, end).contains("applySub()")
+                && !page.substring(start, end).contains("engine."));
+    }
+
+    private static void folderDividers() throws Exception {
+        for (int width : new int[]{180, 260, 328, 400, 620}) {
+            for (int dir : new int[]{-1, 1}) {
+                PlaylistColumnLayout folders = PlaylistColumnLayout.folders();
+                float[] before = folders.widths(width);
+                folders.moveDivider(2, before[0] + before[1] + dir * 16, width);
+                float[] after = folders.widths(width);
+                check("Folder/Tracks divider moves in both directions", dir * (after[1] - before[1]) > 0);
+                checkClose("Folder icon gutter does not change", after[0], before[0], .01f);
+                checkClose("Folder columns still fill table", after[0]+after[1]+after[2], width, .01f);
+                for (int divider : new int[]{2, 3}) {
+                    PlaylistColumnLayout tracks = PlaylistColumnLayout.folderTracks();
+                    float[] a = tracks.widths(width);
+                    float pos = a[0] + a[1] + (divider == 3 ? a[2] : 0);
+                    tracks.moveDivider(divider, pos + dir * 16, width);
+                    float[] b = tracks.widths(width);
+                    check("Opened folder grips move in both directions", dir * (divider == 2 ? b[1] - a[1] : a[3] - b[3]) > 0);
+                    if (divider == 2) checkClose("Duration does not shift when Filename changes", b[3], a[3], .01f);
+                    else checkClose("Filename does not shift when Duration changes", b[1], a[1], .01f);
+                }
+            }
+        }
+        check("horizontal drag claims divider", PlaylistColumnLayout.dragAxis(-30, 4, 8) == 1);
+        check("vertical drag stays a scroll", PlaylistColumnLayout.dragAxis(4, 30, 8) == -1);
+        check("slightly moving tap does not claim resize", PlaylistColumnLayout.dragAxis(3, 3, 8) == 0);
+        check("diagonal scroll wins over ambiguous resize", PlaylistColumnLayout.dragAxis(14, 12, 8) == -1);
+        String page = readSource(new File("java/com/buddyapps/kokerqualizer/ProPlayerPage.java"));
+        check("folder root header and rows share the resizable model",
+                page.contains("row.cols = folderColumns;") && page.contains("header.set(folderColumns,")
+                && page.contains(".resizable(PlaylistColumnLayout.folders())"));
+    }
+
+    private static SharedPreferences memoryPreferences() {
+        Map<String, Object> values = new ConcurrentHashMap<>();
+        return (SharedPreferences) Proxy.newProxyInstance(
+                SharedPreferences.class.getClassLoader(), new Class<?>[]{SharedPreferences.class},
+                (proxy, method, args) -> {
+                    switch (method.getName()) {
+                        case "getString":
+                        case "getBoolean": return values.getOrDefault((String) args[0], args[1]);
+                        case "edit":
+                            Map<String, Object> staging = new HashMap<>();
+                            return Proxy.newProxyInstance(SharedPreferences.Editor.class.getClassLoader(),
+                                    new Class<?>[]{SharedPreferences.Editor.class}, (editor, op, parameters) -> {
+                                        switch (op.getName()) {
+                                            case "putString":
+                                            case "putBoolean": staging.put((String) parameters[0], parameters[1]); return editor;
+                                            case "apply": values.putAll(staging); return null;
+                                            default: throw new AssertionError("Unexpected prefs write " + op.getName());
+                                        }
+                                    });
+                        default: throw new AssertionError("Unexpected prefs read " + method.getName());
+                    }
+                });
+    }
+
+    private static void popPresetMigration() {
+        SharedPreferences prefs = memoryPreferences();
+        EqStore first = new EqStore(prefs);
+        EqStore.EqPreset pop = first.findPreset("genre_pop");
+        check("new installs show Pop in genre presets", pop != null && pop.builtIn
+                && "Pop".equals(pop.name) && EqStore.isGenrePreset(pop.id));
+        check("original Pop curve has 10 and 15 bands", pop.bands10.length == 10
+                && Arrays.equals(pop.bands15, EqStore.resample10To15(pop.bands10)));
+        first.setActivePreset("genre_rock");
+        EqStore.EqPreset custom = first.getActivePreset().copy("usr_my_pop", "Pop", false);
+        custom.bands10[0] = 7f;
+        first.addOrUpdatePreset(custom);
+        first.setActivePreset(custom.id);
+        first.deletePreset("genre_pop");
+        first.saveNow();
+        SharedPreferences olderInstall = memoryPreferences();
+        SharedPreferences.Editor old = olderInstall.edit();
+        for (String key : new String[]{"presets_json", "settings_json", "app_rules_json", "bt_rules_json"})
+            old.putString(key, prefs.getString(key, ""));
+        old.putBoolean("neon_green_v1", true).putBoolean("genre_presets_v1", true).apply();
+        EqStore migrated = new EqStore(olderInstall);
+        migrated.saveNow();
+        check("existing installs get the missing preset without modifying a custom Pop",
+                migrated.findPreset("genre_pop") != null && migrated.getActivePreset().id.equals(custom.id)
+                && migrated.findPreset(custom.id).bands10[0] == 7f);
+        check("upgrades contain exactly one built-in Pop",
+                new EqStore(olderInstall).getPresets().stream().filter(t -> "genre_pop".equals(t.id)).count() == 1);
+        migrated.deletePreset("genre_pop");
+        migrated.saveNow();
+        check("user-deleted Pop is not resurrected after migration", new EqStore(olderInstall).findPreset("genre_pop") == null);
+        migrated.restoreFactoryPresets();
+        check("Factory restores Pop on request", migrated.findPreset("genre_pop") != null);
+    }
+
+    private static void linkedBands() {
+        LinkedBandDrag drag = new LinkedBandDrag();
+        Object owner = new Object();
+        float[] base = new float[10];
+        base[4] = 16f;
+        float[] first = drag.move(owner, base, 5, 1, 10f, 18f);
+        checkClose("selected receives full drag", first[5], 10f, .001f);
+        checkClose("nearby boost clamps at +18", first[4], 18f, .001f);
+        checkClose("immediate neighbor gets half", first[6], 5f, .001f);
+        checkClose("second neighbor gets fifth", first[7], 2f, .001f);
+        checkClose("distant band is unchanged", first[8], 0f, .001f);
+        float[] reduced = drag.move(owner, first, 5, 1, 2f, 18f);
+        checkClose("no accumulation after clipping", reduced[4], 17f, .001f);
+        check("moving back restores original", Arrays.equals(base, drag.move(owner, reduced, 5, 1, 0f, 18f)));
+        drag.finish();
+        float[] edge = drag.move(owner, new float[15], 0, 1, -10f, 18f);
+        check("15-band edge doesn't wrap", edge[0] == -10f && edge[1] == -5f && edge[2] == -2f && edge[14] == 0f);
+        float[] pairs = new float[10];
+        pairs[4] = 1f;
+        pairs[5] = 3f;
+        float[] grouped = drag.move(owner, pairs, 2, 2, 6f, 18f);
+        check("5-band edits propagate to entire neighboring pairs",
+                grouped[4] == 6f && grouped[5] == 6f && grouped[2] == 2f && grouped[3] == 2f);
+        check("5-band reversal restores original detail",
+                Arrays.equals(pairs, drag.move(owner, grouped, 2, 2, 2f, 18f)));
+        float[] other = new float[10];
+        other[4] = 5f;
+        check("preset switch resets the gesture baseline",
+                drag.move(new Object(), other, 2, 2, 4f, 18f)[4] == 4f);
+        SharedPreferences prefs = memoryPreferences();
+        EqStore store = new EqStore(prefs);
+        check("linking defaults off", !store.getSettings().linkedBands);
+        store.setActivePreset("genre_rock");
+        EqStore.EqPreset rock = store.getActivePreset();
+        float[] saved = rock.bands10.clone();
+        store.updateSettings(settings -> settings.linkedBands = true);
+        store.saveNow();
+        check("link preference persists independently", new EqStore(prefs).getSettings().linkedBands);
+        rock.bands10 = drag.move(rock, rock.bands10, 5, 1, 9f, EqStore.MAX_GAIN_DB);
+        rock.bands15 = EqStore.resample10To15(rock.bands10);
+        check("linked edit affects working curve only", store.updateWorkingPreset(rock)
+                && !Arrays.equals(saved, store.getActivePreset().bands10)
+                && Arrays.equals(saved, store.findPreset(rock.id).bands10));
+        store.saveNow();
+        check("linked edit leaves stored preset intact",
+                Arrays.equals(new EqStore(prefs).getActivePreset().bands10, saved));
+    }
+
+    private static void presetEditAndReset() {
+        SharedPreferences prefs = memoryPreferences();
+        EqStore store = new EqStore(prefs);
+        store.setActivePreset("genre_rock");
+        EqStore.EqPreset rock = store.getActivePreset();
+        final float[] original = Arrays.copyOf(rock.bands10, 10);
+        final float[] original15 = Arrays.copyOf(rock.bands15, 15);
+        rock.bands10[0] = -15f;
+        rock.bands15[0] = -8f;
+        check("working curve change is applied", store.updateWorkingPreset(rock)
+                && store.getActivePreset().bands10[0] == -15f);
+        rock.favorite = true;
+        check("favoriting saves metadata but not audio", store.savePresetMetadata(rock)
+                && store.findPreset(rock.id).favorite
+                && Arrays.equals(store.findPreset(rock.id).bands10, original));
+        store.saveNow();
+        check("unsaved curve never enters persistent storage",
+                Arrays.equals(new EqStore(prefs).getActivePreset().bands10, original));
+        store.updateSettings(settings -> settings.activePresetId = "genre_jazz");
+        store.setActivePreset(rock.id);
+        check("switch away and back restores 10- and 15-band curves",
+                Arrays.equals(store.getActivePreset().bands10, original)
+                        && Arrays.equals(store.getActivePreset().bands15, original15));
+
+        EqStore.EqPreset damaged = store.getActivePreset().copy(rock.id, "Rock", true);
+        Arrays.fill(damaged.bands10, 0f);
+        Arrays.fill(damaged.bands15, 0f);
+        store.addOrUpdatePreset(damaged);
+        check("reset recovers a factory preset overwritten by the old build", store.resetActivePreset()
+                && Arrays.equals(store.getActivePreset().bands10, original)
+                && Arrays.equals(store.getActivePreset().bands15, original15)
+                && store.getActivePreset().favorite);
+        EqStore.EqPreset user = store.getActivePreset().copy("usr_rock_test", "My Rock", false);
+        user.bands10[0] = 6f;
+        store.addOrUpdatePreset(user);
+        store.setActivePreset(user.id);
+        store.getActivePreset().bands10[0] = -9f;
+        check("reset custom preset restores its own saved settings", store.resetActivePreset()
+                && store.getActivePreset().bands10[0] == 6f);
+        store.setPresetLocked(true);
+        check("locked preset cannot be reset", !store.resetActivePreset());
+        EqStore.EqPreset locked = store.getActivePreset();
+        locked.bands10[0] = 11f;
+        check("locked edit restores working value without altering saved data",
+                !store.updateWorkingPreset(locked) && locked.bands10[0] == 6f
+                        && store.findPreset(user.id).bands10[0] == 6f);
     }
 
     // 1. NaN / Infinity / Bounds clamp safety
@@ -823,18 +1070,23 @@ public class KokerUnitTests {
         check("Pro settings round-trip", sb.uiAccent == 0xFF00E5FF && sb.volumeBoost
                 && sb.proTab == EqStore.PRO_TAB_PRESETS && sb.presetSort == EqStore.SORT_ZA && sb.presetFavOnly);
         org.json.JSONObject bad = st.toJson();
+        st.proTab = EqStore.PRO_TAB_PODCASTS;
+        check("Podcast top tab survives settings round trip",
+                EqStore.Settings.fromJson(st.toJson()).proTab == EqStore.PRO_TAB_PODCASTS);
         bad.put("proTab", 9);
         bad.put("presetSort", -4);
         bad.put("uiAccent", 0x123456);
         EqStore.Settings sc = EqStore.Settings.fromJson(bad);
         // 2026-12-07: four tabs now (PLAYER is 3).
         // check("bad Pro settings clamp", sc.proTab >= 0 && sc.proTab <= 2 && sc.presetSort
-        check("bad Pro settings clamp", sc.proTab >= 0 && sc.proTab <= EqStore.PRO_TAB_PLAYER && sc.presetSort >= 0 && sc.presetSort <= 2
+        check("bad Pro settings clamp", sc.proTab >= 0 && sc.proTab == EqStore.PRO_TAB_PODCASTS && sc.presetSort >= 0 && sc.presetSort <= 2
                 && (sc.uiAccent >>> 24) == 0xFF);
 
         java.util.List<EqStore.EqPreset> list = new java.util.ArrayList<>();
-        check("first install adds ten genres", EqStore.addMissingGenrePresets(list) == 10 && list.size() == 10);
-        check("second pass adds none", EqStore.addMissingGenrePresets(list) == 0 && list.size() == 10);
+        check("first install adds all factory genres", EqStore.addMissingGenrePresets(list) == EqStore.GENRE_IDS.length
+                && list.size() == EqStore.GENRE_IDS.length);
+        check("second pass adds none", EqStore.addMissingGenrePresets(list) == 0
+                && list.size() == EqStore.GENRE_IDS.length);
         list.remove(3);
         check("a deleted genre comes back only through the helper", EqStore.addMissingGenrePresets(list) == 1);
         boolean allOk = true;

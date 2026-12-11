@@ -384,6 +384,8 @@ final class ProPages {
         private TextView presetBtn;
         private TextView saveBtn;
         private TextView resetBtn;
+        private android.widget.Switch linkedToggle;
+        private final LinkedBandDrag linkedDrag = new LinkedBandDrag();
         private EqCurveGraphView curve;
         private EqSliderBankView sliders;
         private ProWidgets.ToggleCard bassCard;
@@ -432,10 +434,7 @@ final class ProPages {
             top.addView(saveBtn, slp);
             resetBtn = compact(ProWidgets.metalButton(ctx, "restart_alt", ctx.getString(R.string.pro_reset), EqStore.DEFAULT_UI_ACCENT, 11.5f, 10));
             resetBtn.setOnClickListener(v -> {
-                if (c.clickEdit(p -> {
-                    java.util.Arrays.fill(p.bands10, 0f);
-                    java.util.Arrays.fill(p.bands15, 0f);
-                })) {
+                if (c.resetPreset()) {
                     KokerStatus.show(ctx, R.string.pro_reset_done);
                 }
             });
@@ -445,19 +444,34 @@ final class ProPages {
             top.addView(resetBtn, rlp);
             col.addView(top, fullWidth(ctx, 6));
 
+            linkedToggle = new android.widget.Switch(ctx);
+            linkedToggle.setText(R.string.pro_linked_bands);
+            linkedToggle.setTextColor(ProTheme.TEXT);
+            linkedToggle.setMinHeight(ProTheme.dpi(ctx, 48));
+            linkedToggle.setOnClickListener(v -> {
+                linkedDrag.finish();
+                c.store.updateSettings(s -> s.linkedBands = linkedToggle.isChecked());
+            });
+            col.addView(linkedToggle, fullWidth(ctx, 2));
+
             // Curve graph
             curve = new EqCurveGraphView(ctx);
             curve.setListener(new EqCurveGraphView.Listener() {
-                @Override public void onCurveBandChanging(int band, float db) { bandChanging(band, db); }
-                @Override public void onCurveBandFinished(int band) { c.dragFinished(); }
+                @Override public void onCurveBandChanging(int band, float db) { bandChanging(band, db, true); }
+                @Override public void onCurveBandFinished(int band) { finishBandDrag(); }
             });
             col.addView(curve, fullWidth(ctx, 14));
 
             // Slider bank
             sliders = new EqSliderBankView(ctx);
             sliders.setListener(new EqSliderBankView.Listener() {
-                @Override public void onSliderChanging(int band, float db) { bandChanging(band, db); }
-                @Override public void onSliderFinished(int band) { c.dragFinished(); }
+                @Override public void onSliderChanging(int band, float db) { bandChanging(band, db, true); }
+                @Override public void onSliderFinished(int band) { finishBandDrag(); }
+                @Override public void onSliderReset(int band) {
+                    linkedDrag.finish();
+                    bandChanging(band, 0f, false);
+                    finishBandDrag();
+                }
             });
             col.addView(sliders, fullWidth(ctx, 14));
 
@@ -476,10 +490,22 @@ final class ProPages {
             }
             col.addView(cards, fullWidth(ctx, 16));
 
-            bassCard.toggle.setListener((v, on) -> c.clickEdit(p -> p.bassTiltOn = on));
-            trebleCard.toggle.setListener((v, on) -> c.clickEdit(p -> p.trebleTiltOn = on));
-            compCard.toggle.setListener((v, on) -> c.clickEdit(p -> p.compressorOn = on));
-            limCard.toggle.setListener((v, on) -> c.clickEdit(p -> p.limiterOn = on));
+            bassCard.toggle.setListener((v, on) -> c.clickEdit(p -> {
+                p.bassTiltOn = on;
+                if (on && Math.abs(p.bassTiltDb) <= 0.05f) p.bassTiltDb = 3f;
+            }));
+            trebleCard.toggle.setListener((v, on) -> c.clickEdit(p -> {
+                p.trebleTiltOn = on;
+                if (on && Math.abs(p.trebleTiltDb) <= 0.05f) p.trebleTiltDb = 3f;
+            }));
+            compCard.toggle.setListener((v, on) -> c.clickEdit(p -> {
+                p.compressorOn = on;
+                if (on && p.punchMbc <= 2f) p.punchMbc = 25f;
+            }));
+            limCard.toggle.setListener((v, on) -> c.clickEdit(p -> {
+                p.limiterOn = on;
+                if (on && p.limiter <= 2f) p.limiter = 65f;
+            }));
 
             bassCard.getValueView().setOnClickListener(v -> {
                 EqStore.EqPreset p = c.store.getActivePreset();
@@ -523,10 +549,17 @@ final class ProPages {
             return b;
         }
 
-        private void bandChanging(int band, float db) {
+        private void finishBandDrag() {
+            linkedDrag.finish();
+            c.dragFinished();
+        }
+
+        private void bandChanging(int band, float db, boolean drag) {
             if (band < 0 || band >= 10) return;
+            boolean linked = drag && linkedToggle.isChecked();
             EqStore.EqPreset p = c.dragStep(q -> {
-                q.bands10[band] = db;
+                if (linked) q.bands10 = linkedDrag.move(q, q.bands10, band, 1, db, EqStore.MAX_GAIN_DB);
+                else q.bands10[band] = db;
                 q.bands15 = EqStore.resample10To15(q.bands10);
             });
             if (p != null) {
@@ -561,6 +594,7 @@ final class ProPages {
             ProWidgets.tintButton(presetBtn, accent, 0f);
             ProWidgets.tintButton(saveBtn, accent, 0f);
             ProWidgets.tintButton(resetBtn, accent, 0f);
+            linkedToggle.setChecked(s.linkedBands);
             curve.setAccent(accent);
             curve.setLit(active);
             curve.setBands(EqStore.normalized10(p));
@@ -568,14 +602,29 @@ final class ProPages {
             sliders.setLit(active);
             sliders.setBands(EqStore.normalized10(p));
 
-            syncCard(bassCard, accent, p.bassTiltOn, String.format(Locale.US, "%+.1f dB", p.bassTiltDb));
-            syncCard(trebleCard, accent, p.trebleTiltOn, String.format(Locale.US, "%+.1f dB", p.trebleTiltDb));
-            syncCard(compCard, accent, p.compressorOn && p.punchMbc > 0f,
-                    p.compressorOn && p.punchMbc > 0f ? String.format(Locale.US, "%d%%", Math.round(p.punchMbc))
-                            : ctx.getString(R.string.pro_off));
-            syncCard(limCard, accent, p.limiterOn,
-                    p.limiterOn ? String.format(Locale.US, "%.1f dB", EqStore.limiterCeilingDb(p.limiterCeilingMode))
-                            : ctx.getString(R.string.pro_off));
+            String off = ctx.getString(R.string.pro_off);
+            String unavailable = ctx.getString(R.string.pro_effect_unavailable);
+            boolean bassOn = p.bassTiltOn && Math.abs(p.bassTiltDb) > 0.05f;
+            boolean trebleOn = p.trebleTiltOn && Math.abs(p.trebleTiltDb) > 0.05f;
+            boolean compOn = p.compressorOn && p.punchMbc > 2f;
+            boolean limOn = p.limiterOn && p.limiter > 2f;
+            boolean compAvailable = !active || c.engine.isMultibandCompressorActive();
+            boolean limAvailable = !active || c.engine.isDynamicsProcessingActive();
+            boolean compByMode = p.nightWhisper || p.analogWarmth || s.highwayBoost;
+            boolean limByMode = p.nightWhisper || s.volumeBoost || c.engine.getVolumeTrimDb() > 0.5f;
+
+            syncCard(bassCard, accent, bassOn, true,
+                    bassOn ? String.format(Locale.US, "%+.1f dB", p.bassTiltDb) : off);
+            syncCard(trebleCard, accent, trebleOn, true,
+                    trebleOn ? String.format(Locale.US, "%+.1f dB", p.trebleTiltDb) : off);
+            syncCard(compCard, accent, compOn, compAvailable,
+                    !compAvailable ? unavailable
+                            : compOn ? String.format(Locale.US, "%d%%", Math.round(p.punchMbc))
+                            : compByMode ? ctx.getString(R.string.pro_compressor_by_mode) : off);
+            syncCard(limCard, accent, limOn, limAvailable,
+                    !limAvailable ? unavailable
+                            : limOn ? String.format(Locale.US, "%.1f dB", EqStore.limiterCeilingDb(p.limiterCeilingMode))
+                            : limByMode ? ctx.getString(R.string.pro_limiter_protection) : off);
 
             spectrum.setAccent(accent);
             spectrum.setActive(active);
@@ -583,9 +632,13 @@ final class ProPages {
             tintFrame(root, accent);
         }
 
-        private static void syncCard(ProWidgets.ToggleCard card, int accent, boolean on, String value) {
-            card.setAccent(accent, on);
-            if (card.toggle.isChecked() != on) card.toggle.setChecked(on, false);
+        private static void syncCard(ProWidgets.ToggleCard card, int accent, boolean on,
+                                     boolean available, String value) {
+            card.setAccent(accent, on && available);
+            card.toggle.setEnabled(available);
+            card.getValueView().setEnabled(available);
+            boolean checked = on && available;
+            if (card.toggle.isChecked() != checked) card.toggle.setChecked(checked, false);
             card.setValueText(value);
         }
 
@@ -888,6 +941,7 @@ final class ProPages {
             if (id == null) return "music_note";
             switch (id) {
                 case "genre_rock": return "electric_guitar";
+                case "genre_pop": return "music_note";
                 case "genre_jazz": return "sax";
                 case "genre_classical": return "grand_piano";
                 case "genre_electronic": return "piano";

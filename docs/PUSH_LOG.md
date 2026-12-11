@@ -140,6 +140,11 @@ Fixes from the 1.0.0-beta2 phone test, and the PLAYER tab restyled from the owne
 4. Mockup look: glowing square transport, shuffle and repeat buttons; round speaker button (tap mutes or restores the player volume); boxed section tabs with the chosen one lit; grid-lined table with the playing row lit and marked ▶; steel scroll bar with arrow buttons (`ProPlayerViews.SteelScrollBar`); radio rows with star, logo, station, location over genre and signal bars from the stream bit rate; large Add / Remove / Save / Load / Queue buttons. Accent color throughout; no player title, no window buttons.
 Checked before push: compiles (Android 16 framework jar stand-in), unit harness 203/203 pass, PLAYER tab rendered with the real code in Robolectric (previews in project files, previews/). The accent theme styles could not be checked here (no aapt2 locally); CI compiles them. Not tested on a phone. No build started.
 
+## 2026-12-11 06:16 AM MST — commit 55d5931 (branch feature/butterchurn-visualizer)
+Butterchurn credit on the Licenses and credits screen.
+> "5. Fix it."
+Cause: the visualizer bundles Butterchurn 2.6.7 (MIT). Its licence file sat in assets/butterchurn/ but the Licenses and credits screen only showed NOTICE and the Apache licence. Fix: NOTICE gets a "Visualizer (Butterchurn)" section with the full MIT notice; res/raw/notice.txt copied from it (the CI check that the two match still holds). Nothing else changed. No build started.
+
 ## 2026-12-11 06:42 AM MST — release notes for 1.0.0-beta.14 (branch main)
 Owner's ask: "Push and build a new version for testing. If possible try to write up the release notes like we do for Krimble." Commit marked [skip ci].
 1. docs/releases/v1.0.0-beta.14.md: release text written in the layout of Krimble's GitHub release notes (title block, "NEW IN" heading, Version numbers, feature sections, Known issues). The earlier one-paragraph wording is kept in a comment.
@@ -171,3 +176,12 @@ Owner approved each item in his answer to the flaw report. Old code commented ou
 7. Podcasts: PodcastFeed accepts http and https feeds and episodes; error text and PRIVACY.md updated.
 8. docs/RELEASING.md: version code rule; branch codes set on their branches in separate pushes.
 Checked before push: whole app compiles, 207 unit checks pass. Not tested on a phone. No build started.
+
+## 2026-12-11 08:52 AM MST — 1.0.0-beta.16: three branches merged, fix 9, default orange nudged (branch main)
+Owner approved: "Push all pending items and build, document all, then write the release notes, push target and tag", "Yes." to merging the branches first, fix 9 ("Use other sources"), "give that first hue a nudge". Commit marked [skip ci].
+1. Merged `feature/butterchurn-visualizer` (f1b4c72), which already holds `feature/podcast-discovery` and `fix/preset-reset` (4933401). Branches kept on GitHub.
+2. Conflicts judged: playlist dividers take the branch's PlaylistColumnLayout resizing (header and rows, 22 dp reach, clamped, no dead zone) in place of the 08:45 DividerDragFrame, now with widths saved in PlayerStore "playlistColumns" for the playlist, folder and folder-track tables. Suno video and radio station logos stay deleted (beta.15); the branch's code for them dropped. NOTICE and notice.txt combine main's text with the branch's Butterchurn credit. Podcast strings take the branch's wording.
+3. Fix 9: the Apple Podcasts directory (search, lookup, U.S. chart) deleted and replaced with Podcast Index (search/byterm, podcasts/trending). The key and secret come from repo secrets PODCASTINDEX_API_KEY and PODCASTINDEX_API_SECRET at build time (build-apk.sh overlay, ci.yml env), never the source; without them podcast search says it isn't set up. Show artwork from each publisher's own feed kept, per owner. Online album cover lookup (MusicBrainz / Cover Art Archive) left off and its switch hidden; no source found that clearly allows a paid app. Podcast Index credit added to NOTICE.
+4. Default accent nudged from hue 29 (#FF8A1F) to hue 35 (#FFA21F), same saturation and brightness: EqStore.DEFAULT_UI_ACCENT, styles.xml, gen-accent-themes.py and accent_themes.xml. A saved #FF8A1F moves to the new default.
+5. app.properties 1.0.0-beta.16, versionCode 63 (above 61 built and 62 in the unbuilt branch files). RELEASING.md code list updated. The 08:45 entry's "branch codes set on their branches in separate pushes" did not happen; the branches were merged instead. README matrix regenerated, CHANGELOG section, PRIVACY.md network section rewritten, PodcastDirectoryTests moved to Podcast Index parsing.
+Checked before push: whole app compiles, 377 unit checks pass, PodcastDirectoryTests pass, XML parses, NOTICE copies match, README matrix check passes. Not tested on a phone.

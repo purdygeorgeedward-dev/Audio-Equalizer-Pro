@@ -28,6 +28,8 @@ public class EqStore {
     private static final String KEY_NEON_GREEN_MIGRATED = "neon_green_v1";
     /** One-time add of the genre built-ins to installs that already had a preset list. */
     private static final String KEY_GENRES_MIGRATED = "genre_presets_v1";
+    private static final String KEY_POP_MIGRATED = "genre_pop_v1";
+    private static final String POP_ID = "genre_pop";
 
     public static final int DEFAULT_ACCENT = 0xFF39FF14; // Neon Shocking Green!
 
@@ -58,7 +60,11 @@ public class EqStore {
     public static final int LIM_MODE_MAX = 3;
 
     /** Pro UI default accent: the orange sampled from the mockups. The user can change it. */
-    public static final int DEFAULT_UI_ACCENT = 0xFFFF8A1F;
+    // 2026-12-11: nudged from hue 29 to hue 35 (same saturation and brightness), closer to the
+    // mockups' glow (hue 32-38). Old: public static final int DEFAULT_UI_ACCENT = 0xFFFF8A1F;
+    public static final int DEFAULT_UI_ACCENT = 0xFFFFA21F;
+    /** 2026-12-11: the default before the nudge; saved settings holding it move to the new default. */
+    static final int OLD_DEFAULT_UI_ACCENT = 0xFFFF8A1F;
     /** Extra input gain the Volume Boost switch adds, in dB (engine clamp is +15 dB total). */
     public static final float VOLUME_BOOST_DB = 10f;
 
@@ -66,6 +72,7 @@ public class EqStore {
     public static final int PRO_TAB_VOLUME = 0;
     public static final int PRO_TAB_EQ = 1;
     public static final int PRO_TAB_PRESETS = 2;
+    public static final int PRO_TAB_PODCASTS = 4;
     public static final int PRO_TAB_PLAYER = 3;  // 2026-12-07: music player tab
 
     /** Pro preset library sort order. */
@@ -79,7 +86,7 @@ public class EqStore {
      */
     public static final String[] GENRE_IDS = new String[] {
             "genre_rock", "genre_jazz", "genre_classical", "genre_electronic", "genre_hiphop",
-            "genre_acoustic", "genre_vocal", "genre_podcast", "genre_cinema", "genre_bassboost"
+            POP_ID, "genre_acoustic", "genre_vocal", "genre_podcast", "genre_cinema", "genre_bassboost"
     };
 
     public static final int ORB_DT_POPUP = 0;
@@ -401,6 +408,7 @@ public class EqStore {
         public int bandMode = BANDS_10; // 0=5B, 1=10B, 2=15B Pro
         public boolean curveViewMode = false;
         public boolean brushMode = false;
+        public boolean linkedBands = false;
         public boolean presetLocked = false;
         public boolean autoGain = true;
         public boolean autoLoudness = false;
@@ -459,6 +467,7 @@ public class EqStore {
             c.bandMode = bandMode;
             c.curveViewMode = curveViewMode;
             c.brushMode = brushMode;
+            c.linkedBands = linkedBands;
             c.presetLocked = presetLocked;
             c.autoGain = autoGain;
             c.autoLoudness = autoLoudness;
@@ -514,6 +523,7 @@ public class EqStore {
                 o.put("tenBandMode", bandMode >= BANDS_10);
                 o.put("curveViewMode", curveViewMode);
                 o.put("brushMode", brushMode);
+                o.put("linkedBands", linkedBands);
                 o.put("presetLocked", presetLocked);
                 o.put("autoGain", autoGain);
                 o.put("autoLoudness", autoLoudness);
@@ -590,6 +600,7 @@ public class EqStore {
             }
             s.curveViewMode = o.optBoolean("curveViewMode", false);
             s.brushMode = o.optBoolean("brushMode", false);
+            s.linkedBands = o.optBoolean("linkedBands", false);
             s.presetLocked = o.optBoolean("presetLocked", false);
             s.autoGain = o.optBoolean("autoGain", true);
             s.autoLoudness = o.optBoolean("autoLoudness", false);
@@ -631,10 +642,12 @@ public class EqStore {
             s.activePresetId = optStr(o, "activePresetId", "car_bass");
             s.phonePresetId = optStr(o, "phonePresetId", "phone_speaker");
             s.uiAccent = 0xFF000000 | o.optInt("uiAccent", DEFAULT_UI_ACCENT);
+            // 2026-12-11: a saved old default follows the nudged default.
+            if (s.uiAccent == OLD_DEFAULT_UI_ACCENT) s.uiAccent = DEFAULT_UI_ACCENT;
             s.volumeBoost = o.optBoolean("volumeBoost", false);
             // 2026-12-07: allow the PLAYER tab.
             // s.proTab = Math.max(PRO_TAB_VOLUME, Math.min(PRO_TAB_PRESETS, o.optInt("proTab", PRO_TAB_VOLUME)));
-            s.proTab = Math.max(PRO_TAB_VOLUME, Math.min(PRO_TAB_PLAYER, o.optInt("proTab", PRO_TAB_VOLUME)));
+            s.proTab = Math.max(PRO_TAB_VOLUME, Math.min(PRO_TAB_PODCASTS, o.optInt("proTab", PRO_TAB_VOLUME)));
             s.presetSort = Math.max(SORT_DEFAULT, Math.min(SORT_ZA, o.optInt("presetSort", SORT_DEFAULT)));
             s.presetFavOnly = o.optBoolean("presetFavOnly", false);
             return s;
@@ -663,6 +676,8 @@ public class EqStore {
     private volatile Settings settings = new Settings();
     /** DSP snapshot of the active preset taken when the lock turned on. Not persisted. */
     private EqPreset lockedSnapshot;
+    /** Current sound while auditioning edits. Never included in saved presets or backups. */
+    private EqPreset workingPreset;
 
     public static synchronized EqStore get(Context ctx) {
         if (instance == null) {
@@ -672,7 +687,11 @@ public class EqStore {
     }
 
     private EqStore(Context ctx) {
-        prefs = ctx.getSharedPreferences(PREFS, Context.MODE_PRIVATE);
+        this(ctx.getSharedPreferences(PREFS, Context.MODE_PRIVATE));
+    }
+
+    EqStore(SharedPreferences prefs) {
+        this.prefs = prefs;
         load();
     }
 
@@ -694,6 +713,8 @@ public class EqStore {
         if (presets.isEmpty()) {
             presets.addAll(createDefaultPresets());
         }
+        boolean migratePop = !prefs.getBoolean(KEY_POP_MIGRATED, false);
+        if (migratePop && findPreset(POP_ID) == null) presets.add(popPreset());
 
         String bJson = prefs.getString(KEY_BT_RULES, null);
         if (bJson != null) {
@@ -755,6 +776,8 @@ public class EqStore {
             if (addMissingGenrePresets(presets) > 0) save();
             prefs.edit().putBoolean(KEY_GENRES_MIGRATED, true).apply();
         }
+        // The migration marker and preset are written in the same preferences transaction.
+        if (migratePop) save();
         if (settings.presetLocked) captureLockedSnapshot();
     }
 
@@ -779,7 +802,7 @@ public class EqStore {
 
     /** Caller holds the store lock, or this is {@link #load()} on the constructing thread. */
     private void captureLockedSnapshot() {
-        EqPreset p = findPreset(settings.activePresetId);
+        EqPreset p = workingCopyOf(findPreset(settings.activePresetId));
         lockedSnapshot = p == null ? null : p.copy(p.id, p.name, p.builtIn);
     }
 
@@ -787,8 +810,6 @@ public class EqStore {
         if (lockedSnapshot == null || mutated == null || mutated.id == null) return;
         if (!mutated.id.equals(lockedSnapshot.id)) return;
         mutated.restoreFrom(lockedSnapshot);
-        EqPreset listed = findPreset(mutated.id);
-        if (listed != null && listed != mutated) listed.restoreFrom(lockedSnapshot);
     }
 
     /**
@@ -843,6 +864,7 @@ public class EqStore {
                 .putString(KEY_BT_RULES, bArr.toString())
                 .putString(KEY_APP_RULES, aArr.toString())
                 .putString(KEY_SETTINGS, settingsSnap.toJson().toString())
+                .putBoolean(KEY_POP_MIGRATED, true)
                 .apply();
     }
 
@@ -971,14 +993,17 @@ public class EqStore {
                 }
             }
             if (existingIdx >= 0) {
+                copyPresetMetadata(presets.get(existingIdx), def);
                 presets.set(existingIdx, def);
             } else {
                 // presets.add(0, def);
                 presets.add(insertAt, def);
                 insertAt++;
             }
+            if (def.id.equals(settings.activePresetId)) workingPreset = null;
             restored++;
         }
+        if (settings.presetLocked) captureLockedSnapshot();
         save();
         return restored;
     }
@@ -1019,6 +1044,7 @@ public class EqStore {
             boolean idChanged = settings.activePresetId == null
                     ? beforeId != null
                     : !settings.activePresetId.equals(beforeId);
+            if (idChanged) workingPreset = null;
             boolean snapshotStale = lockedSnapshot == null
                     || lockedSnapshot.id == null
                     || !lockedSnapshot.id.equals(settings.activePresetId);
@@ -1064,13 +1090,79 @@ public class EqStore {
             if (settings.presetLocked) captureLockedSnapshot();
             save();
         }
-        return p;
+        return workingCopyOf(p);
+    }
+
+    private EqPreset workingCopyOf(EqPreset saved) {
+        if (saved == null) return null;
+        if (workingPreset == null || !saved.id.equals(workingPreset.id)) {
+            workingPreset = saved.copy(saved.id, saved.name, saved.builtIn);
+        }
+        return workingPreset;
+    }
+
+    /** Applies a live edit or undo to the current sound, without saving over its source preset. */
+    public synchronized boolean updateWorkingPreset(EqPreset preset) {
+        if (preset == null || preset.id == null || !preset.id.equals(settings.activePresetId)) return false;
+        if (settings.presetLocked) {
+            revertLockedPreset(preset);
+            return false;
+        }
+        EqPreset saved = findPreset(preset.id);
+        if (saved == null) return false;
+        copyPresetMetadata(saved, preset);
+        workingPreset = preset;
+        return true;
+    }
+
+    /** Reset a custom preset to the saved curve, or recover the stock factory curve. */
+    public synchronized boolean resetActivePreset() {
+        if (settings.presetLocked) return false;
+        EqPreset saved = findPreset(settings.activePresetId);
+        if (saved == null) return false;
+        if (saved.builtIn) {
+            for (EqPreset factory : createDefaultPresets()) {
+                if (!saved.id.equals(factory.id)) continue;
+                copyPresetMetadata(saved, factory);
+                saved.restoreFrom(factory);
+                save();
+                break;
+            }
+        }
+        workingPreset = null;
+        return true;
+    }
+
+    private static void copyPresetMetadata(EqPreset from, EqPreset to) {
+        to.name = from.name;
+        to.accentColor = from.accentColor;
+        to.favorite = from.favorite;
+        to.pinnedCar = from.pinnedCar;
+        to.tags = from.tags;
+        to.notes = from.notes;
+    }
+
+    /** Persist a favorite or appearance change without saving the working audio curve. */
+    public synchronized boolean savePresetMetadata(EqPreset preset) {
+        if (preset == null) return false;
+        EqPreset saved = findPreset(preset.id);
+        if (saved == null) return false;
+        copyPresetMetadata(preset, saved);
+        if (workingPreset != null && saved.id.equals(workingPreset.id)) {
+            copyPresetMetadata(saved, workingPreset);
+        }
+        if (lockedSnapshot != null && saved.id.equals(lockedSnapshot.id)) {
+            copyPresetMetadata(saved, lockedSnapshot);
+        }
+        save();
+        return true;
     }
 
     public synchronized void setActivePreset(String id) {
         if (findPreset(id) != null) {
             boolean changed = !id.equals(settings.activePresetId);
             settings.activePresetId = id;
+            if (changed) workingPreset = null;
             if (changed && settings.presetLocked) captureLockedSnapshot();
             save();
         }
@@ -1092,9 +1184,10 @@ public class EqStore {
         EqPreset p = presets.get(next);
         boolean changed = !p.id.equals(settings.activePresetId);
         settings.activePresetId = p.id;
+        if (changed) workingPreset = null;
         if (changed && settings.presetLocked) captureLockedSnapshot();
         save();
-        return p;
+        return workingCopyOf(p);
     }
 
     /**
@@ -1103,13 +1196,16 @@ public class EqStore {
      */
     public synchronized boolean addOrUpdatePreset(EqPreset preset) {
         if (preset == null || preset.id == null) return false;
+        if (preset == workingPreset) return updateWorkingPreset(preset);
         if (settings.presetLocked && preset.id.equals(settings.activePresetId)) {
             revertLockedPreset(preset);
             return false;
         }
         for (int i = 0; i < presets.size(); i++) {
             if (presets.get(i).id.equals(preset.id)) {
+                if (presets.get(i) == preset) return savePresetMetadata(preset);
                 presets.set(i, preset);
+                if (preset.id.equals(settings.activePresetId)) workingPreset = null;
                 save();
                 return true;
             }
@@ -1125,7 +1221,10 @@ public class EqStore {
             if (presets.get(i).id.equals(id)) {
                 presets.remove(i);
                 boolean activeRemoved = id.equals(settings.activePresetId);
-                if (activeRemoved) settings.activePresetId = presets.get(0).id;
+                if (activeRemoved) {
+                    settings.activePresetId = presets.get(0).id;
+                    workingPreset = null;
+                }
                 if (id.equals(settings.phonePresetId)) settings.phonePresetId = presets.get(0).id;
                 if (id.equals(settings.wiredPresetId)) settings.wiredPresetId = presets.get(0).id;
                 if (id.equals(settings.comparePresetId)) settings.comparePresetId = null;
@@ -1304,6 +1403,7 @@ public class EqStore {
             settings.activePresetId = p.id;
             count = 1;
         }
+        workingPreset = null;
         if (settings.presetLocked) captureLockedSnapshot();
         save();
         return count;
@@ -1688,6 +1788,7 @@ public class EqStore {
     static List<EqPreset> createGenrePresets() {
         List<EqPreset> list = new ArrayList<>();
         list.add(genre("genre_rock", "Rock", new float[]{3.5f, 3f, 1.5f, 0f, -1.5f, -1f, 2f, 3f, 1.5f, 1.5f}));
+        list.add(popPreset());
         list.add(genre("genre_jazz", "Jazz", new float[]{0f, 0f, 1f, 1.5f, 1f, 1.5f, 1.5f, 1f, 0.5f, 1.5f}));
         list.add(genre("genre_classical", "Classical", new float[]{1f, 0.5f, 0.5f, 0f, 0f, 0f, -0.5f, -0.5f, 0f, 1f}));
         list.add(genre("genre_electronic", "Electronic", new float[]{4.5f, 3f, 1.5f, -0.5f, -1.5f, 0.5f, 1.5f, 1.5f, 1.5f, 2.5f}));
@@ -1698,6 +1799,11 @@ public class EqStore {
         list.add(genre("genre_cinema", "Cinema", new float[]{4f, 3f, 1f, 0.5f, 0.5f, 1.5f, 2.5f, 1.5f, 1f, 1.5f}));
         list.add(genre("genre_bassboost", "Bass Boost", new float[]{7.5f, 6.5f, 4f, 1.5f, 0.5f, 0f, 0f, 0f, 0f, 0f}));
         return list;
+    }
+
+    private static EqPreset popPreset() {
+        // Original tuning: light kick lift, less low-mid mud, modest vocal presence and top end.
+        return genre(POP_ID, "Pop", new float[]{1.5f, 2f, 1f, -.5f, -1f, .5f, 2f, 1.5f, 1f, 1.5f});
     }
 
     private static EqPreset genre(String id, String name, float[] b10) {

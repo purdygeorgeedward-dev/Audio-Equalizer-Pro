@@ -5,8 +5,7 @@ import android.util.Xml;
 import org.xmlpull.v1.XmlPullParser;
 import org.xmlpull.v1.XmlPullParserException;
 
-import java.io.ByteArrayInputStream;
-import java.io.ByteArrayOutputStream;
+import java.io.FilterInputStream;
 import java.io.IOException;
 import java.io.InputStream;
 import java.net.URL;
@@ -56,15 +55,10 @@ final class PodcastFeed {
                     url = webUrl(new URL(url, location).toExternalForm());
                     continue;
                 }
-                try (InputStream in = connection.getInputStream()) {
-                    ByteArrayOutputStream bytes = new ByteArrayOutputStream();
-                    byte[] buffer = new byte[8192];
-                    int read;
-                    while ((read = in.read(buffer)) != -1) {
-                        if (bytes.size() + read > 4 * 1024 * 1024) throw new IOException("RSS feed too large");
-                        bytes.write(buffer, 0, read);
-                    }
-                    return parse(new ByteArrayInputStream(bytes.toByteArray()), url, address);
+                // Stream only the front of the feed. Long-running shows can exceed the total
+                // byte budget even though their latest 150 episodes fit comfortably inside it.
+                try (InputStream in = new LimitedInput(connection.getInputStream(), 4 * 1024 * 1024)) {
+                    return parse(in, url, address);
                 }
             } finally {
                 connection.disconnect();
@@ -122,5 +116,22 @@ final class PodcastFeed {
         }
         if (episodes.isEmpty()) throw new IOException("No audio episodes found");
         return new PodcastFeed(show, episodes);
+    }
+
+    static final class LimitedInput extends FilterInputStream {
+        private int left;
+        LimitedInput(InputStream in, int limit) { super(in); left = limit; }
+        private int account(int count) throws IOException {
+            if (count > 0 && (left -= count) < 0) throw new IOException("Podcast response too large");
+            return count;
+        }
+        @Override public int read() throws IOException {
+            int next = in.read();
+            if (next >= 0) account(1);
+            return next;
+        }
+        @Override public int read(byte[] bytes, int offset, int length) throws IOException {
+            return account(in.read(bytes, offset, Math.min(length, left + 1)));
+        }
     }
 }

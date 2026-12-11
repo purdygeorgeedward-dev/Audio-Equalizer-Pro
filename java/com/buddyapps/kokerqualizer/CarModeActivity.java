@@ -573,7 +573,7 @@ public class CarModeActivity extends Activity {
                 @Override public void onStopTrackingTouch(SeekBar seekBar) {
                     userDragging = false;
                     if (store.getSettings().presetLocked) return;
-                    store.addOrUpdatePreset(active);
+                    store.updateWorkingPreset(active);
                     EqService.startOrRefresh(CarModeActivity.this);
                 }
             });
@@ -616,7 +616,7 @@ public class CarModeActivity extends Activity {
                         @Override public void onValueFinished(float value) {
                             userDragging = false;
                             if (store.getSettings().presetLocked) return;
-                            store.addOrUpdatePreset(active);
+                            store.updateWorkingPreset(active);
                             EqService.startOrRefresh(CarModeActivity.this);
                         }
                         @Override public void onLockedTouch() {

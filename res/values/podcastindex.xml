@@ -1,0 +1,8 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- 2026-12-11: Podcast Index API credentials. Left empty in the source on purpose: Podcast Index's
+     terms say credentials may not be embedded in open source projects. build-apk.sh fills them from
+     the PODCASTINDEX_API_KEY and PODCASTINDEX_API_SECRET environment variables (CI secrets). -->
+<resources>
+    <string name="podcastindex_api_key" translatable="false"></string>
+    <string name="podcastindex_api_secret" translatable="false"></string>
+</resources>
