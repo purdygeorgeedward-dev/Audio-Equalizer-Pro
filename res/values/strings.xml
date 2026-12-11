@@ -517,5 +517,17 @@
     <string name="viz_next">Next</string>
     <string name="viz_close">Close</string>
     <string name="player_online_cover">Look up missing covers (test)</string>
+    <bool name="cover_lookup_default">false</bool>
+    <string name="cover_off">Online cover lookup is off.</string>
+    <string name="cover_local_only">Online cover lookup is for local music files.</string>
+    <string name="cover_checking">Checking for artwork in the file…</string>
+    <string name="cover_embedded">Showing artwork from the file.</string>
+    <string name="cover_searching">Looking for a cover online…</string>
+    <string name="cover_found">Showing artwork from the Cover Art Archive.</string>
+    <string name="cover_missing_tags">This file needs an artist and an album or track title to find a cover.</string>
+    <string name="cover_no_match">No unique album or single match in MusicBrainz.</string>
+    <string name="cover_no_image">Release found, but the archive has no front cover for it.</string>
+    <string name="cover_service_error">The cover service did not return usable artwork.</string>
+    <string name="cover_retry">Retry cover lookup</string>
     <string name="player_online_cover_notice">When enabled, the app sends artist and album name (or single title) to MusicBrainz if a local track has no embedded cover. It loads art from the Cover Art Archive. No audio or file paths are sent.</string>
 </resources>

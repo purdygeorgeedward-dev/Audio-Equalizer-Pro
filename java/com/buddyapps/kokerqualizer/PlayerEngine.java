@@ -62,6 +62,7 @@ final class PlayerEngine {
     private int loadGen;
     private Bitmap art;
     private String artFor;
+    private int coverStatus;
     private volatile int artworkGeneration;
     private final ExecutorService coverIo = Executors.newSingleThreadExecutor();
     private final OnlineCoverArt coverCatalog = new OnlineCoverArt();
@@ -713,10 +714,16 @@ final class PlayerEngine {
     // Art and format line (read from the file itself, off the main thread)
     // ---------------------------------------------------------------------------------------------
 
+    int coverStatus() { return coverStatus; }
+
     void setOnlineCoverArt(boolean enabled) {
         if (store.onlineCoverArt == enabled) return;
         store.onlineCoverArt = enabled;
         store.saveSettings();
+        refreshCover();
+    }
+
+    void refreshCover() {
         artFor = null;
         loadArtAndFormat();
         changed();
@@ -730,6 +737,9 @@ final class PlayerEngine {
         artFor = key;
         art = null;
         formatLine = "";
+        coverStatus = !store.onlineCoverArt ? R.string.cover_off
+                : (t == null || t.radio || !t.podcastId.isEmpty()) ? R.string.cover_local_only
+                : R.string.cover_checking;
         if (t == null || !t.podcastId.isEmpty()) return;
         io.execute(() -> {
             final Bitmap b = t.radio ? RadioDirectory.loadLogo(app, t.favicon, 512)
@@ -739,11 +749,13 @@ final class PlayerEngine {
                 if (artworkGeneration != generation) return;
                 art = b;
                 formatLine = line;
-                changed();
-                if (b == null && store.onlineCoverArt) {
-                    AlbumArtMatch lookup = AlbumArtMatch.forTrack(t);
+                if (store.onlineCoverArt && !t.radio) {
+                    AlbumArtMatch lookup = b == null ? AlbumArtMatch.forTrack(t) : null;
+                    coverStatus = b != null ? R.string.cover_embedded
+                            : lookup != null ? R.string.cover_searching : R.string.cover_missing_tags;
                     if (lookup != null) loadOnlineCover(lookup, generation);
                 }
+                changed();
             });
         });
     }
@@ -751,13 +763,14 @@ final class PlayerEngine {
     private void loadOnlineCover(AlbumArtMatch lookup, int generation) {
         coverIo.execute(() -> {
             if (artworkGeneration != generation) return;
-            Bitmap found;
-            try { found = coverCatalog.find(lookup); }
-            catch (Exception ignored) { return; }  // Offline or missing: keep the local placeholder.
-            if (found == null) return;
+            OnlineCoverArt.Result attempt;
+            try { attempt = coverCatalog.find(lookup); }
+            catch (Exception ignored) { attempt = new OnlineCoverArt.Result(null, R.string.cover_service_error); }
+            final OnlineCoverArt.Result result = attempt;
             main.post(() -> {
                 if (artworkGeneration != generation || !store.onlineCoverArt || art != null) return;
-                art = found;
+                art = result.bitmap;
+                coverStatus = result.status;
                 changed();
             });
         });

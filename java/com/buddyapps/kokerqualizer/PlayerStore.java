@@ -62,7 +62,7 @@ final class PlayerStore {
         lastPositionMs = prefs.getLong("lastPositionMs", 0L);
         resume = prefs.getBoolean("resume", true);
         pauseOnUnplug = prefs.getBoolean("pauseOnUnplug", true);
-        onlineCoverArt = prefs.getBoolean("onlineCoverArt", false);
+        onlineCoverArt = prefs.getBoolean("onlineCoverArt", app.getResources().getBoolean(R.bool.cover_lookup_default));
         radioFavoritesOnly = prefs.getBoolean("radioFavoritesOnly", false);
         radioQuery = prefs.getString("radioQuery", "");
     }

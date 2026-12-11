@@ -107,6 +107,8 @@ final class ProPlayerPage implements PlayerEngine.Listener {
     private SteelSwitchView setResume;
     private SteelSwitchView setUnplug;
     private SteelSwitchView setOnlineCover;
+    private TextView coverStatusView;
+    private TextView coverRetry;
     private TextView setAccent;
     private TextView setRescan;
     private TextView setClearLogos;
@@ -1831,6 +1833,14 @@ final class ProPlayerPage implements PlayerEngine.Listener {
         TextView coverNotice = ProPages.label(ctx, s(R.string.player_online_cover_notice), 12f, ProTheme.TEXT_DIM, 0f);
         coverNotice.setSingleLine(false);
         col.addView(coverNotice, ProPages.fullWidth(ctx, 8));
+        coverStatusView = ProPages.label(ctx, "", 12f, ProTheme.TEXT, 0f);
+        coverStatusView.setSingleLine(false);
+        coverStatusView.setAccessibilityLiveRegion(View.ACCESSIBILITY_LIVE_REGION_POLITE);
+        col.addView(coverStatusView, ProPages.fullWidth(ctx, 6));
+        coverRetry = ProWidgets.metalButton(ctx, "refresh", s(R.string.cover_retry), accent, 12f, 8);
+        coverRetry.setOnClickListener(v -> engine.refreshCover());
+        col.addView(coverRetry, ProPages.fullWidth(ctx, 6));
+        syncCoverStatus();
         setRescan = ProWidgets.metalButton(ctx, "refresh", s(R.string.player_set_rescan), accent, 11.5f, 12);
         setRescan.setOnClickListener(v -> loadFolders(true));
         col.addView(setRescan, ProPages.fullWidth(ctx, 12));
@@ -1923,8 +1933,20 @@ final class ProPlayerPage implements PlayerEngine.Listener {
         adapter.notifyDataSetChanged();
     }
 
+    private void syncCoverStatus() {
+        if (coverStatusView == null || coverRetry == null) return;
+        int status = engine.coverStatus();
+        if (status != 0) {
+            CharSequence label = s(status);
+            if (!android.text.TextUtils.equals(label, coverStatusView.getText()))
+                coverStatusView.setText(label);
+        }
+        coverRetry.setVisibility(status == R.string.cover_service_error ? View.VISIBLE : View.GONE);
+    }
+
     @Override
     public void onPlayerChanged() {
+        syncCoverStatus();
         syncNow();
         adapter.notifyDataSetChanged();
         updateEmpty();

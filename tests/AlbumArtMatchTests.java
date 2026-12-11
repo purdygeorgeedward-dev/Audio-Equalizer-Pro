@@ -1,10 +1,19 @@
 package com.buddyapps.kokerqualizer;
 
 import org.json.JSONObject;
+import java.io.IOException;
+import java.net.URL;
 
 public final class AlbumArtMatchTests {
     private static void check(boolean value, String label) {
         if (!value) throw new AssertionError(label);
+    }
+
+    private static void rejected(String address, boolean cover) throws Exception {
+        try {
+            AlbumArtMatch.secureCatalogUrl(new URL(address), cover);
+            throw new AssertionError("Accepted disallowed cover catalog URL " + address);
+        } catch (IOException expected) {}
     }
 
     public static void main(String[] args) throws Exception {
@@ -32,6 +41,16 @@ public final class AlbumArtMatchTests {
         check(AlbumArtMatch.forTrack(t) == null, "Never lookup streaming radio");
         t.radio = false; t.podcastId = "episode";
         check(AlbumArtMatch.forTrack(t) == null, "Never lookup podcasts");
-        System.out.println("10 cover matching checks passed.");
+        check(AlbumArtMatch.secureCatalogUrl(new URL("http://archive.org/download/a?a=1"), true)
+                .toString().equals("https://archive.org/download/a?a=1"), "Upgrade documented archive redirect to TLS");
+        check(AlbumArtMatch.secureCatalogUrl(new URL("https://ia123.us.archive.org/a"), true)
+                .getHost().equals("ia123.us.archive.org"), "Allow HTTPS archive CDN");
+        rejected("https://archive.org.other.test/a", true);
+        rejected("https://archive.org@other.test/a", true);
+        rejected("http://musicbrainz.org/ws/2/", false);
+        rejected("https://archive.org:8080/a", true);
+        rejected("http://archive.org:443/a", true);
+        rejected("https://archive.org/a", false);
+        System.out.println("18 cover matching and routing checks passed.");
     }
 }

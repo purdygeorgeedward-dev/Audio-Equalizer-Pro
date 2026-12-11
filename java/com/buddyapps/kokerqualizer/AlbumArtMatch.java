@@ -3,6 +3,8 @@ package com.buddyapps.kokerqualizer;
 import org.json.JSONArray;
 import org.json.JSONObject;
 
+import java.io.IOException;
+import java.net.URL;
 import java.net.URLEncoder;
 import java.text.Normalizer;
 import java.util.Locale;
@@ -44,6 +46,21 @@ final class AlbumArtMatch {
         String q = "releasegroup:" + quote(title) + " AND artist:" + quote(artist);
         if (single) q += " AND primarytype:single";
         return URLEncoder.encode(q, "UTF-8");
+    }
+
+    // The archive sometimes supplies HTTP links. Upgrade only its known hosts;
+    // never follow a cleartext request or send catalog queries to another host.
+    static URL secureCatalogUrl(URL url, boolean cover) throws IOException {
+        String host = url.getHost().toLowerCase(Locale.ROOT);
+        boolean trustedHost = cover ? host.equals("coverartarchive.org") || host.equals("archive.org")
+                || host.endsWith(".archive.org") : host.equals("musicbrainz.org");
+        if (!trustedHost || url.getUserInfo() != null
+                || (url.getPort() != -1 && url.getPort() != 443))
+            throw new IOException("Unexpected catalog destination");
+        if ("https".equals(url.getProtocol())) return url;
+        if (cover && "http".equals(url.getProtocol()) && url.getPort() == -1)
+            return new URL("https", host, url.getFile());
+        throw new IOException("Unexpected catalog protocol");
     }
 
     private static String quote(String text) {
