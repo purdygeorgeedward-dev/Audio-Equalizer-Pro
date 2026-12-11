@@ -154,7 +154,7 @@ class MainKnobRackController {
             if (p == null) return;
             host.pushUndo(p);
             p.subSonicFilter = !p.subSonicFilter;
-            store.addOrUpdatePreset(p);
+            store.updateWorkingPreset(p);
             EqService.startOrRefresh(ctx);
             host.refreshAllUi(false);
         });
@@ -169,7 +169,7 @@ class MainKnobRackController {
             if (p == null) return;
             host.pushUndo(p);
             p.analogWarmth = !p.analogWarmth;
-            store.addOrUpdatePreset(p);
+            store.updateWorkingPreset(p);
             EqService.startOrRefresh(ctx);
             host.refreshAllUi(false);
         });
@@ -184,7 +184,7 @@ class MainKnobRackController {
             if (p == null) return;
             host.pushUndo(p);
             p.crossfeed = !p.crossfeed;
-            store.addOrUpdatePreset(p);
+            store.updateWorkingPreset(p);
             EqService.startOrRefresh(ctx);
             host.refreshAllUi(false);
         });
@@ -199,7 +199,7 @@ class MainKnobRackController {
             if (p == null) return;
             host.pushUndo(p);
             p.nightWhisper = !p.nightWhisper;
-            store.addOrUpdatePreset(p);
+            store.updateWorkingPreset(p);
             EqService.startOrRefresh(ctx);
             host.refreshAllUi(false);
         });
@@ -243,7 +243,7 @@ class MainKnobRackController {
                 if (p == null) return;
                 host.pushUndo(p);
                 p.limiterCeilingMode = cm;
-                store.addOrUpdatePreset(p);
+                store.updateWorkingPreset(p);
                 EqService.startOrRefresh(ctx);
                 host.refreshAllUi(false);
             });
@@ -283,7 +283,7 @@ class MainKnobRackController {
                 if (p == null) return;
                 host.pushUndo(p);
                 p.bassStyle = st;
-                store.addOrUpdatePreset(p);
+                store.updateWorkingPreset(p);
                 EqService.startOrRefresh(ctx);
                 host.refreshAllUi(false);
             });
@@ -323,7 +323,7 @@ class MainKnobRackController {
                 if (p == null) return;
                 host.pushUndo(p);
                 p.reverbMode = rm;
-                store.addOrUpdatePreset(p);
+                store.updateWorkingPreset(p);
                 EqService.startOrRefresh(ctx);
                 host.refreshAllUi(false);
             });
@@ -426,7 +426,7 @@ class MainKnobRackController {
                 host.resetMorphPadBase();
                 EqStore.EqPreset p = store.getActivePreset();
                 if (p != null) {
-                    store.addOrUpdatePreset(p);
+                    store.updateWorkingPreset(p);
                     EqService.startOrRefresh(ctx);
                 }
                 host.refreshUndoRedoPills();

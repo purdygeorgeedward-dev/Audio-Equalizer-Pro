@@ -302,12 +302,15 @@
     <string name="pro_volume">VOLUME</string>
     <string name="pro_save">Save</string>
     <string name="pro_reset">Reset</string>
-    <string name="pro_reset_done">Bands set flat. Undo is in the ⋮ menu.</string>
+    <string name="pro_reset_done">Preset restored. Undo is in the ⋮ menu.</string>
     <string name="pro_bass">BASS</string>
     <string name="pro_treble">TREBLE</string>
     <string name="pro_compressor">COMPRESSOR</string>
     <string name="pro_limiter">LIMITER</string>
     <string name="pro_off">Off</string>
+    <string name="pro_effect_unavailable">Unavailable</string>
+    <string name="pro_compressor_by_mode">Mode active</string>
+    <string name="pro_limiter_protection">Protection on</string>
     <string name="pro_card_value_hint">Change value</string>
     <string name="pro_preset_library">PRESET LIBRARY</string>
     <string name="pro_preset_library_sub">PROFESSIONAL AUDIO PROFILES</string>

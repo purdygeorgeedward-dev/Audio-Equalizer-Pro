@@ -392,7 +392,7 @@ class BubblePopupController {
                 if (store.getSettings().presetLocked) return;
                 EqStore.EqPreset p = store.getActivePreset();
                 if (p != null) {
-                    store.addOrUpdatePreset(p);
+                    store.updateWorkingPreset(p);
                     EqService.startOrRefresh(ctx);
                 }
             }

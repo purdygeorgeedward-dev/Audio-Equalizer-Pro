@@ -1,9 +1,16 @@
 package com.buddyapps.kokerqualizer;
 
+import android.content.SharedPreferences;
+
 import java.io.File;
+import java.lang.reflect.Proxy;
 import java.nio.charset.StandardCharsets;
 import java.nio.file.Files;
+import java.util.Arrays;
+import java.util.HashMap;
 import java.util.List;
+import java.util.Map;
+import java.util.concurrent.ConcurrentHashMap;
 import java.util.Random;
 import java.util.regex.Matcher;
 import java.util.regex.Pattern;
@@ -71,6 +78,7 @@ public class KokerUnitTests {
         // 2026-12-07: in-app YouTube player removed (moved to retired/youtube/); its tests are retired with it.
         // runCase("YouTube playlist and watch URL parsing", KokerUnitTests::youTubeUrls);
         runCase("preset copy, normalisation and labels", KokerUnitTests::presetCopyAndLabels);
+        runCase("unsaved curves, reset and saved preset recovery", KokerUnitTests::presetEditAndReset);
         runCase("gain curve is flat for a flat preset", KokerUnitTests::flatCurve);
         runCase("gain curve clamps at +/-18 dB", KokerUnitTests::curveClamp);
         runCase("gain curve survives NaN and Infinity bands", KokerUnitTests::curveNonFinite);
@@ -102,7 +110,79 @@ public class KokerUnitTests {
         runCase("player queue: order, shuffle, repeat, sort and text", KokerUnitTests::playerQueue);
 
         System.out.println("KokerUnitTests: " + passed + " assertions passed, " + failed + " failed.");
-        if (failed > 0) System.exit(1);
+        System.exit(failed > 0 ? 1 : 0);
+    }
+
+    private static SharedPreferences memoryPreferences() {
+        Map<String, Object> values = new ConcurrentHashMap<>();
+        return (SharedPreferences) Proxy.newProxyInstance(
+                SharedPreferences.class.getClassLoader(), new Class<?>[]{SharedPreferences.class},
+                (proxy, method, args) -> {
+                    switch (method.getName()) {
+                        case "getString":
+                        case "getBoolean": return values.getOrDefault((String) args[0], args[1]);
+                        case "edit":
+                            Map<String, Object> staging = new HashMap<>();
+                            return Proxy.newProxyInstance(SharedPreferences.Editor.class.getClassLoader(),
+                                    new Class<?>[]{SharedPreferences.Editor.class}, (editor, op, parameters) -> {
+                                        switch (op.getName()) {
+                                            case "putString":
+                                            case "putBoolean": staging.put((String) parameters[0], parameters[1]); return editor;
+                                            case "apply": values.putAll(staging); return null;
+                                            default: throw new AssertionError("Unexpected prefs write " + op.getName());
+                                        }
+                                    });
+                        default: throw new AssertionError("Unexpected prefs read " + method.getName());
+                    }
+                });
+    }
+
+    private static void presetEditAndReset() {
+        SharedPreferences prefs = memoryPreferences();
+        EqStore store = new EqStore(prefs);
+        store.setActivePreset("genre_rock");
+        EqStore.EqPreset rock = store.getActivePreset();
+        final float[] original = Arrays.copyOf(rock.bands10, 10);
+        final float[] original15 = Arrays.copyOf(rock.bands15, 15);
+        rock.bands10[0] = -15f;
+        rock.bands15[0] = -8f;
+        check("working curve change is applied", store.updateWorkingPreset(rock)
+                && store.getActivePreset().bands10[0] == -15f);
+        rock.favorite = true;
+        check("favoriting saves metadata but not audio", store.savePresetMetadata(rock)
+                && store.findPreset(rock.id).favorite
+                && Arrays.equals(store.findPreset(rock.id).bands10, original));
+        store.saveNow();
+        check("unsaved curve never enters persistent storage",
+                Arrays.equals(new EqStore(prefs).getActivePreset().bands10, original));
+        store.updateSettings(settings -> settings.activePresetId = "genre_jazz");
+        store.setActivePreset(rock.id);
+        check("switch away and back restores 10- and 15-band curves",
+                Arrays.equals(store.getActivePreset().bands10, original)
+                        && Arrays.equals(store.getActivePreset().bands15, original15));
+
+        EqStore.EqPreset damaged = store.getActivePreset().copy(rock.id, "Rock", true);
+        Arrays.fill(damaged.bands10, 0f);
+        Arrays.fill(damaged.bands15, 0f);
+        store.addOrUpdatePreset(damaged);
+        check("reset recovers a factory preset overwritten by the old build", store.resetActivePreset()
+                && Arrays.equals(store.getActivePreset().bands10, original)
+                && Arrays.equals(store.getActivePreset().bands15, original15)
+                && store.getActivePreset().favorite);
+        EqStore.EqPreset user = store.getActivePreset().copy("usr_rock_test", "My Rock", false);
+        user.bands10[0] = 6f;
+        store.addOrUpdatePreset(user);
+        store.setActivePreset(user.id);
+        store.getActivePreset().bands10[0] = -9f;
+        check("reset custom preset restores its own saved settings", store.resetActivePreset()
+                && store.getActivePreset().bands10[0] == 6f);
+        store.setPresetLocked(true);
+        check("locked preset cannot be reset", !store.resetActivePreset());
+        EqStore.EqPreset locked = store.getActivePreset();
+        locked.bands10[0] = 11f;
+        check("locked edit restores working value without altering saved data",
+                !store.updateWorkingPreset(locked) && locked.bands10[0] == 6f
+                        && store.findPreset(user.id).bands10[0] == 6f);
     }
 
     // 1. NaN / Infinity / Bounds clamp safety

@@ -348,7 +348,7 @@ public class MainActivity extends Activity implements DrawerPanels.Host {
             @Override public void onMorphCommitted() {
                 EqStore.EqPreset p = store.getActivePreset();
                 if (p != null) {
-                    store.addOrUpdatePreset(p);
+                    store.updateWorkingPreset(p);
                     EqService.startOrRefresh(MainActivity.this);
                 }
                 refreshUndoRedoPills();
@@ -630,7 +630,7 @@ public class MainActivity extends Activity implements DrawerPanels.Host {
         resetMorphPadBase();
         EqStore.EqPreset p = store.getActivePreset();
         if (p != null) {
-            store.addOrUpdatePreset(p);
+            store.updateWorkingPreset(p);
             EqService.startOrRefresh(this);
         }
         refreshUndoRedoPills();

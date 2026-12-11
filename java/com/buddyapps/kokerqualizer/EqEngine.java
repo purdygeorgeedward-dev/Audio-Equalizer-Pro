@@ -215,7 +215,7 @@ public class EqEngine {
         EqStore.EqPreset p = store.getActivePreset();
         if (p == null) return false;
         p.preampDb = EqStore.clamp(Math.round((p.preampDb - 2.0f) * 10f) / 10f, -12f, 12f);
-        if (!store.addOrUpdatePreset(p)) return false;
+        if (!store.updateWorkingPreset(p)) return false;
         resetClipCount();
         applyCurrent();
         return true;
@@ -256,6 +256,9 @@ public class EqEngine {
     public synchronized String getStatusText() { return statusText; }
     public synchronized boolean isEngineActive() { return engineActive; }
     public synchronized boolean isDynamicsProcessingActive() { return dp != null && engineActive; }
+    public synchronized boolean isMultibandCompressorActive() {
+        return dp != null && engineActive && mbcSupported;
+    }
     public synchronized float getLastAutoGainDb() { return lastAutoGainDb; }
     public synchronized float getLastPeakBoostDb() { return lastPeakBoostDb; }
     public synchronized float getLastMbcAmount() { return lastMbcAmount; }

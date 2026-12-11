@@ -109,7 +109,7 @@ class MainPresetBarController {
             EqStore.EqPreset p = store.getActivePreset();
             if (p == null) return;
             p.favorite = !p.favorite;
-            store.addOrUpdatePreset(p);
+            store.savePresetMetadata(p);
             host.refreshDeck(false);
         });
         LinearLayout.LayoutParams fLp = new LinearLayout.LayoutParams(

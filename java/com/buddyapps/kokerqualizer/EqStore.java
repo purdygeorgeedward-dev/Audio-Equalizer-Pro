@@ -664,6 +664,8 @@ public class EqStore {
     private volatile Settings settings = new Settings();
     /** DSP snapshot of the active preset taken when the lock turned on. Not persisted. */
     private EqPreset lockedSnapshot;
+    /** Current sound while auditioning edits. Never included in saved presets or backups. */
+    private EqPreset workingPreset;
 
     public static synchronized EqStore get(Context ctx) {
         if (instance == null) {
@@ -673,7 +675,11 @@ public class EqStore {
     }
 
     private EqStore(Context ctx) {
-        prefs = ctx.getSharedPreferences(PREFS, Context.MODE_PRIVATE);
+        this(ctx.getSharedPreferences(PREFS, Context.MODE_PRIVATE));
+    }
+
+    EqStore(SharedPreferences prefs) {
+        this.prefs = prefs;
         load();
     }
 
@@ -780,7 +786,7 @@ public class EqStore {
 
     /** Caller holds the store lock, or this is {@link #load()} on the constructing thread. */
     private void captureLockedSnapshot() {
-        EqPreset p = findPreset(settings.activePresetId);
+        EqPreset p = workingCopyOf(findPreset(settings.activePresetId));
         lockedSnapshot = p == null ? null : p.copy(p.id, p.name, p.builtIn);
     }
 
@@ -788,8 +794,6 @@ public class EqStore {
         if (lockedSnapshot == null || mutated == null || mutated.id == null) return;
         if (!mutated.id.equals(lockedSnapshot.id)) return;
         mutated.restoreFrom(lockedSnapshot);
-        EqPreset listed = findPreset(mutated.id);
-        if (listed != null && listed != mutated) listed.restoreFrom(lockedSnapshot);
     }
 
     /**
@@ -972,14 +976,17 @@ public class EqStore {
                 }
             }
             if (existingIdx >= 0) {
+                copyPresetMetadata(presets.get(existingIdx), def);
                 presets.set(existingIdx, def);
             } else {
                 // presets.add(0, def);
                 presets.add(insertAt, def);
                 insertAt++;
             }
+            if (def.id.equals(settings.activePresetId)) workingPreset = null;
             restored++;
         }
+        if (settings.presetLocked) captureLockedSnapshot();
         save();
         return restored;
     }
@@ -1020,6 +1027,7 @@ public class EqStore {
             boolean idChanged = settings.activePresetId == null
                     ? beforeId != null
                     : !settings.activePresetId.equals(beforeId);
+            if (idChanged) workingPreset = null;
             boolean snapshotStale = lockedSnapshot == null
                     || lockedSnapshot.id == null
                     || !lockedSnapshot.id.equals(settings.activePresetId);
@@ -1065,13 +1073,79 @@ public class EqStore {
             if (settings.presetLocked) captureLockedSnapshot();
             save();
         }
-        return p;
+        return workingCopyOf(p);
+    }
+
+    private EqPreset workingCopyOf(EqPreset saved) {
+        if (saved == null) return null;
+        if (workingPreset == null || !saved.id.equals(workingPreset.id)) {
+            workingPreset = saved.copy(saved.id, saved.name, saved.builtIn);
+        }
+        return workingPreset;
+    }
+
+    /** Applies a live edit or undo to the current sound, without saving over its source preset. */
+    public synchronized boolean updateWorkingPreset(EqPreset preset) {
+        if (preset == null || preset.id == null || !preset.id.equals(settings.activePresetId)) return false;
+        if (settings.presetLocked) {
+            revertLockedPreset(preset);
+            return false;
+        }
+        EqPreset saved = findPreset(preset.id);
+        if (saved == null) return false;
+        copyPresetMetadata(saved, preset);
+        workingPreset = preset;
+        return true;
+    }
+
+    /** Reset a custom preset to the saved curve, or recover the stock factory curve. */
+    public synchronized boolean resetActivePreset() {
+        if (settings.presetLocked) return false;
+        EqPreset saved = findPreset(settings.activePresetId);
+        if (saved == null) return false;
+        if (saved.builtIn) {
+            for (EqPreset factory : createDefaultPresets()) {
+                if (!saved.id.equals(factory.id)) continue;
+                copyPresetMetadata(saved, factory);
+                saved.restoreFrom(factory);
+                save();
+                break;
+            }
+        }
+        workingPreset = null;
+        return true;
+    }
+
+    private static void copyPresetMetadata(EqPreset from, EqPreset to) {
+        to.name = from.name;
+        to.accentColor = from.accentColor;
+        to.favorite = from.favorite;
+        to.pinnedCar = from.pinnedCar;
+        to.tags = from.tags;
+        to.notes = from.notes;
+    }
+
+    /** Persist a favorite or appearance change without saving the working audio curve. */
+    public synchronized boolean savePresetMetadata(EqPreset preset) {
+        if (preset == null) return false;
+        EqPreset saved = findPreset(preset.id);
+        if (saved == null) return false;
+        copyPresetMetadata(preset, saved);
+        if (workingPreset != null && saved.id.equals(workingPreset.id)) {
+            copyPresetMetadata(saved, workingPreset);
+        }
+        if (lockedSnapshot != null && saved.id.equals(lockedSnapshot.id)) {
+            copyPresetMetadata(saved, lockedSnapshot);
+        }
+        save();
+        return true;
     }
 
     public synchronized void setActivePreset(String id) {
         if (findPreset(id) != null) {
             boolean changed = !id.equals(settings.activePresetId);
             settings.activePresetId = id;
+            if (changed) workingPreset = null;
             if (changed && settings.presetLocked) captureLockedSnapshot();
             save();
         }
@@ -1093,9 +1167,10 @@ public class EqStore {
         EqPreset p = presets.get(next);
         boolean changed = !p.id.equals(settings.activePresetId);
         settings.activePresetId = p.id;
+        if (changed) workingPreset = null;
         if (changed && settings.presetLocked) captureLockedSnapshot();
         save();
-        return p;
+        return workingCopyOf(p);
     }
 
     /**
@@ -1104,13 +1179,16 @@ public class EqStore {
      */
     public synchronized boolean addOrUpdatePreset(EqPreset preset) {
         if (preset == null || preset.id == null) return false;
+        if (preset == workingPreset) return updateWorkingPreset(preset);
         if (settings.presetLocked && preset.id.equals(settings.activePresetId)) {
             revertLockedPreset(preset);
             return false;
         }
         for (int i = 0; i < presets.size(); i++) {
             if (presets.get(i).id.equals(preset.id)) {
+                if (presets.get(i) == preset) return savePresetMetadata(preset);
                 presets.set(i, preset);
+                if (preset.id.equals(settings.activePresetId)) workingPreset = null;
                 save();
                 return true;
             }
@@ -1126,7 +1204,10 @@ public class EqStore {
             if (presets.get(i).id.equals(id)) {
                 presets.remove(i);
                 boolean activeRemoved = id.equals(settings.activePresetId);
-                if (activeRemoved) settings.activePresetId = presets.get(0).id;
+                if (activeRemoved) {
+                    settings.activePresetId = presets.get(0).id;
+                    workingPreset = null;
+                }
                 if (id.equals(settings.phonePresetId)) settings.phonePresetId = presets.get(0).id;
                 if (id.equals(settings.wiredPresetId)) settings.wiredPresetId = presets.get(0).id;
                 if (id.equals(settings.comparePresetId)) settings.comparePresetId = null;
@@ -1305,6 +1386,7 @@ public class EqStore {
             settings.activePresetId = p.id;
             count = 1;
         }
+        workingPreset = null;
         if (settings.presetLocked) captureLockedSnapshot();
         save();
         return count;

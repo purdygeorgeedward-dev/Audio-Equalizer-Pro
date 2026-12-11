@@ -488,7 +488,7 @@ class PresetPanels {
             swatch.setOnClickListener(v -> {
                 UiStyle.hapticTick(v, ctx);
                 p.accentColor = color;
-                store.addOrUpdatePreset(p);
+                store.savePresetMetadata(p);
                 EqService.startOrRefresh(ctx);
                 dialog.dismiss();
                 host.onStateMutated();

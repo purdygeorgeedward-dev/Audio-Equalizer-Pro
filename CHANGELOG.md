@@ -7,6 +7,9 @@ All notable changes to **Audio Equalizer Pro** (formerly **Kokerqualizer**, rena
 
 ## [Unreleased]
 
+- Beta 15 candidate (build 61): EQ edits stay live without overwriting a saved preset. Switching away discards unsaved edits; Reset recovers the factory tuning for built-ins or the saved curve for custom presets.
+- Bass and Treble now start with an audible (+3 dB) adjustment when turned on without a configured amount. Compressor and Limiter explain when the current audio effect backend is unavailable or another mode is applying protection.
+
 ## [1.0.0-beta.14] - 2026-12-10
 
 - Build 60: draggable Title/Artist and Artist/Duration dividers in the separate-column playlist editor; rows redraw during resizing.

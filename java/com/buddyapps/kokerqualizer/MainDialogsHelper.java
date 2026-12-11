@@ -106,7 +106,7 @@ class MainDialogsHelper {
                     } else {
                         EqStore.apply5BandChange(p, bandIndex, parsed);
                     }
-                    store.addOrUpdatePreset(p);
+                    store.updateWorkingPreset(p);
                     EqService.startOrRefresh(ctx);
                     onApplied.run();
                 })

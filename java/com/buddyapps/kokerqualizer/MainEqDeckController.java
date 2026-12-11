@@ -84,7 +84,7 @@ class MainEqDeckController {
             if (p == null) return;
             pushUndo(p);
             p.carSubMode = !p.carSubMode;
-            store.addOrUpdatePreset(p);
+            store.updateWorkingPreset(p);
             engine.rebuildIfNeeded(true);
             EqService.startOrRefresh(act);
             host.refreshAllUi(false);
@@ -106,7 +106,7 @@ class MainEqDeckController {
             pushUndo(p);
             EqStore.smoothBands(p);
             host.resetMorphPadBase();
-            store.addOrUpdatePreset(p);
+            store.updateWorkingPreset(p);
             EqService.startOrRefresh(act);
             host.refreshAllUi(true);
         });
@@ -149,7 +149,7 @@ class MainEqDeckController {
             Arrays.fill(p.bands10, 0f);
             Arrays.fill(p.bands15, 0f);
             host.resetMorphPadBase();
-            store.addOrUpdatePreset(p);
+            store.updateWorkingPreset(p);
             EqService.startOrRefresh(act);
             host.refreshAllUi(true);
         });
@@ -316,7 +316,7 @@ class MainEqDeckController {
         EqStore.EqPreset prev = undoCtrl.undo(store.getActivePreset());
         if (prev == null) return;
         host.resetMorphPadBase();
-        store.addOrUpdatePreset(prev);
+        store.updateWorkingPreset(prev);
         EqService.startOrRefresh(act);
         host.refreshAllUi(true);
     }
@@ -325,7 +325,7 @@ class MainEqDeckController {
         EqStore.EqPreset next = undoCtrl.redo(store.getActivePreset());
         if (next == null) return;
         host.resetMorphPadBase();
-        store.addOrUpdatePreset(next);
+        store.updateWorkingPreset(next);
         EqService.startOrRefresh(act);
         host.refreshAllUi(true);
     }

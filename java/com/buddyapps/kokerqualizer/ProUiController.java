@@ -394,7 +394,7 @@ class ProUiController {
 
     interface Edit { void apply(EqStore.EqPreset p); }
 
-    /** One-shot change: undo point, mutate, save, push to the service, redraw. */
+    /** One-shot change: undo point, edit the working sound, update the service, redraw. */
     boolean clickEdit(Edit e) {
         EqStore.EqPreset p = store.getActivePreset();
         if (p == null) return false;
@@ -406,7 +406,24 @@ class ProUiController {
         host.pushUndo(p);
         e.apply(p);
         host.resetMorphPadBase();
-        store.addOrUpdatePreset(p);
+        if (!store.updateWorkingPreset(p)) return false;
+        engine.applyCurrent();
+        EqService.startOrRefresh(act);
+        host.refreshAllUi(true);
+        return true;
+    }
+
+    boolean resetPreset() {
+        EqStore.EqPreset previous = store.getActivePreset();
+        if (previous == null) return false;
+        if (store.getSettings().presetLocked) {
+            host.showLockedToast();
+            return false;
+        }
+        host.pushUndo(previous);
+        if (!store.resetActivePreset()) return false;
+        host.resetMorphPadBase();
+        engine.applySelectedPreset();
         EqService.startOrRefresh(act);
         host.refreshAllUi(true);
         return true;
