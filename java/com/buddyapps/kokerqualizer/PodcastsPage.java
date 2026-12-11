@@ -48,8 +48,11 @@ final class PodcastsPage {
     private boolean discovery;
     private boolean shown;
     private boolean popularLoaded;
-    private boolean usingStarterList = true;
-    private List<PodcastDirectory.Show> popular = PodcastDirectory.starterShows();
+    private boolean showTopChart;
+    private boolean allFeatured;
+    private int chartStatus = R.string.player_loading;
+    private final List<PodcastDirectory.Show> featured = PodcastDirectory.featuredShows();
+    private List<PodcastDirectory.Show> popular = new ArrayList<>();
     private List<PodcastDirectory.Show> searchResults = new ArrayList<>();
     private String searchTerm = "";
     private int searchStatus = R.string.podcasts_no_matches;
@@ -65,7 +68,8 @@ final class PodcastsPage {
     private final Map<String, Bitmap> coverCache = new HashMap<>();
     private final Set<String> coverRequested = new HashSet<>();
     private final TextView heading, empty, position, discoverButton, showsButton, followButton, options, back, play, forward;
-    private final TextView directorySource;
+    private final TextView directorySource, featuredButton, topButton, moreFeatured;
+    private final LinearLayout discoveryTabs;
     private final LinearLayout searchRow;
     private final EditText searchField;
 
@@ -110,8 +114,18 @@ final class PodcastsPage {
         searchRow.addView(searchField, new LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.WRAP_CONTENT, 3f));
         button(searchRow, R.string.podcasts_search, v -> submitSearch());
         root.addView(searchRow, ProPages.fullWidth(ctx, 4));
+        discoveryTabs = new LinearLayout(ctx);
+        featuredButton = button(discoveryTabs, R.string.podcasts_featured_tab, v -> selectCollection(false));
+        topButton = button(discoveryTabs, R.string.podcasts_popular, v -> selectCollection(true));
+        root.addView(discoveryTabs, ProPages.fullWidth(ctx, 3));
         directorySource = ProPages.label(ctx, "", 12f, ProTheme.TEXT_DIM, 0f);
         root.addView(directorySource, ProPages.fullWidth(ctx, 3));
+        LinearLayout featuredActions = new LinearLayout(ctx);
+        moreFeatured = button(featuredActions, R.string.podcasts_more_featured, v -> {
+            allFeatured = true;
+            renderDiscovery();
+        });
+        root.addView(featuredActions, ProPages.fullWidth(ctx, 3));
 
         list = new ListView(ctx);
         adapter = new ArrayAdapter<String>(ctx, android.R.layout.simple_list_item_1, rows) {
@@ -147,8 +161,8 @@ final class PodcastsPage {
         chartGrid.setHorizontalSpacing(ProTheme.dpi(ctx, 8));
         chartGrid.setVisibility(View.GONE);
         chartAdapter = new BaseAdapter() {
-            @Override public int getCount() { return popular.size(); }
-            @Override public PodcastDirectory.Show getItem(int row) { return popular.get(row); }
+            @Override public int getCount() { return gridShows().size(); }
+            @Override public PodcastDirectory.Show getItem(int row) { return gridShows().get(row); }
             @Override public long getItemId(int row) { return row; }
             @Override public View getView(int row, View view, ViewGroup parent) {
                 CoverTile tile = view instanceof CoverTile ? (CoverTile) view : new CoverTile();
@@ -159,8 +173,9 @@ final class PodcastsPage {
         };
         chartGrid.setAdapter(chartAdapter);
         chartGrid.setOnItemClickListener((parent, tile, index, id) -> {
-            if (index < popular.size()) {
-                PodcastDirectory.Show show = popular.get(index);
+            List<PodcastDirectory.Show> choices = gridShows();
+            if (index < choices.size()) {
+                PodcastDirectory.Show show = choices.get(index);
                 openFeed(show.feed, show.title, false);
             }
         });
@@ -224,7 +239,7 @@ final class PodcastsPage {
         }
 
         void bind(PodcastDirectory.Show show, int rank) {
-            label.setText(usingStarterList ? show.title : rank + ". " + show.title);
+            label.setText(showTopChart ? rank + ". " + show.title : show.title);
             fallback.setText(new String(Character.toChars(Character.toUpperCase(show.title.codePointAt(0)))));
             Bitmap image = coverCache.get(show.feed);
             cover.setImageBitmap(image);
@@ -262,9 +277,11 @@ final class PodcastsPage {
 
     void syncAccent(int accent) {
         this.accent = accent;
-        for (TextView button : new TextView[]{discoverButton, showsButton, followButton, options, back, play, forward}) {
+        for (TextView button : new TextView[]{discoverButton, showsButton, followButton, options,
+                back, play, forward, moreFeatured}) {
             ProWidgets.tintButton(button, accent, 0.25f);
         }
+        syncDiscoveryTabs();
     }
 
     void syncPlayback() {
@@ -286,6 +303,8 @@ final class PodcastsPage {
         discovery = false;
         searchRow.setVisibility(View.GONE);
         directorySource.setVisibility(View.GONE);
+        discoveryTabs.setVisibility(View.GONE);
+        moreFeatured.setVisibility(View.GONE);
         addresses.clear();
         addresses.addAll(shows.keySet());
         rows.clear();
@@ -299,11 +318,27 @@ final class PodcastsPage {
     }
 
     private void tapDiscover() {
-        if (discovery && selectedFeed == null && !searchTerm.isEmpty()) {
-            searchTerm = "";
-            searchField.setText("");
-        }
-        showDiscovery(true);
+        selectCollection(false);
+    }
+
+    private void selectCollection(boolean top) {
+        showTopChart = top;
+        searchTerm = "";
+        searchField.setText("");
+        showDiscovery(!top || !popularLoaded);
+    }
+
+    private List<PodcastDirectory.Show> gridShows() {
+        if (showTopChart) return popular;
+        return featured.subList(0, allFeatured ? featured.size() : Math.min(6, featured.size()));
+    }
+
+    private void syncDiscoveryTabs() {
+        boolean browsing = discovery && selectedFeed == null && searchTerm.isEmpty();
+        featuredButton.setSelected(browsing && !showTopChart);
+        topButton.setSelected(browsing && showTopChart);
+        ProWidgets.tintButton(featuredButton, accent, featuredButton.isSelected() ? 0.85f : 0.25f);
+        ProWidgets.tintButton(topButton, accent, topButton.isSelected() ? 0.85f : 0.25f);
     }
 
     private void showDiscovery(boolean refresh) {
@@ -316,7 +351,7 @@ final class PodcastsPage {
         searchRow.setVisibility(View.VISIBLE);
         directorySource.setVisibility(View.VISIBLE);
         renderDiscovery();
-        if (refresh && (searchTerm.isEmpty() ? !popularLoaded : searchStatus == R.string.player_loading)) {
+        if (refresh && (searchTerm.isEmpty() ? showTopChart && !popularLoaded : searchStatus == R.string.player_loading)) {
             loadDirectory(searchTerm);
         }
     }
@@ -326,35 +361,37 @@ final class PodcastsPage {
         InputMethodManager keyboard = (InputMethodManager) ctx.getSystemService(Context.INPUT_METHOD_SERVICE);
         if (keyboard != null) keyboard.hideSoftInputFromWindow(searchField.getWindowToken(), 0);
         searchField.clearFocus();
-        if (term.isEmpty() && popularLoaded) {
-            searchTerm = "";
-            showDiscovery(false);
-        } else {
-            loadDirectory(term);
-        }
+        if (term.isEmpty()) selectCollection(false);
+        else loadDirectory(term);
     }
 
     private void renderDiscovery() {
         boolean browsing = searchTerm.isEmpty();
-        heading.setText(browsing ? (usingStarterList ? R.string.podcasts_featured : R.string.podcasts_popular)
+        discoveryTabs.setVisibility(View.VISIBLE);
+        moreFeatured.setVisibility(browsing && !showTopChart && !allFeatured ? View.VISIBLE : View.GONE);
+        syncDiscoveryTabs();
+        heading.setText(browsing ? (showTopChart ? R.string.podcasts_popular : R.string.podcasts_featured)
                 : R.string.podcasts_results);
-        directorySource.setText(browsing && usingStarterList ? R.string.podcasts_featured_hint
+        directorySource.setText(browsing && !showTopChart ? R.string.podcasts_featured_hint
                 : R.string.podcasts_directory_source);
         rows.clear();
         addresses.clear();
-        for (PodcastDirectory.Show show : browsing ? popular : searchResults) {
-            addresses.add(show.feed);
-            rows.add(show.creator.isEmpty() ? show.title : show.title + "\n" + show.creator);
+        if (!browsing) {
+            for (PodcastDirectory.Show show : searchResults) {
+                addresses.add(show.feed);
+                rows.add(show.creator.isEmpty() ? show.title : show.title + "\n" + show.creator);
+            }
         }
-        empty.setText(browsing ? R.string.podcasts_directory_error : searchStatus);
+        empty.setText(browsing ? chartStatus : searchStatus);
         adapter.notifyDataSetChanged();
-        showChartGrid(browsing);
+        showChartGrid(browsing && !gridShows().isEmpty());
         if (browsing) chartAdapter.notifyDataSetChanged();
     }
 
     private void loadDirectory(String term) {
         final boolean browsing = term.isEmpty();
         searchTerm = term;
+        if (browsing) chartStatus = R.string.player_loading;
         if (!browsing) {
             searchResults = new ArrayList<>();
             searchStatus = R.string.player_loading;
@@ -371,11 +408,13 @@ final class PodcastsPage {
             List<PodcastDirectory.Show> found = result;
             main.post(() -> {
                 if (destroyed || load != request || !discovery || selectedFeed != null) return;
-                if (browsing && found != null) {
-                    popular = found;
-                    popularLoaded = true;
-                    usingStarterList = false;
-                } else if (!browsing) {
+                if (browsing) {
+                    chartStatus = R.string.podcasts_directory_error;
+                    if (found != null) {
+                        popular = found;
+                        popularLoaded = true;
+                    }
+                } else {
                     searchResults = found == null ? new ArrayList<>() : found;
                     searchStatus = found == null ? R.string.podcasts_directory_error : R.string.podcasts_no_matches;
                 }
@@ -391,6 +430,8 @@ final class PodcastsPage {
         options.setVisibility(View.VISIBLE);
         searchRow.setVisibility(View.GONE);
         directorySource.setVisibility(View.GONE);
+        discoveryTabs.setVisibility(View.GONE);
+        moreFeatured.setVisibility(View.GONE);
         heading.setText(shows.containsKey(address) ? shows.get(address)
                 : (title == null ? ctx.getString(R.string.podcasts_title) : title));
         empty.setText(R.string.player_loading);

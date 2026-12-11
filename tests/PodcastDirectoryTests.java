@@ -42,7 +42,15 @@ public final class PodcastDirectoryTests {
         require(top.size() == 20 && top.get(0).id == 1 && top.get(19).id == 20,
                 "Discover keeps exactly the top 20 in chart order");
         require(PodcastDirectory.parseResults(new JSONObject("{}")).isEmpty(), "Empty results are safe");
-        require(PodcastDirectory.starterShows().size() >= 4, "Instant offline starter list");
+        List<PodcastDirectory.Show> featured = PodcastDirectory.featuredShows();
+        require(featured.size() == 18, "Curated shows are available without loading the chart");
+        require(featured.get(2).title.equals("Double Toasted Podcast")
+                && featured.get(3).title.equals("Lore") && featured.get(4).title.equals("The Moth"),
+                "New Featured choices appear in the first six");
+        require(featured.stream().anyMatch(show -> show.title.equals("A Way with Words")),
+                "A Way with Words is in the full Featured list");
+        require(featured.stream().allMatch(show -> show.feed.startsWith("https://")),
+                "Only HTTPS publisher URLs in Featured");
         if (args.length == 2) {
             JSONObject realSearch = withFile(args[0]);
             JSONObject realChart = withFile(args[1]);

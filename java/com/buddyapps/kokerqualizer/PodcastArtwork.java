@@ -7,7 +7,6 @@ import android.util.Xml;
 import org.xmlpull.v1.XmlPullParser;
 
 import java.io.ByteArrayOutputStream;
-import java.io.FilterInputStream;
 import java.io.IOException;
 import java.io.InputStream;
 import java.net.InetAddress;
@@ -96,27 +95,11 @@ final class PodcastArtwork {
                 }
                 if (code != 200) throw new IOException("Artwork HTTP " + code);
                 try (InputStream body = conn.getInputStream()) {
-                    return reader.read(new LimitedInput(body, limit), url);
+                    return reader.read(new PodcastFeed.LimitedInput(body, limit), url);
                 }
             } finally { conn.disconnect(); }
         }
         throw new IOException("Artwork redirect limit");
     }
 
-    private static final class LimitedInput extends FilterInputStream {
-        private int left;
-        LimitedInput(InputStream in, int limit) { super(in); left = limit; }
-        private int account(int count) throws IOException {
-            if (count > 0 && (left -= count) < 0) throw new IOException("Artwork response too large");
-            return count;
-        }
-        @Override public int read() throws IOException {
-            int next = in.read();
-            if (next >= 0) account(1);
-            return next;
-        }
-        @Override public int read(byte[] bytes, int offset, int length) throws IOException {
-            return account(in.read(bytes, offset, Math.min(length, left + 1)));
-        }
-    }
 }

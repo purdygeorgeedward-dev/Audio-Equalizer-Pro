@@ -393,6 +393,8 @@
     <string name="podcasts_search">Search</string>
     <string name="podcasts_search_hint">Search shows or creators</string>
     <string name="podcasts_popular">Top 20 Podcasts</string>
+    <string name="podcasts_featured_tab">Featured</string>
+    <string name="podcasts_more_featured">See All Featured</string>
     <string name="podcasts_featured">Featured Podcasts</string>
     <string name="podcasts_featured_hint">Start with one of these, or search for a show.</string>
     <string name="podcasts_results">Search Results</string>

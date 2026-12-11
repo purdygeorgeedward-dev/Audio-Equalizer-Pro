@@ -86,7 +86,7 @@ YouTube player and playlist sync, which were the only network users, were remove
 
 The music player uses `INTERNET` for **Radio**, public podcast feeds and episode streams, and optional Suno video previews. The app has no project server or telemetry.
 
-Podcasts uses Apple Podcasts directory metadata for Discover. Opening Discover fetches the public U.S. chart; submitted search text goes to Apple only when you tap Search or submit from the keyboard. No account, subscriptions, or listening history is sent with these requests. Discover loads visible cover art from the publishers’ public HTTPS feeds and image hosts. Covers are cached in memory; opening Discover does not download episodes. Selecting a show opens its public HTTPS feed directly from its publisher. Episodes play from the publisher, and subscriptions and positions are stored on your device.
+Podcasts uses Apple Podcasts directory metadata for Discover. Selecting Top 20 in Discover fetches the public U.S. chart; submitted search text goes to Apple only when you tap Search or submit from the keyboard. No account, subscriptions, or listening history is sent with these requests. Discover loads visible cover art from the publishers’ public HTTPS feeds and image hosts. Covers are cached in memory; opening Discover does not download episodes. Selecting a show opens its public HTTPS feed directly from its publisher. Episodes play from the publisher, and subscriptions and positions are stored on your device.
 
 When you load a public Suno song link, the app requests that song page and streams the video listed there from Suno’s CDN. The preview is muted and the link stays in memory for the current session.
 

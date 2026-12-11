@@ -38,10 +38,23 @@ final class PodcastDirectory {
         }
     }
 
-    static List<Show> starterShows() {
+    static List<Show> featuredShows() {
         return Arrays.asList(
                 new Show(0, "The Joe Rogan Experience", "Joe Rogan", "https://feeds.megaphone.fm/GLT1412515089"),
                 new Show(0, "The Daily", "The New York Times", "https://feeds.simplecast.com/Sl5CSM3S"),
+                new Show(0, "Double Toasted Podcast", "Korey Coleman", "https://feeds.megaphone.fm/ROOSTER1625237948"),
+                new Show(0, "Lore", "Aaron Mahnke", "https://rss.libsyn.com/shows/65267/destinations/259905.xml"),
+                new Show(0, "The Moth", "The Moth", "https://f.prxu.org/themoth/feed-rss.xml"),
+                new Show(0, "The Vergecast", "The Verge", "https://feeds.megaphone.fm/vergecast"),
+                new Show(0, "Radiolab", "WNYC Studios", "https://feeds.simplecast.com/EmVW7VGp"),
+                new Show(0, "A Way with Words", "A Way with Words", "https://feeds.megaphone.fm/awww"),
+                new Show(0, "Wait Wait… Don’t Tell Me!", "NPR", "https://feeds.npr.org/344098539/podcast.xml"),
+                new Show(0, "All Songs Considered", "NPR", "https://feeds.npr.org/g-s1-111189/podcast.xml"),
+                new Show(0, "Coverville", "Brian Ibbott", "https://feeds.feedburner.com/coverville"),
+                new Show(0, "World Cafe Words and Music", "NPR", "https://feeds.npr.org/510008/podcast.xml"),
+                new Show(0, "Up First from NPR", "NPR", "https://feeds.npr.org/510318/podcast.xml"),
+                new Show(0, "Think from KERA", "KERA", "https://feeds.feedburner.com/KERA-Think"),
+                new Show(0, "This Week in Tech", "TWiT", "https://feeds.twit.tv/twit.xml"),
                 new Show(0, "Planet Money", "NPR", "https://feeds.npr.org/510289/podcast.xml"),
                 new Show(0, "Crime Junkie", "Audiochuck", "https://feeds.simplecast.com/qm_9xx0g"),
                 new Show(0, "The Indicator from Planet Money", "NPR", "https://feeds.npr.org/510325/podcast.xml"));
