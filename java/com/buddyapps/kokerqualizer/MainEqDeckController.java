@@ -43,8 +43,9 @@ class MainEqDeckController {
     private LinearLayout eqCard;
     private GradientDrawable eqCardBg;
     private EqDeckView deck;
+    private final LinkedBandDrag linkedDrag = new LinkedBandDrag();
 
-    private TextView btnBandCount, btnFreqLayout, btnViewMode, btnBrush, btnSmooth, btnTilt,
+    private TextView btnBandCount, btnFreqLayout, btnViewMode, btnBrush, btnLinked, btnSmooth, btnTilt,
             btnMorph, btnZen, btnHwy, btnLock, btnUndo, btnRedo, btnReset;
 
     MainEqDeckController(Activity act, EqStore store, EqEngine engine, MainUndoController undoCtrl,
@@ -97,6 +98,18 @@ class MainEqDeckController {
         btnBrush = addToolbarPill(tools, "Brush", gap, v -> {
             store.updateSettings(s -> s.brushMode = !s.brushMode);
             store.save();
+            host.refreshAllUi(false);
+        });
+        btnLinked = addToolbarPill(tools, act.getString(R.string.pro_linked_bands), gap, v -> {
+            linkedDrag.finish();
+            store.updateSettings(s -> {
+                if (s.brushMode) {
+                    s.brushMode = false;
+                    s.linkedBands = true;
+                } else {
+                    s.linkedBands = !s.linkedBands;
+                }
+            });
             host.refreshAllUi(false);
         });
         btnSmooth = addToolbarPill(tools, "∿ Smooth", gap, v -> {
@@ -160,12 +173,23 @@ class MainEqDeckController {
         deck = new EqDeckView(act);
         deck.setListener(new EqDeckView.Listener() {
             @Override
-            public void onBandChanging(int bandIndex, float gainDb) {
+            public void onBandChanging(int bandIndex, float gainDb, boolean drag) {
                 EqStore.EqPreset p = store.getActivePreset();
                 if (p == null) return;
                 undoCtrl.beginDrag(p);
-                int bm = store.getSettings().bandMode;
-                if (bm == EqStore.BANDS_15) {
+                EqStore.Settings settings = store.getSettings();
+                int bm = settings.bandMode;
+                boolean linked = drag && settings.linkedBands && !settings.brushMode;
+                if (linked) {
+                    if (bm == EqStore.BANDS_15) {
+                        p.bands15 = linkedDrag.move(p, p.bands15, bandIndex, 1, gainDb, EqStore.MAX_GAIN_DB);
+                        p.bands10 = EqStore.resample15To10(p.bands15);
+                    } else {
+                        p.bands10 = linkedDrag.move(p, p.bands10, bandIndex,
+                                bm == EqStore.BANDS_10 ? 1 : 2, gainDb, EqStore.MAX_GAIN_DB);
+                        p.bands15 = EqStore.resample10To15(p.bands10);
+                    }
+                } else if (bm == EqStore.BANDS_15) {
                     if (bandIndex >= 0 && bandIndex < 15) {
                         p.bands15[bandIndex] = gainDb;
                         p.bands10 = EqStore.resample15To10(p.bands15);
@@ -179,6 +203,7 @@ class MainEqDeckController {
                     EqStore.apply5BandChange(p, bandIndex, gainDb);
                 }
                 engine.applyCurrent();
+                if (linked) setDeckState(p, settings, engine.isEngineActive(), false);
                 host.setEqOverlayCurve(
                         bm == EqStore.BANDS_15 ? p.bands15 : p.bands10,
                         store.getSettings().vizEqOverlay);
@@ -187,12 +212,14 @@ class MainEqDeckController {
 
             @Override
             public void onBandChangeFinished() {
+                linkedDrag.finish();
                 host.onGestureCommitted();
                 host.refreshTelemetry();
             }
 
             @Override
             public void onBandLongPress(int bandIndex, String freqLabel, float currentDb) {
+                linkedDrag.finish();
                 EqStore.EqPreset snapshot = undoCtrl.getDragSnapshot();
                 if (snapshot != null) {
                     EqStore.EqPreset p = store.getActivePreset();
@@ -258,6 +285,9 @@ class MainEqDeckController {
 
         btnBrush.setText(s.brushMode ? "Brush ON" : "Brush");
         UiStyle.stylePill(act, btnBrush, s.brushMode, p.accentColor);
+        btnLinked.setText(s.linkedBands && !s.brushMode
+                ? R.string.pro_linked_bands_on : R.string.pro_linked_bands);
+        UiStyle.stylePill(act, btnLinked, s.linkedBands && !s.brushMode, p.accentColor);
 
         UiStyle.stylePill(act, btnSmooth, false, p.accentColor);
 

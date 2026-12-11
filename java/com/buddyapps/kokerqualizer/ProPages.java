@@ -384,6 +384,8 @@ final class ProPages {
         private TextView presetBtn;
         private TextView saveBtn;
         private TextView resetBtn;
+        private android.widget.Switch linkedToggle;
+        private final LinkedBandDrag linkedDrag = new LinkedBandDrag();
         private EqCurveGraphView curve;
         private EqSliderBankView sliders;
         private ProWidgets.ToggleCard bassCard;
@@ -442,19 +444,34 @@ final class ProPages {
             top.addView(resetBtn, rlp);
             col.addView(top, fullWidth(ctx, 6));
 
+            linkedToggle = new android.widget.Switch(ctx);
+            linkedToggle.setText(R.string.pro_linked_bands);
+            linkedToggle.setTextColor(ProTheme.TEXT);
+            linkedToggle.setMinHeight(ProTheme.dpi(ctx, 48));
+            linkedToggle.setOnClickListener(v -> {
+                linkedDrag.finish();
+                c.store.updateSettings(s -> s.linkedBands = linkedToggle.isChecked());
+            });
+            col.addView(linkedToggle, fullWidth(ctx, 2));
+
             // Curve graph
             curve = new EqCurveGraphView(ctx);
             curve.setListener(new EqCurveGraphView.Listener() {
-                @Override public void onCurveBandChanging(int band, float db) { bandChanging(band, db); }
-                @Override public void onCurveBandFinished(int band) { c.dragFinished(); }
+                @Override public void onCurveBandChanging(int band, float db) { bandChanging(band, db, true); }
+                @Override public void onCurveBandFinished(int band) { finishBandDrag(); }
             });
             col.addView(curve, fullWidth(ctx, 14));
 
             // Slider bank
             sliders = new EqSliderBankView(ctx);
             sliders.setListener(new EqSliderBankView.Listener() {
-                @Override public void onSliderChanging(int band, float db) { bandChanging(band, db); }
-                @Override public void onSliderFinished(int band) { c.dragFinished(); }
+                @Override public void onSliderChanging(int band, float db) { bandChanging(band, db, true); }
+                @Override public void onSliderFinished(int band) { finishBandDrag(); }
+                @Override public void onSliderReset(int band) {
+                    linkedDrag.finish();
+                    bandChanging(band, 0f, false);
+                    finishBandDrag();
+                }
             });
             col.addView(sliders, fullWidth(ctx, 14));
 
@@ -532,10 +549,17 @@ final class ProPages {
             return b;
         }
 
-        private void bandChanging(int band, float db) {
+        private void finishBandDrag() {
+            linkedDrag.finish();
+            c.dragFinished();
+        }
+
+        private void bandChanging(int band, float db, boolean drag) {
             if (band < 0 || band >= 10) return;
+            boolean linked = drag && linkedToggle.isChecked();
             EqStore.EqPreset p = c.dragStep(q -> {
-                q.bands10[band] = db;
+                if (linked) q.bands10 = linkedDrag.move(q, q.bands10, band, 1, db, EqStore.MAX_GAIN_DB);
+                else q.bands10[band] = db;
                 q.bands15 = EqStore.resample10To15(q.bands10);
             });
             if (p != null) {
@@ -570,6 +594,7 @@ final class ProPages {
             ProWidgets.tintButton(presetBtn, accent, 0f);
             ProWidgets.tintButton(saveBtn, accent, 0f);
             ProWidgets.tintButton(resetBtn, accent, 0f);
+            linkedToggle.setChecked(s.linkedBands);
             curve.setAccent(accent);
             curve.setLit(active);
             curve.setBands(EqStore.normalized10(p));

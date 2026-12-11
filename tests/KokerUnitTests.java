@@ -79,6 +79,7 @@ public class KokerUnitTests {
         // runCase("YouTube playlist and watch URL parsing", KokerUnitTests::youTubeUrls);
         runCase("preset copy, normalisation and labels", KokerUnitTests::presetCopyAndLabels);
         runCase("unsaved curves, reset and saved preset recovery", KokerUnitTests::presetEditAndReset);
+        runCase("linked drag falloff, reversibility and preset isolation", KokerUnitTests::linkedBands);
         runCase("gain curve is flat for a flat preset", KokerUnitTests::flatCurve);
         runCase("gain curve clamps at +/-18 dB", KokerUnitTests::curveClamp);
         runCase("gain curve survives NaN and Infinity bands", KokerUnitTests::curveNonFinite);
@@ -135,6 +136,53 @@ public class KokerUnitTests {
                         default: throw new AssertionError("Unexpected prefs read " + method.getName());
                     }
                 });
+    }
+
+    private static void linkedBands() {
+        LinkedBandDrag drag = new LinkedBandDrag();
+        Object owner = new Object();
+        float[] base = new float[10];
+        base[4] = 16f;
+        float[] first = drag.move(owner, base, 5, 1, 10f, 18f);
+        checkClose("selected receives full drag", first[5], 10f, .001f);
+        checkClose("nearby boost clamps at +18", first[4], 18f, .001f);
+        checkClose("immediate neighbor gets half", first[6], 5f, .001f);
+        checkClose("second neighbor gets fifth", first[7], 2f, .001f);
+        checkClose("distant band is unchanged", first[8], 0f, .001f);
+        float[] reduced = drag.move(owner, first, 5, 1, 2f, 18f);
+        checkClose("no accumulation after clipping", reduced[4], 17f, .001f);
+        check("moving back restores original", Arrays.equals(base, drag.move(owner, reduced, 5, 1, 0f, 18f)));
+        drag.finish();
+        float[] edge = drag.move(owner, new float[15], 0, 1, -10f, 18f);
+        check("15-band edge doesn't wrap", edge[0] == -10f && edge[1] == -5f && edge[2] == -2f && edge[14] == 0f);
+        float[] pairs = new float[10];
+        pairs[4] = 1f;
+        pairs[5] = 3f;
+        float[] grouped = drag.move(owner, pairs, 2, 2, 6f, 18f);
+        check("5-band edits propagate to entire neighboring pairs",
+                grouped[4] == 6f && grouped[5] == 6f && grouped[2] == 2f && grouped[3] == 2f);
+        check("5-band reversal restores original detail",
+                Arrays.equals(pairs, drag.move(owner, grouped, 2, 2, 2f, 18f)));
+        float[] other = new float[10];
+        other[4] = 5f;
+        check("preset switch resets the gesture baseline",
+                drag.move(new Object(), other, 2, 2, 4f, 18f)[4] == 4f);
+        SharedPreferences prefs = memoryPreferences();
+        EqStore store = new EqStore(prefs);
+        check("linking defaults off", !store.getSettings().linkedBands);
+        store.setActivePreset("genre_rock");
+        EqStore.EqPreset rock = store.getActivePreset();
+        float[] saved = rock.bands10.clone();
+        store.updateSettings(settings -> settings.linkedBands = true);
+        check("link preference persists independently", new EqStore(prefs).getSettings().linkedBands);
+        rock.bands10 = drag.move(rock, rock.bands10, 5, 1, 9f, EqStore.MAX_GAIN_DB);
+        rock.bands15 = EqStore.resample10To15(rock.bands10);
+        check("linked edit affects working curve only", store.updateWorkingPreset(rock)
+                && !Arrays.equals(saved, store.getActivePreset().bands10)
+                && Arrays.equals(saved, store.findPreset(rock.id).bands10));
+        store.saveNow();
+        check("linked edit leaves stored preset intact",
+                Arrays.equals(new EqStore(prefs).getActivePreset().bands10, saved));
     }
 
     private static void presetEditAndReset() {

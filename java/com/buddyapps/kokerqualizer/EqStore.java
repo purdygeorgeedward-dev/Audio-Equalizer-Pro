@@ -402,6 +402,7 @@ public class EqStore {
         public int bandMode = BANDS_10; // 0=5B, 1=10B, 2=15B Pro
         public boolean curveViewMode = false;
         public boolean brushMode = false;
+        public boolean linkedBands = false;
         public boolean presetLocked = false;
         public boolean autoGain = true;
         public boolean autoLoudness = false;
@@ -460,6 +461,7 @@ public class EqStore {
             c.bandMode = bandMode;
             c.curveViewMode = curveViewMode;
             c.brushMode = brushMode;
+            c.linkedBands = linkedBands;
             c.presetLocked = presetLocked;
             c.autoGain = autoGain;
             c.autoLoudness = autoLoudness;
@@ -515,6 +517,7 @@ public class EqStore {
                 o.put("tenBandMode", bandMode >= BANDS_10);
                 o.put("curveViewMode", curveViewMode);
                 o.put("brushMode", brushMode);
+                o.put("linkedBands", linkedBands);
                 o.put("presetLocked", presetLocked);
                 o.put("autoGain", autoGain);
                 o.put("autoLoudness", autoLoudness);
@@ -591,6 +594,7 @@ public class EqStore {
             }
             s.curveViewMode = o.optBoolean("curveViewMode", false);
             s.brushMode = o.optBoolean("brushMode", false);
+            s.linkedBands = o.optBoolean("linkedBands", false);
             s.presetLocked = o.optBoolean("presetLocked", false);
             s.autoGain = o.optBoolean("autoGain", true);
             s.autoLoudness = o.optBoolean("autoLoudness", false);

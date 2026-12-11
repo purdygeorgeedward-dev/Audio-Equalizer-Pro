@@ -7,6 +7,8 @@ All notable changes to **Audio Equalizer Pro** (formerly **Kokerqualizer**, rena
 
 ## [Unreleased]
 
+- Optional Linked Bands mode moves neighboring EQ bands during a drag without saving over a preset.
+
 - Radio opens with a curated Starter Dial when there is no active search. Favorites are still yours to choose.
 
 - Podcasts opens with curated Featured covers, including Lore, The Moth, and Double Toasted. Top 20 is a separate live chart, and My Shows still holds follows.

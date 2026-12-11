@@ -505,4 +505,6 @@
     <string name="viz_previous">Prev</string>
     <string name="viz_next">Next</string>
     <string name="viz_close">Close</string>
+    <string name="pro_linked_bands">Linked Bands</string>
+    <string name="pro_linked_bands_on">Linked Bands On</string>
 </resources>
