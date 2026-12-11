@@ -7,6 +7,8 @@ All notable changes to **Audio Equalizer Pro** (formerly **Kokerqualizer**, rena
 
 ## [Unreleased]
 
+- Radio opens with a curated Starter Dial when there is no active search. Favorites are still yours to choose.
+
 - Podcasts opens to a top-20 chart grid with publisher cover art and title tiles when art is unavailable.
 
 - Beta 16 candidate (build 62): discover popular podcasts and search by show or creator. Browse episodes before following. My Shows holds followed podcasts; manual feed links remain in More.

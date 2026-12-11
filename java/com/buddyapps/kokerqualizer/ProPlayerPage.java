@@ -77,6 +77,10 @@ final class ProPlayerPage implements PlayerEngine.Listener {
     private FrameLayout content;
     private LinearLayout tableBox;
     private EditText radioSearch;
+    private TextView radioStarterLabel;
+    private final List<PlayerQueue.Track> starterStations = RadioStarterDial.stations();
+    private int radioRequest;
+    private String radioPendingQuery = "";
     private ProPlayerViews.TableHeader header;
     private ListView list;
     private TextView empty;
@@ -811,6 +815,9 @@ final class ProPlayerPage implements PlayerEngine.Listener {
                 ViewGroup.LayoutParams.WRAP_CONTENT);
         rlp.bottomMargin = ProTheme.dpi(ctx, 4);
         tableCol.addView(radioSearch, rlp);
+        radioStarterLabel = ProPages.label(ctx, s(R.string.player_radio_starter), 13f, ProTheme.TEXT, 0.04f);
+        radioStarterLabel.setAccessibilityHeading(true);
+        tableCol.addView(radioStarterLabel, ProPages.fullWidth(ctx, 3));
 
         header = new ProPlayerViews.TableHeader(ctx);
         header.setListener(this::onHeader);
@@ -1060,6 +1067,7 @@ final class ProPlayerPage implements PlayerEngine.Listener {
         eqBox.setVisibility(sub == PlayerStore.SUB_EQ ? View.VISIBLE : View.GONE);
         settingsBox.setVisibility(sub == PlayerStore.SUB_SETTINGS ? View.VISIBLE : View.GONE);
         radioSearch.setVisibility(sub == PlayerStore.SUB_RADIO && !ps.radioFavoritesOnly ? View.VISIBLE : View.GONE);
+        syncRadioStarterLabel();
         if (sub == PlayerStore.SUB_PLAYLIST) {
             syncPlaylistHeader();
         } else if (sub == PlayerStore.SUB_FOLDERS) {
@@ -1338,7 +1346,7 @@ final class ProPlayerPage implements PlayerEngine.Listener {
     // ---------------------------------------------------------------------------------------------
 
     private List<PlayerQueue.Track> radioRows() {
-        return ps.radioFavoritesOnly ? saved : directory;
+        return ps.radioFavoritesOnly ? saved : (ps.radioQuery.isEmpty() ? starterStations : directory);
     }
 
     private boolean isSaved(PlayerQueue.Track t) {
@@ -1363,12 +1371,29 @@ final class ProPlayerPage implements PlayerEngine.Listener {
         adapter.notifyDataSetChanged();
     }
 
+    private void syncRadioStarterLabel() {
+        radioStarterLabel.setVisibility(ps.subTab == PlayerStore.SUB_RADIO && !ps.radioFavoritesOnly
+                && ps.radioQuery.isEmpty() ? View.VISIBLE : View.GONE);
+    }
+
     private void loadRadio() {
-        if (radioLoading) return;
+        if (radioLoading && ps.radioQuery.equals(radioPendingQuery)) return;
+        int request = ++radioRequest;
+        syncRadioStarterLabel();
+        if (ps.radioQuery.isEmpty()) {
+            radioLoading = false;
+            radioError = null;
+            selected = -1;
+            adapter.notifyDataSetChanged();
+            updateEmpty();
+            return;
+        }
         radioLoading = true;
         radioError = null;
+        directory = new ArrayList<>();
         updateEmpty();
         final String q = ps.radioQuery;
+        radioPendingQuery = q;
         io.execute(() -> {
             List<PlayerQueue.Track> res = null;
             String err = null;
@@ -1380,6 +1405,7 @@ final class ProPlayerPage implements PlayerEngine.Listener {
             final List<PlayerQueue.Track> fr = res;
             final String fe = err;
             main.post(() -> {
+                if (request != radioRequest) return;
                 radioLoading = false;
                 radioLoadedOnce = true;
                 radioError = fe;
@@ -1519,6 +1545,7 @@ final class ProPlayerPage implements PlayerEngine.Listener {
                 break;
             case PlayerStore.SUB_RADIO:
                 if (ps.radioFavoritesOnly) { if (saved.isEmpty()) msg = s(R.string.player_fav_empty); }
+                else if (ps.radioQuery.isEmpty()) break;
                 else if (radioLoading) msg = s(R.string.player_radio_loading);
                 else if (radioError != null && directory.isEmpty()) msg = radioError;
                 else if (directory.isEmpty()) msg = s(R.string.player_radio_empty);

@@ -456,6 +456,7 @@
     <string name="player_no_permission">Tap here to let the player see the music on this device.</string>
     <string name="player_permission_denied">Music access was not allowed</string>
     <string name="player_scanning">Looking for music…</string>
+    <string name="player_radio_starter">Starter Dial</string>
     <string name="player_radio_search_hint">Search stations or genres</string>
     <string name="player_radio_loading">Loading stations…</string>
     <string name="player_radio_error">Couldn\'t load stations. Check the connection and tap Refresh.</string>
