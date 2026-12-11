@@ -418,6 +418,15 @@ final class ProPlayerPage implements PlayerEngine.Listener {
         return button;
     }
 
+    boolean closePodcastPage() {
+        if (ps.subTab != PlayerStore.SUB_PODCASTS) return false;
+        if (!ps.bigView) return podcasts.navigateBack();
+        ps.bigView = false;
+        ps.saveSettings();
+        applyMode();
+        return true;
+    }
+
     boolean isExpandedListOpen() { return expandedListOpen; }
 
     void setExpandedListOpen(boolean open) {

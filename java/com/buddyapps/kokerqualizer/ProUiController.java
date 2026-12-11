@@ -228,9 +228,9 @@ class ProUiController {
         host.refreshAllUi(false);
     }
 
-    boolean closeExpandedList() {
+    boolean closePlayerNavigation() {
         if (!isShown() || currentTab() != EqStore.PRO_TAB_PLAYER) return false;
-        if (playerPage.closeOpenFolder()) return true;
+        if (playerPage.closePodcastPage() || playerPage.closeOpenFolder()) return true;
         if (!playerPage.isExpandedListOpen()) return false;
         playerPage.setExpandedListOpen(false);
         return true;

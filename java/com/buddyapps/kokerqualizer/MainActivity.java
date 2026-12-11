@@ -518,7 +518,7 @@ public class MainActivity extends Activity implements DrawerPanels.Host {
             closePanel();
         } else if (advancedShown) {
             setAdvancedShown(false);
-        } else if (!proCtrl.closeExpandedList()) {
+        } else if (!proCtrl.closePlayerNavigation()) {
             // Don't webView.goBack(): each song is its own page, so Back was starting the previous song.
             // 2026-12-07: in-app YouTube player removed (YouTube developer policies; equalizer only).
             // YouTubePlayerView.flushCookiesNow();

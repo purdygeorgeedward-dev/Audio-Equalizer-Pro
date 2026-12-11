@@ -561,15 +561,14 @@ final class ProPlayerViews {
          */
         private void drawBoxed(Canvas c) {
             int n = labels.length;
-            float gap = 4 * d;
-            float w = (getWidth() + gap) / (float) n;
+            float w = getWidth() / (float) n;
             float base = txt.getTextSize();
             float fit = 1f;
-            for (String s : labels) fit = Math.min(fit, (w - gap - 8 * d) / Math.max(1f, txt.measureText(s)));
+            for (String s : labels) fit = Math.min(fit, (w - 8 * d) / Math.max(1f, txt.measureText(s)));
             txt.setTextSize(base * Math.max(0.72f, Math.min(1f, fit)));
             for (int i = 0; i < n; i++) {
                 boolean on = i == selected;
-                float left = w * i, right = w * (i + 1) - gap;
+                float left = w * i, right = w * (i + 1);
                 float cx = (left + right) / 2f;
                 MetalPanelDrawable b = boxes[i];
                 b.glow(on ? 1f : 0.18f);

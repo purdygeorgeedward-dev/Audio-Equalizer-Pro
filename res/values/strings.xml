@@ -402,6 +402,10 @@
     <string name="podcasts_directory_error">The podcast directory couldn’t load. Try again in a moment. Your followed shows are still in My Shows.</string>
     <string name="podcasts_directory_source">Discovery: Apple Podcasts · U.S. · Public feeds only</string>
     <string name="podcasts_following">Following</string>
+    <string name="podcasts_browse_back">Back to podcast browsing</string>
+    <string name="podcasts_timeline">Episode playback position</string>
+    <string name="podcasts_back_short">−15s</string>
+    <string name="podcasts_forward_short">+30s</string>
     <string name="podcasts_back">Back 15s</string>
     <string name="podcasts_forward">Ahead 30s</string>
     <string name="podcasts_position">%1$s · %2$s / %3$s</string>

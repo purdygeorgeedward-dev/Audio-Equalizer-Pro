@@ -21,6 +21,7 @@ import android.widget.EditText;
 import android.widget.LinearLayout;
 import android.widget.ListView;
 import android.widget.PopupMenu;
+import android.widget.SeekBar;
 import android.widget.TextView;
 
 import java.util.ArrayList;
@@ -67,7 +68,10 @@ final class PodcastsPage {
     private final ExecutorService coverWorkers = Executors.newFixedThreadPool(3);
     private final Map<String, Bitmap> coverCache = new HashMap<>();
     private final Set<String> coverRequested = new HashSet<>();
-    private final TextView heading, empty, position, discoverButton, showsButton, followButton, options, back, play, forward;
+    private final TextView heading, empty, position, discoverButton, showsButton, followButton, options, navBack, back, play, stop, forward;
+    private final LinearLayout playback;
+    private final SeekBar timeline;
+    private PlayerQueue.Track scrubEpisode;
     private final TextView directorySource, featuredButton, topButton, moreFeatured;
     private final LinearLayout discoveryTabs;
     private final LinearLayout searchRow;
@@ -88,7 +92,15 @@ final class PodcastsPage {
         heading = ProPages.label(ctx, "", 17f, ProTheme.TEXT, 0f);
         heading.setEllipsize(android.text.TextUtils.TruncateAt.END);
         heading.setAccessibilityHeading(true);
-        root.addView(heading, ProPages.fullWidth(ctx, 2));
+        LinearLayout headingRow = new LinearLayout(ctx);
+        headingRow.setGravity(Gravity.CENTER_VERTICAL);
+        navBack = ProWidgets.metalButton(ctx, null, "‹", accent, 20f, 6);
+        navBack.setContentDescription(ctx.getString(R.string.podcasts_browse_back));
+        navBack.setMinHeight(ProTheme.dpi(ctx, 44));
+        navBack.setOnClickListener(v -> navigateBack());
+        headingRow.addView(navBack, new LinearLayout.LayoutParams(ProTheme.dpi(ctx, 48), -2));
+        headingRow.addView(heading, new LinearLayout.LayoutParams(0, -2, 1f));
+        root.addView(headingRow, ProPages.fullWidth(ctx, 2));
 
         LinearLayout toolbar = new LinearLayout(ctx);
         discoverButton = button(toolbar, R.string.podcasts_discover, v -> tapDiscover());
@@ -181,14 +193,50 @@ final class PodcastsPage {
         });
         root.addView(chartGrid, new LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, 0, 1f));
 
+        playback = new LinearLayout(ctx);
+        playback.setOrientation(LinearLayout.VERTICAL);
         position = ProPages.label(ctx, "", 13f, ProTheme.TEXT_DIM, 0f);
         position.setEllipsize(android.text.TextUtils.TruncateAt.END);
-        root.addView(position, ProPages.fullWidth(ctx, 2));
+        playback.addView(position, ProPages.fullWidth(ctx, 2));
+
+        timeline = new SeekBar(ctx);
+        timeline.setContentDescription(ctx.getString(R.string.podcasts_timeline));
+        timeline.setMinimumHeight(ProTheme.dpi(ctx, 44));
+        UiStyle.tintSeekBar(timeline, accent);
+        timeline.setOnSeekBarChangeListener(new SeekBar.OnSeekBarChangeListener() {
+            @Override public void onStartTrackingTouch(SeekBar bar) {
+                scrubEpisode = engine.onPodcast() ? engine.current() : null;
+            }
+            @Override public void onProgressChanged(SeekBar bar, int progress, boolean fromUser) {
+                if (!fromUser) return;
+                if (scrubEpisode == null) seekEpisode(engine.current(), progress);
+                else if (scrubEpisode == engine.current()) showPosition(progress, engine.durationMs());
+            }
+            @Override public void onStopTrackingTouch(SeekBar bar) {
+                PlayerQueue.Track expected = scrubEpisode;
+                scrubEpisode = null;
+                seekEpisode(expected, bar.getProgress());
+                syncPlayback();
+            }
+        });
+        playback.addView(timeline, ProPages.fullWidth(ctx, 0));
         LinearLayout transport = new LinearLayout(ctx);
-        back = button(transport, R.string.podcasts_back, v -> engine.previous());
-        play = button(transport, R.string.player_play, v -> engine.togglePlay());
-        forward = button(transport, R.string.podcasts_forward, v -> engine.next());
-        root.addView(transport, ProPages.fullWidth(ctx, 4));
+        back = button(transport, R.string.podcasts_back_short, v -> {
+            if (engine.onPodcast()) engine.previous();
+        });
+        back.setContentDescription(ctx.getString(R.string.podcasts_back));
+        play = button(transport, R.string.player_play, v -> {
+            if (engine.onPodcast()) engine.togglePlay();
+        });
+        stop = button(transport, R.string.player_stop, v -> {
+            if (engine.onPodcast()) engine.stop();
+        });
+        forward = button(transport, R.string.podcasts_forward_short, v -> {
+            if (engine.onPodcast()) engine.next();
+        });
+        forward.setContentDescription(ctx.getString(R.string.podcasts_forward));
+        playback.addView(transport, ProPages.fullWidth(ctx, 4));
+        root.addView(playback, ProPages.fullWidth(ctx, 0));
 
         showSubscriptions();
         syncPlayback();
@@ -270,6 +318,10 @@ final class PodcastsPage {
     private TextView button(LinearLayout row, int label, View.OnClickListener action) {
         TextView button = ProWidgets.metalButton(ctx, null, ctx.getString(label), accent, 12f, 8);
         button.setMinHeight(ProTheme.dpi(ctx, 44));
+        int side = ProTheme.dpi(ctx, 3);
+        button.setPadding(side, button.getPaddingTop(), side, button.getPaddingBottom());
+        button.setLetterSpacing(0.02f);
+        button.setAutoSizeTextTypeUniformWithConfiguration(9, 12, 1, android.util.TypedValue.COMPLEX_UNIT_SP);
         button.setOnClickListener(action);
         row.addView(button, new LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.WRAP_CONTENT, 1f));
         return button;
@@ -278,22 +330,71 @@ final class PodcastsPage {
     void syncAccent(int accent) {
         this.accent = accent;
         for (TextView button : new TextView[]{discoverButton, showsButton, followButton, options,
-                back, play, forward, moreFeatured}) {
+                navBack, back, play, stop, forward, moreFeatured}) {
             ProWidgets.tintButton(button, accent, 0.25f);
         }
+        UiStyle.tintSeekBar(timeline, accent);
         syncDiscoveryTabs();
     }
 
     void syncPlayback() {
         boolean hasEpisode = engine.onPodcast();
-        position.setText(hasEpisode ? ctx.getString(R.string.podcasts_position, engine.current().title,
-                PlayerQueue.time(engine.positionMs()), PlayerQueue.time(engine.durationMs())) : "");
-        if (hasEpisode && engine.state() == PlayerEngine.ERROR) position.setText(engine.error());
-        position.setVisibility(hasEpisode ? View.VISIBLE : View.GONE);
-        back.setVisibility(hasEpisode ? View.VISIBLE : View.GONE);
-        play.setVisibility(hasEpisode ? View.VISIBLE : View.GONE);
-        forward.setVisibility(hasEpisode ? View.VISIBLE : View.GONE);
+        playback.setVisibility(hasEpisode ? View.VISIBLE : View.GONE);
+        if (!hasEpisode) return;
+        int state = engine.state();
+        boolean error = state == PlayerEngine.ERROR;
+        long duration = engine.durationMs();
+        boolean canSeek = !error && duration > 0;
+        if (scrubEpisode != null && scrubEpisode != engine.current()) timeline.setEnabled(false);
+        else timeline.setEnabled(canSeek);
+        if (scrubEpisode == null) {
+            int max = (int) Math.min(Integer.MAX_VALUE, Math.max(1L, duration));
+            if (timeline.getMax() != max) timeline.setMax(max);
+            timeline.setProgress(canSeek ? (int) Math.max(0L, Math.min(max, engine.positionMs())) : 0);
+            showPosition(engine.positionMs(), duration);
+        }
+        if (error) position.setText(engine.error());
+        back.setEnabled(!error && state != PlayerEngine.PREPARING);
+        forward.setEnabled(!error && state != PlayerEngine.PREPARING);
+        stop.setEnabled(state == PlayerEngine.PLAYING || state == PlayerEngine.PAUSED
+                || state == PlayerEngine.PREPARING);
+        play.setEnabled(state != PlayerEngine.PREPARING);
         play.setText(engine.isPlaying() ? R.string.player_pause : R.string.player_play);
+    }
+
+    private void showPosition(long elapsed, long duration) {
+        if (!engine.onPodcast()) return;
+        position.setText(ctx.getString(R.string.podcasts_position, engine.current().title,
+                PlayerQueue.time(elapsed), duration > 0 ? PlayerQueue.time(duration) : "—"));
+    }
+
+    private void seekEpisode(PlayerQueue.Track expected, long positionMs) {
+        if (expected == null || !engine.onPodcast() || engine.current() != expected
+                || engine.state() == PlayerEngine.ERROR) return;
+        long duration = engine.durationMs();
+        if (duration > 0) engine.seekTo(Math.max(0L, Math.min(Math.min(duration, Integer.MAX_VALUE), positionMs)));
+    }
+
+    boolean navigateBack() {
+        if (selectedFeed != null) {
+            if (discovery) showDiscovery(true);
+            else showSubscriptions();
+            return true;
+        }
+        if (discovery && (!searchTerm.isEmpty() || showTopChart)) {
+            selectCollection(false);
+            return true;
+        }
+        if (!discovery) {
+            showDiscovery(true);
+            return true;
+        }
+        return false;
+    }
+
+    private void syncNavBack() {
+        navBack.setVisibility(selectedFeed != null || !discovery
+                || !searchTerm.isEmpty() || showTopChart ? View.VISIBLE : View.GONE);
     }
 
     private void showSubscriptions() {
@@ -315,6 +416,7 @@ final class PodcastsPage {
         followButton.setVisibility(View.GONE);
         options.setVisibility(View.VISIBLE);
         adapter.notifyDataSetChanged();
+        syncNavBack();
     }
 
     private void tapDiscover() {
@@ -366,6 +468,7 @@ final class PodcastsPage {
     }
 
     private void renderDiscovery() {
+        syncNavBack();
         boolean browsing = searchTerm.isEmpty();
         discoveryTabs.setVisibility(View.VISIBLE);
         moreFeatured.setVisibility(browsing && !showTopChart && !allFeatured ? View.VISIBLE : View.GONE);
@@ -425,6 +528,7 @@ final class PodcastsPage {
 
     private void openFeed(String address, String title, boolean followAfterLoad) {
         selectedFeed = address;
+        syncNavBack();
         selectedTitle = null;
         followButton.setVisibility(View.GONE);
         options.setVisibility(View.VISIBLE);
