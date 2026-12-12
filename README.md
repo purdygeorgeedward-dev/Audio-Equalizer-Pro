@@ -4,7 +4,7 @@
 
 # Audio Equalizer Pro
 
-**Your music. Your sound. Your control.**
+**Your music. Your sound. You're in control.**
 
 A native Android equalizer, music player and internet radio receiver by **Purdy Design**, inspired by classic hi-fi components. Brushed-metal panels, illuminated controls, analog-style VU meters and a customizable accent color bring the stereo experience to your phone.
 
