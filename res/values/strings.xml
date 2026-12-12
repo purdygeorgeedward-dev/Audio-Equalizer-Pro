@@ -367,7 +367,8 @@
     <string name="player_sub_playlist">Playlist</string>
     <string name="player_expand_list">Full screen</string>
     <string name="player_track_sort">Track / Sort</string>
-    <string name="player_source_browser_short">Browser Playback</string>
+    <!-- 2026-12-11: was <string name="player_source_browser_short">Browser Playback</string> -->
+    <string name="player_source_browser_short">Switch players</string>
     <string name="player_source_local_short">Return to player</string>
     <string name="player_open_radio_list">Full-screen stations</string>
     <string name="player_open_playlist_editor">Full-screen playlist</string>
@@ -379,7 +380,8 @@
     <string name="player_sub_folders">Folders</string>
     <string name="player_sub_radio">Radio</string>
     <string name="player_sub_eq">EQ</string>
-    <string name="player_control_external">Control browser / other app</string>
+    <!-- 2026-12-11: was <string name="player_control_external">Control browser / other app</string> -->
+    <string name="player_control_external">Switch players</string>
     <string name="player_control_local">Return to built-in player</string>
     <string name="player_external_controls">External playback controls</string>
     <string name="player_external_waiting">Start playback in another app</string>

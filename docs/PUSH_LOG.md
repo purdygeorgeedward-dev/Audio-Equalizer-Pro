@@ -378,3 +378,9 @@ Asked for ("Build").
 Asked for ("Build").
 - CI #31 passed on 04702f0 (377 checks, release-signed). Branch release-1.0.0-beta.19 points at 04702f0 as the release target.
 - docs/releases/v1.0.0-beta.19.md added. Docs only; lands after the built commit, target stays 04702f0. No tag pushed.
+
+## 2026-12-11 10:15 PM MST — Player button label "Switch players"
+
+Asked for ("How about "switch players"?").
+- res/values/strings.xml: player_control_external ("Control browser / other app") and its short form player_source_browser_short ("Browser Playback") now read "Switch players". Old lines commented. The button controls whatever other app is playing, not one app.
+- Label text only. No build.
