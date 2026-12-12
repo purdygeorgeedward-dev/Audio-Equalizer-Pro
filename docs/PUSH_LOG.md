@@ -432,3 +432,8 @@ Asked for ("finish up with that and, and uh, do a build so I can try it").
 - app.properties: versionName 1.0.0-beta.20, versionCode 67 (old values commented). README version row regenerated with tools/readme-versions.sh. CHANGELOG section added.
 - Covers everything since 1.0.0-beta.19 (build 66, CI #31): Switch players label, reverb on the built-in player, push-to-talk Loudspeaker (test), Linked Bands back then moved to the round Link button with halo.
 - No other code changes. One Run workflow on main follows this push.
+
+## 2026-12-12 3:05 PM MST — Release notes for 1.0.0-beta.20
+
+- docs/releases/v1.0.0-beta.20.md: title, tag v1.0.0-beta.20, target 9134b48 (branch release-1.0.0-beta.20, pushed), notes to paste.
+- CI #32 (run 49030423753) passed on 9134b48: 377 checks, release-signed, versionCode 67.
