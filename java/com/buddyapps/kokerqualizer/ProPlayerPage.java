@@ -315,6 +315,27 @@ final class ProPlayerPage implements PlayerEngine.Listener {
         return true;
     }
 
+    /**
+     * 2026-12-12: Back inside the music player, after open folders and the full-screen list:
+     * Now Playing goes back to the list, and another section (Folders, Radio, EQ, Settings) goes
+     * back to Playlist. False when already on the Playlist list.
+     */
+    boolean backWithinPlayer() {
+        if (dedicatedPodcasts) return false;
+        if (ps.bigView) {
+            ps.bigView = false;
+            ps.saveSettings();
+            applyMode();
+            return true;
+        }
+        if (ps.subTab != PlayerStore.SUB_PLAYLIST) {
+            subTabs.setSelected(PlayerStore.SUB_PLAYLIST);
+            selectSub(PlayerStore.SUB_PLAYLIST);
+            return true;
+        }
+        return false;
+    }
+
     boolean isExpandedListOpen() { return expandedListOpen; }
 
     void setExpandedListOpen(boolean open) {

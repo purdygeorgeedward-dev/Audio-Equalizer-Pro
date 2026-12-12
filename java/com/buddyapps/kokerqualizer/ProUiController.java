@@ -200,7 +200,18 @@ class ProUiController {
 
     int currentTab() { return tabs != null ? tabs.getSelectedTab() : EqStore.PRO_TAB_VOLUME; }
 
+    /** 2026-12-12: tabs visited before the current one, newest last, so Back can return to them. */
+    private final java.util.ArrayDeque<Integer> tabHistory = new java.util.ArrayDeque<>();
+    private boolean goingBack;
+
     private void selectTab(int index) {
+        // 2026-12-12: remember the tab being left, for Back.
+        int from = store.getSettings().proTab;
+        if (!goingBack && from != index) {
+            tabHistory.remove(index);
+            tabHistory.addLast(from);
+            while (tabHistory.size() > 8) tabHistory.removeFirst();
+        }
         store.updateSettings(s -> s.proTab = index);
         showTab(index);
         host.refreshAllUi(false);
@@ -263,17 +274,55 @@ class ProUiController {
         host.refreshAllUi(false);
     }
 
+    // 2026-12-12: Back steps through the app's screens and tabs and never leaves the app
+    // (owner: "The back button should not leave the app. It should change modes or screens."). Old:
+    // boolean closePlayerNavigation() {
+    //     if (!isShown()) return false;
+    //     if (currentTab() == EqStore.PRO_TAB_PODCASTS) {
+    //         if (!playerPage.closePodcastPage()) openTab(EqStore.PRO_TAB_PLAYER);
+    //         return true;
+    //     }
+    //     if (currentTab() != EqStore.PRO_TAB_PLAYER) return false;
+    //     if (playerPage.closePodcastPage() || playerPage.closeOpenFolder()) return true;
+    //     if (!playerPage.isExpandedListOpen()) return false;
+    //     playerPage.setExpandedListOpen(false);
+    //     return true;
+    // }
     boolean closePlayerNavigation() {
         if (!isShown()) return false;
-        if (currentTab() == EqStore.PRO_TAB_PODCASTS) {
-            if (!playerPage.closePodcastPage()) openTab(EqStore.PRO_TAB_PLAYER);
+        int tab = currentTab();
+        if (tab == EqStore.PRO_TAB_PODCASTS) {
+            if (playerPage.closePodcastPage()) return true;
+            if (!backToPreviousTab()) backTo(EqStore.PRO_TAB_PLAYER);
             return true;
         }
-        if (currentTab() != EqStore.PRO_TAB_PLAYER) return false;
-        if (playerPage.closePodcastPage() || playerPage.closeOpenFolder()) return true;
-        if (!playerPage.isExpandedListOpen()) return false;
-        playerPage.setExpandedListOpen(false);
-        return true;
+        if (tab == EqStore.PRO_TAB_PLAYER) {
+            if (playerPage.closePodcastPage() || playerPage.closeOpenFolder()) return true;
+            if (playerPage.isExpandedListOpen()) {
+                playerPage.setExpandedListOpen(false);
+                return true;
+            }
+            if (playerPage.backWithinPlayer()) return true;
+        }
+        return backToPreviousTab();
+    }
+
+    /** 2026-12-12: opens the tab visited before this one; false when there is none. */
+    private boolean backToPreviousTab() {
+        int tab = currentTab();
+        while (!tabHistory.isEmpty()) {
+            int prev = tabHistory.removeLast();
+            if (prev != tab) {
+                backTo(prev);
+                return true;
+            }
+        }
+        return false;
+    }
+
+    private void backTo(int tab) {
+        goingBack = true;
+        try { openTab(tab); } finally { goingBack = false; }
     }
 
     /** True when the visible Pro page shows live audio (spectrum or VU meters). */

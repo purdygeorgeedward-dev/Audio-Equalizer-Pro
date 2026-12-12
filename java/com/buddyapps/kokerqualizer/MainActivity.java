@@ -522,7 +522,9 @@ public class MainActivity extends Activity implements DrawerPanels.Host {
             // Don't webView.goBack(): each song is its own page, so Back was starting the previous song.
             // 2026-12-07: in-app YouTube player removed (YouTube developer policies; equalizer only).
             // YouTubePlayerView.flushCookiesNow();
-            moveTaskToBack(true);
+            // 2026-12-12: Back never leaves the app; with nowhere left to go it stays put
+            // (owner: "The back button should not leave the app."). Old:
+            // moveTaskToBack(true);
         }
     }
 

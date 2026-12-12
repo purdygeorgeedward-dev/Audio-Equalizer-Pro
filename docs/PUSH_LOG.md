@@ -348,3 +348,12 @@ Approved ("The preset buttons don't need space between them." / "If they are big
 - Presets tab: the genre cards (Rock, Pop, ...) and the User presets & favorites rows have no gaps, side to side or top to bottom.
 - Each card and row face now fills its whole space instead of keeping a clear edge for its glow, so the faces are bigger; the selected preset shows its accent border.
 - Old lines commented out. Compile and 377 unit checks pass. No build.
+
+## 2026-12-11 10:05 PM MST — Back steps through the app and never leaves it
+
+Approved ("The back button should not leave the app. It should change modes or screens.").
+- Order: tools drawer, open panel, advanced view, then the screen's own steps, then the tab you came from (up to 8 back). With nowhere left, Back stays put instead of sending the app to the background.
+- Player: a podcast's episodes go back to the show list, then Discover; Now Playing goes back to the list; an open folder closes; the full-screen list closes; Folders, Radio, EQ and Settings go back to Playlist; then the previous tab.
+- Podcasts tab: podcast steps first, then the previous tab (Player if none).
+- Volume, Equalizer, Presets: the previous tab.
+- Old lines commented out. Compile and 377 unit checks pass. No build.
