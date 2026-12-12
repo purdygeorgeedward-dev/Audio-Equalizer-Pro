@@ -7,6 +7,14 @@ All notable changes to **Audio Equalizer Pro** (formerly **Kokerqualizer**, rena
 
 ## [Unreleased]
 
+## [1.0.0-beta.20] - 2026-12-12
+
+- Build 67, following 1.0.0-beta.19 (build 66).
+- Linked Bands is now a round Link button at the end of the preset row, with the word "Link" above it. An accent halo glows around it while bands are linked. The "Preset" label is gone.
+- Acoustic Space reverb now works with the built-in player.
+- Player button that controls other apps' playback is labelled "Switch players".
+- Push-to-talk Loudspeaker (test) in the menu: hold to talk through the equalizer, with a feedback shift and limiter.
+
 ## [1.0.0-beta.19] - 2026-12-12
 
 - Build 66, following 1.0.0-beta.18 (build 65).

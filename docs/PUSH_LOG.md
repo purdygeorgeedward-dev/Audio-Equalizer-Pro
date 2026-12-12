@@ -425,3 +425,10 @@ Asked for ("Just remove the word preset from the left and add a button on the ri
 - Approved: "the word link can go above the button so it doesn't add to the width" and "Like a little round metal button. When you tap it and it's on, it's it lights up, and if you tap it again, it lights off."
 - ProPages: "Link" label sits above the button; button is a 26 dp round metal disc (36 dp view, 5 dp clear for the halo). Linked on: accent-color halo; off: no halo. Old lines commented out with date.
 - No build.
+
+## 2026-12-12 2:50 PM MST — Version 1.0.0-beta.20 (67) for a test build
+
+Asked for ("finish up with that and, and uh, do a build so I can try it").
+- app.properties: versionName 1.0.0-beta.20, versionCode 67 (old values commented). README version row regenerated with tools/readme-versions.sh. CHANGELOG section added.
+- Covers everything since 1.0.0-beta.19 (build 66, CI #31): Switch players label, reverb on the built-in player, push-to-talk Loudspeaker (test), Linked Bands back then moved to the round Link button with halo.
+- No other code changes. One Run workflow on main follows this push.
