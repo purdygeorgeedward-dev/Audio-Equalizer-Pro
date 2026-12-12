@@ -372,3 +372,9 @@ Asked for ("Build").
 - app.properties: versionName 1.0.0-beta.19, versionCode 66 (old values commented). README version row regenerated with tools/readme-versions.sh. CHANGELOG section added.
 - Covers everything since 1.0.0-beta.18 (build 65, CI #30): preset cards touch and are bigger, Back stays in the app, online cover lookup switch back (off by default).
 - One Run workflow on main follows this push.
+
+## 2026-12-11 10:25 PM MST — Release notes for 1.0.0-beta.19
+
+Asked for ("Build").
+- CI #31 passed on 04702f0 (377 checks, release-signed). Branch release-1.0.0-beta.19 points at 04702f0 as the release target.
+- docs/releases/v1.0.0-beta.19.md added. Docs only; lands after the built commit, target stays 04702f0. No tag pushed.
