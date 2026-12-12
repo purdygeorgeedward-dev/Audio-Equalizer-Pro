@@ -14,11 +14,26 @@ import java.nio.charset.StandardCharsets;
 
 import javax.net.ssl.HttpsURLConnection;
 
-/** Personal-test provider. No disk writes, playlist upload, or arbitrary URL execution. */
+// 2026-12-12: on again by owner decision (MetaBrainz $0 Stealth Start-Up tier until the app earns). Old:
+// /** Personal-test provider. No disk writes, playlist upload, or arbitrary URL execution. */
+/**
+ * Album and single covers for local tracks with no embedded art: MusicBrainz search, then the
+ * Cover Art Archive. Off unless the user turns it on. At most one MusicBrainz request about every
+ * 1.1 s (MusicBrainz allows 1 per second per IP). No disk writes, playlist upload, or arbitrary URLs.
+ */
 final class OnlineCoverArt {
     private static final String META = "https://musicbrainz.org/ws/2/release-group/?query=";
     private static final String COVER = "https://coverartarchive.org/release-group/";
-    private static final String AGENT = "AudioEqualizerPro/1.0 (https://github.com/purdygeorgeedward-dev/Audio-Equalizer-Pro)";
+    // 2026-12-12: the app's real version goes in the User-Agent (MusicBrainz asks for name/version
+    // and a contact URL; read Dec 12, 2026). Old:
+    // private static final String AGENT = "AudioEqualizerPro/1.0 (https://github.com/purdygeorgeedward-dev/Audio-Equalizer-Pro)";
+    private static final String CONTACT = " ( https://github.com/purdygeorgeedward-dev/Audio-Equalizer-Pro )";
+    private static volatile String agent = "AudioEqualizerPro/1.0" + CONTACT;
+
+    /** 2026-12-12: sets the version shown in the User-Agent. */
+    static void useVersion(String version) {
+        if (version != null && !version.trim().isEmpty()) agent = "AudioEqualizerPro/" + version.trim() + CONTACT;
+    }
     private final LruCache<String, Bitmap> covers = new LruCache<>(12);
     private final LruCache<String, Integer> misses = new LruCache<>(60);
     private long nextLookup;
@@ -73,7 +88,7 @@ final class OnlineCoverArt {
             c.setConnectTimeout(4500);
             c.setReadTimeout(4500);
             c.setInstanceFollowRedirects(false);
-            c.setRequestProperty("User-Agent", AGENT);
+            c.setRequestProperty("User-Agent", agent);
             try {
                 int status = c.getResponseCode();
                 if (status >= 300 && status < 400) {

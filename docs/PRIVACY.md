@@ -95,6 +95,14 @@ user agent (`AudioEqualizerPro/<version>`) and the app's own Podcast Index API k
 Podcast Index. No account, subscriptions or listening history is sent. Builds made without a
 Podcast Index key make no directory requests and say search isn't set up.
 
+<!-- 2026-12-12: online cover lookup is available again (off by default). -->
+Album and single covers: only if you turn on Player > Settings > Look up missing covers online, a
+local track with no embedded cover sends its artist and album (or single) title to
+[MusicBrainz](https://musicbrainz.org/), with the app's user agent
+(`AudioEqualizerPro/<version>` and the project's GitHub address), and its cover image is loaded
+from the [Cover Art Archive](https://coverartarchive.org/). No audio, file paths or account data
+is sent. Covers are kept in memory only.
+
 Show artwork comes from each publisher's own public feed and image host, over http or https, and is
 cached in memory. Selecting a show opens its public feed (http or https) directly from its
 publisher. Episodes play from the publisher, and subscriptions and listening positions are stored on

@@ -1903,7 +1903,8 @@ final class ProPlayerPage implements PlayerEngine.Listener {
         setOnlineCover = switchRow(col, R.string.player_online_cover, (v, on) -> engine.setOnlineCoverArt(on));
         // 2026-12-11: online cover lookup left off. No cover source found whose terms allow a paid app
         // (Cover Art Archive images belong to the labels; Deezer's API terms are non-commercial only).
-        ((View) setOnlineCover.getParent()).setVisibility(View.GONE);
+        // 2026-12-12: switch shown again (owner: "use MusicBrainz for $0 up until we actually make money"). Old:
+        // ((View) setOnlineCover.getParent()).setVisibility(View.GONE);
         TextView coverNotice = ProPages.label(ctx, s(R.string.player_online_cover_notice), 12f, ProTheme.TEXT_DIM, 0f);
         coverNotice.setSingleLine(false);
         col.addView(coverNotice, ProPages.fullWidth(ctx, 8));

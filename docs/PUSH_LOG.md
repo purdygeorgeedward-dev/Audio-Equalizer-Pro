@@ -357,3 +357,11 @@ Approved ("The back button should not leave the app. It should change modes or s
 - Podcasts tab: podcast steps first, then the previous tab (Player if none).
 - Volume, Equalizer, Presets: the previous tab.
 - Old lines commented out. Compile and 377 unit checks pass. No build.
+
+## 2026-12-11 10:20 PM MST — Online album and single covers back on (MusicBrainz + Cover Art Archive)
+
+Approved ("I say we use MusicBrainz for $0 up until we actually make money, and then pay.").
+- Player > Settings > "Look up missing covers online" is shown again and works. It is off by default (the existing default, cover_lookup_default = false). With it on, a local track with no embedded cover is looked up in MusicBrainz and its front cover comes from the Cover Art Archive.
+- MusicBrainz rules followed (rate limiting page, read Dec 12, 2026): at most one request about every 1.1 s, and a User-Agent of AudioEqualizerPro/<app version> ( https://github.com/purdygeorgeedward-dev/Audio-Equalizer-Pro ), now with the real version instead of 1.0. No personal email.
+- NOTICE (and the in-app copy) and docs/PRIVACY.md describe the lookup again. The switch label drops "(test)".
+- Old lines commented out. Compile and 377 unit checks pass. No build.

@@ -68,6 +68,16 @@ names, creators and public feed links from it. Shows, episodes and artwork
 belong to their publishers; the app plays episodes and shows each show's
 artwork from the publisher's own feed.
 
+Album and single covers (MusicBrainz and Cover Art Archive, Dec 12, 2026)
+-------------------------------------------------------------------------
+When the user turns on Player > Settings > Look up missing covers online, a local track with no
+embedded cover is looked up by artist and album (or single) title in
+MusicBrainz (https://musicbrainz.org/), and its front cover is loaded from the
+Cover Art Archive (https://coverartarchive.org/). MusicBrainz core data is
+CC0; the Cover Art Archive says "All images are copyrighted by their
+respective copyright owners" (both read Dec 12, 2026). The lookup is off by
+default and sends no audio, file paths or account data.
+
 Visualizer (Butterchurn, added Dec 11, 2026)
 --------------------------------------------
 The full-screen visualizer bundles Butterchurn 2.6.7

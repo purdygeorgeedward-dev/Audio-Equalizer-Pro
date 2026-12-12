@@ -66,7 +66,9 @@ final class PlayerStore {
         pauseOnUnplug = prefs.getBoolean("pauseOnUnplug", true);
         // 2026-12-11: online cover lookup left off (no source cleared for a paid app). Old:
         // onlineCoverArt = prefs.getBoolean("onlineCoverArt", app.getResources().getBoolean(R.bool.cover_lookup_default));
-        onlineCoverArt = false;
+        // onlineCoverArt = false;
+        // 2026-12-12: the user's switch counts again (owner: MusicBrainz at $0 until the app earns); default off.
+        onlineCoverArt = prefs.getBoolean("onlineCoverArt", app.getResources().getBoolean(R.bool.cover_lookup_default));
         radioFavoritesOnly = prefs.getBoolean("radioFavoritesOnly", false);
         radioQuery = prefs.getString("radioQuery", "");
         podcastSpeed = PlayerEngine.snapPodcastSpeed(prefs.getFloat("podcastSpeed", 1f));

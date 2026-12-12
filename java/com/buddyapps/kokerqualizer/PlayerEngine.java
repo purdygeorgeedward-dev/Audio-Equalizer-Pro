@@ -113,6 +113,9 @@ final class PlayerEngine {
     private PlayerEngine(Context app) {
         this.app = app;
         this.store = PlayerStore.get(app);
+        // 2026-12-12: real app version in the cover lookup's User-Agent.
+        try { OnlineCoverArt.useVersion(app.getPackageManager().getPackageInfo(app.getPackageName(), 0).versionName); }
+        catch (Throwable ignored) { /* keeps 1.0 */ }
         am = (AudioManager) app.getSystemService(Context.AUDIO_SERVICE);
         queue.setAll(store.loadPlaylist(), store.lastIndex);
         queue.setShuffle(store.shuffle);
