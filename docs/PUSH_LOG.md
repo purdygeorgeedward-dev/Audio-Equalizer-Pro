@@ -365,3 +365,10 @@ Approved ("I say we use MusicBrainz for $0 up until we actually make money, and 
 - MusicBrainz rules followed (rate limiting page, read Dec 12, 2026): at most one request about every 1.1 s, and a User-Agent of AudioEqualizerPro/<app version> ( https://github.com/purdygeorgeedward-dev/Audio-Equalizer-Pro ), now with the real version instead of 1.0. No personal email.
 - NOTICE (and the in-app copy) and docs/PRIVACY.md describe the lookup again. The switch label drops "(test)".
 - Old lines commented out. Compile and 377 unit checks pass. No build.
+
+## 2026-12-11 10:10 PM MST — Version 1.0.0-beta.19 (66) for a test build
+
+Asked for ("Build").
+- app.properties: versionName 1.0.0-beta.19, versionCode 66 (old values commented). README version row regenerated with tools/readme-versions.sh. CHANGELOG section added.
+- Covers everything since 1.0.0-beta.18 (build 65, CI #30): preset cards touch and are bigger, Back stays in the app, online cover lookup switch back (off by default).
+- One Run workflow on main follows this push.

@@ -7,6 +7,13 @@ All notable changes to **Audio Equalizer Pro** (formerly **Kokerqualizer**, rena
 
 ## [Unreleased]
 
+## [1.0.0-beta.19] - 2026-12-12
+
+- Build 66, following 1.0.0-beta.18 (build 65).
+- Preset cards and the User presets & favorites rows touch with no gaps and are bigger.
+- Back steps through the app's screens and tabs and no longer leaves the app.
+- Online album and single cover lookup (MusicBrainz and Cover Art Archive) is back as a switch in Player > Settings, off by default.
+
 ## [1.0.0-beta.18] - 2026-12-11
 
 - Build 65 (CI and device verification pending).

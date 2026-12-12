@@ -67,7 +67,7 @@ Get the latest successful APK build from [GitHub Actions](https://github.com/pur
 <!-- versions:start -->
 | | |
 |---|---|
-| Version | 1.0.0-beta.18 (`versionCode` 65) |
+| Version | 1.0.0-beta.19 (`versionCode` 66) |
 | Min SDK | 28 |
 | Target SDK | 36 |
 | Compile SDK | 36 |
