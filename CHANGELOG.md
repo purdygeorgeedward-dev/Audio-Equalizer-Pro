@@ -7,6 +7,14 @@ All notable changes to **Audio Equalizer Pro** (formerly **Kokerqualizer**, rena
 
 ## [Unreleased]
 
+## [1.0.0-beta.18] - 2026-12-11
+
+- Build 65 (CI and device verification pending).
+- Download or stream podcast episodes, manage saved downloads, and play saved episodes offline. Playback includes a seek timeline, elapsed and remaining time, cover art, and speed control.
+- Podcast cover and episode-image grids support resizing; images are cached for offline access.
+- Playlist text size can be adjusted by pinch or menu; the track-number column adapts to text size. Cover cache increased to 100 MB.
+- Improved compact layouts, collapsible top bar, two-pane landscape equalizer, Now Playing controls, and accent-colored analyzers.
+
 ## [1.0.0-beta.16] - 2026-12-11
 
 - Build 63. Merges the podcast discovery, visualizer and preset-reset work into main, with the owner-approved fixes from the Dec 11 flaw review.
