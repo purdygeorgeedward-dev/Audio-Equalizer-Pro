@@ -901,7 +901,9 @@ final class ProPages {
                 if (i % 2 == 0) {
                     row = new LinearLayout(ctx);
                     row.setOrientation(LinearLayout.HORIZONTAL);
-                    genreGrid.addView(row, fullWidth(ctx, i == 0 ? 0 : 4));
+                    // 2026-12-12: preset cards touch (owner: "The preset buttons don't need space between them."). Old:
+                    // genreGrid.addView(row, fullWidth(ctx, i == 0 ? 0 : 4));
+                    genreGrid.addView(row, fullWidth(ctx, 0));
                 }
                 EqStore.EqPreset p = genres.get(i);
                 ProWidgets.GenreCard card = new ProWidgets.GenreCard(ctx);
@@ -910,7 +912,8 @@ final class ProPages {
                 card.setListener(l);
                 card.setTitleGroup(names);
                 LinearLayout.LayoutParams lp = new LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.WRAP_CONTENT, 1f);
-                if (i % 2 == 1) lp.leftMargin = ProTheme.dpi(ctx, 4);
+                // 2026-12-12: no gap between the two cards in a row. Old:
+                // if (i % 2 == 1) lp.leftMargin = ProTheme.dpi(ctx, 4);
                 row.addView(card, lp);
             }
             if (genres.size() % 2 == 1 && row != null) {
@@ -938,7 +941,9 @@ final class ProPages {
                 ProWidgets.PresetRow row = new ProWidgets.PresetRow(ctx);
                 row.bind(p, subtitle(p), p.id.equals(active.id), accent);
                 row.setListener(l);
-                userList.addView(row, fullWidth(ctx, i == 0 ? 0 : 4));
+                // 2026-12-12: preset rows touch. Old:
+                // userList.addView(row, fullWidth(ctx, i == 0 ? 0 : 4));
+                userList.addView(row, fullWidth(ctx, 0));
             }
             if (hidden > 0 || showBuiltIns) {
                 TextView more = label(ctx, showBuiltIns ? ctx.getString(R.string.pro_hide_builtins)

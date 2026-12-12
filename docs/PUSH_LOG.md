@@ -341,3 +341,10 @@ Approved (playlist pinch plus a Text size menu choice: "Yes"; cover cache cap: "
 Approved ("And fix #1.").
 - The # column in the playlist now grows with the playlist text size (its width times text size / 14 sp), so two-digit numbers no longer crowd the title at 18 sp. The header's # column moves with it. At 14 sp nothing changes.
 - Old line commented out. Compile and 377 unit checks pass. No build.
+
+## 2026-12-11 09:50 PM MST — Preset cards and rows touch and are bigger
+
+Approved ("The preset buttons don't need space between them." / "If they are bigger they will be prettier.").
+- Presets tab: the genre cards (Rock, Pop, ...) and the User presets & favorites rows have no gaps, side to side or top to bottom.
+- Each card and row face now fills its whole space instead of keeping a clear edge for its glow, so the faces are bigger; the selected preset shows its accent border.
+- Old lines commented out. Compile and 377 unit checks pass. No build.

@@ -504,7 +504,10 @@ final class ProWidgets {
         GenreCard(Context ctx) {
             super(ctx);
             d = ProTheme.dp(ctx, 1f);
-            bg = new MetalPanelDrawable(ctx, MetalPanelDrawable.RAISED, 12, accent, 4);
+            // 2026-12-12: the card face fills the whole card, so neighbours touch and the face is bigger
+            // (owner: "If they are bigger they will be prettier."). Old:
+            // bg = new MetalPanelDrawable(ctx, MetalPanelDrawable.RAISED, 12, accent, 4);
+            bg = new MetalPanelDrawable(ctx, MetalPanelDrawable.RAISED, 12, accent, 4).flush();
             setBackground(bg);
             // 2026-12-11: a little less letter spacing so more names fit at the shared size.
             // title = ProTheme.textPaint(ctx, 13f, ProTheme.TEXT, ProTheme.FACE_MEDIUM, 0.14f);
@@ -659,7 +662,9 @@ final class ProWidgets {
         PresetRow(Context ctx) {
             super(ctx);
             d = ProTheme.dp(ctx, 1f);
-            bg = new MetalPanelDrawable(ctx, MetalPanelDrawable.RAISED, 12, accent, 3);
+            // 2026-12-12: the row face fills the whole row, so rows touch and the face is bigger. Old:
+            // bg = new MetalPanelDrawable(ctx, MetalPanelDrawable.RAISED, 12, accent, 3);
+            bg = new MetalPanelDrawable(ctx, MetalPanelDrawable.RAISED, 12, accent, 3).flush();
             setBackground(bg);
             name = ProTheme.textPaint(ctx, 15.5f, ProTheme.TEXT, ProTheme.FACE_ITALIC, 0f);
             sub = ProTheme.textPaint(ctx, 11.5f, ProTheme.TEXT_DIM, ProTheme.FACE_ITALIC, 0f);
