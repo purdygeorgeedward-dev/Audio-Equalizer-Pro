@@ -24,8 +24,15 @@ final class PlaylistColumnLayout {
 
     void setTrackCount(int count) { trackCount = Math.max(1, count); }
 
+    /** 2026-12-12: track-number text scale (playlist text size / 14 sp), so the column grows with it. */
+    private float textScale = 1f;
+
+    void setTextScale(float scale) { textScale = Float.isFinite(scale) && scale > 0f ? scale : 1f; }
+
     private float numberWidth(float width) {
-        return Math.min(width / 4f, Math.max(18f, 6f + 8f * Integer.toString(trackCount).length()));
+        // 2026-12-12: widens with the playlist text size. Old:
+        // return Math.min(width / 4f, Math.max(18f, 6f + 8f * Integer.toString(trackCount).length()));
+        return Math.min(width / 4f, Math.max(18f, 6f + 8f * Integer.toString(trackCount).length()) * textScale);
     }
 
     float[] widths(float width) {

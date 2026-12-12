@@ -811,6 +811,8 @@ final class ProPlayerPage implements PlayerEngine.Listener {
         // Folder dividers also drag from the table body. A tap or vertical swipe
         // is still dispatched to ListView; only a horizontal drag claims it.
         playlistTextSp = ps.playlistTextSize();
+        // 2026-12-12: the track-number column widens with the playlist text size.
+        playlistColumns.playlist.setTextScale(playlistTextSp / PlayerStore.PLAYLIST_TEXT_DEFAULT);
         list = new ListView(ctx) {
             private final int slop = android.view.ViewConfiguration.get(ctx).getScaledTouchSlop();
             private float originX, originY;
@@ -1290,6 +1292,9 @@ final class ProPlayerPage implements PlayerEngine.Listener {
         if (save) ps.savePlaylistTextSize(v);
         if (v == playlistTextSp) return;
         playlistTextSp = v;
+        // 2026-12-12: the track-number column widens with the text.
+        playlistColumns.playlist.setTextScale(v / PlayerStore.PLAYLIST_TEXT_DEFAULT);
+        if (header != null) header.invalidate();
         if (ps.subTab == PlayerStore.SUB_PLAYLIST) adapter.notifyDataSetChanged();
     }
 

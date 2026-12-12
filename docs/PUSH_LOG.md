@@ -335,3 +335,9 @@ Approved (playlist pinch plus a Text size menu choice: "Yes"; cover cache cap: "
 - ⋮ > Playlist text size picks the same value from 12 to 18 (14 is the default, the size the playlist already used). The old fixed compact playlist text (14/13 sp) is folded into this setting.
 - The podcast cover and episode image cache cap goes from 10 MB to 100 MB (WebP q80, oldest dropped first; Android can still clear the cache folder when storage runs low).
 - Built-in Android libraries only. Old lines commented out. Compile and 377 unit checks pass. No build.
+
+## 2026-12-11 08:10 PM MST — Playlist track-number column widens with the text size
+
+Approved ("And fix #1.").
+- The # column in the playlist now grows with the playlist text size (its width times text size / 14 sp), so two-digit numbers no longer crowd the title at 18 sp. The header's # column moves with it. At 14 sp nothing changes.
+- Old line commented out. Compile and 377 unit checks pass. No build.
