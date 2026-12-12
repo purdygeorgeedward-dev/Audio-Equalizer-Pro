@@ -484,7 +484,20 @@ final class ProPages {
             // //         ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT));
             // // col.addView(topScroll, fullWidth(ctx, 6));
 
-            linkBtn = compact(ProWidgets.metalButton(ctx, null, ctx.getString(R.string.pro_link), EqStore.DEFAULT_UI_ACCENT, 11.5f, 10));
+            // 2026-12-12: the word "Link" sits above the button so it adds no width ("the word link can
+            // go above the button so it doesn't add to the width"). Old: label on the button.
+            // linkBtn = compact(ProWidgets.metalButton(ctx, null, ctx.getString(R.string.pro_link), EqStore.DEFAULT_UI_ACCENT, 11.5f, 10));
+            // linkBtn = compact(ProWidgets.metalButton(ctx, null, "", EqStore.DEFAULT_UI_ACCENT, 11.5f, 10));
+            // linkBtn.setMinWidth(ProTheme.dpi(ctx, 40));
+            // 2026-12-12: little round metal button; a halo of accent light shows around it while on
+            // ("Like a little round metal button. When you tap it and it's on, it's it lights up").
+            // 26 dp metal disc with 5 dp kept clear on every side so the halo is not clipped.
+            linkBtn = new TextView(ctx);
+            linkBtn.setBackground(new MetalPanelDrawable(ctx, MetalPanelDrawable.RAISED, 13,
+                    EqStore.DEFAULT_UI_ACCENT, 5));
+            linkBtn.setClickable(true);
+            linkBtn.setFocusable(true);
+            int linkSize = ProTheme.dpi(ctx, 36);
             linkBtn.setContentDescription(ctx.getString(R.string.pro_linked_bands));
             linkBtn.setOnClickListener(v -> {
                 linkedDrag.finish();
@@ -493,7 +506,19 @@ final class ProPages {
                 final boolean on = linkedOn;
                 c.store.updateSettings(st -> st.linkedBands = on);
             });
-            top.addView(linkBtn, new LinearLayout.LayoutParams(
+            // top.addView(linkBtn, new LinearLayout.LayoutParams(
+            //         ViewGroup.LayoutParams.WRAP_CONTENT, ViewGroup.LayoutParams.WRAP_CONTENT));
+            LinearLayout linkCol = new LinearLayout(ctx);
+            linkCol.setOrientation(LinearLayout.VERTICAL);
+            linkCol.setGravity(Gravity.CENTER_HORIZONTAL);
+            TextView linkWord = label(ctx, ctx.getString(R.string.pro_link), 10f, ProTheme.TEXT_DIM, 0.04f);
+            linkWord.setGravity(Gravity.CENTER);
+            linkCol.addView(linkWord, new LinearLayout.LayoutParams(
+                    ViewGroup.LayoutParams.WRAP_CONTENT, ViewGroup.LayoutParams.WRAP_CONTENT));
+            // linkCol.addView(linkBtn, new LinearLayout.LayoutParams(
+            //         ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT));
+            linkCol.addView(linkBtn, new LinearLayout.LayoutParams(linkSize, linkSize));
+            top.addView(linkCol, new LinearLayout.LayoutParams(
                     ViewGroup.LayoutParams.WRAP_CONTENT, ViewGroup.LayoutParams.WRAP_CONTENT));
             col.addView(top, fullWidth(ctx, 6));
 
@@ -635,7 +660,9 @@ final class ProPages {
         private void styleLink() {
             if (linkBtn == null) return;
             linkBtn.setSelected(linkedOn);
-            ProWidgets.tintButton(linkBtn, linkAccent, 0f);
+            // ProWidgets.tintButton(linkBtn, linkAccent, 0f);
+            // 2026-12-12: halo on while linked, off when not.
+            ProWidgets.tintButton(linkBtn, linkAccent, linkedOn ? 1f : 0f);
         }
 
         private TextView compact(TextView b) {

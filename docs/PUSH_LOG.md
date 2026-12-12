@@ -420,3 +420,8 @@ Asked for ("Just remove the word preset from the left and add a button on the ri
 - ProPages EQ page: "Preset" label removed from the left of the preset row (and the gap that cleared it). A "Link" button at the right end of the row, after Save and Reset, turns Linked Bands on and off. The separate Linked Bands row (and its switch) is removed. The row does not scroll sideways.
 - Link is styled like Save and Reset; no separate on/off look yet.
 - Old lines commented out. New string pro_link. Compile and 377 unit checks pass. No build.
+
+## 2026-12-12 ~2:30 PM MST — Link button: word above, round metal button with halo when on
+- Approved: "the word link can go above the button so it doesn't add to the width" and "Like a little round metal button. When you tap it and it's on, it's it lights up, and if you tap it again, it lights off."
+- ProPages: "Link" label sits above the button; button is a 26 dp round metal disc (36 dp view, 5 dp clear for the halo). Linked on: accent-color halo; off: no halo. Old lines commented out with date.
+- No build.
