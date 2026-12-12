@@ -405,3 +405,11 @@ Asked for ("Could the app be used like a loudspeaker?", "Try it and see.", "I di
 - No manifest change: RECORD_AUDIO was already declared, and it runs only while the button is held on screen, so no microphone foreground service type is needed.
 - docs/PRIVACY.md: microphone section lists the loudspeaker as a third on-device use.
 - No build.
+
+## 2026-12-12 2:30 PM MST — Linked Bands back on its own row
+
+Asked for ("I just installed 19 and now my equalizer rubber bands are gone!", "FIX IT NOW!!!!!").
+- ProPages EQ page: Linked Bands is back on its own full-width row under the preset row, the way it was before 5d292f8 (Dec 11): original text size and padding, no sideways-scrolling preset row, no forced preset button width. The 5d292f8 preset-row lines are commented out.
+- The landscape/portrait re-layout (arrange) cleared every row after the preset row, which would also have removed the restored Linked Bands row. It now keeps both rows. Old loop line commented out.
+- Tab height and preset card size from 5d292f8 unchanged.
+- Compile and 377 unit checks pass. No build.

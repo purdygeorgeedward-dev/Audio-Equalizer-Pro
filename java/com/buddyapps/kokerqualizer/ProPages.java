@@ -446,32 +446,35 @@ final class ProPages {
                     ViewGroup.LayoutParams.WRAP_CONTENT, ViewGroup.LayoutParams.WRAP_CONTENT);
             // rlp.leftMargin = ProTheme.dpi(ctx, 8);
             top.addView(resetBtn, rlp);
-            // 2026-12-11: Linked Bands moved onto the preset row as a small toggle; the row scrolls sideways
-            // when it doesn't fit, and the full-width Linked Bands row under it is gone.
-            // col.addView(top, fullWidth(ctx, 6));
-            presetBtn.setMinWidth(ProTheme.dpi(ctx, 110));
+            // 2026-12-12: Linked Bands back on its own full-width row under the preset row, as before
+            // 5d292f8 (Dec 11). The preset-row version below is commented out.
+            // // 2026-12-11: Linked Bands moved onto the preset row as a small toggle; the row scrolls sideways
+            // // when it doesn't fit, and the full-width Linked Bands row under it is gone.
+            // // col.addView(top, fullWidth(ctx, 6));
+            // presetBtn.setMinWidth(ProTheme.dpi(ctx, 110));
+            col.addView(top, fullWidth(ctx, 6));
 
             linkedToggle = new android.widget.Switch(ctx);
             linkedToggle.setText(R.string.pro_linked_bands);
             linkedToggle.setTextColor(ProTheme.TEXT);
-            linkedToggle.setTextSize(12f);
-            linkedToggle.setSwitchPadding(ProTheme.dpi(ctx, 4));
+            // linkedToggle.setTextSize(12f);
+            // linkedToggle.setSwitchPadding(ProTheme.dpi(ctx, 4));
             linkedToggle.setMinHeight(ProTheme.dpi(ctx, 48));
             linkedToggle.setOnClickListener(v -> {
                 linkedDrag.finish();
                 c.store.updateSettings(s -> s.linkedBands = linkedToggle.isChecked());
             });
-            // col.addView(linkedToggle, fullWidth(ctx, 2));
-            LinearLayout.LayoutParams llp = new LinearLayout.LayoutParams(
-                    ViewGroup.LayoutParams.WRAP_CONTENT, ViewGroup.LayoutParams.WRAP_CONTENT);
-            llp.leftMargin = ProTheme.dpi(ctx, 8);
-            top.addView(linkedToggle, llp);
-            android.widget.HorizontalScrollView topScroll = new android.widget.HorizontalScrollView(ctx);
-            topScroll.setFillViewport(true);
-            topScroll.setHorizontalScrollBarEnabled(false);
-            topScroll.addView(top, new ViewGroup.LayoutParams(
-                    ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT));
-            col.addView(topScroll, fullWidth(ctx, 6));
+            col.addView(linkedToggle, fullWidth(ctx, 2));
+            // LinearLayout.LayoutParams llp = new LinearLayout.LayoutParams(
+            //         ViewGroup.LayoutParams.WRAP_CONTENT, ViewGroup.LayoutParams.WRAP_CONTENT);
+            // llp.leftMargin = ProTheme.dpi(ctx, 8);
+            // top.addView(linkedToggle, llp);
+            // android.widget.HorizontalScrollView topScroll = new android.widget.HorizontalScrollView(ctx);
+            // topScroll.setFillViewport(true);
+            // topScroll.setHorizontalScrollBarEnabled(false);
+            // topScroll.addView(top, new ViewGroup.LayoutParams(
+            //         ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT));
+            // col.addView(topScroll, fullWidth(ctx, 6));
 
             // Curve graph
             curve = new EqCurveGraphView(ctx);
@@ -576,7 +579,12 @@ final class ProPages {
             for (View v : parts) {
                 if (v.getParent() instanceof ViewGroup) ((ViewGroup) v.getParent()).removeView(v);
             }
-            for (int i = root.getChildCount() - 1; i >= 1; i--) root.removeViewAt(i);
+            // 2026-12-12: keep the preset row and the Linked Bands row; the old loop kept only the
+            // preset row and so removed Linked Bands.
+            // for (int i = root.getChildCount() - 1; i >= 1; i--) root.removeViewAt(i);
+            int keep = root.indexOfChild(linkedToggle) + 1;
+            if (keep < 1) keep = 1;
+            for (int i = root.getChildCount() - 1; i >= keep; i--) root.removeViewAt(i);
             if (!land) {
                 root.addView(curve, fullWidth(ctx, 14));
                 root.addView(sliders, fullWidth(ctx, 14));
