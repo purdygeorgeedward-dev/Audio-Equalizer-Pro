@@ -52,7 +52,8 @@ anywhere. `Logcat` output is emitted only when the system log level or the debug
 <a id="microphone--audio-capture"></a>
 ## Microphone / audio capture
 
-`RECORD_AUDIO` has exactly two uses, both on-device:
+<!-- 2026-12-11: was "`RECORD_AUDIO` has exactly two uses, both on-device:" -->
+`RECORD_AUDIO` has exactly three uses, all on-device:
 
 1. **Visualiser** — Android's `Visualizer` API delivers a derived waveform/FFT of the current output
    mix. The app does not receive raw samples from it and does not buffer or transmit what it gets.
@@ -65,6 +66,10 @@ anywhere. `Logcat` output is emitted only when the system log level or the debug
    preset also adds one small history entry (preset id and name, the preset that was active before
    measuring, the cut/boost summary and a timestamp) so the result can be reloaded and compared A/B;
    that entry contains no audio and can be deleted from the panel.
+3. **Loudspeaker (test)** (added Dec 11, 2026) — only while you hold the button, the microphone is
+   read through `AudioRecord` and played straight back out through `AudioTrack` and the EQ, a few
+   milliseconds of audio at a time. Nothing is kept, written to a file, or sent anywhere. It stops
+   when you let go, close the panel, or leave the app (`onPause`).
 
 Implementation: [`MeasurementAnalyzer`](../java/com/buddyapps/kokerqualizer/MeasurementAnalyzer.java)
 and [`MicMeasurementSession`](../java/com/buddyapps/kokerqualizer/MicMeasurementSession.java),

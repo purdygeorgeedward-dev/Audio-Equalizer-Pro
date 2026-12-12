@@ -579,6 +579,8 @@ class ProUiController {
     private static final int M_LICENSES = 8;
     /** 2026-12-11: playlist text size. */
     private static final int M_TEXT_SIZE = 9;
+    /** 2026-12-11: push-to-talk loudspeaker (experiment). */
+    private static final int M_LOUDSPEAKER = 10;
 
     private void showOverflow(View anchor) {
         PopupMenu pm = new PopupMenu(act, anchor, Gravity.END);
@@ -594,7 +596,10 @@ class ProUiController {
         // 2026-12-11: Playlist text size sits above Licenses and credits. Old:
         // m.add(0, M_LICENSES, 7, R.string.pro_menu_licenses);
         m.add(0, M_TEXT_SIZE, 7, R.string.player_text_size);
-        m.add(0, M_LICENSES, 8, R.string.pro_menu_licenses);
+        // 2026-12-11: Loudspeaker (test) above Licenses and credits. Old:
+        // m.add(0, M_LICENSES, 8, R.string.pro_menu_licenses);
+        m.add(0, M_LOUDSPEAKER, 8, R.string.loudspeaker_title);
+        m.add(0, M_LICENSES, 9, R.string.pro_menu_licenses);
         pm.setOnMenuItemClickListener(item -> {
             switch (item.getItemId()) {
                 case M_POWER: togglePower(); return true;
@@ -610,6 +615,7 @@ class ProUiController {
                 case M_TOOLS: host.openDrawer(); return true;
                 case M_LICENSES: LicensesDialog.show(act); return true;
                 case M_TEXT_SIZE: playerPage.showPlaylistTextSize(); return true;
+                case M_LOUDSPEAKER: LoudspeakerDialog.show(act, store.getSettings().uiAccent); return true;
                 default: return false;
             }
         });

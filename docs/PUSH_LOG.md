@@ -393,3 +393,15 @@ Asked for ("Yes", to hooking the reverb up properly for the built-in player).
 - PlayerEngine: attaches its MediaPlayer to the reverb (attachAuxEffect, send level 1.0) when prepared and whenever the reverb changes; send level 0 when off. Covers local files, radio and podcasts. sessionId now clears before telling EqEngine the player closed.
 - Other apps never attach to it, so their audio is unchanged.
 - No build.
+
+## 2026-12-11 10:55 PM MST — Push-to-talk loudspeaker (experiment)
+
+Asked for ("Could the app be used like a loudspeaker?", "Try it and see.", "I didn't tell you not to do it.", "It should be a push button on thing where it's only on while you're pushing the button. If you let up it's off.").
+- ⋮ menu > Loudspeaker (test): hold the big button to talk; let go and the mic stops. Also stops on Close, on dismiss and in MainActivity.onPause.
+- New LoudspeakerEngine: Android's AudioRecord (VOICE_PERFORMANCE source on Android 10+, MIC on 9) into AudioTrack in low-latency mode at the phone's native rate and buffer size. No third-party code.
+- Live audio goes through the app's EQ: the AudioTrack's session is handed to EqEngine like the built-in player's, and handed back to the player on release.
+- Feedback reduction checkbox (on by default, saved): new FeedbackShifter, a 5 Hz single-sideband frequency shift (255-tap Hilbert FIR), per Scheuing and Yang 2006 ("a few Hz", under 15 Hz negligible for speech). Always-on output limiter at about -6 dBFS.
+- Mic permission is asked on the first press; after a permanent no it points to Settings.
+- No manifest change: RECORD_AUDIO was already declared, and it runs only while the button is held on screen, so no microphone foreground service type is needed.
+- docs/PRIVACY.md: microphone section lists the loudspeaker as a third on-device use.
+- No build.

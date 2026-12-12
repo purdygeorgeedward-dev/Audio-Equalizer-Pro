@@ -282,6 +282,15 @@
     <string name="pro_menu_tools">All tools</string>
     <!-- 2026-12-08: licenses and credits screen -->
     <string name="pro_menu_licenses">Licenses and credits</string>
+    <!-- 2026-12-11: push-to-talk loudspeaker (experiment) -->
+    <string name="loudspeaker_title">Loudspeaker (test)</string>
+    <string name="loudspeaker_note">Hold the button to talk through the speaker with your EQ. Let go to stop. Headphones, or a separate speaker away from the phone, stop howling.</string>
+    <string name="loudspeaker_feedback">Feedback reduction (shifts pitch 5 Hz)</string>
+    <string name="loudspeaker_hold">Hold to talk</string>
+    <string name="loudspeaker_live">Live</string>
+    <string name="loudspeaker_close">Close</string>
+    <string name="loudspeaker_failed">Loudspeaker stopped: %1$s</string>
+    <string name="loudspeaker_mic_settings">Microphone is off for this app. Turn it on in Settings, Apps, Audio Equalizer Pro, Permissions.</string>
     <!-- 2026-12-11: playlist text size (⋮ menu and its picker). -->
     <string name="player_text_size">Playlist text size</string>
     <string name="player_text_size_default">%1$d (default)</string>
