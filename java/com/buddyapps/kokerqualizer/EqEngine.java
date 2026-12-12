@@ -298,6 +298,8 @@ public class EqEngine {
         if (s.hookMode == EqStore.HOOK_DUAL || s.hookMode == EqStore.HOOK_SESSION) {
             rebuildIfNeeded(true);
             applyCurrent();
+        } else {
+            applyReverbOnly(); // 2026-12-11: reverb follows the built-in player in global mode too
         }
     }
 
@@ -308,6 +310,8 @@ public class EqEngine {
             if (s.hookMode == EqStore.HOOK_DUAL || s.hookMode == EqStore.HOOK_SESSION) {
                 rebuildIfNeeded(true);
                 applyCurrent();
+            } else {
+                applyReverbOnly(); // 2026-12-11
             }
         }
     }
@@ -515,6 +519,55 @@ public class EqEngine {
         } catch (Throwable t) {
             return 0f;
         }
+    }
+
+    /**
+     * 2026-12-11: Acoustic Space reverb for the app's own player. Android documents PresetReverb
+     * as an output-mix auxiliary effect: it is created on audio session 0 (needs
+     * MODIFY_AUDIO_SETTINGS) and only hears a MediaPlayer that is attached to it with a send
+     * level. So it is made only while the built-in player has a session, and PlayerEngine
+     * attaches its MediaPlayer. Other apps never attach, so their audio is left alone.
+     */
+    private void applyReverb(EqStore.EqPreset p) {
+        PlayerEngine pe = PlayerEngine.peek();
+        int builtIn = pe == null ? 0 : pe.audioSessionId();
+        boolean useRev = p != null && p.reverbMode != EqStore.REVERB_OFF && builtIn > 0;
+        if (useRev) {
+            if (reverbFx == null) {
+                try { reverbFx = new PresetReverb(FX_PRIORITY, 0); } catch (Throwable t) { reverbFx = null; KokerLog.w(TAG, "Reverb unavailable", t); }
+            }
+            if (reverbFx != null) {
+                try {
+                    short preset = PresetReverb.PRESET_NONE;
+                    if (p.reverbMode == EqStore.REVERB_STUDIO) preset = PresetReverb.PRESET_SMALLROOM;
+                    else if (p.reverbMode == EqStore.REVERB_CLUB) preset = PresetReverb.PRESET_MEDIUMHALL;
+                    else if (p.reverbMode == EqStore.REVERB_HALL) preset = PresetReverb.PRESET_LARGEHALL;
+                    else if (p.reverbMode == EqStore.REVERB_CAR) preset = PresetReverb.PRESET_MEDIUMROOM;
+                    reverbFx.setPreset(preset);
+                    reverbFx.setEnabled(true);
+                } catch (Throwable t) {
+                    KokerLog.w(TAG, "Reverb apply failed", t);
+                }
+            }
+        } else if (reverbFx != null) {
+            try { reverbFx.setEnabled(false); } catch (Throwable ignored) {}
+            try { reverbFx.release(); } catch (Throwable ignored) {}
+            reverbFx = null;
+        }
+        if (pe != null) pe.syncReverb(reverbEffectId());
+    }
+
+    /** 2026-12-11: the reverb's effect id for PlayerEngine.attachAuxEffect, or 0 when off. */
+    public synchronized int reverbEffectId() {
+        if (reverbFx == null) return 0;
+        try { return reverbFx.getId(); } catch (Throwable t) { return 0; }
+    }
+
+    /** 2026-12-11: re-check the reverb alone when the built-in player opens or closes. */
+    private void applyReverbOnly() {
+        EqStore store = EqStore.get(appCtx);
+        EqStore.Settings s = store.getSettingsSnapshot();
+        applyReverb(s.eqEnabled ? getEffectivePreset(store) : null);
     }
 
     public synchronized void applyCurrent() {
@@ -728,35 +781,39 @@ public class EqEngine {
             }
         }
 
-        // Fix 2026-12-07 (bug 4): PresetReverb is an output-mix AUXILIARY effect (AOSP docs). On
-        // session 0 it only hears players that call attachAuxEffect() with a send level, which
-        // other music apps never do, so in global mode it did nothing while using a DSP slot.
-        // Reverb now runs only when attached to a real per-app session (activeSessionId != 0).
-        // boolean useRev = p.reverbMode != EqStore.REVERB_OFF;
-        boolean useRev = p.reverbMode != EqStore.REVERB_OFF && activeSessionId != 0;
-        if (useRev) {
-            if (reverbFx == null) {
-                // 2026-12-08 priority raised; old: new PresetReverb(0, activeSessionId)
-                try { reverbFx = new PresetReverb(FX_PRIORITY, activeSessionId); } catch (Throwable t) { reverbFx = null; }
-            }
-            if (reverbFx != null) {
-                try {
-                    short preset = PresetReverb.PRESET_NONE;
-                    if (p.reverbMode == EqStore.REVERB_STUDIO) preset = PresetReverb.PRESET_SMALLROOM;
-                    else if (p.reverbMode == EqStore.REVERB_CLUB) preset = PresetReverb.PRESET_MEDIUMHALL;
-                    else if (p.reverbMode == EqStore.REVERB_HALL) preset = PresetReverb.PRESET_LARGEHALL;
-                    else if (p.reverbMode == EqStore.REVERB_CAR) preset = PresetReverb.PRESET_MEDIUMROOM;
-                    reverbFx.setPreset(preset);
-                    reverbFx.setEnabled(true);
-                } catch (Throwable t) {
-                    KokerLog.w(TAG, "Reverb apply failed", t);
-                }
-            }
-        } else if (reverbFx != null) {
-            try { reverbFx.setEnabled(false); } catch (Throwable ignored) {}
-            try { reverbFx.release(); } catch (Throwable ignored) {}
-            reverbFx = null;
-        }
+        // 2026-12-11: old reverb block (created PresetReverb as an insert on activeSessionId and
+        // never attached it, so Studio/Club/Hall/Car did nothing). Kept below, commented out.
+        // // Fix 2026-12-07 (bug 4): PresetReverb is an output-mix AUXILIARY effect (AOSP docs). On
+        // // session 0 it only hears players that call attachAuxEffect() with a send level, which
+        // // other music apps never do, so in global mode it did nothing while using a DSP slot.
+        // // Reverb now runs only when attached to a real per-app session (activeSessionId != 0).
+        // // boolean useRev = p.reverbMode != EqStore.REVERB_OFF;
+        // boolean useRev = p.reverbMode != EqStore.REVERB_OFF && activeSessionId != 0;
+        // if (useRev) {
+        //     if (reverbFx == null) {
+        //         // 2026-12-08 priority raised; old: new PresetReverb(0, activeSessionId)
+        //         try { reverbFx = new PresetReverb(FX_PRIORITY, activeSessionId); } catch (Throwable t) { reverbFx = null; }
+        //     }
+        //     if (reverbFx != null) {
+        //         try {
+        //             short preset = PresetReverb.PRESET_NONE;
+        //             if (p.reverbMode == EqStore.REVERB_STUDIO) preset = PresetReverb.PRESET_SMALLROOM;
+        //             else if (p.reverbMode == EqStore.REVERB_CLUB) preset = PresetReverb.PRESET_MEDIUMHALL;
+        //             else if (p.reverbMode == EqStore.REVERB_HALL) preset = PresetReverb.PRESET_LARGEHALL;
+        //             else if (p.reverbMode == EqStore.REVERB_CAR) preset = PresetReverb.PRESET_MEDIUMROOM;
+        //             reverbFx.setPreset(preset);
+        //             reverbFx.setEnabled(true);
+        //         } catch (Throwable t) {
+        //             KokerLog.w(TAG, "Reverb apply failed", t);
+        //         }
+        //     }
+        // } else if (reverbFx != null) {
+        //     try { reverbFx.setEnabled(false); } catch (Throwable ignored) {}
+        //     try { reverbFx.release(); } catch (Throwable ignored) {}
+        //     reverbFx = null;
+        // }
+
+        applyReverb(p);
 
         String modeTag = activeSessionId > 0 ? ("S#" + activeSessionId) : "Global";
         String bandTag = (bc == 15) ? "15B" : "10B";
@@ -972,6 +1029,8 @@ public class EqEngine {
         if (bassBoostFx != null) { try { bassBoostFx.setEnabled(false); } catch (Throwable ignored) {} try { bassBoostFx.release(); } catch (Throwable ignored) {} bassBoostFx = null; }
         if (virtualizerFx != null) { try { virtualizerFx.setEnabled(false); } catch (Throwable ignored) {} try { virtualizerFx.release(); } catch (Throwable ignored) {} virtualizerFx = null; }
         if (reverbFx != null) { try { reverbFx.setEnabled(false); } catch (Throwable ignored) {} try { reverbFx.release(); } catch (Throwable ignored) {} reverbFx = null; }
+        PlayerEngine pe = PlayerEngine.peek(); // 2026-12-11: reverb gone, stop the player's send
+        if (pe != null) pe.syncReverb(0);
     }
 
     private void updateStatus(String text, boolean active) {

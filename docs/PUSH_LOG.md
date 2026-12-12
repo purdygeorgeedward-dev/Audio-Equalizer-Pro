@@ -384,3 +384,12 @@ Asked for ("Build").
 Asked for ("How about "switch players"?").
 - res/values/strings.xml: player_control_external ("Control browser / other app") and its short form player_source_browser_short ("Browser Playback") now read "Switch players". Old lines commented. The button controls whatever other app is playing, not one app.
 - Label text only. No build.
+
+## 2026-12-11 10:35 PM MST — Acoustic Space reverb works on the built-in player
+
+Asked for ("Yes", to hooking the reverb up properly for the built-in player).
+- Android documents PresetReverb as an output-mix auxiliary effect: created on audio session 0 (MODIFY_AUDIO_SETTINGS, already in the manifest) and heard only by a MediaPlayer attached to it with a send level. The old code made it as an insert on the active session and never attached it, so Studio/Club/Hall/Car did nothing.
+- EqEngine: new applyReverb() creates the reverb on session 0 while the built-in player has a session and a reverb mode is on, and releases it otherwise. Also re-checked when the built-in player opens or closes in global mode. Old block commented out.
+- PlayerEngine: attaches its MediaPlayer to the reverb (attachAuxEffect, send level 1.0) when prepared and whenever the reverb changes; send level 0 when off. Covers local files, radio and podcasts. sessionId now clears before telling EqEngine the player closed.
+- Other apps never attach to it, so their audio is unchanged.
+- No build.

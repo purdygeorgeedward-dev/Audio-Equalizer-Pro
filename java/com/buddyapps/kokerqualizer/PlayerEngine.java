@@ -55,6 +55,7 @@ final class PlayerEngine {
     private List<PlayerQueue.Track> stationList;
     private int stationIndex;
     private int sessionId;
+    private int reverbId;  // 2026-12-11: EqEngine's Acoustic Space reverb (aux effect on session 0)
     private int state = IDLE;
     private String error;
     private boolean prepared;
@@ -579,6 +580,8 @@ final class PlayerEngine {
                 if (sessionId > 0) {
                     try { EqEngine.get(app).onExternalSessionOpened(sessionId); } catch (Throwable ignored) {}
                 }
+                try { reverbId = EqEngine.get(app).reverbEffectId(); } catch (Throwable ignored) {}  // 2026-12-11
+                attachReverb(x);
                 try { x.setVolume(store.volume, store.volume); } catch (Throwable ignored) {}
                 if (pendingSeekMs > 0 && !t.radio) {
                     try { x.seekTo((int) pendingSeekMs); } catch (Throwable ignored) {}
@@ -687,9 +690,38 @@ final class PlayerEngine {
             try { old.reset(); } catch (Throwable ignored) {}
             try { old.release(); } catch (Throwable ignored) {}
         }
+        // 2026-12-11: clear sessionId first so EqEngine sees the player as closed and drops the reverb.
+        // if (sessionId > 0) {
+        //     try { EqEngine.get(app).onExternalSessionClosed(sessionId); } catch (Throwable ignored) {}
+        //     sessionId = 0;
+        // }
         if (sessionId > 0) {
-            try { EqEngine.get(app).onExternalSessionClosed(sessionId); } catch (Throwable ignored) {}
+            int closed = sessionId;
             sessionId = 0;
+            try { EqEngine.get(app).onExternalSessionClosed(closed); } catch (Throwable ignored) {}
+        }
+    }
+
+    /** 2026-12-11: EqEngine's reverb changed (0 = off). Re-attach on the main thread. */
+    void syncReverb(int effectId) {
+        main.post(() -> {
+            reverbId = effectId;
+            attachReverb(mp);
+        });
+    }
+
+    /** 2026-12-11: feed the player into the reverb at full send, or mute the send when it is off. */
+    private void attachReverb(MediaPlayer x) {
+        if (x == null) return;
+        try {
+            if (reverbId != 0) {
+                x.attachAuxEffect(reverbId);
+                x.setAuxEffectSendLevel(1f);
+            } else {
+                x.setAuxEffectSendLevel(0f);
+            }
+        } catch (Throwable t) {
+            KokerLog.w("PlayerEngine", "Reverb attach failed", t);
         }
     }
 
