@@ -385,6 +385,10 @@ final class ProPages {
         private TextView saveBtn;
         private TextView resetBtn;
         private android.widget.Switch linkedToggle;
+        /** 2026-12-12: "Link" button at the right end of the preset row (replaces the Linked Bands switch). */
+        private TextView linkBtn;
+        private boolean linkedOn;
+        private int linkAccent = EqStore.DEFAULT_UI_ACCENT;
         private final LinkedBandDrag linkedDrag = new LinkedBandDrag();
         private EqCurveGraphView curve;
         private EqSliderBankView sliders;
@@ -413,7 +417,8 @@ final class ProPages {
             top.setOrientation(LinearLayout.HORIZONTAL);
             top.setGravity(Gravity.CENTER_VERTICAL);
             presetLabel = label(ctx, ctx.getString(R.string.pro_preset_short), 12.5f, ProTheme.TEXT_DIM, 0.04f);
-            top.addView(presetLabel);
+            // 2026-12-12: "Preset" label off the row to make room for the Link button. Old:
+            // top.addView(presetLabel);
             presetBtn = ProWidgets.metalButton(ctx, null, "", EqStore.DEFAULT_UI_ACCENT, 14f, 10);
             presetBtn.setAllCaps(false);
             presetBtn.setLetterSpacing(0.04f);
@@ -424,7 +429,8 @@ final class ProPages {
             presetBtn.setCompoundDrawables(null, null, arrow, null);
             presetBtn.setOnClickListener(this::showPresetMenu);
             LinearLayout.LayoutParams plp = new LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.WRAP_CONTENT, 1f);
-            plp.leftMargin = ProTheme.dpi(ctx, 8);
+            // 2026-12-12: the gap was there to clear the "Preset" label, now gone. Old:
+            // plp.leftMargin = ProTheme.dpi(ctx, 8);
             top.addView(presetBtn, plp);
             saveBtn = compact(ProWidgets.metalButton(ctx, "save", ctx.getString(R.string.pro_save), EqStore.DEFAULT_UI_ACCENT, 11.5f, 10));
             saveBtn.setOnClickListener(v -> {
@@ -446,35 +452,50 @@ final class ProPages {
                     ViewGroup.LayoutParams.WRAP_CONTENT, ViewGroup.LayoutParams.WRAP_CONTENT);
             // rlp.leftMargin = ProTheme.dpi(ctx, 8);
             top.addView(resetBtn, rlp);
-            // 2026-12-12: Linked Bands back on its own full-width row under the preset row, as before
-            // 5d292f8 (Dec 11). The preset-row version below is commented out.
-            // // 2026-12-11: Linked Bands moved onto the preset row as a small toggle; the row scrolls sideways
-            // // when it doesn't fit, and the full-width Linked Bands row under it is gone.
-            // // col.addView(top, fullWidth(ctx, 6));
-            // presetBtn.setMinWidth(ProTheme.dpi(ctx, 110));
-            col.addView(top, fullWidth(ctx, 6));
+            // 2026-12-12: Linked Bands is a "Link" button at the right end of the preset row ("Just remove the
+            // word preset from the left and add a button on the right marked link"). Own row removed:
+            // // 2026-12-12: Linked Bands back on its own full-width row under the preset row, as before
+            // // 5d292f8 (Dec 11). The preset-row version below is commented out.
+            // // // 2026-12-11: Linked Bands moved onto the preset row as a small toggle; the row scrolls sideways
+            // // // when it doesn't fit, and the full-width Linked Bands row under it is gone.
+            // // // col.addView(top, fullWidth(ctx, 6));
+            // // presetBtn.setMinWidth(ProTheme.dpi(ctx, 110));
+            // col.addView(top, fullWidth(ctx, 6));
 
-            linkedToggle = new android.widget.Switch(ctx);
-            linkedToggle.setText(R.string.pro_linked_bands);
-            linkedToggle.setTextColor(ProTheme.TEXT);
-            // linkedToggle.setTextSize(12f);
-            // linkedToggle.setSwitchPadding(ProTheme.dpi(ctx, 4));
-            linkedToggle.setMinHeight(ProTheme.dpi(ctx, 48));
-            linkedToggle.setOnClickListener(v -> {
+            // linkedToggle = new android.widget.Switch(ctx);
+            // linkedToggle.setText(R.string.pro_linked_bands);
+            // linkedToggle.setTextColor(ProTheme.TEXT);
+            // // linkedToggle.setTextSize(12f);
+            // // linkedToggle.setSwitchPadding(ProTheme.dpi(ctx, 4));
+            // linkedToggle.setMinHeight(ProTheme.dpi(ctx, 48));
+            // linkedToggle.setOnClickListener(v -> {
+            //     linkedDrag.finish();
+            //     c.store.updateSettings(s -> s.linkedBands = linkedToggle.isChecked());
+            // });
+            // col.addView(linkedToggle, fullWidth(ctx, 2));
+            // // LinearLayout.LayoutParams llp = new LinearLayout.LayoutParams(
+            // //         ViewGroup.LayoutParams.WRAP_CONTENT, ViewGroup.LayoutParams.WRAP_CONTENT);
+            // // llp.leftMargin = ProTheme.dpi(ctx, 8);
+            // // top.addView(linkedToggle, llp);
+            // // android.widget.HorizontalScrollView topScroll = new android.widget.HorizontalScrollView(ctx);
+            // // topScroll.setFillViewport(true);
+            // // topScroll.setHorizontalScrollBarEnabled(false);
+            // // topScroll.addView(top, new ViewGroup.LayoutParams(
+            // //         ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT));
+            // // col.addView(topScroll, fullWidth(ctx, 6));
+
+            linkBtn = compact(ProWidgets.metalButton(ctx, null, ctx.getString(R.string.pro_link), EqStore.DEFAULT_UI_ACCENT, 11.5f, 10));
+            linkBtn.setContentDescription(ctx.getString(R.string.pro_linked_bands));
+            linkBtn.setOnClickListener(v -> {
                 linkedDrag.finish();
-                c.store.updateSettings(s -> s.linkedBands = linkedToggle.isChecked());
+                linkedOn = !linkedOn;
+                styleLink();
+                final boolean on = linkedOn;
+                c.store.updateSettings(st -> st.linkedBands = on);
             });
-            col.addView(linkedToggle, fullWidth(ctx, 2));
-            // LinearLayout.LayoutParams llp = new LinearLayout.LayoutParams(
-            //         ViewGroup.LayoutParams.WRAP_CONTENT, ViewGroup.LayoutParams.WRAP_CONTENT);
-            // llp.leftMargin = ProTheme.dpi(ctx, 8);
-            // top.addView(linkedToggle, llp);
-            // android.widget.HorizontalScrollView topScroll = new android.widget.HorizontalScrollView(ctx);
-            // topScroll.setFillViewport(true);
-            // topScroll.setHorizontalScrollBarEnabled(false);
-            // topScroll.addView(top, new ViewGroup.LayoutParams(
-            //         ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT));
-            // col.addView(topScroll, fullWidth(ctx, 6));
+            top.addView(linkBtn, new LinearLayout.LayoutParams(
+                    ViewGroup.LayoutParams.WRAP_CONTENT, ViewGroup.LayoutParams.WRAP_CONTENT));
+            col.addView(top, fullWidth(ctx, 6));
 
             // Curve graph
             curve = new EqCurveGraphView(ctx);
@@ -610,6 +631,13 @@ final class ProPages {
             root.addView(panes, fullWidth(ctx, 10));
         }
 
+        /** 2026-12-12: Link button, styled like Save and Reset. No separate on/off look yet. */
+        private void styleLink() {
+            if (linkBtn == null) return;
+            linkBtn.setSelected(linkedOn);
+            ProWidgets.tintButton(linkBtn, linkAccent, 0f);
+        }
+
         private TextView compact(TextView b) {
             int px = ProTheme.dpi(ctx, 10), py = ProTheme.dpi(ctx, 9);
             b.setPadding(px, py, px, py);
@@ -625,7 +653,8 @@ final class ProPages {
 
         private void bandChanging(int band, float db, boolean drag) {
             if (band < 0 || band >= 10) return;
-            boolean linked = drag && linkedToggle.isChecked();
+            // boolean linked = drag && linkedToggle.isChecked();
+            boolean linked = drag && linkedOn; // 2026-12-12
             EqStore.EqPreset p = c.dragStep(q -> {
                 if (linked) q.bands10 = linkedDrag.move(q, q.bands10, band, 1, db, EqStore.MAX_GAIN_DB);
                 else q.bands10[band] = db;
@@ -664,7 +693,10 @@ final class ProPages {
             ProWidgets.tintButton(presetBtn, accent, 0f);
             ProWidgets.tintButton(saveBtn, accent, 0f);
             ProWidgets.tintButton(resetBtn, accent, 0f);
-            linkedToggle.setChecked(s.linkedBands);
+            // linkedToggle.setChecked(s.linkedBands);
+            linkedOn = s.linkedBands; // 2026-12-12
+            linkAccent = accent;
+            styleLink();
             curve.setAccent(accent);
             curve.setLit(active);
             curve.setBands(EqStore.normalized10(p));

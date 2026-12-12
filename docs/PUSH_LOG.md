@@ -413,3 +413,10 @@ Asked for ("I just installed 19 and now my equalizer rubber bands are gone!", "F
 - The landscape/portrait re-layout (arrange) cleared every row after the preset row, which would also have removed the restored Linked Bands row. It now keeps both rows. Old loop line commented out.
 - Tab height and preset card size from 5d292f8 unchanged.
 - Compile and 377 unit checks pass. No build.
+
+## 2026-12-12 2:45 PM MST — "Link" button on the EQ preset row
+
+Asked for ("Just remove the word preset from the left and add a button on the right marked "link" and then there's room without a slider.", "I just told you to make that change.").
+- ProPages EQ page: "Preset" label removed from the left of the preset row (and the gap that cleared it). A "Link" button at the right end of the row, after Save and Reset, turns Linked Bands on and off. The separate Linked Bands row (and its switch) is removed. The row does not scroll sideways.
+- Link is styled like Save and Reset; no separate on/off look yet.
+- Old lines commented out. New string pro_link. Compile and 377 unit checks pass. No build.

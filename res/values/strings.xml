@@ -537,6 +537,8 @@
     <string name="pro_top_collapse">Hide the top bar</string>
     <string name="pro_top_expand">Show the top bar</string>
     <string name="pro_linked_bands">Linked Bands</string>
+    <!-- 2026-12-12: preset-row button for Linked Bands -->
+    <string name="pro_link">Link</string>
     <string name="pro_linked_bands_on">Linked Bands On</string>
     <string name="player_search_music">Search music</string>
     <string name="player_search_music_hint">Song, artist, album, or filename</string>
