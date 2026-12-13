@@ -46,6 +46,7 @@ Full detail: [push log](https://github.com/purdygeorgeedward-dev/Audio-Equalizer
 | `51bc583` | Dec 13 | Radio: Starter Dial label and the Station / Location header bar removed (Radio only; Playlist and Folders keep headers). Old code commented out. Starter stations still list. Not built. Same day the release API refused a Claude session (403), so releases stay the owner's |
 | `14a1f16` | Dec 13 | Radio: no radio icon beside station names (icon column 0 wide). Old code commented out. Not built |
 | `111a444` | Dec 13 | Full screen Done (Playlist, Folders, Radio) shows two down arrows; new `ProIcons` double_arrow_down. Old code commented out. Not built |
+| `fd0088e` | Dec 13 | Player sub-tabs: chosen tab shows only a halo (`MetalPanelDrawable.haloOnly`); lit fill and accent border off. Old code commented out. Not built |
 
 Decisions recorded in these days: radio station logos and the old genre curves stay deleted (the
 owner's call, Dec 11); MusicBrainz at $0 until the app makes money (Dec 11); Suno video dropped over
