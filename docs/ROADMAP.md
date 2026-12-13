@@ -5,7 +5,8 @@ item below is a link to the finding that justifies it — nothing here is invent
 
 | | |
 |---|---|
-| Current release | 1.0.0-beta.22 (`versionCode` 69), built 2026-12-12; main is at `39203f5` with unbuilt playlist editor changes (2026-12-13) |
+| Current release | 1.0.0-beta.23 (`versionCode` 70), built 2026-12-13 from `0bb7eb1` |
+<!-- 2026-12-13 old: | Current release | 1.0.0-beta.22 (`versionCode` 69), built 2026-12-12; main is at `39203f5` with unbuilt playlist editor changes (2026-12-13) | -->
 <!-- 2026-12-13 old: | Current release | 2.0.14 (`versionCode` 45) | -->
 | Basis | 40 audit findings, 2026-12-04 |
 | Dates | Deliberately none. Milestones are ordered, not scheduled |
@@ -151,7 +152,8 @@ mockups. Work is driven by the owner's requests, not the audit. Per-build detail
 | Player follows whichever app is playing; tap-to-expand cover (music) | beta.21 |
 | Equalizer switches no longer clipped | beta.22 |
 | Signed `.aab` for Google Play built by CI | CI #34, 2026-12-12 |
-| Playlist editor: text size down to 7 sp, pinch fixed, no column minimum, 2 dp margins | `39203f5`, not built yet |
+| Playlist editor: text size down to 7 sp, pinch fixed, no column minimum, 2 dp margins | beta.23 |
+| Folded top opens on a downward swipe on the fold bar | beta.23 |
 
 Open, waiting on the owner (nobody starts these without the owner's go-ahead):
 

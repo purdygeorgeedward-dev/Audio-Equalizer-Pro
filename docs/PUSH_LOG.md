@@ -571,3 +571,9 @@ Asked for ("Build it.").
 - app.properties: versionName 1.0.0-beta.23, versionCode 70 (old values commented). README version row regenerated with tools/readme-versions.sh. CHANGELOG [Unreleased] moved into a 1.0.0-beta.23 section.
 - Covers everything since 1.0.0-beta.22 (build 69, CI #35): playlist editor text size, pinch, columns, margins (39203f5); folded top opens on a downward swipe (56cdb64).
 - One Run workflow on main follows this push (APK and signed app bundle).
+
+## 2026-12-13 8:42 AM MT: Release notes and docs for 1.0.0-beta.23
+
+- docs/releases/v1.0.0-beta.23.md added: title, tag v1.0.0-beta.23 (his to make), target release-1.0.0-beta.23 at 0bb7eb1, build 70, CI #36 run 49126788617 (APK and signed app bundle, passed).
+- docs/releases/README.md row, ROADMAP current release and done items, TESTING check count and two manual checks.
+- docs/DEVELOPER_HANDOFF.md added on main (current state); the docs branch docs/developer-handoff-2026-12-11 gets the same section plus a journal entry.

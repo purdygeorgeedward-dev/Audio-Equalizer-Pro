@@ -14,7 +14,7 @@ Related: [Building](BUILDING.md) · [Architecture](ARCHITECTURE.md) · [Audit](A
 |---|---|
 | Entry point | `tests/KokerUnitTests.java` — `public static void main(String[])` |
 | Support | `tests/android/util/Base64.java` — 23-line shim, see below; `tests/org/json/*.java` — real `org.json` for the JVM (the SDK jar only has stubs) |
-| Size | 40 named cases, 377 assertions; all passed in CI #35 (1.0.0-beta.22, 2026-12-12) and before the `39203f5` push |
+| Size | 40 named cases, 377 assertions; all passed in CI #36 (1.0.0-beta.23, 2026-12-13) |
 | Framework | none — a `check(String name, boolean cond)` assertion helper plus a `runCase(...)` runner that isolates each case |
 | Exit status | `0` all passed, `1` if any assertion failed or a case threw — safe for CI |
 | Shipped in APK | no |
@@ -149,7 +149,8 @@ checklist referenced from the PR template.
 [P0-3](AUDIT-2026-12-04.md#p0-3) |
 | Widget buttons | All three work; a broadcast from another app is rejected |
 | Built-in player | Local tracks and radio play through the EQ, and switching between them updates Now Playing; no track is picked until you choose one |
-| Pro screen | Volume, Equalizer, Presets and Player tabs match the mockups in the chosen accent; collapsible top bar folds and unfolds; Back steps through tabs and screens and never leaves the app |
+| Pro screen | Volume, Equalizer, Presets and Player tabs match the mockups in the chosen accent; collapsible top bar folds and unfolds, and a downward swipe on the folded bar opens it (1.0.0-beta.23); Back steps through tabs and screens and never leaves the app |
+| Playlist text size | Menu > Playlist text size lists 7 to 18 sp; pinching the playlist or the full-screen editor changes the size; headings shrink with it; column dividers drag to any width (1.0.0-beta.23) |
 | Equalizer switches | Bass, Treble, Compressor and Limiter switches show whole on a 360 dp screen (1.0.0-beta.22); Link button glows while bands are linked |
 | Other apps' playback | With notification access on, play in another app (a browser): the Player shows that track, its buttons control it, the slider follows its timeline and seeks when the app allows; the built-in player takes over when it plays |
 | Now Playing cover | Tap the cover: it covers the top of the player, frame included, fitted to width; tap closes; changing track or tab closes or follows it (music only) |
