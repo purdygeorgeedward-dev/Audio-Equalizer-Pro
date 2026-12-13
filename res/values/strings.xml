@@ -549,6 +549,10 @@
     <string name="player_search_add">Add to playlist</string>
     <string name="player_col_filename">Filename</string>
     <string name="player_folders_back">Back to folders</string>
+    <!-- 2026-12-13: Folders view goes up one level at a time; a folder with songs and subfolders lists its own songs in one row. -->
+    <string name="player_folders_up">Up one folder</string>
+    <string name="player_folder_songs_here">Songs in this folder</string>
+    <string name="player_open_folders_list">Full-screen folders</string>
     <string name="viz_open">Full-screen Visualizer</string>
     <string name="viz_local_only">Play a local track to try the full-screen visualizer.</string>
     <string name="viz_aurora">Aurora Tunnel</string>

@@ -84,6 +84,24 @@ final class ProPlayerPage implements PlayerEngine.Listener {
     private PlaylistSearchDialog playlistSearchDialog;
     private String openedFolder;
     private TextView folderHeading;
+    /**
+     * 2026-12-13: Folders view browses the folder tree one level at a time ("No way to go up the directory
+     * structure."). {@code folderPath} is the folder being listed ("" = top level); {@code folderRows} are
+     * its subfolders, plus one "Songs in this folder" row when it holds songs of its own.
+     */
+    private String folderPath = "";
+    private final List<FolderRow> folderRows = new ArrayList<>();
+    /** 2026-12-13: sideways slide (px) of the name column in the Folders view, so long names can be read. */
+    private float folderShift;
+
+    private static final class FolderRow {
+        final String name, key;
+        final int count;
+        final boolean here;
+        FolderRow(String name, String key, int count, boolean here) {
+            this.name = name; this.key = key; this.count = count; this.here = here;
+        }
+    }
     private FrameLayout content;
     private LinearLayout tableBox;
     private EditText radioSearch;
@@ -398,6 +416,8 @@ final class ProPlayerPage implements PlayerEngine.Listener {
             syncPlaylistHeader();
             adapter.notifyDataSetChanged();
         }
+        // 2026-12-13: the wider Folders list may change which names need sliding.
+        if (ps.subTab == PlayerStore.SUB_FOLDERS) list.post(() -> setFolderShift(folderShift));
         syncPlaylistEditorActions();
         c.onExpandedListChanged();
     }
@@ -410,7 +430,10 @@ final class ProPlayerPage implements PlayerEngine.Listener {
         smallPlaybackSource.setVisibility(expandedListOpen ? View.GONE : View.VISIBLE);
         // expandedListToggle.setVisibility(playlist || radio ? View.VISIBLE : View.GONE);
         // 2026-12-12: in the playlist editor, Done is the matching button in the top row instead.
-        expandedListToggle.setVisibility((playlist && !expandedListOpen) || radio ? View.VISIBLE : View.GONE);
+        // expandedListToggle.setVisibility((playlist && !expandedListOpen) || radio ? View.VISIBLE : View.GONE);
+        // 2026-12-13: Folders gets the same full-screen list as the playlist, with the thin margins.
+        boolean folderList = ps.subTab == PlayerStore.SUB_FOLDERS;
+        expandedListToggle.setVisibility((playlist && !expandedListOpen) || radio || folderList ? View.VISIBLE : View.GONE);
         // 2026-12-13: on Radio with the search showing, Full screen sits beside the search at its own
         // width; everywhere else it takes the whole row.
         boolean besideSearch = radio && !ps.radioFavoritesOnly;
@@ -420,8 +443,11 @@ final class ProPlayerPage implements PlayerEngine.Listener {
         expandedListToggle.setLayoutParams(tlp);
         playlistEditorActions.setVisibility(expandedListOpen && playlist ? View.VISIBLE : View.GONE);
         int openLabel = R.string.player_expand_list;
+        // expandedListToggle.setContentDescription(s(expandedListOpen ? R.string.player_playlist_done
+        //         : radio ? R.string.player_open_radio_list : R.string.player_open_playlist_editor));
         expandedListToggle.setContentDescription(s(expandedListOpen ? R.string.player_playlist_done
-                : radio ? R.string.player_open_radio_list : R.string.player_open_playlist_editor));
+                : radio ? R.string.player_open_radio_list
+                : folderList ? R.string.player_open_folders_list : R.string.player_open_playlist_editor));
         expandedListToggle.setText(expandedListOpen ? R.string.player_playlist_done : openLabel);
     }
 
@@ -912,10 +938,16 @@ final class ProPlayerPage implements PlayerEngine.Listener {
         playlistTextSp = ps.playlistTextSize();
         // 2026-12-12: the track-number column widens with the playlist text size.
         playlistColumns.playlist.setTextScale(playlistTextSp / PlayerStore.PLAYLIST_TEXT_DEFAULT);
+        // 2026-12-13: the Folders view shares the playlist text size.
+        folderTrackColumns.playlist.setTextScale(playlistTextSp / PlayerStore.PLAYLIST_TEXT_DEFAULT);
+        folderColumns.playlist.setTextScale(playlistTextSp / PlayerStore.PLAYLIST_TEXT_DEFAULT);
         list = new ListView(ctx) {
             private final int slop = android.view.ViewConfiguration.get(ctx).getScaledTouchSlop();
             private float originX, originY;
             private boolean possibleResize, resizing;
+            // 2026-12-13: a sideways drag in the Folders view slides the names so a long one can be read.
+            private boolean possibleShift, shifting;
+            private float shiftStart;
             // 2026-12-11: two fingers on the playlist set its text size.
             private boolean pinching;
             // 2026-12-13: the size is followed unrounded through the pinch. Each step's scale factor is
@@ -941,11 +973,15 @@ final class ProPlayerPage implements PlayerEngine.Listener {
 
             @Override public boolean dispatchTouchEvent(android.view.MotionEvent event) {
                 int action = event.getActionMasked();
-                if (ps.subTab == PlayerStore.SUB_PLAYLIST) {
+                // if (ps.subTab == PlayerStore.SUB_PLAYLIST) {
+                // 2026-12-13: pinch sets the text size in the Folders view too.
+                if (ps.subTab == PlayerStore.SUB_PLAYLIST || ps.subTab == PlayerStore.SUB_FOLDERS) {
                     pinch.onTouchEvent(event);
                     if (!pinching && event.getPointerCount() > 1 && !resizing) {
                         pinching = true;
                         possibleResize = false;
+                        possibleShift = false;
+                        shifting = false;
                         android.view.MotionEvent cancel = android.view.MotionEvent.obtain(event);
                         cancel.setAction(android.view.MotionEvent.ACTION_CANCEL);
                         try { super.dispatchTouchEvent(cancel); } finally { cancel.recycle(); }
@@ -968,6 +1004,19 @@ final class ProPlayerPage implements PlayerEngine.Listener {
                     // possibleResize = ps.subTab == PlayerStore.SUB_FOLDERS && header.canResizeAt(originX);
                     possibleResize = (ps.subTab == PlayerStore.SUB_FOLDERS || ps.subTab == PlayerStore.SUB_PLAYLIST)
                             && header.canResizeAt(originX);
+                    possibleShift = ps.subTab == PlayerStore.SUB_FOLDERS && !possibleResize;
+                    shifting = false;
+                } else if (action == android.view.MotionEvent.ACTION_MOVE && possibleShift && !shifting) {
+                    int axis = PlaylistColumnLayout.dragAxis(event.getX() - originX, event.getY() - originY, slop);
+                    if (axis > 0 && maxFolderShift() > 0f) {
+                        shifting = true;
+                        possibleShift = false;
+                        shiftStart = folderShift + (event.getX() - originX);
+                        android.view.MotionEvent cancel = android.view.MotionEvent.obtain(event);
+                        cancel.setAction(android.view.MotionEvent.ACTION_CANCEL);
+                        try { super.dispatchTouchEvent(cancel); } finally { cancel.recycle(); }
+                        requestDisallowInterceptTouchEvent(true);
+                    } else if (axis != 0) possibleShift = false;
                 } else if (action == android.view.MotionEvent.ACTION_MOVE && possibleResize && !resizing) {
                     int axis = PlaylistColumnLayout.dragAxis(event.getX() - originX, event.getY() - originY, slop);
                     if (axis > 0) {
@@ -980,6 +1029,15 @@ final class ProPlayerPage implements PlayerEngine.Listener {
                             requestDisallowInterceptTouchEvent(true);
                         }
                     } else if (axis < 0) possibleResize = false;
+                }
+                if (shifting) {
+                    if (action == android.view.MotionEvent.ACTION_MOVE || action == android.view.MotionEvent.ACTION_UP)
+                        setFolderShift(shiftStart - (event.getX() - originX));
+                    if (action == android.view.MotionEvent.ACTION_UP || action == android.view.MotionEvent.ACTION_CANCEL) {
+                        shifting = false;
+                        requestDisallowInterceptTouchEvent(false);
+                    }
+                    return true;
                 }
                 if (!resizing) return super.dispatchTouchEvent(event);
                 if (action == android.view.MotionEvent.ACTION_MOVE || action == android.view.MotionEvent.ACTION_UP)
@@ -1126,7 +1184,8 @@ final class ProPlayerPage implements PlayerEngine.Listener {
         @Override public int getCount() {
             switch (ps.subTab) {
                 case PlayerStore.SUB_PLAYLIST: return engine.queue().size();
-                case PlayerStore.SUB_FOLDERS: return openedFolder == null ? folders.size() : openedFolderItems().size();
+                // case PlayerStore.SUB_FOLDERS: return openedFolder == null ? folders.size() : openedFolderItems().size();
+                case PlayerStore.SUB_FOLDERS: return openedFolder == null ? folderRows.size() : openedFolderItems().size();
                 case PlayerStore.SUB_RADIO: return radioRows().size();
                 default: return 0;
             }
@@ -1149,10 +1208,13 @@ final class ProPlayerPage implements PlayerEngine.Listener {
             row.setAccent(accent);
             // 2026-12-11: playlist text size (pinch or ⋮ > Playlist text size); 14 sp was the compact size. Old:
             // row.setCompactText(ps.subTab == PlayerStore.SUB_PLAYLIST);
-            if (ps.subTab == PlayerStore.SUB_PLAYLIST) {
+            // if (ps.subTab == PlayerStore.SUB_PLAYLIST) {
+            // 2026-12-13: the Folders view follows the playlist text size too.
+            if (ps.subTab == PlayerStore.SUB_PLAYLIST || ps.subTab == PlayerStore.SUB_FOLDERS) {
                 float k = playlistTextSp / PlayerStore.PLAYLIST_TEXT_DEFAULT;
                 row.setTextSizes(playlistTextSp, 13f * k, 13f * k, k);
             } else row.setTextSizes(16f, 15.5f, 13f, 1f);
+            row.titleShift = ps.subTab == PlayerStore.SUB_FOLDERS ? folderShift : 0f;
             for (int k = 0; k < row.cells.length; k++) row.cells[k] = null;
             // 2026-12-08: second lines and signal bars (radio mockup) are off unless set below.
             for (int k = 0; k < row.sub.length; k++) row.sub[k] = null;
@@ -1196,7 +1258,9 @@ final class ProPlayerPage implements PlayerEngine.Listener {
                         row.cells[3] = t == null || t.durationMs <= 0 ? "" : PlayerQueue.time(t.durationMs);
                         break;
                     }
-                    Map.Entry<String, List<PlayerQueue.Track>> f = folders.get(i);
+                    // Map.Entry<String, List<PlayerQueue.Track>> f = folders.get(i);
+                    // 2026-12-13: one level of the folder tree; counts include subfolders.
+                    FolderRow f = folderRows.get(i);
                     row.cols = folderColumns;
                     row.align = new int[]{0, 0, 1};
                     row.titleCol = 1;
@@ -1204,9 +1268,11 @@ final class ProPlayerPage implements PlayerEngine.Listener {
                     row.playing = false;
                     row.markCol = 0;
                     row.mark = 4;
-                    row.cells[1] = f.getKey();
-                    row.cells[2] = ctx.getResources().getQuantityString(R.plurals.player_tracks, f.getValue().size(),
-                            f.getValue().size());
+                    // row.cells[1] = f.getKey();
+                    // row.cells[2] = ctx.getResources().getQuantityString(R.plurals.player_tracks, f.getValue().size(),
+                    //         f.getValue().size());
+                    row.cells[1] = f.here ? s(R.string.player_folder_songs_here) : f.name;
+                    row.cells[2] = ctx.getResources().getQuantityString(R.plurals.player_tracks, f.count, f.count);
                     break;
                 }
                 case PlayerStore.SUB_RADIO: {
@@ -1281,11 +1347,17 @@ final class ProPlayerPage implements PlayerEngine.Listener {
         settingsBox.setVisibility(sub == PlayerStore.SUB_SETTINGS ? View.VISIBLE : View.GONE);
         radioSearch.setVisibility(sub == PlayerStore.SUB_RADIO && !ps.radioFavoritesOnly ? View.VISIBLE : View.GONE);
         syncRadioStarterLabel();
-        folderHeading.setVisibility(sub == PlayerStore.SUB_FOLDERS && openedFolder != null ? View.VISIBLE : View.GONE);
+        // folderHeading.setVisibility(sub == PlayerStore.SUB_FOLDERS && openedFolder != null ? View.VISIBLE : View.GONE);
+        // 2026-12-13: the heading names the folder being listed below the top level too.
+        folderHeading.setVisibility(sub == PlayerStore.SUB_FOLDERS && (openedFolder != null || !folderPath.isEmpty())
+                ? View.VISIBLE : View.GONE);
+        folderShift = 0f;
         if (sub == PlayerStore.SUB_PLAYLIST) {
             syncPlaylistHeader();
         } else if (sub == PlayerStore.SUB_FOLDERS) {
             if (openedFolder == null) {
+                buildFolderRows();
+                folderHeading.setText(folderPath);
                 header.set(folderColumns, new String[]{"", s(R.string.player_col_folder), s(R.string.player_col_tracks)},
                         new boolean[]{false, false, false});
             } else {
@@ -1353,11 +1425,18 @@ final class ProPlayerPage implements PlayerEngine.Listener {
                 tool("playlist_add", R.string.player_queue, v -> onQueue());
                 break;
             case PlayerStore.SUB_FOLDERS:
-                if (openedFolder == null) {
+                // 2026-12-13: Up one folder replaces Back to folders and shows below the top level. Old:
+                // if (openedFolder == null) {
+                //     tool("refresh", R.string.player_rescan, v -> loadFolders(true));
+                // } else {
+                //     tool("folder_open", R.string.player_folders_back, v -> closeOpenFolder());
+                //     tool("playlist_add", R.string.player_add_folder, v -> addOpenedFolder());
+                // }
+                if (openedFolder == null && folderPath.isEmpty()) {
                     tool("refresh", R.string.player_rescan, v -> loadFolders(true));
                 } else {
-                    tool("folder_open", R.string.player_folders_back, v -> closeOpenFolder());
-                    tool("playlist_add", R.string.player_add_folder, v -> addOpenedFolder());
+                    tool("arrow_upward", R.string.player_folders_up, v -> closeOpenFolder());
+                    if (openedFolder != null) tool("playlist_add", R.string.player_add_folder, v -> addOpenedFolder());
                 }
                 break;
             case PlayerStore.SUB_RADIO:
@@ -1409,16 +1488,25 @@ final class ProPlayerPage implements PlayerEngine.Listener {
         playlistTextSp = v;
         // 2026-12-12: the track-number column widens with the text.
         playlistColumns.playlist.setTextScale(v / PlayerStore.PLAYLIST_TEXT_DEFAULT);
+        // 2026-12-13: the Folders view shares the playlist text size.
+        folderTrackColumns.playlist.setTextScale(v / PlayerStore.PLAYLIST_TEXT_DEFAULT);
+        folderColumns.playlist.setTextScale(v / PlayerStore.PLAYLIST_TEXT_DEFAULT);
         // if (header != null) header.invalidate();
         // 2026-12-13: the header shrinks with the text.
         syncHeaderScale();
-        if (ps.subTab == PlayerStore.SUB_PLAYLIST) adapter.notifyDataSetChanged();
+        // if (ps.subTab == PlayerStore.SUB_PLAYLIST) adapter.notifyDataSetChanged();
+        if (ps.subTab == PlayerStore.SUB_PLAYLIST || ps.subTab == PlayerStore.SUB_FOLDERS) {
+            if (ps.subTab == PlayerStore.SUB_FOLDERS) setFolderShift(folderShift);
+            adapter.notifyDataSetChanged();
+        }
     }
 
-    /** 2026-12-13: playlist header follows the playlist text size; other lists keep the usual header. */
+    /** 2026-12-13: playlist and Folders headers follow the playlist text size; radio keeps the usual header. */
     private void syncHeaderScale() {
         if (header == null) return;
-        header.setScale(ps.subTab == PlayerStore.SUB_PLAYLIST ? playlistTextSp / PlayerStore.PLAYLIST_TEXT_DEFAULT : 1f);
+        // header.setScale(ps.subTab == PlayerStore.SUB_PLAYLIST ? playlistTextSp / PlayerStore.PLAYLIST_TEXT_DEFAULT : 1f);
+        boolean scaled = ps.subTab == PlayerStore.SUB_PLAYLIST || ps.subTab == PlayerStore.SUB_FOLDERS;
+        header.setScale(scaled ? playlistTextSp / PlayerStore.PLAYLIST_TEXT_DEFAULT : 1f);
         header.invalidate();
     }
 
@@ -1620,6 +1708,9 @@ final class ProPlayerPage implements PlayerEngine.Listener {
                 library = all;
                 folders = new ArrayList<>(byF.entrySet());
                 if (openedFolder != null) folderTrackColumns.playlist.setTrackCount(openedFolderItems().size());
+                // 2026-12-13: a rescan can remove the folder being listed; then show the top level.
+                if (!folderPath.isEmpty() && openedFolder == null && !folderExists(folderPath)) folderPath = "";
+                if (ps.subTab == PlayerStore.SUB_FOLDERS) applySub();
                 adapter.notifyDataSetChanged();
                 updateEmpty();
                 List<Runnable> callbacks = new ArrayList<>(libraryScanCallbacks);
@@ -1629,21 +1720,139 @@ final class ProPlayerPage implements PlayerEngine.Listener {
         });
     }
 
+    // private void openFolder(int position) {
+    //     if (position < 0 || position >= folders.size()) return;
+    //     openedFolder = folders.get(position).getKey();
+    //     selected = -1;
+    //     applySub();
+    //     list.setSelection(0);
+    // }
+    //
+    // boolean closeOpenFolder() {
+    //     if (ps.subTab != PlayerStore.SUB_FOLDERS || openedFolder == null) return false;
+    //     openedFolder = null;
+    //     selected = -1;
+    //     applySub();
+    //     list.setSelection(0);
+    //     return true;
+    // }
+
+    /**
+     * 2026-12-13: a folder with subfolders opens one level down; a folder with only songs, or the
+     * "Songs in this folder" row, opens its song table.
+     */
     private void openFolder(int position) {
-        if (position < 0 || position >= folders.size()) return;
-        openedFolder = folders.get(position).getKey();
+        if (position < 0 || position >= folderRows.size()) return;
+        FolderRow row = folderRows.get(position);
+        if (!row.here && hasSubfolders(row.key)) folderPath = row.key;
+        else openedFolder = row.key;
         selected = -1;
         applySub();
         list.setSelection(0);
     }
 
+    /** 2026-12-13: Up one folder (button and Back): song table to its folder list, then one level up. */
     boolean closeOpenFolder() {
-        if (ps.subTab != PlayerStore.SUB_FOLDERS || openedFolder == null) return false;
-        openedFolder = null;
+        if (ps.subTab != PlayerStore.SUB_FOLDERS) return false;
+        String from;
+        if (openedFolder != null) {
+            // A song table always opens from the list it goes back to.
+            from = openedFolder;
+            openedFolder = null;
+        } else if (!folderPath.isEmpty()) {
+            from = folderPath;
+            folderPath = parentFolder(folderPath);
+        } else return false;
         selected = -1;
         applySub();
+        // Keep the folder just left in view.
+        for (int i = 0; i < folderRows.size(); i++) {
+            if (!folderRows.get(i).here && folderRows.get(i).key.equalsIgnoreCase(from)) { list.setSelection(i); return true; }
+        }
         list.setSelection(0);
         return true;
+    }
+
+    /** 2026-12-13: "Music/Suno/Album" to "Music/Suno"; a top-level folder to "". */
+    private static String parentFolder(String key) {
+        int slash = key.lastIndexOf('/');
+        return slash < 0 ? "" : key.substring(0, slash);
+    }
+
+    private static boolean isInside(String key, String parent) {
+        return parent.isEmpty() || key.length() > parent.length() && key.charAt(parent.length()) == '/'
+                && key.regionMatches(true, 0, parent, 0, parent.length());
+    }
+
+    private boolean hasSubfolders(String key) {
+        for (Map.Entry<String, List<PlayerQueue.Track>> f : folders)
+            if (!f.getKey().equalsIgnoreCase(key) && isInside(f.getKey(), key)) return true;
+        return false;
+    }
+
+    private boolean folderExists(String key) {
+        for (Map.Entry<String, List<PlayerQueue.Track>> f : folders)
+            if (f.getKey().equalsIgnoreCase(key) || isInside(f.getKey(), key)) return true;
+        return false;
+    }
+
+    /** 2026-12-13: the subfolders of {@link #folderPath}, A to Z, with song counts that include their subfolders. */
+    private void buildFolderRows() {
+        folderRows.clear();
+        java.util.TreeMap<String, String> names = new java.util.TreeMap<>(String.CASE_INSENSITIVE_ORDER);
+        java.util.TreeMap<String, Integer> counts = new java.util.TreeMap<>(String.CASE_INSENSITIVE_ORDER);
+        int here = 0;
+        String hereKey = folderPath;
+        int start = folderPath.isEmpty() ? 0 : folderPath.length() + 1;
+        for (Map.Entry<String, List<PlayerQueue.Track>> f : folders) {
+            String key = f.getKey();
+            int n = f.getValue().size();
+            if (!folderPath.isEmpty() && key.equalsIgnoreCase(folderPath)) { here += n; hereKey = key; continue; }
+            if (!isInside(key, folderPath)) continue;
+            int slash = key.indexOf('/', start);
+            String child = slash < 0 ? key.substring(start) : key.substring(start, slash);
+            String childKey = slash < 0 ? key : key.substring(0, slash);
+            if (!names.containsKey(child)) names.put(child, childKey);
+            Integer old = counts.get(child);
+            counts.put(child, (old == null ? 0 : old) + n);
+        }
+        if (here > 0) folderRows.add(new FolderRow("", hereKey, here, true));
+        for (Map.Entry<String, String> e : names.entrySet())
+            folderRows.add(new FolderRow(e.getKey(), e.getValue(), counts.get(e.getKey()), false));
+    }
+
+    /** 2026-12-13: widest overflow (px) of a name in the Folders view's name column; 0 when all fit. */
+    private float maxFolderShift() {
+        if (ps.subTab != PlayerStore.SUB_FOLDERS || list == null || list.getWidth() <= 0) return 0f;
+        ProPlayerViews.Columns cols = openedFolder == null ? folderColumns : folderTrackColumns;
+        float[][] l = cols.layout(list.getWidth(), cols.padding(d), d);
+        float avail = l[1][1] - 8 * d;
+        android.text.TextPaint p = new android.text.TextPaint(
+                ProTheme.textPaint(ctx, playlistTextSp, ProTheme.TEXT, ProTheme.FACE_MEDIUM, 0f));
+        p.setFakeBoldText(true);
+        p.setTextSize(android.util.TypedValue.applyDimension(android.util.TypedValue.COMPLEX_UNIT_SP,
+                playlistTextSp, ctx.getResources().getDisplayMetrics()));
+        float max = 0f;
+        if (openedFolder == null) {
+            for (FolderRow r : folderRows)
+                max = Math.max(max, p.measureText(r.here ? s(R.string.player_folder_songs_here) : r.name) - avail);
+        } else {
+            for (PlayerQueue.Track t : openedFolderItems()) max = Math.max(max, p.measureText(fileLabel(t)) - avail);
+        }
+        return Math.max(0f, max);
+    }
+
+    private void setFolderShift(float px) {
+        float v = Math.max(0f, Math.min(px, maxFolderShift()));
+        if (v == folderShift) return;
+        folderShift = v;
+        for (int i = 0; i < list.getChildCount(); i++) {
+            View child = list.getChildAt(i);
+            if (child instanceof ProPlayerViews.TableRow) {
+                ((ProPlayerViews.TableRow) child).titleShift = v;
+                child.invalidate();
+            }
+        }
     }
 
     private List<PlayerQueue.Track> openedFolderItems() {
@@ -1872,6 +2081,8 @@ final class ProPlayerPage implements PlayerEngine.Listener {
                 else if (scanning) msg = s(R.string.player_scanning);
                 else if (openedFolder != null && openedFolderItems().isEmpty()) msg = s(R.string.player_library_empty);
                 else if (folders.isEmpty()) msg = s(R.string.player_empty_folders);
+                // 2026-12-13: a folder listed below the top level with nothing left in it.
+                else if (openedFolder == null && folderRows.isEmpty()) msg = s(R.string.player_library_empty);
                 break;
             case PlayerStore.SUB_RADIO:
                 if (ps.radioFavoritesOnly) { if (saved.isEmpty()) msg = s(R.string.player_fav_empty); }

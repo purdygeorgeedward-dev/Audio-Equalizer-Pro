@@ -1030,6 +1030,11 @@ final class ProPlayerViews {
         boolean selected;
         int titleCol = 1;
         int[] align;        // 0 left, 1 right
+        /**
+         * 2026-12-13: how far (px) the title column's text is slid left, so a long name can be read
+         * to its end (Folders view sideways drag). 0 shows the usual ellipsized text.
+         */
+        float titleShift;
         /** 2026-12-08: second line under a cell (radio: genre under location), or null. */
         final String[] sub = new String[6];
         private int accent = EqStore.DEFAULT_UI_ACCENT;
@@ -1153,7 +1158,9 @@ final class ProPlayerViews {
                         drawIconHalo(c, cx, h / 2f, 22 * d, accent);
                         ProIcons.draw(c, "star_fill", cx, h / 2f, 22 * d, playing ? ProTheme.lighten(accent, 0.5f) : accent);
                     }
-                    else if (mark == 4) ProIcons.draw(c, "folder", cx, h / 2f, 22 * d, accent);
+                    // else if (mark == 4) ProIcons.draw(c, "folder", cx, h / 2f, 22 * d, accent);
+                    // 2026-12-13: the folder icon shrinks with the list text size.
+                    else if (mark == 4) ProIcons.draw(c, "folder", cx, h / 2f, 22 * d * Math.min(1f, heightScale), accent);
                     continue;
                 }
                 if (i == logoCol) {
@@ -1176,7 +1183,20 @@ final class ProPlayerViews {
                 TextPaint p = i == titleCol ? txt : dim;
                 if (playing) p.setColor(onText);
                 else p.setColor(i == titleCol || i == 0 ? ProTheme.TEXT : 0xFFD9D2CB);
-                String f = fit(s, p, w - (i == 0 && cols.playlist != null ? 3 : 8) * d);
+                float avail = w - (i == 0 && cols.playlist != null ? 3 : 8) * d;
+                // 2026-12-13: a slid title shows its whole text, clipped to its column.
+                if (i == titleCol && !right && titleShift > 0f) {
+                    String whole = s.replace('\n', ' ');
+                    float over = p.measureText(whole) - avail;
+                    if (over > 0f) {
+                        c.save();
+                        c.clipRect(x, 0, x + w - 4 * d, h);
+                        c.drawText(whole, x + 2 * d - Math.min(titleShift, over), h / 2f + p.getTextSize() * 0.35f, p);
+                        c.restore();
+                        continue;
+                    }
+                }
+                String f = fit(s, p, avail);
                 float tx = right ? x + w - 4 * d - p.measureText(f) : x + 2 * d;
                 c.drawText(f, tx, h / 2f + p.getTextSize() * 0.35f, p);
             }

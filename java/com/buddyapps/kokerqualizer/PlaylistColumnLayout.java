@@ -41,13 +41,19 @@ final class PlaylistColumnLayout {
     float[] widths(float width) {
         width = Math.max(0f, width);
         if (folderIndex) {
-            float icon = Math.min(32f, width / 4f);
+            // float icon = Math.min(32f, width / 4f);
+            // 2026-12-13: the folder icon column follows the list text size, as the # column does.
+            float icon = Math.min(32f * textScale, width / 4f);
             float room = width - icon;
             float scale = Math.min(1f, room / 170f);
             float minName = 70f * scale;
             float maxName = room - 48f * scale;
-            float name = Float.isNaN(folderFraction) ? minName + .70f * (maxName - minName)
-                    : clamp(folderFraction * room, minName, maxName);
+            // float name = Float.isNaN(folderFraction) ? minName + .70f * (maxName - minName)
+            //         : clamp(folderFraction * room, minName, maxName);
+            // 2026-12-13: no minimum column width in the folder list either (folders view to work like the
+            // playlist). The old 70/48 dp limits only place the dividers until one is moved.
+            float name = Float.isNaN(folderFraction) ? clamp(minName + .70f * (maxName - minName), NO_MIN, room - NO_MIN)
+                    : clamp(folderFraction * room, NO_MIN, room - NO_MIN);
             return new float[]{icon, name, room - name};
         }
         float number = numberWidth(width);
@@ -72,7 +78,9 @@ final class PlaylistColumnLayout {
         if (room <= 0f || !Float.isFinite(x)) return;
         if (folderIndex) {
             float scale = Math.min(1f, room / 170f);
-            if (divider == 2) folderFraction = clamp(x - w[0], 70f * scale, room - 48f * scale) / room;
+            // if (divider == 2) folderFraction = clamp(x - w[0], 70f * scale, room - 48f * scale) / room;
+            // 2026-12-13: no minimum column width.
+            if (divider == 2) folderFraction = clamp(x - w[0], NO_MIN, room - NO_MIN) / room;
             return;
         }
         float scale = Math.min(1f, room / 185f);

@@ -159,7 +159,9 @@ public class KokerUnitTests {
                 PlaylistSearch.find("december", Arrays.asList(queued), null).size() == 1);
         check("blank query does not scan matches", PlaylistSearch.find("   ", Arrays.asList(queued), null).isEmpty());
         String page = readSource(new File("java/com/buddyapps/kokerqualizer/ProPlayerPage.java"));
-        int start = page.indexOf("private void openFolder(int position)");
+        // 2026-12-13: the old openFolder is kept commented out above the live one.
+        // int start = page.indexOf("private void openFolder(int position)");
+        int start = page.lastIndexOf("private void openFolder(int position)");
         int end = page.indexOf("boolean closeOpenFolder()", start);
         check("opening a folder navigates without playing", start > 0 && end > start
                 && page.substring(start, end).contains("applySub()")
@@ -188,6 +190,17 @@ public class KokerUnitTests {
                 }
             }
         }
+        // 2026-12-13: no minimum column width in the folder list either; 2 dp keeps the grip reachable.
+        for (int width : new int[]{180, 328, 620}) {
+            PlaylistColumnLayout narrow = PlaylistColumnLayout.folders();
+            narrow.moveDivider(2, -1000f, width);
+            checkClose("Folder column shrinks to the 2 dp sliver", narrow.widths(width)[1], PlaylistColumnLayout.NO_MIN, .01f);
+            narrow.moveDivider(2, 100000f, width);
+            checkClose("Tracks column shrinks to the 2 dp sliver", narrow.widths(width)[2], PlaylistColumnLayout.NO_MIN, .01f);
+        }
+        PlaylistColumnLayout small = PlaylistColumnLayout.folders();
+        small.setTextScale(0.5f);
+        checkClose("folder icon column follows the text size", small.widths(400)[0], 16f, .01f);
         check("horizontal drag claims divider", PlaylistColumnLayout.dragAxis(-30, 4, 8) == 1);
         check("vertical drag stays a scroll", PlaylistColumnLayout.dragAxis(4, 30, 8) == -1);
         check("slightly moving tap does not claim resize", PlaylistColumnLayout.dragAxis(3, 3, 8) == 0);
