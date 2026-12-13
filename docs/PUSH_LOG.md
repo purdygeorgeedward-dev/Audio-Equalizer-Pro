@@ -639,3 +639,13 @@ Asked for ("Can we change the orange default to hue 31? And we still don't have 
 - Color wheel: new `ProWidgets.AccentWheelDrawable`, drawn in code (original): steel bezel, 12-hue rainbow ring from `HueSliderView.colorForHue`, sunken well and the current accent as a glowing center. Added to All tools > Settings Accent color (had none) and to Player > Settings Accent color (replaces the flat 8-slice `ic_accent_wheel.xml` from 4eab8f7, which stays in res, unused). The center follows a new pick.
 - Checked: whole tree compiles (javac against android-all 16, stub R); unit harness 379 passed, 0 failed, with new checks for the default and the migration; Robolectric previews at 384x780 dp: /mnt/project-files/audio-equalizer-pro/previews/accent-2026-12-13/ (before/ and after/, plus a hue 35 vs 31 swatch). No build.
 - Docs: CHANGELOG [Unreleased], ARCHITECTURE, TESTING row, DEVELOPER_HANDOFF pointer, this log. Handoff branch docs/developer-handoff-2026-12-11: "main now" row and a journal row.
+
+## 2026-12-13 8:57 AM MT: Build 1.0.0-beta.24 (versionCode 71)
+
+Asked for ("Yes. And build.", to attaching the repo and pushing the accent change).
+- Pushed 5cc24fd (accent hue 31 and color wheel) and docs 1399239 to main; handoff branch 33dcf34.
+- Version commit 2303405 on main: app.properties 1.0.0-beta.24, versionCode 71 (old values commented); README version table regenerated; CHANGELOG [Unreleased] moved to [1.0.0-beta.24]; RELEASING codes list (next build takes 72).
+- CI #37 (run 49130803574) started with Run workflow on main at 2303405: passed, release-signed, 386 unit assertions, 0 failed. Artifacts: APK https://github.com/purdygeorgeedward-dev/Audio-Equalizer-Pro/actions/runs/49130803574/artifacts/16683106599 and .aab https://github.com/purdygeorgeedward-dev/Audio-Equalizer-Pro/actions/runs/49130803574/artifacts/16683375993 (expire 2026-12-27).
+- Release target branch release-1.0.0-beta.24 pushed at 2303405. Tag v1.0.0-beta.24 and the GitHub release are the owner's to make.
+- In the build: 8261e36, 4293700, 831347f, 2426599, 54a47f6, 5cc24fd. Not in it: the Player EQ sub-tab removal (not pushed).
+- Docs: release notes docs/releases/v1.0.0-beta.24.md and index row, ROADMAP current release and done rows, TESTING check count, DEVELOPER_HANDOFF pointer, this log. Handoff branch docs/developer-handoff-2026-12-11: current build, main now and journal rows.
