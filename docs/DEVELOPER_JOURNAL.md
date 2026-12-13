@@ -71,6 +71,7 @@ Full detail: [push log](https://github.com/purdygeorgeedward-dev/Audio-Equalizer
 | `ab83e1a` | Dec 13 | Owner: "Ok. Build it." 1.0.0-beta.29, code 76, CI #42 passed (388 assertions), branch release-1.0.0-beta.29. Next code 77 |
 | `366dd8d` | Dec 13 | Owner liked the faint glow in a side-by-side and said yes. Unlit player buttons glow faintly (REST_GLOW 0.35). Not built |
 | `8e34555` | Dec 13 | Suno playback was not picked up by the automatic switch. Owner asked for a Web mode tab: shows and controls another app's session in any state while chosen. Not built |
+| `3cbc2c0` | Dec 13 | Owner asked for the faint glow on all buttons. Metal buttons, Link, preset cards and rows, Player tabs and scroll buttons glow faintly at rest. Not built |
 
 Decisions recorded in these days: radio station logos and the old genre curves stay deleted (the
 owner's call, Dec 11); MusicBrainz at $0 until the app makes money (Dec 11); Suno video dropped over
