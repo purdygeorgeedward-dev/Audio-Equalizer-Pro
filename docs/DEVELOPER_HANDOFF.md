@@ -9,6 +9,7 @@ Current build (2026-12-13): **1.0.0-beta.28**, versionCode **75**, source `15a15
 Release notes for beta.28 cover everything since beta.27.
 
 Pushed since beta.28 (not built):
+- `cd78097` Player buttons: `ProPlayerViews.BUTTON_GAP_DP` 1 dp inset a side on `IconButton`/`ToolButton` faces (was `flush()`), a 2 dp sliver between neighbours. Preview `previews/player-2026-12-13/buttons-sliver.png`.
 - `a3fe082` Player: compact play button uses fixed `ProIcons` "play_pause", lit while playing; no rest glow or icon halo on `IconButton`/`ToolButton` (rest 0, was 0.4), `SubTabBar` (0, was 0.18) and `SteelScrollBar` (0, was 0.35); Full screen shows `ProIcons` "double_arrow_up"; Folders tap plays at once (`openFolderTrackOld` keeps the pop-up). Preview `previews/player-2026-12-13/buttons-no-rest-halo.png`.
 
 In beta.28 (since beta.27):

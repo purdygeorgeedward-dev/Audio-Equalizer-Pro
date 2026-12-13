@@ -805,3 +805,10 @@ Asked for (owner's beta.28 Player notes: play/pause "Either make it a hybrid but
 - Folders: `openFolderTrack` plays the song at once; the old pop-up stays as `openFolderTrackOld` (unused).
 - Old lines commented out. Checked: whole app compiles, 0 errors; Robolectric render `previews/player-2026-12-13/buttons-no-rest-halo.png`.
 - Docs: CHANGELOG [Unreleased], DEVELOPER_HANDOFF (main and docs branch), this log. [skip ci], no build.
+
+## 2026-12-13 11:52 AM MT: commit cd78097 (branch main)
+
+Asked for ("A sliver of space in between please.").
+- `ProPlayerViews.IconButton` and `ToolButton`: `flush()` and `boxed()` faces use `MetalPanelDrawable.inset(BUTTON_GAP_DP)` (new constant, 1 dp a side) instead of `flush()`, so touching buttons and stacked rows have a 2 dp gap. Old lines commented out.
+- Checked: whole app compiles, 0 errors; Robolectric render `previews/player-2026-12-13/buttons-sliver.png`.
+- Docs: CHANGELOG [Unreleased], DEVELOPER_HANDOFF (main and docs branch), this log. [skip ci], no build.
