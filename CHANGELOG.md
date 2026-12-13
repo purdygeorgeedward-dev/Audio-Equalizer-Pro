@@ -7,11 +7,14 @@ All notable changes to **Audio Equalizer Pro** (formerly **Kokerqualizer**, rena
 
 ## [Unreleased]
 
-On main since 1.0.0-beta.22 (`39203f5`, 2026-12-13), not built yet:
-- Playlist text size goes down to 7 sp (was 12), and the full-screen playlist editor follows the chosen size.
+## [1.0.0-beta.23] - 2026-12-13
+
+- Build 70, following 1.0.0-beta.22 (build 69).
+- Playlist text size goes down to 7 sp (was 12), and the full-screen playlist editor follows the chosen size. The column headings shrink with it.
 - Pinch to resize playlist text works again.
 - Playlist columns have no minimum width.
-- Playlist side and bottom margins are 2 dp.
+- Playlist editor side and bottom margins are 2 dp.
+- When the top is folded, a downward swipe on the fold bar opens it, the same as tapping the arrow.
 
 ## [1.0.0-beta.22] - 2026-12-12
 

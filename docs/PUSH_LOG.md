@@ -564,3 +564,10 @@ His words: "All documentation is supposed to get updated with every build, which
 
 His ask ("could we have it respond to a downstroke as well as the button spot?", then "Yes").
 - ProWidgets.CollapseBar: when the top is folded, a downward swipe starting anywhere on the bar opens it, the same as tapping the arrow. Swipes that start in the page still scroll the page. No look change. No build.
+
+## 2026-12-13 8:22 AM MT: Set version to 1.0.0-beta.23 (70)
+
+Asked for ("Build it.").
+- app.properties: versionName 1.0.0-beta.23, versionCode 70 (old values commented). README version row regenerated with tools/readme-versions.sh. CHANGELOG [Unreleased] moved into a 1.0.0-beta.23 section.
+- Covers everything since 1.0.0-beta.22 (build 69, CI #35): playlist editor text size, pinch, columns, margins (39203f5); folded top opens on a downward swipe (56cdb64).
+- One Run workflow on main follows this push (APK and signed app bundle).
