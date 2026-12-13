@@ -14,7 +14,7 @@ Earlier changes: Rock Reset restores factory values, added Pop, optional Linked 
 
 See the [developer handoff](DEVELOPER_HANDOFF.md) for the restart sequence.
 
-## 2026-12-11 to 2026-12-13 · main, betas 16 to 22
+## 2026-12-11 to 2026-12-13 · main, betas 16 to 23
 
 The visualizer branch was merged into main for 1.0.0-beta.16; from then on all work is on main.
 Full detail: [push log](https://github.com/purdygeorgeedward-dev/Audio-Equalizer-Pro/blob/main/docs/PUSH_LOG.md), [CHANGELOG](https://github.com/purdygeorgeedward-dev/Audio-Equalizer-Pro/blob/main/CHANGELOG.md),
@@ -29,6 +29,7 @@ Full detail: [push log](https://github.com/purdygeorgeedward-dev/Audio-Equalizer
 | beta.20 (67) | Dec 12 | Round Link button for Linked Bands; Acoustic Space reverb with the built-in player; Loudspeaker (test). CI #32 |
 | beta.21 (68) | Dec 12 | Player follows whichever app is playing (Switch players removed); slider follows its timeline; music cover tap-to-expand; no preselected track. CI #33; first signed `.aab` CI #34 |
 | beta.22 (69) | Dec 12 | Equalizer switches no longer clipped (card side padding removed). APK and `.aab` CI #35 |
+| beta.23 (70) | Dec 13 | Playlist text down to 7 sp, pinch fixed (each step was rounded away), editor follows the size and headings shrink, no column minimum, 2 dp editor margins (`39203f5`); folded top opens on a downward swipe on the fold bar (`56cdb64`). APK and `.aab` CI #36, 377 assertions |
 | `39203f5` | Dec 13 | Playlist editor: text floor 7 sp, pinch fixed, no column minimum, 2 dp margins. Not built |
 | `62c1acc` | Dec 13 | All documents brought up to date; every-build checklist added to RELEASING.md |
 

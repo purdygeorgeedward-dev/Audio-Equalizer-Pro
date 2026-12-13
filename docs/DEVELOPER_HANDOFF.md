@@ -17,9 +17,9 @@ A built-in music, radio and podcast player sits in the Player tab, but the equal
 
 | | |
 |---|---|
-| Last build | **1.0.0-beta.22**, versionCode **69**, built 2026-12-12 11:33 PM MT, [CI #35](https://github.com/purdygeorgeedward-dev/Audio-Equalizer-Pro/actions/runs/49077037219) (APK and signed `.aab`), source `9266ef4`, target branch `release-1.0.0-beta.22` |
-| main now | `62c1acc` (docs, 2026-12-13). Unbuilt code change since beta.22: `39203f5` playlist editor (text down to 7 sp, pinch fixed, no column minimum, 2 dp margins) |
-| Next build | versionCode **70**; version name is the owner's call (1.0.0-beta.23 follows the pattern) |
+| Last build | **1.0.0-beta.23**, versionCode **70**, built 2026-12-13 8:30 AM MT, [CI #36](https://github.com/purdygeorgeedward-dev/Audio-Equalizer-Pro/actions/runs/49126788617) (APK and signed `.aab`, 377 assertions), source `0bb7eb1`, target branch `release-1.0.0-beta.23` |
+| main now | `b6dc460` (beta.23 release notes and docs, 2026-12-13). No unbuilt code changes since beta.23 |
+| Next build | versionCode **71**; version name is the owner's call (1.0.0-beta.24 follows the pattern) |
 | Play Store | Not uploaded. Closed test needs 12 testers for 14 days. The owner holds the first `.aab` upload until the app is finished. Play Console declaration for the special-use `EqService` and a demo video are still owed |
 | Phone | The owner tests on a Galaxy A26 |
 
@@ -63,6 +63,7 @@ notes and the APK and `.aab` links to the owner. Details of the bundle: [Releasi
 
 | Version | Code | Source | CI | APK | AAB | Artifacts expire |
 |---|---:|---|---|---|---|---|
+| 1.0.0-beta.23 | 70 | `0bb7eb1` | #36 | [APK](https://github.com/purdygeorgeedward-dev/Audio-Equalizer-Pro/actions/runs/49126788617/artifacts/16681432414) | [AAB](https://github.com/purdygeorgeedward-dev/Audio-Equalizer-Pro/actions/runs/49126788617/artifacts/16681214102) | 2026-12-27 |
 | 1.0.0-beta.22 | 69 | `9266ef4` | #35 | [APK](https://github.com/purdygeorgeedward-dev/Audio-Equalizer-Pro/actions/runs/49077037219/artifacts/16660358561) | [AAB](https://github.com/purdygeorgeedward-dev/Audio-Equalizer-Pro/actions/runs/49077037219/artifacts/16660512971) | 2026-12-27 |
 | 1.0.0-beta.21 | 68 | `ecf2d4a` | #33 / #34 | [APK](https://github.com/purdygeorgeedward-dev/Audio-Equalizer-Pro/actions/runs/49074960939/artifacts/16659856644) | [AAB](https://github.com/purdygeorgeedward-dev/Audio-Equalizer-Pro/actions/runs/49075202461/artifacts/16659781528) | 2026-12-27 |
 | 1.0.0-beta.20 | 67 | `9134b48` | #32 | [APK](https://github.com/purdygeorgeedward-dev/Audio-Equalizer-Pro/actions/runs/49030423753/artifacts/16640004516) | — | 2026-12-26 |
@@ -75,7 +76,7 @@ notes and the APK and `.aab` links to the owner. Details of the bundle: [Releasi
 - `v1.0.0-beta.18`: release is still a **draft**, target main; no `release-1.0.0-beta.18` branch exists.
 - `v1.0.0-beta.19`: tag points at `e482e60` (a later notes commit), not the built commit `04702f0`.
 - beta.20: tag is named `v.1.0.0-beta.20` (extra dot); it points at the right commit `9134b48`.
-- beta.21 and beta.22: no tags or releases yet. Targets `release-1.0.0-beta.21` (`ecf2d4a`) and `release-1.0.0-beta.22` (`9266ef4`).
+- beta.21, beta.22 and beta.23: no tags or releases yet. Targets `release-1.0.0-beta.21` (`ecf2d4a`), `release-1.0.0-beta.22` (`9266ef4`) and `release-1.0.0-beta.23` (`0bb7eb1`).
 - The old handoff named a "Visualizer Test" build, 1.0.0-beta.16-visualizer.10 with code 71, on `feature/butterchurn-visualizer` at `2b75a54`. That branch's `app.properties` says code 62, and no CI run shows a code 71 build. If a code 71 build is installed on the phone, codes 70 and below won't install over it until it is uninstalled. Ask the owner if this matters before choosing the next code.
 
 ## Open items (the owner's; nobody starts them without the owner's go-ahead)
