@@ -752,3 +752,10 @@ Asked for ("It should look like it comes from behind the buttons, so it shouldn'
 - fcb3cc3's lift of the chosen card over its neighbours commented out.
 - Checked: whole app compiles, 0 errors; unit harness 388 passed, 0 failed; Robolectric render `previews/preset-halo-2026-12-13/presets-behind.png` (beta.27 beside the new look).
 - Docs: CHANGELOG [Unreleased], DEVELOPER_HANDOFF (main and docs branch), this log. [skip ci], no build.
+
+## 2026-12-13 10:45 AM MT: commit 6fa88fe (branch main)
+
+Asked for ("We may need to slim them a few pixels." and "It should be able to show around the edges just enough to look selected.").
+- Preset cards and preset rows: the metal face is inset 2 dp on every side (new `MetalPanelDrawable.inset(dp)`, `ProWidgets.PRESET_SLIM_DP`), leaving a 4 dp seam between neighbours where the chosen preset's glow from behind shows. Old `flush()` lines commented out.
+- Checked: whole app compiles, 0 errors; unit harness 388 passed, 0 failed; Robolectric render `previews/preset-halo-2026-12-13/presets-slim-2dp.png`.
+- Docs: CHANGELOG [Unreleased], DEVELOPER_HANDOFF (main and docs branch), this log. [skip ci], no build.
