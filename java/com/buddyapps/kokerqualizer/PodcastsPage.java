@@ -67,7 +67,9 @@ final class PodcastsPage {
     private final GridView chartGrid;
     private final BaseAdapter chartAdapter;
     private final ExecutorService coverWorkers = Executors.newFixedThreadPool(3);
-    private final LruCache<String, Bitmap> coverCache = new LruCache<String, Bitmap>(8 * 1024 * 1024) {
+    // 2026-12-13: sized for the screen, not a flat 8 MB (a full grid of covers did not fit, so tiles flickered).
+    // private final LruCache<String, Bitmap> coverCache = new LruCache<String, Bitmap>(8 * 1024 * 1024) {
+    private final LruCache<String, Bitmap> coverCache = new LruCache<String, Bitmap>(artCacheBytes(8 * 1024 * 1024)) {
         @Override protected int sizeOf(String url, Bitmap image) { return image.getAllocationByteCount(); }
     };
     private final LruCache<String, Boolean> coverMissing = new LruCache<>(64);
@@ -87,7 +89,10 @@ final class PodcastsPage {
     // 2026-12-11: an open show's episodes show as an image grid (each episode's own image, else the
     // show's cover), with its own remembered size; images are saved on the phone with the covers.
     private int episodeColumns;
-    private final LruCache<String, Bitmap> episodeArt = new LruCache<String, Bitmap>(6 * 1024 * 1024) {
+    // 2026-12-13: 6 MB held about ten 384 px images while the grid shows 12 or more, so arrivals
+    // evicted tiles on screen and the redraw asked for them again (episode art flickering with the cover).
+    // private final LruCache<String, Bitmap> episodeArt = new LruCache<String, Bitmap>(6 * 1024 * 1024) {
+    private final LruCache<String, Bitmap> episodeArt = new LruCache<String, Bitmap>(artCacheBytes(6 * 1024 * 1024)) {
         @Override protected int sizeOf(String url, Bitmap image) { return image.getAllocationByteCount(); }
     };
     private final LruCache<String, Boolean> episodeArtMissing = new LruCache<>(256);
@@ -383,6 +388,19 @@ final class PodcastsPage {
 
     View view() { return root; }
 
+    /**
+     * 2026-12-13: image cache size: two screens of ARGB_8888 pixels, capped at half of 20% of the
+     * app's heap (the show-cover and episode-image caches share that 20%), never below the old size.
+     * Follows Android's bitmap caching guidance (developer.android.com, cache-bitmap, read Dec 13, 2026).
+     */
+    private static int artCacheBytes(int floor) {
+        android.util.DisplayMetrics dm = android.content.res.Resources.getSystem().getDisplayMetrics();
+        long window = (long) dm.widthPixels * dm.heightPixels * 4L;
+        long heapShare = (long) (Runtime.getRuntime().maxMemory() * 0.20 / 2);
+        long bytes = Math.min(2L * window, heapShare);
+        return (int) Math.max(floor, Math.min(bytes, Integer.MAX_VALUE));
+    }
+
     void onShown() {
         if (!shown) {
             shown = true;
@@ -394,6 +412,7 @@ final class PodcastsPage {
     private final class CoverTile extends LinearLayout {
         private final ImageView cover;
         private final TextView fallback, label;
+        private PodcastDirectory.Show show;  // 2026-12-13: so an arriving cover updates only its tile
 
         CoverTile() {
             super(ctx);
@@ -426,6 +445,7 @@ final class PodcastsPage {
         }
 
         void bind(PodcastDirectory.Show show, int rank) {
+            this.show = show;
             // label.setText(showTopChart ? rank + ". " + show.title : show.title);
             label.setText(showTopChart && discovery ? rank + ". " + show.title : show.title);
             fallback.setText(new String(Character.toChars(Character.toUpperCase(show.title.codePointAt(0)))));
@@ -433,6 +453,12 @@ final class PodcastsPage {
             cover.setImageBitmap(image);
             fallback.setVisibility(image == null ? VISIBLE : GONE);
             requestArtwork(show.feed);
+        }
+
+        /** 2026-12-13: a cover that just arrived, put on this tile alone. */
+        void showImage(Bitmap image) {
+            cover.setImageBitmap(image);
+            fallback.setVisibility(image == null ? VISIBLE : GONE);
         }
     }
 
@@ -627,6 +653,7 @@ final class PodcastsPage {
         private final ImageView cover;
         private final TextView fallback, label, save;
         private PlayerQueue.Track episode;
+        private boolean ownArt;  // 2026-12-13: showing the episode's own image, not the show's cover
 
         EpisodeTile() {
             super(ctx);
@@ -672,6 +699,7 @@ final class PodcastsPage {
             label.setText(text);
             setContentDescription(e.title);
             Bitmap image = e.art.isEmpty() ? null : episodeArt.get(e.art);
+            ownArt = image != null;
             if (image == null) {
                 if (!e.art.isEmpty()) requestEpisodeArt(e.art);
                 String feed = PodcastDownloads.feedOf(e.podcastId);
@@ -687,6 +715,13 @@ final class PodcastsPage {
 
         void sync() {
             if (episode != null) syncSaveButton(save, episode);
+        }
+
+        /** 2026-12-13: an image that just arrived, put on this tile alone. */
+        void showImage(Bitmap image, boolean own) {
+            ownArt = own;
+            cover.setImageBitmap(image);
+            fallback.setVisibility(image == null ? VISIBLE : GONE);
         }
     }
 
@@ -711,7 +746,19 @@ final class PodcastsPage {
                 episodeArtRequested.remove(url);
                 if (bitmap == null) { episodeArtMissing.put(url, true); return; }
                 episodeArt.put(url, bitmap);
-                if (chartGrid.getVisibility() == View.VISIBLE && selectedFeed != null) chartAdapter.notifyDataSetChanged();
+                // 2026-12-13: redraw only the tiles showing this image. Redrawing the whole grid rebound
+                // every tile, and tiles whose image had been evicted asked for it again: a loop that
+                // flipped tiles between episode art and the show's cover.
+                // if (chartGrid.getVisibility() == View.VISIBLE && selectedFeed != null) chartAdapter.notifyDataSetChanged();
+                if (chartGrid.getVisibility() == View.VISIBLE && selectedFeed != null) {
+                    for (int i = 0; i < chartGrid.getChildCount(); i++) {
+                        View child = chartGrid.getChildAt(i);
+                        if (child instanceof EpisodeTile) {
+                            EpisodeTile tile = (EpisodeTile) child;
+                            if (tile.episode != null && url.equals(tile.episode.art)) tile.showImage(bitmap, true);
+                        }
+                    }
+                }
             });
         });
     }
@@ -765,7 +812,21 @@ final class PodcastsPage {
                 engine.podcastCoverSaved(feed);  // 2026-12-11: Now Playing shows the cover too
                 if (engine.onPodcast() && scrubEpisode == null) showPosition(engine.positionMs(), engine.durationMs());
                 if (feed.equals(selectedFeed)) syncHeadingArtwork();
-                if (chartGrid.getVisibility() == View.VISIBLE) chartAdapter.notifyDataSetChanged();
+                // 2026-12-13: only the tiles for this show (same loop as episode images when the cache was full).
+                // if (chartGrid.getVisibility() == View.VISIBLE) chartAdapter.notifyDataSetChanged();
+                if (chartGrid.getVisibility() == View.VISIBLE) {
+                    for (int i = 0; i < chartGrid.getChildCount(); i++) {
+                        View child = chartGrid.getChildAt(i);
+                        if (child instanceof CoverTile) {
+                            CoverTile tile = (CoverTile) child;
+                            if (tile.show != null && feed.equals(tile.show.feed)) tile.showImage(bitmap);
+                        } else if (child instanceof EpisodeTile) {
+                            EpisodeTile tile = (EpisodeTile) child;
+                            if (tile.episode != null && !tile.ownArt
+                                    && feed.equals(PodcastDownloads.feedOf(tile.episode.podcastId))) tile.showImage(bitmap, false);
+                        }
+                    }
+                }
                 // if (isSearchPage()) {
                 if (isSearchPage() || isSubscriptionPage()) {
                     for (int i = 0; i < list.getChildCount(); i++) {
