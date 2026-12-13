@@ -47,6 +47,9 @@ Full detail: [push log](https://github.com/purdygeorgeedward-dev/Audio-Equalizer
 | `14a1f16` | Dec 13 | Radio: no radio icon beside station names (icon column 0 wide). Old code commented out. Not built |
 | `111a444` | Dec 13 | Full screen Done (Playlist, Folders, Radio) shows two down arrows; new `ProIcons` double_arrow_down. Old code commented out. Not built |
 | `fd0088e` | Dec 13 | Player sub-tabs: chosen tab shows only a halo (`MetalPanelDrawable.haloOnly`); lit fill and accent border off. Old code commented out. Not built |
+| `9b02883` | Dec 13 | Owner: "I want nice halos. Soft glows. Let's try it on all the buttons if the same type". Lit buttons draw an OUTER blur of their own shape (round stays round) with no accent line; `ProWidgets.unclipParents` lets the halo past parents (never scrolling lists). `IconButton`, `ToolButton`, genre cards, sub-tabs |
+| `b4db01e` | Dec 13 | Owner: "Make the link button in the EQ metal, not black." EQ Link is a spun-steel disc (`ProWidgets.SteelButtonDrawable`, `ProTheme.drawSteel`) with the soft halo while linked; Save/Reset icon gap 2 dp; preset name 12.5 sp |
+| `09c65dd` | Dec 13 | **1.0.0-beta.27**, versionCode 74, CI #40 passed (release-signed APK and `.aab`, 388 assertions). Notes cover everything since beta.26. Target branch `release-1.0.0-beta.27`; tag is the owner's to make |
 
 Decisions recorded in these days: radio station logos and the old genre curves stay deleted (the
 owner's call, Dec 11); MusicBrainz at $0 until the app makes money (Dec 11); Suno video dropped over
