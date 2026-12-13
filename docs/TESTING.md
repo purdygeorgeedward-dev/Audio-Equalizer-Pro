@@ -14,7 +14,8 @@ Related: [Building](BUILDING.md) · [Architecture](ARCHITECTURE.md) · [Audit](A
 |---|---|
 | Entry point | `tests/KokerUnitTests.java` — `public static void main(String[])` |
 | Support | `tests/android/util/Base64.java` — 23-line shim, see below; `tests/org/json/*.java` — real `org.json` for the JVM (the SDK jar only has stubs) |
-| Size | 40 named cases, 388 assertions; all passed in CI #40 (1.0.0-beta.27, 2026-12-13) |
+| Size | 40 named cases, 388 assertions; all passed in CI #41 (1.0.0-beta.28, 2026-12-13) |
+<!-- 2026-12-13 old: | Size | 40 named cases, 388 assertions; all passed in CI #40 (1.0.0-beta.27, 2026-12-13) | -->
 <!-- 2026-12-13 old: | Size | 40 named cases, 388 assertions; all passed in CI #39 (1.0.0-beta.26, 2026-12-13) | -->
 <!-- 2026-12-13 old: | Size | 40 named cases, 377 assertions; all passed in CI #36 (1.0.0-beta.23, 2026-12-13) | -->
 | Framework | none — a `check(String name, boolean cond)` assertion helper plus a `runCase(...)` runner that isolates each case |

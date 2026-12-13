@@ -788,3 +788,10 @@ Asked for ("Maybe better to light them all up to look pretty.").
 - New `ProWidgets.LIGHT_ALL_PRESETS` (true): every `GenreCard` gets the lit medallion ring, inner glow and bright icon, and every card and `PresetRow` draws its mini curve lit. Only the chosen one keeps the halo. The dimmed look of 2f45502 stays in the code behind the flag. Old conditions commented out.
 - Checked: whole app compiles, 0 errors; Robolectric render `previews/preset-halo-2026-12-13/presets-all-lit.png`.
 - Docs: CHANGELOG [Unreleased], DEVELOPER_HANDOFF (main and docs branch), this log. [skip ci], no build.
+
+## 2026-12-13 11:10 AM MT: commits 15a1565 and DOCS (branch main), build 1.0.0-beta.28
+
+Asked for ("Let me see a little stronger", then "I'm wasting time. Let's build it.").
+- `15a1565`: `ProWidgets.HaloSpill.SPILL` 0.35 to 0.55 (stronger glow bleed over the neighbours; old value commented out); version 1.0.0-beta.28, versionCode 75 (app.properties, README, CHANGELOG, RELEASING).
+- Build: [CI #41](https://github.com/purdygeorgeedward-dev/Audio-Equalizer-Pro/actions/runs/49144390755) passed, 388 assertions; APK artifact 16688234306, AAB artifact 16689240390, both expire 2026-12-27. Target branch `release-1.0.0-beta.28` pushed at `15a1565`.
+- Docs: release notes `docs/releases/v1.0.0-beta.28.md` and index row, ROADMAP, TESTING, ARCHITECTURE, DEVELOPER_HANDOFF (main and docs branch), this log. [skip ci].

@@ -3,12 +3,15 @@
 The full handoff and the developer journal live on the docs branch
 [`docs/developer-handoff-2026-12-11`](https://github.com/purdygeorgeedward-dev/Audio-Equalizer-Pro/blob/docs/developer-handoff-2026-12-11/docs/DEVELOPER_HANDOFF.md). Read that first.
 
-Current build (2026-12-13): **1.0.0-beta.27**, versionCode **74**, source `09c65dd`, target branch
-`release-1.0.0-beta.27`, [CI #40](https://github.com/purdygeorgeedward-dev/Audio-Equalizer-Pro/actions/runs/49138143903)
-(APK and signed `.aab`, 388 assertions). Next build takes versionCode **75**. Build steps: [RELEASING.md § Every build](RELEASING.md#every-build).
-Release notes for beta.27 cover everything since beta.26.
+Current build (2026-12-13): **1.0.0-beta.28**, versionCode **75**, source `15a1565`, target branch
+`release-1.0.0-beta.28`, [CI #41](https://github.com/purdygeorgeedward-dev/Audio-Equalizer-Pro/actions/runs/49144390755)
+(APK and signed `.aab`, 388 assertions). Next build takes versionCode **76**. Build steps: [RELEASING.md § Every build](RELEASING.md#every-build).
+Release notes for beta.28 cover everything since beta.27.
 
-Pushed since beta.27 (not built):
+Pushed since beta.28 (not built): nothing yet.
+
+In beta.28 (since beta.27):
+- `15a1565` Version 1.0.0-beta.28 (code 75); `ProWidgets.HaloSpill.SPILL` 0.55 (was 0.35; owner: "Let me see a little stronger", then "Let's build it."). Preview `presets-spill-55.png`.
 - `5ce99ca` `ProWidgets.LIGHT_ALL_PRESETS` true: every preset card's icon, ring and curve and every row's curve are lit (owner: "light them all up"); only the chosen one has the halo. False brings back 2f45502's dimmed look. Preview `presets-all-lit.png`.
 - `b226c99` `PRESET_HALO_DP` 18 (was 28; owner: "Less halo."). Preview `presets-less-halo.png`.
 - `2f45502` Chosen preset lights up, others dimmer: `GenreCard` medallion ring glow, inner glow and brighter icon when selected, dimmer ring/icon/art otherwise; `SpectrumBarsView.drawMini(..., lit)` brighter with a soft blur when lit, `DIM_ALPHA` 150 when not; `PresetRow` passes `selected` too. Preview `presets-lit-dim.png`.
