@@ -7,6 +7,10 @@ All notable changes to **Audio Equalizer Pro** (formerly **Kokerqualizer**, rena
 
 ## [Unreleased]
 
+## [1.0.0-beta.29] - 2026-12-13
+
+- Build 76, following 1.0.0-beta.28 (build 75).
+
 - Folders: tap Filename or Artist on the header bar of a folder's song list to sort it A to Z by that column; tap again to reverse.
 - Player: the buttons under the playlist and folders match the big player: previous, pause, play, next, stop (then Full screen). Play lights while music plays, pause lights while paused.
 - Player: buttons that are not on or chosen have no halo or accent rim at rest (transport buttons, tool buttons, the Player tabs and the list scroll buttons). Only lit buttons glow.
