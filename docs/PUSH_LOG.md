@@ -970,3 +970,10 @@ Asked for ("I ended up with a random track instead if the next one in the list i
 - `PlayerEngine`: folder playback context (`playFolder`, `folderQueue`); Next, Previous and the end of a song stay in the folder, in the order shown. `ProPlayerPage.openFolderTrack` uses it; the playlist is untouched.
 - Checked: whole app compiles; KokerUnitTests 388 passed locally; PlayerQueue stepping checked in a scratch run (next after index 2 is 3; end of folder stops with repeat off).
 - Docs: CHANGELOG [Unreleased], DEVELOPER_HANDOFF (main and docs branch), this log. [skip ci], no build.
+
+## 2026-12-13 3:02 PM MT: commit c21a4ec (branch main)
+
+Asked for ("No LED dots on the player screen with the picture box. Just make the song title white.").
+- `ProPlayerPage.NowViews`: song title white in the big and list views (was the accent). Old lines commented out.
+- Checked: whole app compiles.
+- Docs: CHANGELOG [Unreleased], DEVELOPER_HANDOFF (main and docs branch), this log. [skip ci], no build.
