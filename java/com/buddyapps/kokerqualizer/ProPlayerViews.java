@@ -265,7 +265,8 @@ final class ProPlayerViews {
     /** 2026-12-13: clear space on each side of a player button, so neighbours have a sliver between them. */
     // 2026-12-13: "A little less." Old: static final float BUTTON_GAP_DP = 1f;
     /** 2026-12-13: extra halo on lit player buttons and the chosen tab ("A tiny bit more glow."). */
-    static final float HALO_BOOST = 0.35f;
+    // 2026-12-13: "A touch more." Old: static final float HALO_BOOST = 0.35f;
+    static final float HALO_BOOST = 0.6f;
 
     static final float BUTTON_GAP_DP = 0.6f;
 
