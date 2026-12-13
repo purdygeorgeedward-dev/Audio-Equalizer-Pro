@@ -15,6 +15,7 @@ All notable changes to **Audio Equalizer Pro** (formerly **Kokerqualizer**, rena
 - Player: the shuffle and repeat messages pop up just above their buttons.
 - Volume: dragging the big knob near the screen's side edges turns the knob instead of triggering Android's back swipe (which moved the app to the previous tab).
 - Player Folders: tapping a song plays through that folder in the order shown (shuffle and repeat stay within the folder); the playlist is left alone.
+- Player: the Now Playing song title is white instead of the accent color.
 
 ## [1.0.0-beta.30] - 2026-12-13
 

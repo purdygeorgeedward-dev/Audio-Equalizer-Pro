@@ -630,7 +630,8 @@ final class ProPlayerPage implements PlayerEngine.Listener {
 
             art = new ProPlayerViews.ArtView(ctx, isBig ? 18 : 12);
             // 2026-12-08: Old: title = ProPages.label(ctx, "", isBig ? 21f : 17f, accent, 0.02f);
-            title = ProPages.label(ctx, "", isBig ? 21f : 18f, accent, 0f);
+            // 2026-12-13: white. Old: title = ProPages.label(ctx, "", isBig ? 21f : 18f, accent, 0f);
+            title = ProPages.label(ctx, "", isBig ? 21f : 18f, 0xFFFFFFFF, 0f);
             title.setEllipsize(android.text.TextUtils.TruncateAt.END);
             // 2026-12-08: bold white artist in the list view, as in the mockups. Old:
             // artist = ProPages.label(ctx, "", isBig ? 15f : 13.5f, ProTheme.TEXT, 0.02f);
@@ -2592,7 +2593,9 @@ final class ProPlayerPage implements PlayerEngine.Listener {
                 else if (st == PlayerEngine.PREPARING) f = s(t.radio ? R.string.player_connecting : R.string.player_loading);
                 n.format.setText(f);
             }
-            n.title.setTextColor(ProTheme.lighten(accent, 0.15f));
+            // 2026-12-13: white song title (owner: "Just make the song title white."). Old:
+            // n.title.setTextColor(ProTheme.lighten(accent, 0.15f));
+            n.title.setTextColor(0xFFFFFFFF);
             // 2026-12-08: accent time in the list view (mockups).
             if (!n.isBig) n.time.setTextColor(ProTheme.lighten(accent, 0.15f));
             n.format.setTextColor(st == PlayerEngine.ERROR ? ProTheme.lighten(accent, 0.35f) : ProTheme.TEXT_DIM);
@@ -2692,7 +2695,8 @@ final class ProPlayerPage implements PlayerEngine.Listener {
                 n.art.setArt(art, false);
                 if (n == big && coverShown == COVER_MUSIC) refreshCoverView();  // 2026-12-12
                 n.title.setText(title == null ? s(R.string.player_external_waiting) : title);
-                n.title.setTextColor(ProTheme.lighten(accent, 0.15f));
+                // 2026-12-13: white song title. Old: n.title.setTextColor(ProTheme.lighten(accent, 0.15f));
+                n.title.setTextColor(0xFFFFFFFF);
                 n.artist.setText(artist);
                 n.format.setText(R.string.player_external_controls);
                 // n.time.setText("");
