@@ -554,6 +554,9 @@ final class ProWidgets {
             // (owner: "If they are bigger they will be prettier."). Old:
             // bg = new MetalPanelDrawable(ctx, MetalPanelDrawable.RAISED, 12, accent, 4);
             bg = new MetalPanelDrawable(ctx, MetalPanelDrawable.RAISED, 12, accent, 4).flush();
+            // 2026-12-13: big halo on the chosen card; no elevation shadow when it is lifted over its neighbours.
+            bg.haloDp(PRESET_HALO_DP);
+            setOutlineProvider(null);
             setBackground(bg);
             // 2026-12-11: a little less letter spacing so more names fit at the shared size.
             // title = ProTheme.textPaint(ctx, 13f, ProTheme.TEXT, ProTheme.FACE_MEDIUM, 0.14f);
@@ -573,9 +576,19 @@ final class ProWidgets {
             // 2026-12-13: the chosen card has a soft halo and no accent line.
             bg.haloOnly(isSelected);
             bg.glow(isSelected ? 1f : 0f);
+            // 2026-12-13: the chosen card draws over the cards around it, so its halo is not hidden.
+            setTranslationZ(isSelected ? HALO_Z : 0f);
             setContentDescription(p.name + (p.favorite ? ", favorite" : "") + (isSelected ? ", active" : ""));
             // invalidate();
             invalidateHalo(this);
+        }
+
+        @Override
+        protected void onAttachedToWindow() {
+            super.onAttachedToWindow();
+            // 2026-12-13: the halo reaches past the card ("should not be cut off by box areas").
+            unclipParents(this);
+            if (selected) liftParent(this);
         }
 
         void setListener(Listener l) { listener = l; }
@@ -714,6 +727,9 @@ final class ProWidgets {
             // 2026-12-12: the row face fills the whole row, so rows touch and the face is bigger. Old:
             // bg = new MetalPanelDrawable(ctx, MetalPanelDrawable.RAISED, 12, accent, 3);
             bg = new MetalPanelDrawable(ctx, MetalPanelDrawable.RAISED, 12, accent, 3).flush();
+            // 2026-12-13: big halo on the chosen row, drawn over the rows around it.
+            bg.haloDp(PRESET_HALO_DP);
+            setOutlineProvider(null);
             setBackground(bg);
             name = ProTheme.textPaint(ctx, 15.5f, ProTheme.TEXT, ProTheme.FACE_ITALIC, 0f);
             sub = ProTheme.textPaint(ctx, 11.5f, ProTheme.TEXT_DIM, ProTheme.FACE_ITALIC, 0f);
@@ -728,10 +744,19 @@ final class ProWidgets {
             bg.setAccent(accentColor);
             // 2026-12-13: the chosen card has a soft halo and no accent line.
             bg.haloOnly(isSelected);
-            bg.glow(isSelected ? 0.9f : 0f);
+            // 2026-12-13: full strength (owner: "The presets don't show much light at all."). Old: 0.9f.
+            // bg.glow(isSelected ? 0.9f : 0f);
+            bg.glow(isSelected ? 1f : 0f);
+            setTranslationZ(isSelected ? HALO_Z : 0f);
             setContentDescription(p.name + ", " + subtitle + (isSelected ? ", active" : ""));
             // invalidate();
             invalidateHalo(this);
+        }
+
+        @Override
+        protected void onAttachedToWindow() {
+            super.onAttachedToWindow();
+            unclipParents(this);
         }
 
         void setListener(Listener l) { listener = l; }
@@ -824,6 +849,21 @@ final class ProWidgets {
             g.setClipToPadding(false);
             p = g.getParent();
         }
+    }
+
+    /** 2026-12-13: how far a chosen preset card's or row's halo reaches, in dp. */
+    static final float PRESET_HALO_DP = 28f;
+    /** 2026-12-13: lift (no shadow) that puts a lit view above its touching neighbours. */
+    static final float HALO_Z = 2f;
+
+    /** 2026-12-13: lifts a lit view's row over the rows around it, so the halo shows on every side. */
+    static void liftParent(View v) {
+        if (!(v.getParent() instanceof android.view.ViewGroup)) return;
+        android.view.ViewGroup g = (android.view.ViewGroup) v.getParent();
+        if (g instanceof android.widget.AbsListView || g instanceof android.widget.ScrollView
+                || g instanceof android.widget.HorizontalScrollView) return;
+        g.setOutlineProvider(null);
+        g.setTranslationZ(HALO_Z);
     }
 
     /** 2026-12-13: a halo past a view's edge is repainted with its parent, so none is left behind. */

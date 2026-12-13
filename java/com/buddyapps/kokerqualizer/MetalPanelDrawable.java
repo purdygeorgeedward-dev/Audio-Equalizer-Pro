@@ -46,6 +46,10 @@ class MetalPanelDrawable extends Drawable {
     private final Paint haloPaint = new Paint(Paint.ANTI_ALIAS_FLAG);
     /** How far the soft halo of a halo-only panel reaches past its edge, in dp. */
     static final float HALO_DP = 9f;
+    /** 2026-12-13: per-panel halo reach; preset cards use a much bigger one (owner: "These need to be much bigger halo effects"). */
+    private float haloDp = HALO_DP;
+
+    MetalPanelDrawable haloDp(float dp) { haloDp = dp; invalidateSelf(); return this; }
     private final RectF r = new RectF();
     private BitmapShader brushed;
 
@@ -104,9 +108,19 @@ class MetalPanelDrawable extends Drawable {
         // button's halo stays round instead of being cut into a box.
         if (glow > 0f && haloOnly) {
             haloPaint.setStyle(Paint.Style.FILL);
-            haloPaint.setColor(ProTheme.alpha(accent, (int) (235 * glow)));
-            haloPaint.setMaskFilter(new BlurMaskFilter(dpUnit * HALO_DP, BlurMaskFilter.Blur.OUTER));
+            // 2026-12-13: wide soft glow plus a brighter tight glow at the edge, so a big halo still
+            // reads as light. Old: one pass, alpha 235, HALO_DP for every panel.
+            // haloPaint.setColor(ProTheme.alpha(accent, (int) (235 * glow)));
+            // haloPaint.setMaskFilter(new BlurMaskFilter(dpUnit * HALO_DP, BlurMaskFilter.Blur.OUTER));
+            haloPaint.setColor(ProTheme.alpha(accent, (int) (255 * glow)));
+            haloPaint.setMaskFilter(new BlurMaskFilter(dpUnit * haloDp, BlurMaskFilter.Blur.OUTER));
             c.drawRoundRect(r, radius, radius, haloPaint);
+            if (haloDp > HALO_DP) {
+                // A big halo: the wide pass twice so the light carries further out, then the tight pass.
+                c.drawRoundRect(r, radius, radius, haloPaint);
+                haloPaint.setMaskFilter(new BlurMaskFilter(dpUnit * HALO_DP * 0.6f, BlurMaskFilter.Blur.OUTER));
+                c.drawRoundRect(r, radius, radius, haloPaint);
+            }
             haloPaint.setMaskFilter(null);
         } else
         // Accent halo behind the panel

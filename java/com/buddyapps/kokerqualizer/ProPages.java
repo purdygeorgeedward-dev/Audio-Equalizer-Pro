@@ -508,7 +508,9 @@ final class ProPages {
             linkBtn.setFocusable(true);
             // 2026-12-13: the steel disc fills the button now. Old: 36 dp with a 26 dp disc.
             // int linkSize = ProTheme.dpi(ctx, 36);
-            int linkSize = ProTheme.dpi(ctx, 30);
+            // 2026-12-13: smaller ("please make the link button smaller"). Old: 30 dp.
+            // int linkSize = ProTheme.dpi(ctx, 30);
+            int linkSize = ProTheme.dpi(ctx, 22);
             linkBtn.setContentDescription(ctx.getString(R.string.pro_linked_bands));
             linkBtn.setOnClickListener(v -> {
                 linkedDrag.finish();
