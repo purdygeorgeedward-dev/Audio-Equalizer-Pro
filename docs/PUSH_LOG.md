@@ -511,3 +511,10 @@ Asked for ("The controls at the bottom chop off the sides of the curves" / "I do
 - Cause: each Bass/Treble/Compressor/Limiter card had 8 dp padding on both sides. On a 360 dp wide screen that left about 58 dp inside, less than the 66 dp switch, so the card clipped the switch's round ends (knob on one side, track on the other).
 - ProWidgets.ToggleCard: side padding removed; clip-to-padding and clip-children off. The switch keeps its size and now uses the card's full width. Title and value keep their old 8 dp inset as margins, so they look the same.
 - Old lines commented out with date. Compile and 377 unit checks pass. Preview at 360 dp: switches whole. No build.
+
+## 2026-12-12 11:33 PM MST — Version 1.0.0-beta.22 (69) for a test build
+
+Asked for ("Great. Build it.").
+- app.properties: versionName 1.0.0-beta.22, versionCode 69 (old values commented). README version row regenerated with tools/readme-versions.sh. CHANGELOG section added.
+- Covers everything since 1.0.0-beta.21 (build 68, CI #33/#34): EQ switch cards no longer cut off (327c710).
+- One Run workflow on main follows this push (APK and signed app bundle).

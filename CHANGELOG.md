@@ -7,6 +7,11 @@ All notable changes to **Audio Equalizer Pro** (formerly **Kokerqualizer**, rena
 
 ## [Unreleased]
 
+## [1.0.0-beta.22] - 2026-12-12
+
+- Build 69, following 1.0.0-beta.21 (build 68).
+- Equalizer: the Bass, Treble, Compressor and Limiter switches show whole at full size; the cards' side padding no longer cuts off their round ends on narrower screens.
+
 ## [1.0.0-beta.21] - 2026-12-12
 
 - Build 68, following 1.0.0-beta.20 (build 67).
