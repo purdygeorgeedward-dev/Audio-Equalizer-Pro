@@ -8,7 +8,9 @@ Current build (2026-12-13): **1.0.0-beta.30**, versionCode **77**, source `12551
 (APK and signed `.aab`, 388 assertions). Next build takes versionCode **78**. Build steps: [RELEASING.md § Every build](RELEASING.md#every-build).
 Release notes for beta.30 cover everything since beta.29.
 
-Pushed since beta.30 (not built): none.
+Pushed since beta.30 (not built):
+- `7dee14c` Gothic genre preset (owner: "Can we have a preset for Gothic ? Nobody does that."): `EqStore.GOTHIC_ID` `genre_gothic` in `GENRE_IDS` after Pop, `gothicPreset()` {2.5, 2, 2.5, 3, 1.5, 1, -1, -1, 0.5, 2}, recipe in the `createGenrePresets` javadoc (traits from Wikipedia "Gothic rock" and MasterClass, read 2026-12-13); existing installs get it once via `KEY_GOTHIC_MIGRATED` (`genre_gothic_v1`, same pattern as Pop); icon `dark_mode` (Material Symbols, Apache 2.0) in `ProIcons`, mapped in `PresetsPage.genreIcon`. Local KokerUnitTests: 388 passed. Preview `gothic-preset.png`.
+- `f831fc9` `SteelButtonDrawable` (EQ Link): rest = one halo pass like other buttons; on = halo `LINK_ON_HALO` 1.6x wider drawn three times plus two tight passes (owner: "The link button needs more glow." / "Like when it's active it needs a lot more."). Preview `link-more-glow.png`.
 
 In beta.30 (since beta.29):
 - `12551d0` Version 1.0.0-beta.30 (code 77) (owner: "I think we're pretty good. Build it.").

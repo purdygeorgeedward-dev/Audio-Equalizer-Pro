@@ -916,3 +916,13 @@ Asked for ("I think we're pretty good. Build it.").
 - `app.properties` versionCode 77, versionName 1.0.0-beta.30 (old values commented); README version table regenerated (`tools/readme-versions.sh --check` passed); CHANGELOG `[1.0.0-beta.30]`; RELEASING codes list (next build takes 78).
 - Branch `release-1.0.0-beta.30` pushed at `12551d0`. CI #43, run 49163355296, on main: success, 388 assertions passed. APK artifact 16697310124, AAB artifact 16696203434, both expire 2026-12-27.
 - Docs (this commit, [skip ci]): `docs/releases/v1.0.0-beta.30.md`, releases README row, TESTING, ROADMAP, ARCHITECTURE, DEVELOPER_HANDOFF (main and docs branch), journal, this log.
+
+## 2026-12-13 2:12 PM MT: commits 7dee14c and f831fc9 (branch main)
+
+7dee14c asked for ("Can we have a preset for Gothic ? Nobody does that.").
+- `EqStore`: Gothic genre (`genre_gothic`) after Pop; curve from a recipe (low shelf +2.5 @100 Hz, bell +2.5 @220 Hz 2 oct, bell +1 @900 Hz 1.5 oct, bell -1.5 @3 kHz 2 oct, high shelf +2.5 @10 kHz) built on gothic rock traits read 2026-12-13 (Wikipedia "Gothic rock", MasterClass gothic rock guide). One-time add for existing installs (`genre_gothic_v1`). `ProIcons` "dark_mode" (Material Symbols, Apache 2.0); `genreIcon` maps it. Old `GENRE_IDS` line commented out.
+- Checked: whole app compiles; KokerUnitTests 388 passed locally; render `gothic-preset.png`.
+
+f831fc9 asked for ("The link button needs more glow." / "Like when it's active it needs a lot more.").
+- `ProWidgets.SteelButtonDrawable`: at rest one halo pass (alpha 255); on, a 1.6x wider halo three times plus two tight passes. Old line commented out. Render `link-more-glow.png`.
+- Docs: CHANGELOG [Unreleased], DEVELOPER_HANDOFF (main and docs branch), ARCHITECTURE n/a, this log. [skip ci], no build.

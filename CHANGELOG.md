@@ -7,6 +7,9 @@ All notable changes to **Audio Equalizer Pro** (formerly **Kokerqualizer**, rena
 
 ## [Unreleased]
 
+- Presets: new Gothic genre card (moon icon): fuller low end and low mids for toms, deep vocals and melodic bass, a slightly darker upper mid, and extra air for reverb.
+- EQ: the Link button glows much more while it's on.
+
 ## [1.0.0-beta.30] - 2026-12-13
 
 - Build 77, following 1.0.0-beta.29 (build 76).
