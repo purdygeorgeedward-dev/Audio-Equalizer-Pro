@@ -840,3 +840,10 @@ Asked about ("Why is the right side of the play pause button dark?"). Cause: the
 - New `ProPlayerViews.raiseIfLit(View, boolean)`: a lit or pressed `IconButton` or `ToolButton` gets `translationZ` 1 (outline provider null, no shadow), so it draws above its neighbours. Called from `setLit` and `drawableStateChanged`.
 - Checked: whole app compiles, 0 errors; Robolectric render `previews/player-2026-12-13/buttons-lit-on-top.png`.
 - Docs: CHANGELOG [Unreleased], DEVELOPER_HANDOFF (main and docs branch), this log. [skip ci], no build.
+
+## 2026-12-13 11:58 AM MT: commit 2643622 (branch main)
+
+Asked about ("Why is that play/pause icon so small?"). Cause: Material's play_pause fits a triangle and two bars in the same 24-unit box as one triangle, so each shape is small.
+- `ProIcons` "play_pause" path scaled 1.4x around the centre (old path commented out).
+- Checked: whole app compiles, 0 errors; Robolectric render `previews/player-2026-12-13/play-pause-bigger.png`.
+- Docs: CHANGELOG [Unreleased], DEVELOPER_HANDOFF (main and docs branch), this log. [skip ci], no build.
