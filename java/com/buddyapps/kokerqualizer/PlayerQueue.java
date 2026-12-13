@@ -90,7 +90,9 @@ final class PlayerQueue {
     void setAll(List<Track> list, int playIndex) {
         items.clear();
         if (list != null) items.addAll(list);
-        current = (playIndex >= 0 && playIndex < items.size()) ? playIndex : (items.isEmpty() ? -1 : 0);
+        // current = (playIndex >= 0 && playIndex < items.size()) ? playIndex : (items.isEmpty() ? -1 : 0);
+        // 2026-12-12: no track is picked unless asked ("The player should not pre-load the first song").
+        current = (playIndex >= 0 && playIndex < items.size()) ? playIndex : -1;
         rebuildOrder();
     }
 
@@ -100,7 +102,8 @@ final class PlayerQueue {
         for (Track t : list) {
             if (indexOfKey(t.key()) < 0) { items.add(t); n++; }
         }
-        if (current < 0 && !items.isEmpty()) current = 0;
+        // if (current < 0 && !items.isEmpty()) current = 0;
+        // 2026-12-12: adding tracks no longer picks the first one ("should not pre-load the first song").
         rebuildOrder();
         return n;
     }

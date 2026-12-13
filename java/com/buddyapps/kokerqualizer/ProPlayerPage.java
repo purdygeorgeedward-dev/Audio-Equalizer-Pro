@@ -1420,7 +1420,9 @@ final class ProPlayerPage implements PlayerEngine.Listener {
                 .setTitle(R.string.player_load_title)
                 .setItems(names, (dd, which) -> {
                     selected = -1;
-                    engine.setPlaylist(all.get(names[which]), 0, false);
+                    // engine.setPlaylist(all.get(names[which]), 0, false);
+                    // 2026-12-12: opening a playlist picks no track ("should not pre-load the first song").
+                    engine.setPlaylist(all.get(names[which]), -1, false);
                     KokerStatus.show(ctx, ctx.getString(R.string.player_loaded, names[which]));
                 })
                 .setNeutralButton(R.string.player_load_delete, (dd, w) -> {

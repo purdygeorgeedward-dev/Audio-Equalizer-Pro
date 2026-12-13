@@ -437,3 +437,10 @@ Asked for ("finish up with that and, and uh, do a build so I can try it").
 
 - docs/releases/v1.0.0-beta.20.md: title, tag v1.0.0-beta.20, target 9134b48 (branch release-1.0.0-beta.20, pushed), notes to paste.
 - CI #32 (run 49030423753) passed on 9134b48: 377 checks, release-signed, versionCode 67.
+
+## 2026-12-12 5:40 PM MST — Player picks no track until you choose one
+
+Asked for ("The player should not pre-load the first song in the local files.").
+- PlayerQueue: a new list, or tracks added to an empty list, no longer make the first track current. App start with no saved track and opening a saved playlist also pick nothing.
+- Play with nothing picked still starts the first track. Old lines commented out with date.
+- Compile and 377 unit checks pass. No build.
