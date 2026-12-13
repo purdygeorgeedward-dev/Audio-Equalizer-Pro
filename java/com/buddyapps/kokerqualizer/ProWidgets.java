@@ -577,8 +577,12 @@ final class ProWidgets {
             accent = accentColor;
             bg.setAccent(accentColor);
             // 2026-12-13: the chosen card has a soft halo and no accent line.
-            bg.haloOnly(isSelected);
-            bg.glow(isSelected ? 1f : 0f);
+            // bg.haloOnly(isSelected);
+            // bg.glow(isSelected ? 1f : 0f);
+            // 2026-12-13: cards not chosen keep a faint halo ("All buttons?").
+            bg.haloOnly(true);
+            bg.haloDp(isSelected ? PRESET_HALO_DP : MetalPanelDrawable.HALO_DP);  // faint and short when not chosen
+            bg.glow(isSelected ? 1f : ProPlayerViews.REST_GLOW);
             // 2026-12-13: the chosen card draws over the cards around it, so its halo is not hidden.
             // 2026-12-13: the glow comes from behind: the chosen card is drawn first and the cards
             // around it sit on top of its halo ("It should look like it comes from behind the buttons").
@@ -797,10 +801,13 @@ final class ProWidgets {
             accent = accentColor;
             bg.setAccent(accentColor);
             // 2026-12-13: the chosen card has a soft halo and no accent line.
-            bg.haloOnly(isSelected);
+            // bg.haloOnly(isSelected);
+            bg.haloOnly(true);  // 2026-12-13: faint halo on rows not chosen ("All buttons?")
             // 2026-12-13: full strength (owner: "The presets don't show much light at all."). Old: 0.9f.
             // bg.glow(isSelected ? 0.9f : 0f);
-            bg.glow(isSelected ? 1f : 0f);
+            // bg.glow(isSelected ? 1f : 0f);
+            bg.haloDp(isSelected ? PRESET_HALO_DP : MetalPanelDrawable.HALO_DP);  // faint and short when not chosen
+            bg.glow(isSelected ? 1f : ProPlayerViews.REST_GLOW);
             // 2026-12-13: glow from behind, rows around it on top. Old: setTranslationZ(isSelected ? HALO_Z : 0f);
             setTranslationZ(isSelected ? 0f : HALO_Z);
             setContentDescription(p.name + ", " + subtitle + (isSelected ? ", active" : ""));
@@ -885,7 +892,15 @@ final class ProWidgets {
         b.setTextColor(ProTheme.TEXT);
         b.setGravity(Gravity.CENTER);
         b.setSingleLine(true);
-        b.setBackground(new MetalPanelDrawable(ctx, MetalPanelDrawable.RAISED, radiusDp, accent));
+        // b.setBackground(new MetalPanelDrawable(ctx, MetalPanelDrawable.RAISED, radiusDp, accent));
+        // 2026-12-13: every button has the faint halo at rest, no accent line (owner: "Can we have the
+        // faint glow around the other buttons too? All buttons?").
+        b.setBackground(new MetalPanelDrawable(ctx, MetalPanelDrawable.RAISED, radiusDp, accent)
+                .haloOnly(true).glow(ProPlayerViews.REST_GLOW));
+        b.addOnAttachStateChangeListener(new View.OnAttachStateChangeListener() {
+            @Override public void onViewAttachedToWindow(View v) { unclipParents(v); }
+            @Override public void onViewDetachedFromWindow(View v) { }
+        });
         int px = Math.round(14 * d), py = Math.round(10 * d);
         b.setPadding(px, py, px, py);
         if (icon != null) {
@@ -1035,10 +1050,15 @@ final class ProWidgets {
         if (b.getBackground() instanceof MetalPanelDrawable) {
             MetalPanelDrawable m = (MetalPanelDrawable) b.getBackground();
             m.setAccent(accent);
-            m.glow(glow);
+            // m.glow(glow);
+            // 2026-12-13: halo only, never below the faint rest glow ("All buttons?").
+            m.haloOnly(true);
+            m.glow(Math.max(glow, ProPlayerViews.REST_GLOW));
+            invalidateHalo(b);
         } else if (b.getBackground() instanceof SteelButtonDrawable) {
             // 2026-12-13: round steel button (EQ Link).
-            ((SteelButtonDrawable) b.getBackground()).set(accent, glow);
+            // ((SteelButtonDrawable) b.getBackground()).set(accent, glow);
+            ((SteelButtonDrawable) b.getBackground()).set(accent, Math.max(glow, ProPlayerViews.REST_GLOW));
             invalidateHalo(b);
         }
     }

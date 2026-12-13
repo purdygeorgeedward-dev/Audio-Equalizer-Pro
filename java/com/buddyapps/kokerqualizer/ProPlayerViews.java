@@ -758,7 +758,10 @@ final class ProPlayerViews {
                 // b.setBounds(Math.round(left), 0, Math.round(right), getHeight());
                 MetalPanelDrawable b = on ? selBox : boxes[i];
                 // 2026-12-13: tabs that are not chosen have no glow. Old: b.glow(on ? 1f : 0.18f);
-                b.glow(on ? 1f : 0f);
+                // b.glow(on ? 1f : 0f);
+                // 2026-12-13: tabs not chosen keep a faint halo ("All buttons?").
+                if (!on) b.haloOnly(true);
+                b.glow(on ? 1f : REST_GLOW);
                 if (on) b.setBounds(Math.round(left - pad), 0, Math.round(right + pad), getHeight());
                 else b.setBounds(Math.round(left), Math.round(top), Math.round(right), Math.round(bottom));
                 b.draw(c);
@@ -1431,8 +1434,13 @@ final class ProPlayerViews {
         protected void onDraw(Canvas c) {
             float b = btn(), w = getWidth(), h = getHeight();
             // 2026-12-13: no glow unless pressed. Old: 0.35f at rest.
-            upBox.glow(pressed == -1 ? 1f : 0f);
-            downBox.glow(pressed == 1 ? 1f : 0f);
+            // upBox.glow(pressed == -1 ? 1f : 0f);
+            // downBox.glow(pressed == 1 ? 1f : 0f);
+            // 2026-12-13: faint halo at rest, halo only ("All buttons?").
+            upBox.haloOnly(true);
+            downBox.haloOnly(true);
+            upBox.glow(pressed == -1 ? 1f : REST_GLOW);
+            downBox.glow(pressed == 1 ? 1f : REST_GLOW);
             upBox.setBounds(0, 0, Math.round(w), Math.round(b));
             downBox.setBounds(0, Math.round(h - b), Math.round(w), Math.round(h));
             upBox.draw(c);
