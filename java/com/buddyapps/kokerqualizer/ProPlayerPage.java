@@ -124,6 +124,9 @@ final class ProPlayerPage implements PlayerEngine.Listener {
     private boolean externalPlayback;
     private boolean preferLocalPlayback;
     private boolean showingExternalPlayback;
+    // 2026-12-12: the other app's track length (ms, 0 when it reports none) and whether it can seek.
+    private long externalDurMs;
+    private boolean externalCanSeek;
     private TextView smallPlaybackSource, bigPlaybackSource;
     private int askAfterPermission = ASK_NONE;
     // 2026-12-08: the PLAYER tab fills an empty playlist from the music library once per app start.
@@ -567,10 +570,20 @@ final class ProPlayerPage implements PlayerEngine.Listener {
             seek = new ProPlayerViews.SteelSlider(ctx, s(R.string.player_seek));
             seek.setListener(new ProPlayerViews.SteelSlider.Listener() {
                 @Override public void onSliding(float v) {
+                    // 2026-12-12: while following another app, the slider shows and seeks its timeline
+                    // ("The line gadget doesn't connect to the timeline in Suno. Could it?" "Yes").
+                    if (showingExternalPlayback) {
+                        if (externalDurMs > 0) setExternalTimeText(NowViews.this, (long) (v * externalDurMs), externalDurMs);
+                        return;
+                    }
                     long dur = engine.durationMs();
                     if (dur > 0) setTimeText(NowViews.this, (long) (v * dur), dur);
                 }
                 @Override public void onSlid(float v) {
+                    if (showingExternalPlayback) {
+                        if (externalCanSeek && externalDurMs > 0) seekExternal((long) (v * externalDurMs));
+                        return;
+                    }
                     long dur = engine.durationMs();
                     if (dur > 0) engine.seekTo((long) (v * dur));
                 }
@@ -2222,6 +2235,22 @@ final class ProPlayerPage implements PlayerEngine.Listener {
             CharSequence title = metadata == null ? null : metadata.getDescription().getTitle();
             CharSequence artist = metadata == null ? null : metadata.getDescription().getSubtitle();
             Bitmap art = metadata == null ? null : metadata.getDescription().getIconBitmap();
+            // 2026-12-12: the other app's position and length, when it reports them.
+            long dur = metadata == null ? 0 : metadata.getLong(MediaMetadata.METADATA_KEY_DURATION);
+            long pos = -1;
+            if (state != null && state.getPosition() != PlaybackState.PLAYBACK_POSITION_UNKNOWN) {
+                pos = state.getPosition();
+                if (state.getState() == PlaybackState.STATE_PLAYING) {
+                    long since = android.os.SystemClock.elapsedRealtime() - state.getLastPositionUpdateTime();
+                    float speed = state.getPlaybackSpeed() > 0f ? state.getPlaybackSpeed() : 1f;
+                    if (since > 0) pos += (long) (since * speed);
+                }
+                if (dur > 0) pos = Math.min(pos, dur);
+                pos = Math.max(0, pos);
+            }
+            boolean timeline = dur > 0 && pos >= 0;
+            externalDurMs = timeline ? dur : 0;
+            externalCanSeek = timeline && (actions & PlaybackState.ACTION_SEEK_TO) != 0;
             syncCompactPlaylist(title, state != null && state.getState() == PlaybackState.STATE_PLAYING);
             for (NowViews n : new NowViews[]{small, big}) {
                 n.panelBg.setAccent(accent);
@@ -2231,11 +2260,24 @@ final class ProPlayerPage implements PlayerEngine.Listener {
                 n.title.setTextColor(ProTheme.lighten(accent, 0.15f));
                 n.artist.setText(artist);
                 n.format.setText(R.string.player_external_controls);
-                n.time.setText("");
-                n.timeEnd.setText("");
+                // n.time.setText("");
+                // n.timeEnd.setText("");
+                // n.seek.setLive(false);
+                // n.seek.setEnabled(false);
+                // n.seek.setValue(0f);
                 n.seek.setLive(false);
-                n.seek.setEnabled(false);
-                n.seek.setValue(0f);
+                if (timeline) {
+                    n.seek.setEnabled(externalCanSeek);
+                    if (!n.seek.isDragging()) {
+                        setExternalTimeText(n, pos, dur);
+                        n.seek.setValue(pos / (float) dur);
+                    }
+                } else {
+                    n.time.setText("");
+                    n.timeEnd.setText("");
+                    n.seek.setEnabled(false);
+                    n.seek.setValue(0f);
+                }
                 n.prev.setEnabled((actions & PlaybackState.ACTION_SKIP_TO_PREVIOUS) != 0);
                 n.next.setEnabled((actions & PlaybackState.ACTION_SKIP_TO_NEXT) != 0);
                 n.play.setEnabled((actions & PlaybackState.ACTION_PLAY) != 0);
@@ -2292,6 +2334,29 @@ final class ProPlayerPage implements PlayerEngine.Listener {
             if (dur > 0) n.seek.setValue(pos / (float) dur);
             else n.seek.setValue(0f);
         }
+    }
+
+    /** 2026-12-12: time labels for another app's track. */
+    private void setExternalTimeText(NowViews n, long pos, long dur) {
+        if (n.isBig) {
+            n.time.setText(PlayerQueue.time(pos));
+            n.timeEnd.setText(PlayerQueue.time(dur));
+        } else {
+            n.time.setText(PlayerQueue.time(pos) + " / " + PlayerQueue.time(dur));
+        }
+    }
+
+    /** 2026-12-12: moves the other app's playback to {@code ms}. */
+    private void seekExternal(long ms) {
+        MediaController controller = KokerMediaListenerService.getActiveController(ctx, true);
+        try {
+            if (controller != null) controller.getTransportControls().seekTo(ms);
+        } catch (RuntimeException e) {
+            KokerLog.w("Player", "External media session unavailable", e);
+        } finally {
+            KokerMediaListenerService.release(controller);
+        }
+        main.postDelayed(this::syncNow, 300);
     }
 
     private void setTimeText(NowViews n, long pos, long dur) {

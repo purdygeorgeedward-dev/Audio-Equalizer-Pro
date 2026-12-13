@@ -473,3 +473,10 @@ Approved ("Absolutely. It should just switch automagically.").
 - Switch players buttons removed from Playlist and Now Playing; Full screen now takes the whole row.
 - Seeing other apps still needs the app's notification access turned on in Android settings.
 - Old lines commented out with date. Compile and 377 unit checks pass. No build.
+
+## 2026-12-12 10:55 PM MST — Seek slider follows the other app's timeline
+
+Approved ("The line gadget doesn't connect to the timeline in Suno. Could it?" then "Yes").
+- When the player is following another app, the Now Playing slider and times show that app's position and length (from its media session), updated every 0.5 s while it plays.
+- Dragging the slider seeks that app when it allows seeking. If the app reports no position or length, the slider stays off as before.
+- Old lines commented out with date. Compile and 377 unit checks pass. No build.
