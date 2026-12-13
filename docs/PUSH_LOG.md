@@ -963,3 +963,10 @@ Asked for ("The big knob won't move, then kicks me to another tab."; go-ahead "L
 - `VolumeKnobView`: system gesture exclusion over the knob's band (Android 10+, at most 200 dp per edge), so a drag starting at the screen edge turns the knob instead of firing Back.
 - Checked: whole app compiles; KokerUnitTests 388 passed locally.
 - Docs: CHANGELOG [Unreleased], DEVELOPER_HANDOFF (main and docs branch), this log. [skip ci], no build.
+
+## 2026-12-13 3:10 PM MT: commit aa4bb32 (branch main)
+
+Asked for ("I ended up with a random track instead if the next one in the list in folder view.", "It just jumped to another folder for no reason"; go-ahead "Let's get all of this done today.").
+- `PlayerEngine`: folder playback context (`playFolder`, `folderQueue`); Next, Previous and the end of a song stay in the folder, in the order shown. `ProPlayerPage.openFolderTrack` uses it; the playlist is untouched.
+- Checked: whole app compiles; KokerUnitTests 388 passed locally; PlayerQueue stepping checked in a scratch run (next after index 2 is 3; end of folder stops with repeat off).
+- Docs: CHANGELOG [Unreleased], DEVELOPER_HANDOFF (main and docs branch), this log. [skip ci], no build.
