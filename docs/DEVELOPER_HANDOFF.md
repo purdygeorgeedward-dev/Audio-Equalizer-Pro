@@ -9,6 +9,8 @@ Current build (2026-12-13): **1.0.0-beta.26**, versionCode **73**, source `e758e
 Release notes for beta.26 cover everything since beta.23 (no GitHub releases made for beta.24 or beta.25 yet).
 
 Pushed since beta.26 (not built):
+- `b4db01e` EQ row: Link button is a spun-steel disc (`ProWidgets.SteelButtonDrawable`, uses `ProTheme.drawSteel`, soft halo while linked, 30 dp); Save/Reset icon gap 2 dp and side padding 8 dp (`EqPage.compact`); preset name 12.5 sp (was 14). Previews `previews/eq-row-2026-12-13/`.
+- `9b02883` Soft halos on lit buttons: `MetalPanelDrawable.haloOnly` draws an OUTER blur of the panel shape (`HALO_DP` 9); `IconButton`, `ToolButton`, genre cards and `SubTabBar` use it; `ProWidgets.unclipParents` stops parents clipping the halo into a box (never a scrolling list).
 - `fd0088e` Player sub-tabs: chosen tab is halo only (`MetalPanelDrawable.haloOnly`, no accent border; `SubTabBar.drawBoxed` accent fill commented out). Other lit buttons (shuffle, repeat and the like) still have the border.
 - `111a444` Full screen Done shows two down arrows: new hand-built `ProIcons` "double_arrow_down" (two stacked expand_more chevrons) on `playlistDone` (was "check") and on `expandedListToggle` while open (`syncExpandedListBar`). Old code commented out.
 - `14a1f16` Radio: no radio icon beside station names (`COLS_RADIO` icon column 0 wide, `logoCol = -1`), old code commented out.

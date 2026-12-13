@@ -7,6 +7,10 @@ All notable changes to **Audio Equalizer Pro** (formerly **Kokerqualizer**, rena
 
 ## [Unreleased]
 
+- Equalizer: the Link button is a round spun-steel button like the knobs (it read as black before), with a soft accent halo while linked. Save and Reset have their icons closer to the words, and the preset name is a little smaller, so longer preset names fit.
+
+- Lit buttons (shuffle, repeat, the Player tools, genre cards and the like) show a soft round glow around the button instead of an accent line, and the glow is no longer cut off into a box.
+
 - Player tabs (Playlist, Folders, Radio, Settings, Podcasts): the chosen tab is marked by a soft halo around it instead of a lit orange fill with a line around it. Its icon and label stay in the accent color.
 
 - Full screen lists: the Done button at the top shows two down arrows beside the word Done (Playlist, Folders and Radio). The playlist editor's Done had a check mark before.

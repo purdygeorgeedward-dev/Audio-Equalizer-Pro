@@ -718,3 +718,11 @@ Asked for ("Instead of an illuminated button with a line around it, could the ac
 - Not changed: the main tabs (underline) and lit icon buttons such as shuffle and repeat (still have the border).
 - Checked: whole app compiles, 0 errors; unit harness 388 passed, 0 failed.
 - Docs: CHANGELOG [Unreleased], DEVELOPER_HANDOFF (main and docs branch), this log. [skip ci], no build.
+
+## 2026-12-13 10:05 AM MT: commits 9b02883 and b4db01e (branch main)
+
+Asked for ("The circles around the round buttons light up but get cut off into boxes. Not good. I want nice halos. Soft glows. Let's try it on all the buttons if the same type and see how it looks in a build." and "Make the link button in the EQ metal, not black. Scoot the icons in the other buttons closer to the labels so the listed preset at left has more room. Also make that font smaller.").
+- 9b02883: lit buttons draw a soft blurred glow the shape of the button (round stays round) with no accent line. `IconButton`, `ToolButton`, genre cards and the Player sub-tabs. Parents up to three levels stop clipping the glow (`ProWidgets.unclipParents`, skips scrolling lists). Old code commented out.
+- b4db01e: EQ Link button is a spun-steel disc (`ProWidgets.SteelButtonDrawable`) with the soft halo while linked; Save and Reset icon gap 6 to 2 dp, side padding 10 to 8 dp; preset name 14 to 12.5 sp. Old code commented out.
+- Checked: whole app compiles, 0 errors; unit harness 388 passed, 0 failed; Robolectric renders of the lit buttons and the EQ row (previews in `previews/eq-row-2026-12-13/`).
+- Docs: CHANGELOG [Unreleased], DEVELOPER_HANDOFF (main and docs branch), this log. [skip ci]. Build beta.27 follows (asked for).
