@@ -984,3 +984,12 @@ Asked for ("See, I really don't want text on metal panels."; mockup: "That looks
 - `ProPlayerPage.NowViews` (list view): title, artist, format and time sit in a dark sunken window; small gap above the level meter. Old lines commented out.
 - Checked: whole app compiles; render `now-playing-text-window.png`.
 - Docs: CHANGELOG [Unreleased], DEVELOPER_HANDOFF (main and docs branch), this log. [skip ci], no build.
+
+## 2026-12-13 3:42 PM MT: commit 7a79fba (branch main)
+
+Asked for ("We should have done that instead of the LEDs." / "Yes. Plenary change." / "All the title listings.").
+- Mini player strip: white title text in a dark sunken window instead of the LED dots.
+- Player big view: title, artist and format in a dark sunken window.
+- Podcasts: playing episode line in a dark sunken window.
+- Old lines commented out. Checked: whole app compiles; renders `mini-strip-text-window.png`, `big-view-text-window.png`.
+- Docs: CHANGELOG [Unreleased], DEVELOPER_HANDOFF (main and docs branch), this log. [skip ci], no build.
