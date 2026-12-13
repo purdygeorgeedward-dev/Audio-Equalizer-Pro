@@ -7,6 +7,18 @@ All notable changes to **Audio Equalizer Pro** (formerly **Kokerqualizer**, rena
 
 ## [Unreleased]
 
+## [1.0.0-beta.21] - 2026-12-12
+
+- Build 68, following 1.0.0-beta.20 (build 67).
+- Player follows whichever app is playing (built-in player first, otherwise e.g. a browser); the Switch players button is gone. Needs the app's notification access.
+- Now Playing slider and times follow the other app's timeline, and dragging seeks it when the app allows.
+- Tap the Now Playing cover to show it over the whole top of the player, frame included, fitted to the width; tap again to close.
+- Player picks no track until you choose one.
+- Two-line title on every tab, Player and Podcasts included.
+- Playlist view: no song title in the top strip; transport buttons share the width evenly.
+- Player section tabs: margin round the row so the selected tab's glow shows in full.
+- Full-screen playlist: "Playlist editor" title gone; top row (Search, Play, Up, Down, Done) uses the same square buttons as the bottom row.
+
 ## [1.0.0-beta.20] - 2026-12-12
 
 - Build 67, following 1.0.0-beta.19 (build 66).
