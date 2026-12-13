@@ -862,3 +862,10 @@ Asked for ("When I tap artist on the bar in the folders display it should sort b
 - `ProPlayerPage`: folder song table header marks Artist sortable; `onHeader` col 2 in an opened folder calls new `sortFolder`, which sorts that folder's list with `PlayerQueue.comparator(SORT_ARTIST)` (blank artists last, title breaks ties), reversed on a second tap, and shows the arrow and "Sorted by Artist". `applyFolderSort` keeps the order when another folder opens or after a rescan. Old header line commented out.
 - Checked: whole app compiles, 0 errors.
 - Docs: CHANGELOG [Unreleased], DEVELOPER_HANDOFF (main and docs branch), this log. [skip ci], no build.
+
+## 2026-12-13 12:14 PM MT: commit b918025 (branch main)
+
+Asked for ("And tapping title or filename should alpha sort by that.").
+- `ProPlayerPage`: Filename column in a folder's song table is sortable; `sortFolder(SORT_FILENAME)` sorts by the file label case-folded (`PlayerQueue.sortText`), second tap reverses; header arrow and "Sorted by Filename". The Playlist's Title header already sorted A to Z. Old lines commented out.
+- Checked: whole app compiles, 0 errors.
+- Docs: CHANGELOG [Unreleased], DEVELOPER_HANDOFF (main and docs branch), this log. [skip ci], no build.
