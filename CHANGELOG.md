@@ -13,6 +13,7 @@ All notable changes to **Audio Equalizer Pro** (formerly **Kokerqualizer**, rena
 - Volume, EQ and Player: the spectrum analyzer's rows get much darker toward the bottom.
 - Mini player strip (Volume, EQ, Presets): the title is a scrolling LED dot display (right to left, accent-colored dots) instead of text on the metal; the small art slot is gone. Play/pause and Next stay.
 - Player: the shuffle and repeat messages pop up just above their buttons.
+- Volume: dragging the big knob near the screen's side edges turns the knob instead of triggering Android's back swipe (which moved the app to the previous tab).
 
 ## [1.0.0-beta.30] - 2026-12-13
 

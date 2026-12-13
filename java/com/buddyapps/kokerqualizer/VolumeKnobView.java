@@ -95,6 +95,21 @@ class VolumeKnobView extends View {
         setMeasuredDimension(w, resolveSize(size, hSpec));
     }
 
+    // 2026-12-13: the knob's ring reaches the screen's side edges, where Android's back swipe
+    // starts. A drag that began there went to the system instead: the knob did not turn, and on
+    // release Back moved the app to the previous tab. Tell the system to leave the knob's band to
+    // the knob (Android 10+; the system honors at most 200 dp per edge).
+    @Override
+    protected void onLayout(boolean changed, int left, int top, int right, int bottom) {
+        super.onLayout(changed, left, top, right, bottom);
+        if (android.os.Build.VERSION.SDK_INT < 29) return;
+        int h = getHeight();
+        int band = Math.min(h, Math.round(200 * d));
+        int t = Math.round(cy() - band / 2f);
+        setSystemGestureExclusionRects(java.util.Collections.singletonList(
+                new android.graphics.Rect(0, Math.max(0, t), getWidth(), Math.min(h, t + band))));
+    }
+
     private float cx() { return getWidth() / 2f; }
     private float cy() { return getHeight() / 2f; }
     private float outerR() { return Math.min(getWidth(), getHeight()) / 2f - 6 * d; }
