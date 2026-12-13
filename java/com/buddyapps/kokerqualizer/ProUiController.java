@@ -77,8 +77,10 @@ class ProUiController {
     private ProPlayerPage playerPage;
     private LinearLayout miniStrip;
     private MetalPanelDrawable miniBg;
-    private ProPlayerViews.ArtView miniArt;
-    private TextView miniText;
+    // 2026-12-13: art slot removed from the mini strip (owner: "It's too small for art.").
+    // private ProPlayerViews.ArtView miniArt;
+    // private TextView miniText;
+    private LedMarqueeView miniText;
     private ProPlayerViews.IconButton miniPlay;
     private ProPlayerViews.IconButton miniNext;
     private ProPages.VolumePage volumePage;
@@ -424,13 +426,24 @@ class ProUiController {
         miniStrip.setPadding(p, p, p, p);
         miniStrip.setContentDescription(act.getString(R.string.player_mini_open));
         miniStrip.setOnClickListener(v -> openTab(EqStore.PRO_TAB_PLAYER));
-        miniArt = new ProPlayerViews.ArtView(act, 8);
-        int a = ProTheme.dpi(act, 38);
-        miniStrip.addView(miniArt, new LinearLayout.LayoutParams(a, a));
-        miniText = ProPages.label(act, "", 13.5f, ProTheme.TEXT, 0.02f);
-        miniText.setEllipsize(android.text.TextUtils.TruncateAt.END);
-        miniText.setPadding(ProTheme.dpi(act, 10), 0, ProTheme.dpi(act, 6), 0);
-        miniStrip.addView(miniText, new LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.WRAP_CONTENT, 1f));
+        // 2026-12-13: art slot removed; the LED display takes its room (owner: "It's too small for art.").
+        // miniArt = new ProPlayerViews.ArtView(act, 8);
+        // int a = ProTheme.dpi(act, 38);
+        // miniStrip.addView(miniArt, new LinearLayout.LayoutParams(a, a));
+        // miniText = ProPages.label(act, "", 13.5f, ProTheme.TEXT, 0.02f);
+        // miniText.setEllipsize(android.text.TextUtils.TruncateAt.END);
+        // miniText.setPadding(ProTheme.dpi(act, 10), 0, ProTheme.dpi(act, 6), 0);
+        // miniStrip.addView(miniText, new LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.WRAP_CONTENT, 1f));
+        // 2026-12-13: the title is a scrolling LED dot display, not text on the metal (owner: "NO
+        // TITLES EMBEDDED IN METAL. It's not realistic." / "How about a scrolling LED dots display
+        // for titles. Going right to left?").
+        miniText = new LedMarqueeView(act);
+        miniText.setAccent(store.getSettings().uiAccent);
+        LinearLayout.LayoutParams tlp = new LinearLayout.LayoutParams(0, ProTheme.dpi(act, 38), 1f);
+        // tlp.leftMargin = ProTheme.dpi(act, 8);
+        tlp.leftMargin = ProTheme.dpi(act, 2);
+        tlp.rightMargin = ProTheme.dpi(act, 8);
+        miniStrip.addView(miniText, tlp);
         // 2026-12-11: the two buttons touch ("No space. Just stick rows of buttons together."). Old:
         // miniPlay = new ProPlayerViews.IconButton(act, "play_arrow", 38, 22, act.getString(R.string.player_play));
         // miniNext = new ProPlayerViews.IconButton(act, "skip_next", 38, 20, act.getString(R.string.player_next));
@@ -439,10 +452,12 @@ class ProUiController {
         miniPlay.setOnClickListener(v -> PlayerEngine.get(act).togglePlay());
         miniNext.setOnClickListener(v -> PlayerEngine.get(act).next());
         miniStrip.addView(miniPlay);
-        LinearLayout.LayoutParams nlp = new LinearLayout.LayoutParams(ViewGroup.LayoutParams.WRAP_CONTENT,
-                ViewGroup.LayoutParams.WRAP_CONTENT);
-        // nlp.leftMargin = ProTheme.dpi(act, 6);
-        miniStrip.addView(miniNext, nlp);
+        // 2026-12-13: play/pause only; the Next button is left off the strip (owner: "Can we have just
+        // a play/pause button there instead of both?").
+        // LinearLayout.LayoutParams nlp = new LinearLayout.LayoutParams(ViewGroup.LayoutParams.WRAP_CONTENT,
+        //         ViewGroup.LayoutParams.WRAP_CONTENT);
+        // // nlp.leftMargin = ProTheme.dpi(act, 6);
+        // miniStrip.addView(miniNext, nlp);
         LinearLayout.LayoutParams lp = new LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT,
                 ViewGroup.LayoutParams.WRAP_CONTENT);
         lp.leftMargin = side + ProTheme.dpi(act, 4);
@@ -470,10 +485,11 @@ class ProUiController {
         int accent = store.getSettings().uiAccent;
         PlayerQueue.Track t = pe.current();
         miniBg.setAccent(accent);
-        miniArt.setAccent(accent);
-        miniArt.setArt(pe.art(), t != null && t.radio);
+        // miniArt.setAccent(accent);
+        // miniArt.setArt(pe.art(), t != null && t.radio);
         String title = t == null ? "" : t.title;
         String who = t == null ? "" : (t.radio ? t.genre : t.artist);
+        miniText.setAccent(accent);
         miniText.setText(who == null || who.isEmpty() ? title : title + "  —  " + who);
         boolean playing = pe.isPlaying() || pe.state() == PlayerEngine.PREPARING;
         miniPlay.setIcon(playing ? "pause" : "play_arrow",
