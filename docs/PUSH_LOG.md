@@ -743,3 +743,12 @@ Asked for ("The presets don't show much light at all. These need to be much bigg
 - EQ Link button 22 dp (was 30).
 - Checked: whole app compiles, 0 errors; unit harness 388 passed, 0 failed; Robolectric renders in `previews/preset-halo-2026-12-13/`.
 - Docs: CHANGELOG [Unreleased], DEVELOPER_HANDOFF (main and docs branch), this log. [skip ci], no build.
+
+## 2026-12-13 10:35 AM MT: commit 7a33bcb (branch main)
+
+Asked for ("It should look like it comes from behind the buttons, so it shouldn't so dramatically over shine the neighboring buttons." then "Fix it.").
+- Chosen preset card or row is drawn under its neighbours (`setTranslationZ` 0, others and other grid rows at `HALO_Z`), so the strong 28 dp halo shows only past the outer edges, at the rounded corners and between cards.
+- Faint light over the neighbours: `ProWidgets.HaloSpill` in the grid's (cards) or list's (rows) overlay at 35% strength via `MetalPanelDrawable.drawHalo`; it follows layout and is removed on detach. Containers holding it draw their overlay (`setWillNotDraw(false)`). New id `halo_spill`.
+- fcb3cc3's lift of the chosen card over its neighbours commented out.
+- Checked: whole app compiles, 0 errors; unit harness 388 passed, 0 failed; Robolectric render `previews/preset-halo-2026-12-13/presets-behind.png` (beta.27 beside the new look).
+- Docs: CHANGELOG [Unreleased], DEVELOPER_HANDOFF (main and docs branch), this log. [skip ci], no build.

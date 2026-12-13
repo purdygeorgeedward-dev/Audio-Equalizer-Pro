@@ -9,6 +9,7 @@ Current build (2026-12-13): **1.0.0-beta.27**, versionCode **74**, source `09c65
 Release notes for beta.27 cover everything since beta.26.
 
 Pushed since beta.27 (not built):
+- `7a33bcb` Preset halos come from behind: the chosen card or row is drawn first (`translationZ` 0, every other card and grid row at `HALO_Z`), so neighbours cover its halo; a faint copy (`ProWidgets.HaloSpill`, `SPILL` 0.35, drawn by `MetalPanelDrawable.drawHalo`) sits in an ancestor's overlay over the neighbours, follows layout, and goes on detach. New id `halo_spill` in `res/values/ids.xml`. Replaces fcb3cc3's lift over neighbours (commented out).
 - `fcb3cc3` Preset halos: `MetalPanelDrawable.haloDp()` (preset cards and rows use `ProWidgets.PRESET_HALO_DP` 28 dp; wide pass drawn twice plus a tight pass); `GenreCard` and `PresetRow` unclip their parents on attach and lift over neighbours with `setTranslationZ` (`HALO_Z`, outline provider null so no shadow; the grid row is lifted too via `ProWidgets.liftParent`). In beta.27 their halos were clipped to the card. EQ Link button 22 dp (was 30). Previews `previews/preset-halo-2026-12-13/`.
 
 In beta.27 (since beta.26):
