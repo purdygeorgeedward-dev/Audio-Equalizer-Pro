@@ -7,6 +7,12 @@ All notable changes to **Audio Equalizer Pro** (formerly **Kokerqualizer**, rena
 
 ## [Unreleased]
 
+On main since 1.0.0-beta.22 (`39203f5`, 2026-12-13), not built yet:
+- Playlist text size goes down to 7 sp (was 12), and the full-screen playlist editor follows the chosen size.
+- Pinch to resize playlist text works again.
+- Playlist columns have no minimum width.
+- Playlist side and bottom margins are 2 dp.
+
 ## [1.0.0-beta.22] - 2026-12-12
 
 - Build 69, following 1.0.0-beta.21 (build 68).
@@ -41,11 +47,16 @@ All notable changes to **Audio Equalizer Pro** (formerly **Kokerqualizer**, rena
 
 ## [1.0.0-beta.18] - 2026-12-11
 
-- Build 65 (CI and device verification pending).
+- Build 65. CI #30 passed ([run 48931019012](https://github.com/purdygeorgeedward-dev/Audio-Equalizer-Pro/actions/runs/48931019012)).
+<!-- 2026-12-13 old: - Build 65 (CI and device verification pending). -->
 - Download or stream podcast episodes, manage saved downloads, and play saved episodes offline. Playback includes a seek timeline, elapsed and remaining time, cover art, and speed control.
 - Podcast cover and episode-image grids support resizing; images are cached for offline access.
 - Playlist text size can be adjusted by pinch or menu; the track-number column adapts to text size. Cover cache increased to 100 MB.
 - Improved compact layouts, collapsible top bar, two-pane landscape equalizer, Now Playing controls, and accent-colored analyzers.
+
+## [1.0.0-beta.17] - 2026-12-11
+
+- Build 64, following 1.0.0-beta.16 (build 63). Version bump only: the first build with the Podcast Index keys set, so Podcasts search and the popular list work. CI #29 passed ([run 48842578987](https://github.com/purdygeorgeedward-dev/Audio-Equalizer-Pro/actions/runs/48842578987)).
 
 ## [1.0.0-beta.16] - 2026-12-11
 

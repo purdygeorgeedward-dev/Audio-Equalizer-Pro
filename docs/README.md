@@ -16,7 +16,8 @@ in the [audit's additions section](AUDIT-2026-12-04.md#post-audit-additions), th
 | fixing a bug | [Audit](AUDIT-2026-12-04.md) (find the ID) → [Roadmap](ROADMAP.md) (find the milestone) → [Architecture](ARCHITECTURE.md) (find the file) |
 | reporting a vulnerability | [SECURITY](../SECURITY.md) |
 | reviewing a PR | [PR template](../.github/PULL_REQUEST_TEMPLATE.md) → [Testing](TESTING.md#manual-test-matrix) |
-| preparing a release | [Building § Release](BUILDING.md#release-build) → [CHANGELOG](../CHANGELOG.md) → [Release guide](RELEASING.md) |
+| preparing a release | [Release guide § Every build](RELEASING.md#every-build) → [Building § Release](BUILDING.md#release-build) → [CHANGELOG](../CHANGELOG.md) |
+| picking up the work (new session, new developer, another AI) | [Developer handoff](https://github.com/purdygeorgeedward-dev/Audio-Equalizer-Pro/blob/docs/developer-handoff-2026-12-11/docs/DEVELOPER_HANDOFF.md) (docs branch) → [Push log](PUSH_LOG.md) → [Release guide](RELEASING.md) |
 
 ## Documents
 
@@ -28,6 +29,9 @@ in the [audit's additions section](AUDIT-2026-12-04.md#post-audit-additions), th
 | [BUILDING.md](BUILDING.md) | How do I compile, sign, verify and release without Gradle? |
 | [RELEASING.md](RELEASING.md) | Versioning, Android SDK targets, release checkpoints, APK verification, and publishing |
 | [RELEASE-2.0.3.md](RELEASE-2.0.3.md) | Historical notes for upstream version 2.0.3 |
+| [PUSH_LOG.md](PUSH_LOG.md) | Dated record of every push: the owner's ask, what changed, the commit |
+| [releases/README.md](releases/README.md) | Every beta: Android code, source commit, CI run, link to its release notes |
+| [Developer handoff](https://github.com/purdygeorgeedward-dev/Audio-Equalizer-Pro/blob/docs/developer-handoff-2026-12-11/docs/DEVELOPER_HANDOFF.md) | Purpose, current state, how to work here, open tasks. Kept on the `docs/developer-handoff-2026-12-11` branch |
 | [TESTING.md](TESTING.md) | What is tested, what is not, how do I run and extend it? |
 | [PRIVACY.md](PRIVACY.md) | What does the app collect, store, and send? |
 | [ROADMAP.md](ROADMAP.md) | What shipped in each milestone, and what is planned beyond the audit? |
@@ -74,5 +78,8 @@ and [the suggested fix order](AUDIT-2026-12-04.md#suggested-fix-order), which mi
    section for that reason.
 4. **A shipped fix updates three places:** the code, the [CHANGELOG](../CHANGELOG.md), and the
    [roadmap](ROADMAP.md). The audit stays as the historical record.
+5. **Every build updates every document** (the owner's instruction, 2026-12-13): CHANGELOG, release
+   notes, version history, push log, each page here whose facts changed, and the developer handoff.
+   The checklist is [Release guide § Every build](RELEASING.md#every-build).
 
 <!-- 2026-12-08: product name changed from "Kokerqualizer" to "Audio Equalizer Pro" in this file (1 places). -->

@@ -2,11 +2,28 @@
 
 [GitHub Releases](https://github.com/purdygeorgeedward-dev/Audio-Equalizer-Pro/releases) is the download page for published builds. GitHub Actions artifacts are for testing and expire after 14 days.
 
+<a id="every-build"></a>
+## Every build: the owner's procedure (2026-12-13)
+
+The owner's rule: **all documentation gets updated with every build, including the developer handoff.** A build is not finished until every step below is done. The owner starts every build; nothing builds on push (CI has only **Run workflow**).
+
+1. **Version.** Set `versionName` and the next free `versionCode` in [app.properties](../app.properties) (comment out the old values with the date). Run `./tools/readme-versions.sh` so the README version table matches; CI fails if it doesn't.
+2. **CHANGELOG.** Move everything under `[Unreleased]` into a new `[<versionName>] - <date>` section in [CHANGELOG.md](../CHANGELOG.md).
+3. **Push the version commit** to main with `[skip ci]`, then **Run workflow** on main (Actions > CI). One run builds the release-signed APK and the signed app bundle (.aab) for Google Play.
+4. **Release target branch.** Push `release-<versionName>` at the version commit (for example `release-1.0.0-beta.22` at `9266ef4`). Tags and GitHub release objects are made by the owner; Claude's sessions are refused tag pushes (HTTP 403).
+5. **Release notes.** Add `docs/releases/v<versionName>.md` in the layout of the earlier ones: title, tag, target, version code, Pre-release, notes to paste, CI run link. Add a row to [docs/releases/README.md](releases/README.md). Never write "not tested on a phone" in release notes.
+6. **Push log.** Add a dated entry (Mountain Time, commit hash) to [PUSH_LOG.md](PUSH_LOG.md) for every push, with `[skip ci]` on docs pushes.
+7. **Every other doc that the build changed:** [ROADMAP](ROADMAP.md) (current release and open items), [ARCHITECTURE](ARCHITECTURE.md) (new classes or flows), [TESTING](TESTING.md) (check count, new manual checks), [BUILDING](BUILDING.md) (pipeline changes), [README](../README.md) and [PRIVACY](PRIVACY.md) (features, permissions, network use).
+8. **Developer handoff.** Update `docs/DEVELOPER_HANDOFF.md` and `docs/DEVELOPER_JOURNAL.md` on the docs branch `docs/developer-handoff-2026-12-11` (current build, last commit, open items, owner's working rules). New sessions start from it.
+9. **Report to the owner:** tag, title, target branch (pushed), release notes, and the APK artifact URL (`https://github.com/purdygeorgeedward-dev/Audio-Equalizer-Pro/actions/runs/<run>/artifacts/<id>`), plus the .aab artifact URL. Artifacts expire 14 days after the run.
+
 ## Version numbers and Android targets
 
 [app.properties](../app.properties) is the source of truth. Use `MAJOR.MINOR.PATCH` for stable releases and `MAJOR.MINOR.PATCH-beta.N` or `MAJOR.MINOR.PATCH-rc.N` for prereleases. The Git tag is the version prefixed with `v`. Increment Android's integer `versionCode` for every new distributable build, even when moving from beta to release candidate or stable. Earlier `betaN` APKs keep their existing identifiers.
 
-**Version code rule (owner, 2026-12-11).** Every build gets its own `versionCode`, higher than every build before it, on main or any branch. No two branches share a code, and no branch uses main's code or a lower one. A branch renumbers to the next free code above main right before it merges. Codes used as of 2026-12-11: up to 61 built on main (1.0.0-beta.15); 62 was set in branch files but never built; main is now 63 (1.0.0-beta.16) after `fix/preset-reset`, `feature/podcast-discovery` and `feature/butterchurn-visualizer` merged. The next build takes 64 or higher.
+**Version code rule (owner, 2026-12-11).** Every build gets its own `versionCode`, higher than every build before it, on main or any branch. No two branches share a code, and no branch uses main's code or a lower one. A branch renumbers to the next free code above main right before it merges.
+
+Codes used (updated 2026-12-13): up to 61 built on main (1.0.0-beta.15); 62 set in branch files, never built; 63 beta.16; 64 beta.17; 65 beta.18; 66 beta.19; 67 beta.20; 68 beta.21; 69 beta.22 (main now). **The next build takes 70.** The Dec 11 handoff on the docs branch also named a "Visualizer Test" build with code 71; no CI run or file in the repo shows it (see the handoff's open items).
 <!-- 2026-12-11 old: Codes as of 2026-12-11: main 61 (1.0.0-beta.15), `fix/preset-reset` 62 (1.0.0-beta.16), `feature/podcast-discovery` 63 (1.0.0-beta.17), `feature/butterchurn-visualizer` 64 (1.0.0-beta.18). -->
 
 The package ID is `com.purdydesign.audioequalizerpro`. The minimum SDK is 28 (Android 9). The target and compile SDKs are 36 (Android 16). The [README support matrix](../README.md#support-matrix) reflects the values used by the build. An SDK target describes the build configuration. Record Android versions and devices actually checked in each release's notes.
@@ -29,6 +46,13 @@ The package ID is `com.purdydesign.audioequalizerpro`. The minimum SDK is 28 (An
 5. Publish after reviewing the draft, then confirm the public download and checksum.
 
 See [CI signing](BUILDING.md#release-signing-in-ci) and the [device test matrix](TESTING.md#manual-test-matrix).
+
+<a id="app-bundle"></a>
+## App bundle (.aab) for Google Play (2026-12-12)
+
+Google Play takes only an app bundle. Since `a053521` (first used for 1.0.0-beta.21), every CI run also runs [tools/build-aab.sh](../tools/build-aab.sh) after `build-apk.sh`: it links the resources in proto format, lays out the base module, runs Google's bundletool 1.18.3 (Apache 2.0, downloaded at build time, not part of the app), signs the bundle with the release key (jarsigner, SHA-256) and validates it. Artifact `audio-equalizer-pro-aab` holds `audio-equalizer-pro-<versionName>.aab` and `SHA256SUMS-aab.txt`. Without the release key secrets the bundle is left unsigned, and Play refuses it.
+
+Play's first upload goes to a closed test (12 testers for 14 days) before production. The owner holds the first upload until the app is finished. Before that upload, the equalizer service's special-use foreground service needs its Play Console declaration and a demo video.
 
 ## Install and upgrade
 

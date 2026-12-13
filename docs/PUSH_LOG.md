@@ -342,6 +342,13 @@ Approved ("And fix #1.").
 - The # column in the playlist now grows with the playlist text size (its width times text size / 14 sp), so two-digit numbers no longer crowd the title at 18 sp. The header's # column moves with it. At 14 sp nothing changes.
 - Old line commented out. Compile and 377 unit checks pass. No build.
 
+## 2026-12-11 9:15 to 9:29 PM MST — Owner's own commits: README logo and tagline, 1.0.0-beta.18 (branch main)
+Added on 2026-12-13 from git history; these were pushed by the owner and had no entry.
+- a768550, 82ca331 (9:15–9:16 PM): logo image uploaded and added to the top of README.md.
+- 33643e6 (9:18 PM): README tagline reworded.
+- c612829 (9:28 PM): app.properties set to 1.0.0-beta.18, versionCode 65 [skip ci].
+- f190657, f199887 (9:29 PM): README version row and the CHANGELOG entry for Beta 18 [skip ci]. CI #30 built f199887 and passed (run 48931019012).
+
 ## 2026-12-11 09:50 PM MST — Preset cards and rows touch and are bigger
 
 Approved ("The preset buttons don't need space between them." / "If they are bigger they will be prettier.").
@@ -519,12 +526,14 @@ Asked for ("Great. Build it.").
 - Covers everything since 1.0.0-beta.21 (build 68, CI #33/#34): EQ switch cards no longer cut off (327c710).
 - One Run workflow on main follows this push (APK and signed app bundle).
 
-## 2026-12-12 (late): Release notes for 1.0.0-beta.22
+## 2026-12-12 11:32 PM MT: Release notes for 1.0.0-beta.22
+<!-- 2026-12-13: heading time corrected from "(late)" to the commit time of d6024bd. -->
 
 - docs/releases/v1.0.0-beta.22.md added: title, tag v1.0.0-beta.22 (his to make), target release-1.0.0-beta.22 at 9266ef4, build 69, CI #35 run 49077037219 (APK and signed app bundle, passed).
 
-## 2026-12-13 4:20 AM MT: Playlist editor: smaller text, no column minimum, working pinch, thinner margins
+## 2026-12-13 3:59 AM MT: Playlist editor: smaller text, no column minimum, working pinch, thinner margins
 
+<!-- 2026-12-13: heading time corrected from 4:20 AM to the commit time of 39203f5. -->
 From his list ("Problems with the playlist editor", then "Ok").
 - PlayerStore: playlist text size floor 12 sp -> 7 sp (menu now lists 7-18).
 - ProPlayerPage: pinch kept the size unrounded through the gesture; rounding each tiny step to 0.5 sp had made pinching do nothing. The full-screen editor is the same list, so it follows the text size and pinch.
@@ -533,3 +542,19 @@ From his list ("Problems with the playlist editor", then "Ok").
 - Editor side and bottom margins 8 dp -> 2 dp.
 - Not done yet: sideways scroll for long folder names, parent-folder button, bottom equalizer button (not found in the editor; asked him for a screenshot).
 - Previews: previews/playlist-editor-2026-12-13/. No build.
+
+## 2026-12-13 4:45 AM MT: Documentation brought up to date through 1.0.0-beta.22 and 39203f5
+
+His words: "All documentation is supposed to get updated with every build, which means proper procedures aren't being followed." Docs only: no code change, no version change, no build. [skip ci].
+- docs/RELEASING.md: new "Every build" checklist (version, CHANGELOG, Run workflow, release branch, release notes, version history, push log, every other doc, developer handoff, report with APK and .aab links); new App bundle (.aab) section; version code list through 69, next build 70.
+- docs/BUILDING.md: beta.22 values, build-tools 36.0.0, build-aab.sh and .aab outputs, install by package com.purdydesign.audioequalizerpro, Podcast Index and signing secrets.
+- docs/TESTING.md: 40 cases / 377 assertions, new covered areas, UI previews section, manual matrix rows for the Pro screen, player following other apps, podcasts, playlist editor, reverb, loudspeaker, cover lookup.
+- docs/ARCHITECTURE.md: current size and package, Pro screen, music player, podcasts, visualizer/loudspeaker/reverb tables; retired YouTube files marked; station logos removed; Settings write side recorded as copy-on-write; player_store and loudspeaker_prefs added.
+- docs/ROADMAP.md: current release beta.22; new Product track section (done and open items); the out-of-scope line against a media playback service removed (the built-in player has one).
+- docs/README.md: push log, version history and developer handoff listed; rule 5, every build updates every document.
+- README.md: player follows other apps, playlist text 7–18 sp, CI builds are release-signed and include the .aab.
+- CHANGELOG.md: [Unreleased] lists 39203f5; beta.17 entry added; beta.18 marked CI #30 passed.
+- docs/releases/README.md: rows for beta.17 to beta.22 (17 and 18 have no notes files).
+- docs/PRIVACY.md: removed the line saying covers are never looked up online; podcast covers saved on disk and downloads recorded; notification access covers following other apps.
+- This log: two heading times corrected; the owner's Dec 11 README and beta.18 commits recorded.
+- The developer handoff stays on the docs/developer-handoff-2026-12-11 branch (updated in a separate push, recorded below).

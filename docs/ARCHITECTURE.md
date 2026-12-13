@@ -5,22 +5,27 @@ where the seams are. Read this before changing anything that touches audio.
 
 | | |
 |---|---|
-| Package | `com.buddyapps.kokerqualizer` |
+| Package | `com.buddyapps.kokerqualizer` (Java and resources); installed as `com.purdydesign.audioequalizerpro` (`applicationId` in `app.properties`) |
 | Language | Java 8, Android Framework only — no AndroidX, no third-party SDKs, no Gradle |
 | Process | Single process, single task |
-| Source size | 52 files, 17,462 lines in `java/` |
-| Status | Living document; last verified against the 2.0.3 working tree (2026-12-04) |
+| Source size | 89 files, about 31,500 lines in `java/` (2026-12-13) |
+| Status | Living document. The component lists were checked against main at `39203f5` (after 1.0.0-beta.22) on 2026-12-13; line counts in the older tables are from the 2.0.3 tree (2026-12-04) and have grown since |
 
 Related: [Building](BUILDING.md) · [Testing](TESTING.md) · [Audit](AUDIT-2026-12-04.md) · [Roadmap](ROADMAP.md)
 
 ## The one-paragraph version
 
-A `MainActivity` deck edits a `Settings` model held by `EqStore`. Changes are pushed into `EqEngine`,
-which configures a `DynamicsProcessing` audio effect on the active audio session (falling back to
-platform `Equalizer`/`BassBoost`/`Virtualizer` when `DynamicsProcessing` is unavailable). `EqService`
-runs in the foreground to keep that effect alive, and rebroadcasts a coalesced state intent that the
-home-screen widgets, Quick Settings tile and notification listen to. Everything optional — the
-floating orb, Car Mode, YouTube playback, Bluetooth automation — hangs off that same spine.
+The Pro screen (`ProUiController`: VOLUME, EQUALIZER, PRESETS and PLAYER tabs, built from the
+owner's mockups) and the original deck (⋮ › Advanced controls) both edit a `Settings` model held by
+`EqStore`. Changes are pushed into `EqEngine`, which configures a `DynamicsProcessing` audio effect
+on the active audio session (falling back to platform `Equalizer`/`BassBoost`/`Virtualizer` when
+`DynamicsProcessing` is unavailable). `EqService` runs in the foreground (special use) to keep that
+effect alive, and rebroadcasts a coalesced state intent that the home-screen widgets, Quick Settings
+tile and notification listen to. The built-in player (`PlayerEngine`, local music, radio and
+podcasts) hands its own audio session to `EqEngine`, and when it is idle the Player tab follows and
+controls whatever other app is playing. Car Mode, Bluetooth automation and the measurement tools
+hang off the same spine. (The in-app YouTube player was retired on 2026-12-07; the floating orb is
+switched off in `Features.java`.)
 
 ## Layers
 
@@ -28,15 +33,17 @@ floating orb, Car Mode, YouTube playback, Bluetooth automation — hangs off tha
   Entry points          MainActivity · CarModeActivity · EqTileService · Widgets
                         KokerMediaListenerService · BluetoothAndBootReceiver
                               │
-  UI controllers        Main{Navigation,YouTube,KnobRack,BottomBar}Controller
-                        MainUndo/Backup/PermissionController · MainDialogsHelper
-                        DrawerPanels facade → Preset / RoutingAndSettings / AudioTools / YouTube
+  UI                    ProUiController → ProPages / ProPlayerPage / PodcastsPage (Pro screen)
+                        Main{Navigation,KnobRack,BottomBar,...}Controller (Advanced controls)
+                        DrawerPanels facade → Preset / RoutingAndSettings / AudioTools
                               │
-  State                 EqStore (presets, settings, rules) · YouTubeStore · WidgetActionAuth
+  State                 EqStore (presets, settings, rules) · PlayerStore · WidgetActionAuth
                               │
-  Audio                 EqEngine (DynamicsProcessing + fallbacks, Visualizer capture)
+  Audio                 EqEngine (DynamicsProcessing + fallbacks, reverb, Visualizer capture)
+                        PlayerEngine (MediaPlayer, MediaSession) · LoudspeakerEngine (test)
                               │
   Runtime               EqService (foreground specialUse, state broadcast, timers)
+                        PlayerService (foreground mediaPlayback, media notification)
 ```
 
 The dependency rule is one-way: **entry points → controllers → state → engine**. Nothing below
@@ -61,7 +68,7 @@ The dependency rule is one-way: **entry points → controllers → state → eng
 
 | File | Lines | Responsibility |
 |---|---|---|
-| `MainYouTubeController.java` | 693 | Player card, sync scheduler, Car/Orb `RemoteBridge` |
+| ~~`MainYouTubeController.java`~~ | 693 | Retired 2026-12-07 (`retired/youtube/`) |
 | `MainKnobRackController.java` | 440 | Six rotary knobs, DSP toggles, limiter/bass/reverb selectors |
 | `MainNavigationController.java` | 283 | Drawer and sub-panel overlay |
 | `MainBottomBarController.java` | 161 | Sticky thumb bar (Power, A/B, Presets, Car) and the bass pulse strip |
@@ -78,21 +85,57 @@ The dependency rule is one-way: **entry points → controllers → state → eng
 | `RoutingAndSettingsPanels.java` | 745 | BT / wired / per-app automation, Audio Health, settings |
 | `PresetPanels.java` | 494 | Preset library, Auto-EQ directory, preset dialogs |
 | `AudioToolsPanels.java` | 867 | Sound test suite, 7-step calibration wizard, mic measurement panel |
-| `YouTubeDrawerPanel.java` | 329 | Playlist manager, track browser, queue, history |
+| ~~`YouTubeDrawerPanel.java`~~ | 329 | Retired 2026-12-07 (`retired/youtube/`) |
 | `MainDialogsHelper.java` | 155 | Fine tune, A/B slot picker, sleep timer dialogs |
 
-### Music player (2026-12-07)
+<a id="pro-screen"></a>
+### Pro screen (2026-12-06 onward)
 
 | File | Responsibility |
 |---|---|
-| `PlayerEngine.java` | Main-thread singleton around `MediaPlayer`: queue and radio slot, audio focus, unplug pause, `MediaSession`, art and format line; hands its audio session to `EqEngine` |
+| `ProUiController.java` | Shell: two-line header, collapsible top bar (thin chevron bar), four tabs, ⋮ menu, accent dialog, Back history through tabs and screens (never leaves the app) |
+| `ProPages.java` | VOLUME, EQUALIZER and PRESETS pages; landscape two-pane Equalizer; preset row with Save, Reset and the round Link button (Linked Bands) |
+| `ProWidgets.java` | Header, tab bar, Bass/Treble/Compressor/Limiter toggle cards (no side padding since 1.0.0-beta.22), genre preset cards and rows |
+| `ProTheme.java` · `AccentThemes.java` · `MetalPanelDrawable.java` · `ProIcons.java` | Brushed-metal look, accent color (default `#FFA21F`, hue 35), generated accent styles, every metal surface, icons drawn in code (Material Symbols paths, Apache 2.0) |
+| `VolumeKnobView` · `AnalogVuView` · `BalanceSliderView` · `SpectrumBarsView` · `EqCurveGraphView` · `EqSliderBankView` · `SteelSwitchView` · `HueSliderView` | The drawn controls on the Pro pages |
+| `LinkedBandDrag.java` | Pure gesture math for Linked Bands: each frame is recomputed from the starting curve (unit tested) |
+
+<a id="music-player"></a>
+### Music player (2026-12-07 onward)
+
+| File | Responsibility |
+|---|---|
+| `PlayerEngine.java` | Main-thread singleton around `MediaPlayer`: queue, radio and podcast slot, audio focus, unplug pause, `MediaSession`, art and format line, podcast speed; hands its audio session to `EqEngine` and attaches to the session-0 reverb |
 | `PlayerService.java` | Foreground `mediaPlayback` service and the media-style notification |
-| `PlayerQueue.java` | Pure-Java play order, shuffle, repeat, sort and text helpers (unit tested) |
-| `PlayerStore.java` | Player settings, the playlist, saved playlists and radio stations (`SharedPreferences`, JSON) |
+| `PlayerQueue.java` | Pure-Java play order, shuffle, repeat, sort and text helpers (unit tested); picks no track until the user chooses one |
+| `PlayerStore.java` | Player settings (`player_store`): playlist, saved playlists, radio stations, podcast subscriptions, playlist text size 7–18 sp, cover lookup switch |
 | `PlayerLibrary.java` | MediaStore scan, folders, picked files, format and embedded art |
-| `RadioDirectory.java` | Radio Browser client (DNS server list, search, play count) and the station-logo cache |
-| `ProPlayerPage.java` | The PLAYER tab: list view, big now-playing view and the five sub-tabs |
+| `RadioDirectory.java` · `RadioStarterDial.java` | Radio Browser client (DNS server list, search, play count); curated starter stations. Station logos were removed in 1.0.0-beta.15 |
+| `ProPlayerPage.java` | The PLAYER tab: playlist, big Now Playing view, sub-tabs Playlist, Folders, Radio, EQ, Settings, Podcasts; full-screen playlist editor; tap-to-expand cover (music); follows another app's media session every 0.5 s when the built-in player is idle (needs notification access, via `KokerMediaListenerService`) and drives its seek slider |
 | `ProPlayerViews.java` | Steel sliders, art, round and labelled buttons, sub-tab bar, table header and rows |
+| `PlaylistColumnLayout.java` · `PlaylistSearch.java` · `PlaylistSearchDialog.java` | Column widths with two draggable dividers and no minimum width (unit tested); on-device song search |
+| `OnlineCoverArt.java` · `AlbumArtMatch.java` | Optional cover lookup for tracks with no embedded art: MusicBrainz then Cover Art Archive, at most one request per 1.1 s, memory cache only. Off by default (Player › Settings). The owner chose MusicBrainz's $0 tier until the app earns money; a public release needs a paid MetaBrainz plan |
+
+<a id="podcasts"></a>
+### Podcasts (2026-12-10 onward, inside the Player tab since 2026-12-11)
+
+| File | Responsibility |
+|---|---|
+| `PodcastsPage.java` | Featured, Popular, search, My Shows, show and episode grids (2–6 columns, pinch), stream or download, timeline with time left, speed 0.75x–2x |
+| `PodcastDirectory.java` | Podcast Index search and popular list; needs the build's `PODCASTINDEX_API_KEY`/`SECRET` |
+| `PodcastFeed.java` · `PodcastArtwork.java` | RSS 2.0 reader (http or https); publisher's show and episode art |
+| `PodcastCoverStore.java` | Covers and episode images saved as WebP in the cache folder, 30-day refresh, 100 MB cap |
+| `PodcastDownloads.java` | Episodes saved in the app's own `podcasts` folder with a `downloads.json` index, for offline play |
+
+<a id="other-audio"></a>
+### Visualizer, loudspeaker, reverb (2026-12-10 to 2026-12-11)
+
+| File | Responsibility |
+|---|---|
+| `ButterchurnDialog.java` + `assets/butterchurn/` | Full-screen offline Butterchurn visualizer (MIT, credited) in a WebView, three original presets, fed from the engine's capture for local tracks |
+| `LoudspeakerEngine.java` · `LoudspeakerDialog.java` · `FeedbackShifter.java` | ⋮ › Loudspeaker (test): push-to-talk mic → EQ → speaker (`AudioRecord` → low-latency `AudioTrack`), 5 Hz frequency shift against feedback, limiter at about −6 dBFS; settings in `loudspeaker_prefs` |
+| `EqEngine.applyReverb()` | Acoustic Space reverb: `PresetReverb` on output-mix session 0, heard only by the built-in player (attached with a send level); other apps are unaffected |
+| `AudioSessionGate.java` | Decides whether an audio-session broadcast is a real playback (unit tested) |
 
 ### Release switches and credits (2026-12-08)
 
@@ -205,13 +248,15 @@ rather than presenting the result as calibrated.
 
 ## State and storage
 
-Six private preference files, all `MODE_PRIVATE`, all excluded from backup
+These private preference files, all `MODE_PRIVATE`, all excluded from backup
 (`android:allowBackup="false"`):
 
 | File | Keys | Owner |
 |---|---|---|
 | `kokerqualizer_prefs` | `presets_json`, `bt_rules_json`, `app_rules_json`, `settings_json`, `neon_green_v1` | `EqStore` |
-| `kokerqualizer_yt_prefs` | `playlists_json`, `yt_state_json`, `yt_history_json`, `yt_queue_json` | `YouTubeStore` |
+| `kokerqualizer_yt_prefs` | Retired with the YouTube player (2026-12-07); no longer written | — |
+| `player_store` | Player and podcast settings, playlists, stations, subscriptions | `PlayerStore` |
+| `loudspeaker_prefs` | Loudspeaker feedback-reduction switch | `LoudspeakerEngine`, `LoudspeakerDialog` |
 | `koker_widget_auth_prefs` | `token` | `WidgetActionAuth` |
 | `kokerqualizer_sleep_prefs` | sleep deadline and end-of-track mode | `SleepTimerManager` |
 | `kokerqualizer_permission_prefs` | flags recording that a permission rationale was already shown | `MainPermissionController`, `CarModeActivity` |
@@ -260,7 +305,7 @@ Concurrency correctness rests on four mechanisms: a per-pass `Settings` snapshot
 read ([P2-3](AUDIT-2026-12-04.md#p2-3), read side), `volatile` fields for
 `YouTubePlayerView.activeRemoteBridge` and `SleepTimerManager.listener`, generation counters for
 playlist-sync cancellation, and a lock around the Bluetooth debounce state in `EqService`. The write
-side of `Settings` is still a shared mutable instance mutated in place — the remaining half of P2-3.
+side of `Settings` is copy-on-write too (see State and storage), which closed P2-3.
 
 ## Lifecycle
 
@@ -312,6 +357,7 @@ Do not "fix" these without understanding the cost:
 | Add automation | `EqService` + `BluetoothAndBootReceiver` | Guard every extra; no new exported receiver without a permission |
 | ~~Touch the player~~ | Retired 2026-12-07 (`retired/youtube/`) | Don't bring it back: YouTube's developer policies forbid background playback and scraping |
 | Change measurement analysis | `MeasurementAnalyzer` (pure) → harness case → `MicMeasurementSession` | No `android.*` in the analyzer; keep the trust window, deadband and boost budget |
+| Change the Player or Podcasts | `ProPlayerPage` / `PodcastsPage` → `PlayerEngine` → `PlayerStore` | Keep playback in `PlayerEngine` so the EQ, reverb and media session follow it; network code only for radio, podcasts and the optional cover lookup |
 | Change the main (Pro) screen | `ProUiController` (shell, tabs, dialogs) → `ProPages` (Volume / Equalizer / Presets) → `ProWidgets` and the `*View` classes | Edits go through `clickEdit`/`dragStep` so undo, locks and the service refresh stay shared with the Advanced screen; colours come from `ProTheme` and the user accent |
 
 ## See also

@@ -13,7 +13,8 @@ Related: [Building](BUILDING.md) · [Architecture](ARCHITECTURE.md) · [Audit](A
 | | |
 |---|---|
 | Entry point | `tests/KokerUnitTests.java` — `public static void main(String[])` |
-| Support | `tests/android/util/Base64.java` — 23-line shim, see below |
+| Support | `tests/android/util/Base64.java` — 23-line shim, see below; `tests/org/json/*.java` — real `org.json` for the JVM (the SDK jar only has stubs) |
+| Size | 40 named cases, 377 assertions; all passed in CI #35 (1.0.0-beta.22, 2026-12-12) and before the `39203f5` push |
 | Framework | none — a `check(String name, boolean cond)` assertion helper plus a `runCase(...)` runner that isolates each case |
 | Exit status | `0` all passed, `1` if any assertion failed or a case threw — safe for CI |
 | Shipped in APK | no |
@@ -72,6 +73,12 @@ sync with CI. The test-only `org.json` classes replace the Android SDK stubs on 
 | Share codes | `KOKER1:` encode/decode round-trip |
 | Catalog | `AutoEqCatalog` profile caching |
 | Player queue | Play order, shuffle, repeat, sorting, and track metadata helpers |
+| Pro UI model | Per-preset Bass/Treble/Compressor/Limiter toggles, Pro settings, the ten genre presets added once on upgrade |
+| Unsaved edits and reset | Live curve kept apart from the saved preset; Reset restores factory or saved values |
+| Linked Bands | `LinkedBandDrag` falloff, reversibility, other presets untouched |
+| Pop preset | Pop factory preset and its one-time migration |
+| Playlist layout | `PlaylistColumnLayout` divider dragging, saved widths, folder dividers and scroll arbitration; `PlaylistSearch` on-device matching |
+| Source checks | No self-recursive `@Override`s, status banner tags are resource ids, drawer version read at runtime |
 | Session broadcasts | `AudioSessionGate` accepts an observed playback, delays a session the platform did not list, and rejects an unknown open that names no package |
 | Measurement capture | `PcmFramer` joins short microphone reads into one FFT frame and keeps the leftover tail |
 | Gain curve | `computeEffectiveGains` — flat preset, ±18 dB clamp, NaN/Infinity bands, tilt, loudness weight, solo window, highway boost ([P2-8](AUDIT-2026-12-04.md#p2-8)) |
@@ -103,6 +110,15 @@ Ranked by risk — these are the tests worth writing next:
    `AudioTrack`, device mic response, speaker placement and room acoustics are not. The first real
    check is the manual matrix row below.
 
+<a id="ui-previews"></a>
+## UI previews
+
+Screens are previewed before a push with a Robolectric render harness that a working session sets
+up outside the repository (it is not committed, so a new session has to set it up again). Renders
+are kept in the project files under `audio-equalizer-pro/previews/<change>-<date>/`, usually as
+before/after pairs at a 6.7" phone size (`_67`) and a small phone (`_small` or 360 dp), portrait and
+landscape. A preview is not a phone check; the owner checks on the Galaxy A26 phone.
+
 <a id="adding-a-test"></a>
 ## Adding a test
 
@@ -132,7 +148,17 @@ checklist referenced from the PR template.
 | Sleep timer 15 min | Audio fades and stops; survives a process death only after
 [P0-3](AUDIT-2026-12-04.md#p0-3) |
 | Widget buttons | All three work; a broadcast from another app is rejected |
-| Built-in player | Local tracks and radio play through the EQ, and switching between them updates Now Playing |
+| Built-in player | Local tracks and radio play through the EQ, and switching between them updates Now Playing; no track is picked until you choose one |
+| Pro screen | Volume, Equalizer, Presets and Player tabs match the mockups in the chosen accent; collapsible top bar folds and unfolds; Back steps through tabs and screens and never leaves the app |
+| Equalizer switches | Bass, Treble, Compressor and Limiter switches show whole on a 360 dp screen (1.0.0-beta.22); Link button glows while bands are linked |
+| Other apps' playback | With notification access on, play in another app (a browser): the Player shows that track, its buttons control it, the slider follows its timeline and seeks when the app allows; the built-in player takes over when it plays |
+| Now Playing cover | Tap the cover: it covers the top of the player, frame included, fitted to width; tap closes; changing track or tab closes or follows it (music only) |
+| Podcasts | Search (Podcast Index), follow, stream or download an episode, play it offline, speed 0.75x to 2x; **the EQ applies at every speed** (owed by the owner) |
+| Podcast downloads | Download, list, play offline and delete saved episodes (owed by the owner) |
+| Playlist editor | Text size 7 to 18 sp by pinch and ⋮ menu, columns resize with no minimum, full-screen editor follows the text size |
+| Reverb | Acoustic Space presets change the sound of the built-in player only |
+| Loudspeaker (test) | Mic is live only while the button is held; feedback shift and limiter on by default |
+| Online covers | Off by default; when turned on in Player > Settings, a track with no embedded art gets a cover |
 | Shutdown ⏻ | Effect released, orb removed, notification gone, other apps paused |
 | TalkBack | Every deck band is focusable and adjustable in 0.5 dB steps, the rotary knobs expose scroll actions, and the morph pad/orb announce their state ([P3-1](AUDIT-2026-12-04.md#p3-1)) |
 | Mic measurement | Six seconds of pink noise on speakers; a usable result shows per-band cuts; the previous preset is restored on stop and on leaving the panel; the new preset is not applied over the old one |

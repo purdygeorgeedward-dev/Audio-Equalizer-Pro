@@ -22,7 +22,8 @@ Switch between 5-, 10- and 15-band equalizers, adjust bass and preamp, stereo ba
 
 Play local music, browse folders, organize playlists and listen to internet radio. Discover stations through Radio Browser or enter a direct stream URL. The player includes album artwork, transport controls and visualizers.
 
-Control compatible external media sessions, such as Spotify. Discover podcasts, search by show or creator, and follow favorites. The Podcasts screen streams public episodes over http or https and remembers where you stopped. You can still add a show by feed URL.
+When the built-in player is idle, the Player follows whichever app is playing (with notification access), shows its title and timeline, and controls it where that app allows.
+<!-- 2026-12-13 old: Control compatible external media sessions, such as Spotify. --> Discover podcasts, search by show or creator, and follow favorites. The Podcasts screen streams public episodes over http or https and remembers where you stopped. You can still add a show by feed URL.
 
 <p align="center">
 <img src="screenshots/now-playing.jpg" width="31%" alt="Now playing with album artwork">
@@ -32,7 +33,8 @@ Control compatible external media sessions, such as Spotify. Discover podcasts, 
 
 ### Playlist editor
 
-Drag the column dividers in the header to adjust widths (Beta 14, in the separate-column layout).
+Drag the column dividers in the header to adjust widths; columns have no minimum width. Pinch or use the menu to set the text size from 7 to 18 sp, and the full-screen editor follows it.
+<!-- 2026-12-13 old: Drag the column dividers in the header to adjust widths (Beta 14, in the separate-column layout). -->
 
 <img src="screenshots/playlist.jpg" width="100%" alt="Landscape playlist editor with title, artist and duration columns">
 
@@ -62,7 +64,8 @@ Use large preset controls in Car Mode, assign profiles to Bluetooth devices, and
 
 [GitHub Releases](https://github.com/purdygeorgeedward-dev/Audio-Equalizer-Pro/releases) provides published versions and source archives. See [release records](docs/releases/) and the [changelog](CHANGELOG.md).
 
-Get the latest successful APK build from [GitHub Actions](https://github.com/purdygeorgeedward-dev/Audio-Equalizer-Pro/actions). Download the `audio-equalizer-pro-apk` artifact, extract it and install the APK. Test builds may be debug-signed.
+Get the latest successful APK build from [GitHub Actions](https://github.com/purdygeorgeedward-dev/Audio-Equalizer-Pro/actions). Download the `audio-equalizer-pro-apk` artifact, extract it and install the APK. CI builds are signed with the project's release key; the `audio-equalizer-pro-aab` artifact is the signed bundle for Google Play. Artifacts are kept for 14 days.
+<!-- 2026-12-13 old: Test builds may be debug-signed. -->
 
 <!-- versions:start -->
 | | |

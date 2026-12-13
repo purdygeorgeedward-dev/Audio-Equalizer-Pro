@@ -5,7 +5,8 @@ item below is a link to the finding that justifies it — nothing here is invent
 
 | | |
 |---|---|
-| Current release | 2.0.14 (`versionCode` 45) |
+| Current release | 1.0.0-beta.22 (`versionCode` 69), built 2026-12-12; main is at `39203f5` with unbuilt playlist editor changes (2026-12-13) |
+<!-- 2026-12-13 old: | Current release | 2.0.14 (`versionCode` 45) | -->
 | Basis | 40 audit findings, 2026-12-04 |
 | Dates | Deliberately none. Milestones are ordered, not scheduled |
 
@@ -132,6 +133,39 @@ APK's version and checksum are reproducible.
 | ✅ 9 | Per-permission rationale flows with a usable "not now" path — done for mic, Bluetooth, notifications and Car Mode location | [P5-5](AUDIT-2026-12-04.md#p5-5) |
 | ✅ 10 | Continue breaking `MainActivity` into controllers — bottom bar, undo/redo, permissions, backup, preset bar, tilt card, header, visualiser/glow, EQ deck and morph pad extracted; the activity is a composition root | [P5-7](AUDIT-2026-12-04.md#p5-7) |
 
+<a id="product-track"></a>
+## Product track: Audio Equalizer Pro betas (2026-12-06 onward)
+
+Since 2026-12-06 the app is being turned into a paid Google Play app with the owner's Pro screen
+mockups. Work is driven by the owner's requests, not the audit. Per-build detail is in the
+[CHANGELOG](../CHANGELOG.md), the [version history](releases/README.md) and the
+[push log](PUSH_LOG.md).
+
+| Done | Where |
+|---|---|
+| Pro screen (Volume, Equalizer, Presets, Player tabs), accent color, collapsible top bar | 1.0.0-beta through beta.18 |
+| Built-in player: music, folders, playlists, Radio Browser radio, Butterchurn visualizer | beta to beta.16 |
+| Podcasts on Podcast Index: search, follow, stream, download, speed | beta.13 to beta.18 |
+| Licensing clean-up: Suno video, radio logos and old genre curves removed; licenses screen | beta.15, 2026-12-11 |
+| Linked Bands Link button, Acoustic Space reverb for the built-in player, Loudspeaker (test) | beta.20 |
+| Player follows whichever app is playing; tap-to-expand cover (music) | beta.21 |
+| Equalizer switches no longer clipped | beta.22 |
+| Signed `.aab` for Google Play built by CI | CI #34, 2026-12-12 |
+| Playlist editor: text size down to 7 sp, pinch fixed, no column minimum, 2 dp margins | `39203f5`, not built yet |
+
+Open, waiting on the owner (nobody starts these without the owner's go-ahead):
+
+| Item | State |
+|---|---|
+| Playlist editor: sideways scroll for long folder names, a way up one folder, remove the bottom equalizer button | Waiting on the owner's screenshot of that screen |
+| Ask for every permission at first launch (notifications, microphone, music files, Bluetooth) | Proposed 2026-12-12, not approved |
+| One Now Playing view shared by music, radio and podcasts; cover expand for podcasts | Proposed 2026-12-12, not approved |
+| Go back to the Timbre DSP base | The owner raised it 2026-12-07; undecided |
+| Echo or delay effect | Needs its own audio engine; not started |
+| Phone checks: EQ at every podcast speed; podcast downloads | Owed by the owner |
+| Google Play: closed test with 12 testers for 14 days; Play Console special-use service declaration and demo video | `.aab` upload held by the owner until the app is finished |
+| MusicBrainz cover lookup | $0 plan covers the closed test; a public release needs a paid MetaBrainz plan |
+
 ## Beyond the audit
 
 Items here are product features, not audit findings, so they carry no `P#` id. They are recorded so
@@ -160,7 +194,10 @@ neither of which fits the zero-dependency constraint today.
 
 ## Explicitly out of scope
 
-Recorded so it does not get re-proposed: adding Gradle/AndroidX, adding a media playback service
-behind the WebView player, adding a backend or cloud preset sync, and adding analytics — each would
+Recorded so it does not get re-proposed: adding Gradle/AndroidX, adding a backend or cloud preset
+sync, and adding analytics — each would
 break a stated constraint in [Architecture](ARCHITECTURE.md#deliberate-constraints) or
 [PRIVACY.md](PRIVACY.md).
+<!-- 2026-12-13: "adding a media playback service behind the WebView player" removed from this list.
+The WebView player was retired on 2026-12-07 and the owner asked for a built-in player, which has its
+own PlayerService. -->

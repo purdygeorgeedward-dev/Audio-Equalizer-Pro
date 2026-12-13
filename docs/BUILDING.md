@@ -1,12 +1,14 @@
-# Building Kokerqualizer
+# Building Audio Equalizer Pro
 
-Kokerqualizer builds with **no Gradle and no AndroidX**: `aapt2`, `javac`, `d8`, `zipalign`,
+<!-- 2026-12-13: title was "Building Kokerqualizer". -->
+Audio Equalizer Pro builds with **no Gradle and no AndroidX**: `aapt2`, `javac`, `d8`, `zipalign`,
 `apksigner`. This document is the canonical pipeline.
 
-> **Status:** `build-apk.sh` at the repository root implements the pipeline below
-> ([audit P4-1](AUDIT-2026-12-04.md#p4-1) closed). The commands are still shown step by step so a
-> failure can be reproduced and understood. The script itself has not been executed in the
-> documentation environment (no JDK/SDK there); the first CI run is what proves it.
+> **Status (2026-12-13):** `build-apk.sh` at the repository root implements the pipeline below
+> ([audit P4-1](AUDIT-2026-12-04.md#p4-1) closed), and `tools/build-aab.sh` turns its output into a
+> signed app bundle. Both run in every CI build (CI #29 to #35 passed, 1.0.0-beta.17 to
+> 1.0.0-beta.22). The commands are still shown step by step so a failure can be reproduced and
+> understood. CI starts only from **Run workflow**; see the [release guide](RELEASING.md#every-build).
 
 Related: [Architecture](ARCHITECTURE.md) · [Testing](TESTING.md) · [Releasing](#release-build) · [Audit](AUDIT-2026-12-04.md)
 
@@ -25,7 +27,7 @@ Set two variables once:
 
 ```bash
 export ANDROID_HOME="$HOME/android-sdk"          # adjust
-export BT="$ANDROID_HOME/build-tools/35.0.0"     # adjust to your installed version
+export BT="$ANDROID_HOME/build-tools/36.0.0"     # CI installs 36.0.0
 export PLATFORM="$ANDROID_HOME/platforms/android-36/android.jar"
 ```
 
@@ -41,22 +43,29 @@ ls -l "$PLATFORM"
 ## Source layout
 
 ```
-AndroidManifest.xml          manifest (package com.buddyapps.kokerqualizer)
-app.properties               versionCode / versionName / minSdk / targetSdk / compileSdk
-java/com/buddyapps/kokerqualizer/*.java     35 sources
-res/drawable, res/layout, res/mipmap-anydpi-v26, res/values, res/xml
+AndroidManifest.xml          manifest (package com.buddyapps.kokerqualizer; installed as applicationId)
+app.properties               versionCode / versionName / minSdk / targetSdk / compileSdk / applicationId
+java/com/buddyapps/kokerqualizer/*.java     89 sources, about 31,500 lines (2026-12-13)
+assets/butterchurn/          offline Butterchurn visualizer page (MIT, LICENSE.txt beside it)
+res/drawable, res/layout, res/mipmap-anydpi-v26, res/raw, res/values, res/xml
 tests/                       plain-Java harness (not shipped in the APK)
+tools/                       build-aab.sh, readme-versions.sh, gen-accent-themes.py
+retired/                     removed code kept as .txt for history (not compiled)
 ```
 
 `app.properties` is read by the build, not by Android. Defaults to use when generating anything:
 
 ```properties
-versionCode=34
-versionName=2.0.3
+versionCode=69
+versionName=1.0.0-beta.22
 minSdk=28
 targetSdk=36
 compileSdk=36
+applicationId=com.purdydesign.audioequalizerpro
 ```
+
+These are the 1.0.0-beta.22 values (2026-12-12). The next build takes `versionCode` 70; see the
+[version code rule](RELEASING.md#version-numbers-and-android-targets).
 
 `compileSdk` selects `platforms/android-<compileSdk>/android.jar` and must match the platform the
 code is compiled against. `minSdk` and `targetSdk` are passed to `aapt2 link
@@ -69,10 +78,17 @@ and the dex never disagree with `app.properties` ([audit P0-1](AUDIT-2026-12-04.
 ```bash
 ./build-apk.sh                          # installable: release key if set, else the debug keystore
 ./build-apk.sh --unsigned               # aligned, unsigned APK in build/ (inspection only)
+BUNDLETOOL=/path/bundletool-all.jar ./tools/build-aab.sh   # after build-apk.sh: app bundle for Play
 ```
+
+`PODCASTINDEX_API_KEY` and `PODCASTINDEX_API_SECRET` in the environment put the Podcast Index key
+into the build (CI reads them from repository secrets). Without them the app builds and podcast
+search says it isn't set up.
 
 <!-- 2026-12-08 old: The script writes `build/kokerqualizer-<versionName>.apk` and `build/SHA256SUMS.txt`. -->
 The script writes `build/audio-equalizer-pro-<versionName>.apk` and `build/SHA256SUMS.txt`.
+`tools/build-aab.sh` writes `build/audio-equalizer-pro-<versionName>.aab` and
+`build/SHA256SUMS-aab.txt` ([details](RELEASING.md#app-bundle)).
 
 **Package ID (2026-12-08).** `applicationId` in `app.properties` (`com.purdydesign.audioequalizerpro`)
 is the installed package ID. The script passes it to `aapt2 link --rename-manifest-package` and keeps
@@ -153,9 +169,9 @@ keytool -genkeypair -v -keystore koker-release.jks -alias koker \
 
 "$BT/apksigner" sign \
     --ks koker-release.jks --ks-key-alias koker \
-    --out kokerqualizer-v2.0.3.apk aligned.apk
+    --out audio-equalizer-pro-<versionName>.apk aligned.apk
 
-"$BT/apksigner" verify --print-certs kokerqualizer-v2.0.3.apk
+"$BT/apksigner" verify --print-certs audio-equalizer-pro-<versionName>.apk
 ```
 
 `*.jks` and `*.keystore` are in `.gitignore` ([audit P4-7](AUDIT-2026-12-04.md#p4-7)), so a
@@ -165,19 +181,20 @@ Keep a copy somewhere safe: losing it means you can no longer update an installe
 ## Install on a device
 
 ```bash
-adb install -r build/kokerqualizer-<versionName>.apk
+adb install -r build/audio-equalizer-pro-<versionName>.apk
 ```
 
 If the build already on the phone was signed with a different key, `adb install -r` fails with
 `INSTALL_FAILED_UPDATE_INCOMPATIBLE`. Export presets from **Backup** first, then
-`adb uninstall com.buddyapps.kokerqualizer` and install fresh — uninstalling deletes app data.
+`adb uninstall com.purdydesign.audioequalizerpro` and install fresh — uninstalling deletes app data.
+A build with a lower `versionCode` than the installed one also refuses to install over it.
 
 ## Verify the artifact
 
 ```bash
-"$BT/aapt2" dump badging kokerqualizer-v2.0.3.apk | head -20
-"$BT/aapt2" dump permissions kokerqualizer-v2.0.3.apk
-sha256sum kokerqualizer-v2.0.3.apk > SHA256SUMS.txt
+"$BT/aapt2" dump badging audio-equalizer-pro-<versionName>.apk | head -20
+"$BT/aapt2" dump permissions audio-equalizer-pro-<versionName>.apk
+sha256sum audio-equalizer-pro-<versionName>.apk > SHA256SUMS.txt
 ```
 
 Check, every release:
@@ -216,6 +233,10 @@ does not:
 
 The workflow decodes the keystore into the runner's temp folder, passes it to `build-apk.sh` through
 `KEYSTORE`, `KEYSTORE_PASS`, `KEY_ALIAS` and `KEY_PASS`, and deletes it after the build.
+
+The same step builds the app bundle with the same key; see [App bundle](RELEASING.md#app-bundle).
+Other repository secrets: `PODCASTINDEX_API_KEY`, `PODCASTINDEX_API_SECRET` (podcast search).
+The key alias in use is `audioeq`.
 
 ## Troubleshooting
 

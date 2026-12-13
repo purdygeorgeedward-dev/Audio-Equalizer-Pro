@@ -108,13 +108,18 @@ local track with no embedded cover sends its artist and album (or single) title 
 from the [Cover Art Archive](https://coverartarchive.org/). No audio, file paths or account data
 is sent. Covers are kept in memory only.
 
-Show artwork comes from each publisher's own public feed and image host, over http or https, and is
-cached in memory. Selecting a show opens its public feed (http or https) directly from its
+Show artwork comes from each publisher's own public feed and image host, over http or https. Show
+covers and episode images are saved as small WebP files in the app's cache folder (refreshed after 30
+days, 100 MB at most; Android may clear them). Episodes you download are saved in the app's own
+storage for offline play until you delete them.
+<!-- 2026-12-13 old: ... over http or https, and is cached in memory. --> Selecting a show opens its public feed (http or https) directly from its
 publisher. Episodes play from the publisher, and subscriptions and listening positions are stored on
 your device.
 
-The app does not look up album covers online. Local tracks show their embedded art or the
-placeholder.
+<!-- 2026-12-13: removed "The app does not look up album covers online. Local tracks show their
+embedded art or the placeholder." It contradicted the optional cover lookup above (back since
+1.0.0-beta.19, off by default). -->
+With the lookup off, local tracks show their embedded art or the placeholder.
 
 When you open Radio, search, or tap a station, the app makes these requests:
 
@@ -169,7 +174,7 @@ every page load, after [audit P1-4](AUDIT-2026-12-04.md#p1-4).
 
 | Capability | Why it exists | Can you turn it off |
 |---|---|---|
-| Notification access | Read the current media session for Now Playing / skip controls | Yes — permission never granted |
+| Notification access | Read the current media session for Now Playing / skip controls; lets the Player follow, show and control another app's playback when the built-in player is idle | Yes — permission never granted |
 | Bluetooth | List paired car stereos for automation | Yes |
 | Boot completed | Restore the effect after reboot | Yes — no automation set, no action |
 
