@@ -518,3 +518,7 @@ Asked for ("Great. Build it.").
 - app.properties: versionName 1.0.0-beta.22, versionCode 69 (old values commented). README version row regenerated with tools/readme-versions.sh. CHANGELOG section added.
 - Covers everything since 1.0.0-beta.21 (build 68, CI #33/#34): EQ switch cards no longer cut off (327c710).
 - One Run workflow on main follows this push (APK and signed app bundle).
+
+## 2026-12-12 (late): Release notes for 1.0.0-beta.22
+
+- docs/releases/v1.0.0-beta.22.md added: title, tag v1.0.0-beta.22 (his to make), target release-1.0.0-beta.22 at 9266ef4, build 69, CI #35 run 49077037219 (APK and signed app bundle, passed).
