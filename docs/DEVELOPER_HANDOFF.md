@@ -18,7 +18,7 @@ A built-in music, radio and podcast player sits in the Player tab, but the equal
 | | |
 |---|---|
 | Last build | **1.0.0-beta.26**, versionCode **73**, built 2026-12-13 9:31 AM MT, [CI #39](https://github.com/purdygeorgeedward-dev/Audio-Equalizer-Pro/actions/runs/49134454982) (APK and signed `.aab`, 388 assertions), source `e758eab`, target branch `release-1.0.0-beta.26`. Its release notes cover everything since beta.23 |
-| main now | `14a1f16` (2026-12-13, not built): Radio rows have no radio icon (docs `d78fb69`). Before it, `51bc583`: Radio Starter Dial label and Station / Location header bar removed, old code commented out; starter stations still list. Docs `6cccc0e`. Claude sessions cannot create GitHub releases (API 403, tried for beta.26); tags and releases stay the owner's |
+| main now | `111a444` (2026-12-13, not built): full screen Done shows two down arrows (docs `b70fd0c`). Before it, `14a1f16`: Radio rows have no radio icon (docs `d78fb69`). Before it, `51bc583`: Radio Starter Dial label and Station / Location header bar removed, old code commented out; starter stations still list. Docs `6cccc0e`. Claude sessions cannot create GitHub releases (API 403, tried for beta.26); tags and releases stay the owner's |
 | Next build | versionCode **74**; version name is the owner's call (1.0.0-beta.27 follows the pattern) |
 | Play Store | Not uploaded. Closed test needs 12 testers for 14 days. The owner holds the first `.aab` upload until the app is finished. Play Console declaration for the special-use `EqService` and a demo video are still owed |
 | Phone | The owner tests on a Galaxy A26 |

@@ -45,6 +45,7 @@ Full detail: [push log](https://github.com/purdygeorgeedward-dev/Audio-Equalizer
 | `e758eab` | Dec 13 | **1.0.0-beta.26**, versionCode 73, CI #39 passed (release-signed APK and `.aab`, 388 assertions). Adds 6b83347 (Player EQ sub-tab deleted) to beta.25. Release notes cover everything since beta.23. Target branch `release-1.0.0-beta.26`; tag is the owner's to make |
 | `51bc583` | Dec 13 | Radio: Starter Dial label and the Station / Location header bar removed (Radio only; Playlist and Folders keep headers). Old code commented out. Starter stations still list. Not built. Same day the release API refused a Claude session (403), so releases stay the owner's |
 | `14a1f16` | Dec 13 | Radio: no radio icon beside station names (icon column 0 wide). Old code commented out. Not built |
+| `111a444` | Dec 13 | Full screen Done (Playlist, Folders, Radio) shows two down arrows; new `ProIcons` double_arrow_down. Old code commented out. Not built |
 
 Decisions recorded in these days: radio station logos and the old genre curves stay deleted (the
 owner's call, Dec 11); MusicBrainz at $0 until the app makes money (Dec 11); Suno video dropped over
