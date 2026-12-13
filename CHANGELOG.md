@@ -13,6 +13,7 @@ All notable changes to **Audio Equalizer Pro** (formerly **Kokerqualizer**, rena
 - Folders: tapping a song plays it, with no pop-up asking first.
 - Player: a sliver of space (1.2 dp) between neighbouring buttons and between stacked button rows, where they touched before.
 - Player: lit buttons and the chosen Player tab glow a little more.
+- Player: a lit button's glow shows on its right side too; the button next to it no longer covers it.
 
 ## [1.0.0-beta.28] - 2026-12-13
 

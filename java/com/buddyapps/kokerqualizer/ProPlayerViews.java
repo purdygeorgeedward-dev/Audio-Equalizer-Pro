@@ -270,6 +270,15 @@ final class ProPlayerViews {
 
     static final float BUTTON_GAP_DP = 0.6f;
 
+    /**
+     * 2026-12-13: a lit or pressed button is drawn after its neighbours (higher Z, no shadow), so
+     * its halo shows on every side instead of being covered by the button to its right.
+     */
+    static void raiseIfLit(View v, boolean lit) {
+        v.setOutlineProvider(null);
+        v.setTranslationZ(lit ? 1f : 0f);
+    }
+
     private static final Paint GLOW_PAINT = new Paint(Paint.ANTI_ALIAS_FLAG);
 
     private static void drawIconHalo(Canvas c, float cx, float cy, float size, int color) {
@@ -371,6 +380,9 @@ final class ProPlayerViews {
             // 2026-12-13: lit shows a soft halo with no accent line.
             bg.haloOnly(on || isPressed());
             bg.glow(on ? 0.95f : restGlow);
+            // 2026-12-13: a lit button draws above its neighbours, so the next button does not
+            // cover the right side of its halo ("Why is the right side of the play pause button dark?").
+            raiseIfLit(this, on || isPressed());
             // invalidate();
             ProWidgets.invalidateHalo(this);
         }
@@ -421,6 +433,7 @@ final class ProPlayerViews {
             // Old: bg.glow(isPressed() ? 0.6f : (lit ? 0.85f : 0f));
             bg.haloOnly(isPressed() || lit);
             bg.glow(isPressed() ? 1f : (lit ? 0.95f : restGlow));
+            raiseIfLit(this, isPressed() || lit);  // 2026-12-13
             ProWidgets.invalidateHalo(this);
         }
     }
@@ -488,6 +501,7 @@ final class ProPlayerViews {
             // 2026-12-13: lit shows a soft halo with no accent line.
             bg.haloOnly(on || isPressed());
             bg.glow(on ? 0.95f : REST);
+            raiseIfLit(this, on || isPressed());  // 2026-12-13, as IconButton
             // invalidate();
             ProWidgets.invalidateHalo(this);
         }
@@ -593,6 +607,7 @@ final class ProPlayerViews {
             // Old: bg.glow(isPressed() ? 0.6f : (lit ? 0.8f : 0f));
             bg.haloOnly(isPressed() || lit);
             bg.glow(isPressed() ? 1f : (lit ? 0.95f : REST));
+            raiseIfLit(this, isPressed() || lit);  // 2026-12-13
             ProWidgets.invalidateHalo(this);
         }
     }
