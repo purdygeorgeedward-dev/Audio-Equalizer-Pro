@@ -582,3 +582,11 @@ Asked for ("Build it.").
 
 - Docs branch docs/developer-handoff-2026-12-11 at d98992f: handoff "Where things stand" (last build beta.23, next code 71), recent builds table with the beta.23 APK and AAB links, tags line; journal row for beta.23.
 - main docs/DEVELOPER_HANDOFF.md cut to a pointer to the branch with the current build, so the two don't drift.
+
+## 2026-12-13 8:42 AM MT: Radio search and Full screen share one row
+
+Asked for ("The full screen button and the search button could share a row.").
+- Commit 8261e36 on main. ProPlayerPage.buildTable: the station search moves into the Full screen bar and takes the width the button leaves; old placement commented out. syncExpandedListBar: on Radio with the search showing, Full screen sits at its own width beside it; everywhere else it takes the whole row as before. In full screen the search sits beside Done.
+- Previews (Robolectric, before and after at 411x891, 384x780 and 360x640 dp): /mnt/project-files/audio-equalizer-pro/previews/radio-row-2026-12-13/. At 384x780 dp about two and a half station rows show with the top open (about one before). At 360x640 dp still no station row shows with the top open; nothing else changed.
+- CHANGELOG [Unreleased], TESTING manual row, DEVELOPER_HANDOFF (main and docs branch) updated in the docs commits after this one. No build.
+

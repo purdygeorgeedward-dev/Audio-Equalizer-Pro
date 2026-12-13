@@ -158,6 +158,7 @@ checklist referenced from the PR template.
 | Podcast downloads | Download, list, play offline and delete saved episodes (owed by the owner) |
 | Playlist editor | Text size 7 to 18 sp by pinch and ⋮ menu, columns resize with no minimum, full-screen editor follows the text size |
 | Reverb | Acoustic Space presets change the sound of the built-in player only |
+| Radio search row | Player > Radio with the top open: search field and Full screen share one row, Full screen label whole, stations visible below; Favorites only hides the search and Full screen fills the row; in full screen the search sits beside Done (8261e36, unbuilt) |
 | Loudspeaker (test) | Mic is live only while the button is held; feedback shift and limiter on by default |
 | Online covers | Off by default; when turned on in Player > Settings, a track with no embedded art gets a cover |
 | Shutdown ⏻ | Effect released, orb removed, notification gone, other apps paused |

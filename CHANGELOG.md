@@ -7,6 +7,8 @@ All notable changes to **Audio Equalizer Pro** (formerly **Kokerqualizer**, rena
 
 ## [Unreleased]
 
+- Radio: the station search and the Full screen button share one row, so stations show with the top open on more phones. Full screen keeps its full label; with Favorites only on, it takes the whole row as before.
+
 ## [1.0.0-beta.23] - 2026-12-13
 
 - Build 70, following 1.0.0-beta.22 (build 69).
