@@ -657,3 +657,12 @@ Asked for ("Custom hue 31 has not replaced the orange preset.").
 - EqStore: a saved #FF6600 moves to the default (OLD_ORANGE_SWATCH), alongside the old #FFA21F and #FF8A1F defaults. Old line commented. Other picks kept.
 - Checked: unit harness 388 passed, 0 failed (two new checks: Orange swatch equals the default; a saved #FF6600 moves to it). No build. Not in beta.24.
 - Docs: CHANGELOG [Unreleased], TESTING, DEVELOPER_HANDOFF pointer, this log. Handoff branch docs/developer-handoff-2026-12-11: main now row and a journal row.
+
+## 2026-12-13 9:08 AM MT: Build 1.0.0-beta.25 (versionCode 72)
+
+Asked for ("Build it again with the fix.").
+- Version commit 869c594 on main: app.properties 1.0.0-beta.25, versionCode 72 (old values commented); README version table regenerated; CHANGELOG [Unreleased] moved to [1.0.0-beta.25]; RELEASING codes list (next build takes 73).
+- CI #38 (run 49131927745) started with Run workflow on main at 869c594: passed, release-signed, 388 unit assertions, 0 failed. Artifacts: APK https://github.com/purdygeorgeedward-dev/Audio-Equalizer-Pro/actions/runs/49131927745/artifacts/16683108210 and .aab https://github.com/purdygeorgeedward-dev/Audio-Equalizer-Pro/actions/runs/49131927745/artifacts/16682754250 (expire 2026-12-27).
+- Release target branch release-1.0.0-beta.25 pushed at 869c594. Tag v1.0.0-beta.25 and the GitHub release are the owner's to make.
+- In the build since beta.24: e8cc71c (Orange swatch is the hue 31 default). Release notes cover everything since beta.23, since the owner may skip a GitHub release for beta.24. Not in it: the Player EQ sub-tab removal (not pushed).
+- Docs: release notes docs/releases/v1.0.0-beta.25.md and index row, ROADMAP, TESTING check count, DEVELOPER_HANDOFF pointer, this log. Handoff branch docs/developer-handoff-2026-12-11: current build, main now, artifacts and journal rows.

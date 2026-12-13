@@ -3,11 +3,12 @@
 The full handoff and the developer journal live on the docs branch
 [`docs/developer-handoff-2026-12-11`](https://github.com/purdygeorgeedward-dev/Audio-Equalizer-Pro/blob/docs/developer-handoff-2026-12-11/docs/DEVELOPER_HANDOFF.md). Read that first.
 
-Current build (2026-12-13): **1.0.0-beta.24**, versionCode **71**, source `2303405`, target branch
-`release-1.0.0-beta.24`, [CI #37](https://github.com/purdygeorgeedward-dev/Audio-Equalizer-Pro/actions/runs/49130803574)
-(APK and signed `.aab`, 386 assertions). Next build takes versionCode **72**. Build steps: [RELEASING.md § Every build](RELEASING.md#every-build).
+Current build (2026-12-13): **1.0.0-beta.25**, versionCode **72**, source `869c594`, target branch
+`release-1.0.0-beta.25`, [CI #38](https://github.com/purdygeorgeedward-dev/Audio-Equalizer-Pro/actions/runs/49131927745)
+(APK and signed `.aab`, 388 assertions). Next build takes versionCode **73**. Build steps: [RELEASING.md § Every build](RELEASING.md#every-build).
+Release notes for beta.25 cover everything since beta.23, in case beta.24 gets no GitHub release.
 
-Pushed to main since beta.24, not built yet (2026-12-13):
+In beta.25 (since beta.24):
 - `e8cc71c` Orange swatch is the hue 31 default `#FF931F` (was `#FF6600`); a saved old Orange moves to it (`tools/gen-accent-themes.py`, `AccentThemes`, `accent_themes.xml`, `EqStore.OLD_ORANGE_SWATCH`).
 
 In beta.24 (everything pushed to main since beta.23). Not in it: the Player EQ sub-tab removal (written in another thread, not pushed).
