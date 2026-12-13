@@ -35,6 +35,7 @@ Full detail: [push log](https://github.com/purdygeorgeedward-dev/Audio-Equalizer
 | `8261e36` | Dec 13 | Radio: station search moved into the Full screen row so stations show with the top open; at 360x640 dp still none show. Not built |
 | `4293700` | Dec 13 | Default EQ preset is Headphones (was Car Bass) for new installs and settings resets; existing users keep theirs. Bluetooth device rules and the Spotify per-app rule still default to Car Bass. Not built |
 | `831347f` | Dec 13 | Podcast episode and show cover grids: tiles flipped between episode image and show cover (6 MB / 8 MB caches too small for a full grid, and every arrival redrew the whole grid). Caches sized for two screens (capped at 10% of heap each), arrivals update only their own tiles. Not built |
+| `54a47f6` | Dec 13 | New Bluetooth device rules, the five built-in per-app rules and rule fallbacks default to Headphones; saved rules stay. Phone-speaker route still Phone Speaker. Not built |
 
 Decisions recorded in these days: radio station logos and the old genre curves stay deleted (the
 owner's call, Dec 11); MusicBrainz at $0 until the app makes money (Dec 11); Suno video dropped over
