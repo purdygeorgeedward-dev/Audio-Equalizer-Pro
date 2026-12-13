@@ -470,6 +470,12 @@ final class ProPlayerViews {
         // The label stays as the spoken description.
         private boolean iconOnly;
 
+        @Override
+        public void setEnabled(boolean enabled) {
+            super.setEnabled(enabled);
+            invalidate();
+        }
+
         void setIconOnly(boolean on) {
             if (iconOnly == on) return;
             iconOnly = on;
@@ -495,6 +501,8 @@ final class ProPlayerViews {
             // c.drawText(label, cx, getHeight() * 0.80f, txt);
             // txt.setTextSize(size);
             int ic = lit ? ProTheme.lighten(accent, 0.35f) : accent;
+            // 2026-12-12: a disabled button (playlist editor, nothing selected) shows a dim icon.
+            if (!isEnabled()) ic = ProTheme.TEXT_DIM;
             float cx = getWidth() / 2f, cy = getHeight() * 0.35f, is = (compact ? 19 : 25) * d;
             if (iconOnly) {
                 cy = getHeight() / 2f;

@@ -458,3 +458,10 @@ Asked for ("It says Iceblink Luck, a song title in the corner. That sucks. Make 
 - Player section tabs (Playlist, Folders, Radio, EQ, Settings, Podcasts): 5 dp margin round the row; the chosen tab is drawn last with its full halo over its neighbors. Tabs still touch each other.
 - Full-screen playlist: "Playlist editor" title removed; search, play, up and down spread evenly in equal cells, Done at the right.
 - Old lines commented out with date. Compile and 377 unit checks pass. No build.
+
+## 2026-12-12 10:35 PM MST — Full-screen playlist top row matches the bottom row
+
+Asked for ("Yeah, the buttons at the top in full screen playlist editor are bad.").
+- Search, Play, Up, Down and Done are now the same square metal buttons as Add/Remove/Save/Load/Queue, equal widths, touching, no overlap. Done (check icon + "Done") moved into that row; the separate Done text button is hidden while the editor is open (still used for the radio list).
+- Disabled tool buttons (nothing selected) show a dim icon.
+- Replaces the evenly spaced round buttons from 204b046. Old lines commented out with date. Compile and 377 unit checks pass. No build.

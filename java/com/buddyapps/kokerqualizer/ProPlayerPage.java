@@ -71,12 +71,15 @@ final class ProPlayerPage implements PlayerEngine.Listener {
     private LinearLayout expandedListBar;
     private LinearLayout playlistEditorActions;
     private TextView expandedListToggle;
-    private ProPlayerViews.IconButton playlistPlay, playlistMoveUp, playlistMoveDown;
+    // private ProPlayerViews.IconButton playlistPlay, playlistMoveUp, playlistMoveDown;
+    // 2026-12-12: the full-screen playlist's top row uses the same square metal buttons as the bottom row.
+    private ProPlayerViews.ToolButton playlistPlay, playlistMoveUp, playlistMoveDown, playlistDone;
     private boolean expandedListOpen;
     private LinearLayout compactPlaylistStrip;
     private TextView compactPlaylistTitle;
     private ProPlayerViews.IconButton compactPrev, compactPlay, compactStop, compactNext, compactNow;
-    private ProPlayerViews.IconButton playlistSearchButton;
+    // private ProPlayerViews.IconButton playlistSearchButton;
+    private ProPlayerViews.ToolButton playlistSearchButton;
     private PlaylistSearchDialog playlistSearchDialog;
     private String openedFolder;
     private TextView folderHeading;
@@ -291,6 +294,10 @@ final class ProPlayerPage implements PlayerEngine.Listener {
                 v -> engine.playIndex(selected));
         playlistMoveUp = playlistAction("arrow_upward", R.string.player_playlist_move_up, v -> moveSelected(-1));
         playlistMoveDown = playlistAction("arrow_downward", R.string.player_playlist_move_down, v -> moveSelected(1));
+        // 2026-12-12: Done sits in the same row as a matching button ("the buttons at the top in full
+        // screen playlist editor are bad").
+        playlistDone = playlistAction("check", R.string.player_playlist_done, v -> setExpandedListOpen(false));
+        playlistDone.setIconOnly(false);
         expandedListBar.addView(playlistEditorActions, new LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.WRAP_CONTENT, 1f));
 
         expandedListToggle = ProWidgets.metalButton(ctx, null, s(R.string.player_open_playlist_editor), accent, 13f, 9);
@@ -301,11 +308,19 @@ final class ProPlayerPage implements PlayerEngine.Listener {
         listMode.addView(expandedListBar, ProPages.fullWidth(ctx, 0));
     }
 
-    private ProPlayerViews.IconButton playlistAction(String icon, int description, View.OnClickListener action) {
-        ProPlayerViews.IconButton button = new ProPlayerViews.IconButton(ctx, icon, 44, 21, s(description)).flush();
+    // private ProPlayerViews.IconButton playlistAction(String icon, int description, View.OnClickListener action) {
+    //     ProPlayerViews.IconButton button = new ProPlayerViews.IconButton(ctx, icon, 44, 21, s(description)).flush();
+    //     button.setOnClickListener(action);
+    //     playlistEditorActions.addView(evenCell(button), new LinearLayout.LayoutParams(0, -2, 1f));
+    //     return button;
+    // }
+    /** 2026-12-12: square metal buttons that touch, equal widths, like the Add/Remove/Save row. */
+    private ProPlayerViews.ToolButton playlistAction(String icon, int description, View.OnClickListener action) {
+        ProPlayerViews.ToolButton button = new ProPlayerViews.ToolButton(ctx, icon, s(description)).flush();
+        button.setIconOnly(true);
+        button.setAccent(accent);
         button.setOnClickListener(action);
-        // playlistEditorActions.addView(button);
-        playlistEditorActions.addView(evenCell(button), new LinearLayout.LayoutParams(0, -2, 1f));
+        playlistEditorActions.addView(button, new LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.WRAP_CONTENT, 1f));
         return button;
     }
 
@@ -373,7 +388,9 @@ final class ProPlayerPage implements PlayerEngine.Listener {
         boolean podcastScreen = ps.subTab == PlayerStore.SUB_PODCASTS;
         expandedListBar.setVisibility(podcastScreen ? View.GONE : View.VISIBLE);
         smallPlaybackSource.setVisibility(expandedListOpen ? View.GONE : View.VISIBLE);
-        expandedListToggle.setVisibility(playlist || radio ? View.VISIBLE : View.GONE);
+        // expandedListToggle.setVisibility(playlist || radio ? View.VISIBLE : View.GONE);
+        // 2026-12-12: in the playlist editor, Done is the matching button in the top row instead.
+        expandedListToggle.setVisibility((playlist && !expandedListOpen) || radio ? View.VISIBLE : View.GONE);
         playlistEditorActions.setVisibility(expandedListOpen && playlist ? View.VISIBLE : View.GONE);
         int openLabel = R.string.player_expand_list;
         expandedListToggle.setContentDescription(s(expandedListOpen ? R.string.player_playlist_done
@@ -1997,8 +2014,12 @@ final class ProPlayerPage implements PlayerEngine.Listener {
         subTabs.setAccent(accent);
         ProWidgets.tintButton(expandedListToggle, accent, 0.4f);
         playlistPlay.setAccent(accent);
+        // for (ProPlayerViews.IconButton b : new ProPlayerViews.IconButton[]{
+        //         playlistSearchButton, compactPrev, compactPlay, compactStop, compactNext, compactNow}) b.setAccent(accent);
         for (ProPlayerViews.IconButton b : new ProPlayerViews.IconButton[]{
-                playlistSearchButton, compactPrev, compactPlay, compactStop, compactNext, compactNow}) b.setAccent(accent);
+                compactPrev, compactPlay, compactStop, compactNext, compactNow}) b.setAccent(accent);
+        playlistSearchButton.setAccent(accent);
+        playlistDone.setAccent(accent);
         playlistMoveUp.setAccent(accent);
         playlistMoveDown.setAccent(accent);
         header.setAccent(accent);
