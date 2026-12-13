@@ -887,7 +887,9 @@ final class ProWidgets {
     /** 2026-12-13: how far a chosen preset card's or row's halo reaches, in dp. */
     static final float PRESET_HALO_DP = 28f;
     /** 2026-12-13: clear space on every side of a preset card's or row's face, in dp. */
-    static final float PRESET_SLIM_DP = 2f;
+    // 2026-12-13: "A little less." Old: 2f.
+    // static final float PRESET_SLIM_DP = 2f;
+    static final float PRESET_SLIM_DP = 1.5f;
     /** 2026-12-13: lift (no shadow) that puts a lit view above its touching neighbours. */
     static final float HALO_Z = 2f;
 
