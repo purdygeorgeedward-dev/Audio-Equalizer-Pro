@@ -559,3 +559,8 @@ His words: "All documentation is supposed to get updated with every build, which
 - This log: two heading times corrected; the owner's Dec 11 README and beta.18 commits recorded.
 - The developer handoff stays on the docs/developer-handoff-2026-12-11 branch (updated in a separate push, recorded below).
 - Commits: 62c1acc on main (all the above). Developer handoff and journal rewritten through beta.22 on the docs/developer-handoff-2026-12-11 branch: 57d2313. The handoff stays on that branch (the repo keeps it on a docs-only branch); docs/README.md on main links to it.
+
+## 2026-12-13 6:55 AM MT: Folded top opens on a downward swipe
+
+His ask ("could we have it respond to a downstroke as well as the button spot?", then "Yes").
+- ProWidgets.CollapseBar: when the top is folded, a downward swipe starting anywhere on the bar opens it, the same as tapping the arrow. Swipes that start in the page still scroll the page. No look change. No build.
