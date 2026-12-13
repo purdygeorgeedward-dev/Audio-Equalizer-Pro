@@ -149,6 +149,8 @@ final class ProPlayerPage implements PlayerEngine.Listener {
     // 2026-12-13: Folders song table sort (owner: "When I tap artist on the bar in the folders display it
     // should sort by artist."). SORT_NONE keeps the scan order.
     private int folderSortKey = PlayerQueue.SORT_NONE;
+    // 2026-12-13: Filename sort for the Folders song table ("tapping title or filename should alpha sort by that").
+    private static final int SORT_FILENAME = 100;
     private boolean folderSortDesc;
     private final List<Runnable> libraryScanCallbacks = new ArrayList<>();
     private boolean scanning;
@@ -1163,7 +1165,9 @@ final class ProPlayerPage implements PlayerEngine.Listener {
     private void onHeader(int col) {
         // 2026-12-13: Artist in a folder's song table sorts that table.
         if (ps.subTab == PlayerStore.SUB_FOLDERS && openedFolder != null) {
-            if (col == 2) sortFolder(PlayerQueue.SORT_ARTIST);
+            // if (col == 2) sortFolder(PlayerQueue.SORT_ARTIST);
+            if (col == 1) sortFolder(SORT_FILENAME);
+            else if (col == 2) sortFolder(PlayerQueue.SORT_ARTIST);
             return;
         }
         if (ps.subTab != PlayerStore.SUB_PLAYLIST) return;
@@ -1185,14 +1189,20 @@ final class ProPlayerPage implements PlayerEngine.Listener {
         folderSortKey = key;
         selected = -1;
         applyFolderSort();
-        header.setSort(2, folderSortDesc);
+        // header.setSort(2, folderSortDesc);
+        header.setSort(key == SORT_FILENAME ? 1 : 2, folderSortDesc);
         adapter.notifyDataSetChanged();
-        KokerStatus.show(ctx, ctx.getString(R.string.player_sorted, s(R.string.player_col_artist)));
+        // KokerStatus.show(ctx, ctx.getString(R.string.player_sorted, s(R.string.player_col_artist)));
+        KokerStatus.show(ctx, ctx.getString(R.string.player_sorted,
+                s(key == SORT_FILENAME ? R.string.player_col_filename : R.string.player_col_artist)));
     }
 
     private void applyFolderSort() {
         if (folderSortKey == PlayerQueue.SORT_NONE) return;
-        java.util.Comparator<PlayerQueue.Track> c = PlayerQueue.comparator(folderSortKey);
+        // java.util.Comparator<PlayerQueue.Track> c = PlayerQueue.comparator(folderSortKey);
+        java.util.Comparator<PlayerQueue.Track> c = folderSortKey == SORT_FILENAME
+                ? (a, b) -> PlayerQueue.sortText(fileLabel(a)).compareTo(PlayerQueue.sortText(fileLabel(b)))
+                : PlayerQueue.comparator(folderSortKey);
         java.util.Collections.sort(openedFolderItems(), folderSortDesc ? c.reversed() : c);
     }
 
@@ -1431,11 +1441,14 @@ final class ProPlayerPage implements PlayerEngine.Listener {
                 // 2026-12-13: Artist is tappable and sorts the folder's songs.
                 header.set(folderTrackColumns, new String[]{"#", s(R.string.player_col_filename),
                         s(R.string.player_col_artist), s(R.string.player_col_dur)},
-                        new boolean[]{false, false, true, false});
+                        // new boolean[]{false, false, true, false});
+                        new boolean[]{false, true, true, false});
                 applyFolderSort();
             }
             // header.setSort(-1, false);
-            header.setSort(openedFolder != null && folderSortKey == PlayerQueue.SORT_ARTIST ? 2 : -1, folderSortDesc);
+            // header.setSort(openedFolder != null && folderSortKey == PlayerQueue.SORT_ARTIST ? 2 : -1, folderSortDesc);
+            header.setSort(openedFolder == null ? -1 : folderSortKey == PlayerQueue.SORT_ARTIST ? 2
+                    : folderSortKey == SORT_FILENAME ? 1 : -1, folderSortDesc);
             if (library == null) loadFolders(false);
         } else if (sub == PlayerStore.SUB_RADIO) {
             // 2026-12-08: radio mockup header. Old:
