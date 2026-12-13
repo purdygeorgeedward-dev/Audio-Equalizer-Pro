@@ -76,7 +76,8 @@ final class ProPlayerPage implements PlayerEngine.Listener {
     private boolean expandedListOpen;
     private LinearLayout compactPlaylistStrip;
     private TextView compactPlaylistTitle;
-    private ProPlayerViews.IconButton compactPrev, compactPlay, compactStop, compactNext, compactNow;
+    // private ProPlayerViews.IconButton compactPrev, compactPlay, compactStop, compactNext, compactNow;
+    private ProPlayerViews.IconButton compactPrev, compactPause, compactPlay, compactStop, compactNext, compactNow;
     // private ProPlayerViews.IconButton playlistSearchButton;
     private ProPlayerViews.ToolButton playlistSearchButton;
     private PlaylistSearchDialog playlistSearchDialog;
@@ -479,13 +480,22 @@ final class ProPlayerPage implements PlayerEngine.Listener {
                 () -> transport(PlaybackState.ACTION_SKIP_TO_PREVIOUS, engine::previous));
         // 2026-12-13: one play/pause button with a fixed play/pause symbol, lit while playing (owner:
         // "Either make it a hybrid button symbol or make separate buttons"). Old icon: "play_arrow".
-        compactPlay = compactButton("play_pause", R.string.player_play, () -> {
-            boolean playing = compactPlay.isSelected();
-            transport(playing ? PlaybackState.ACTION_PAUSE : PlaybackState.ACTION_PLAY, engine::togglePlay);
-        });
-        compactStop = compactButton("stop", R.string.player_stop, () -> transport(PlaybackState.ACTION_STOP, engine::stop));
+        // compactPlay = compactButton("play_pause", R.string.player_play, () -> {
+        //     boolean playing = compactPlay.isSelected();
+        //     transport(playing ? PlaybackState.ACTION_PAUSE : PlaybackState.ACTION_PLAY, engine::togglePlay);
+        // });
+        // compactStop = compactButton("stop", R.string.player_stop, () -> transport(PlaybackState.ACTION_STOP, engine::stop));
+        // compactNext = compactButton("skip_next", R.string.player_next,
+        //         () -> transport(PlaybackState.ACTION_SKIP_TO_NEXT, engine::next));
+        // 2026-12-13: separate pause and play buttons in the big player's order: prev, pause, play, next,
+        // stop (owner: "Can the playlist buttons be the same play pause setup as the other parts?").
+        compactPause = compactButton("pause", R.string.player_pause,
+                () -> transport(PlaybackState.ACTION_PAUSE, engine::pause));
+        compactPlay = compactButton("play_arrow", R.string.player_play,
+                () -> transport(PlaybackState.ACTION_PLAY, this::playPressed));
         compactNext = compactButton("skip_next", R.string.player_next,
                 () -> transport(PlaybackState.ACTION_SKIP_TO_NEXT, engine::next));
+        compactStop = compactButton("stop", R.string.player_stop, () -> transport(PlaybackState.ACTION_STOP, engine::stop));
         compactNow = compactButton("open_in_full", R.string.player_big_view, () -> {
             ps.bigView = true;
             ps.saveSettings();
@@ -502,12 +512,18 @@ final class ProPlayerPage implements PlayerEngine.Listener {
         return b;
     }
 
-    private void syncCompactPlaylist(CharSequence title, boolean playing) {
+    // private void syncCompactPlaylist(CharSequence title, boolean playing) {
+    //     compactPlaylistTitle.setText(title == null || title.length() == 0 ? s(R.string.player_now_nothing) : title);
+    //     // Old: compactPlay.setIcon(playing ? "pause" : "play_arrow", s(playing ? R.string.player_pause : R.string.player_play));
+    //     compactPlay.setIcon("play_pause", s(playing ? R.string.player_pause : R.string.player_play));
+    //     compactPlay.setSelected(playing);
+    //     compactPlay.setLit(playing);
+    // }
+    // 2026-12-13: play lit while playing, pause lit while paused, as in the big player.
+    private void syncCompactPlaylist(CharSequence title, boolean playing, boolean paused) {
         compactPlaylistTitle.setText(title == null || title.length() == 0 ? s(R.string.player_now_nothing) : title);
-        // Old: compactPlay.setIcon(playing ? "pause" : "play_arrow", s(playing ? R.string.player_pause : R.string.player_play));
-        compactPlay.setIcon("play_pause", s(playing ? R.string.player_pause : R.string.player_play));
-        compactPlay.setSelected(playing);
         compactPlay.setLit(playing);
+        compactPause.setLit(paused);
     }
 
     private void syncCompactPlayerVisibility() {
@@ -2337,8 +2353,10 @@ final class ProPlayerPage implements PlayerEngine.Listener {
         playlistPlay.setAccent(accent);
         // for (ProPlayerViews.IconButton b : new ProPlayerViews.IconButton[]{
         //         playlistSearchButton, compactPrev, compactPlay, compactStop, compactNext, compactNow}) b.setAccent(accent);
+        // for (ProPlayerViews.IconButton b : new ProPlayerViews.IconButton[]{
+        //         compactPrev, compactPlay, compactStop, compactNext, compactNow}) b.setAccent(accent);
         for (ProPlayerViews.IconButton b : new ProPlayerViews.IconButton[]{
-                compactPrev, compactPlay, compactStop, compactNext, compactNow}) b.setAccent(accent);
+                compactPrev, compactPause, compactPlay, compactNext, compactStop, compactNow}) b.setAccent(accent);
         playlistSearchButton.setAccent(accent);
         playlistDone.setAccent(accent);
         playlistMoveUp.setAccent(accent);
@@ -2441,7 +2459,9 @@ final class ProPlayerPage implements PlayerEngine.Listener {
             return;
         }
         PlayerQueue.Track t = engine.current();
-        syncCompactPlaylist(t == null ? null : t.title, st == PlayerEngine.PLAYING);
+        // syncCompactPlaylist(t == null ? null : t.title, st == PlayerEngine.PLAYING);
+        syncCompactPlaylist(t == null ? null : t.title,
+                st == PlayerEngine.PLAYING || st == PlayerEngine.PREPARING, st == PlayerEngine.PAUSED);
         for (NowViews n : new NowViews[]{small, big}) {
             n.panelBg.setAccent(accent);
             n.art.setAccent(accent);
@@ -2551,7 +2571,9 @@ final class ProPlayerPage implements PlayerEngine.Listener {
             boolean timeline = dur > 0 && pos >= 0;
             externalDurMs = timeline ? dur : 0;
             externalCanSeek = timeline && (actions & PlaybackState.ACTION_SEEK_TO) != 0;
-            syncCompactPlaylist(title, state != null && state.getState() == PlaybackState.STATE_PLAYING);
+            // syncCompactPlaylist(title, state != null && state.getState() == PlaybackState.STATE_PLAYING);
+            syncCompactPlaylist(title, state != null && state.getState() == PlaybackState.STATE_PLAYING,
+                    state != null && state.getState() == PlaybackState.STATE_PAUSED);
             for (NowViews n : new NowViews[]{small, big}) {
                 n.panelBg.setAccent(accent);
                 n.art.setAccent(accent);
