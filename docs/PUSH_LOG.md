@@ -600,3 +600,10 @@ Asked for ("The default EQ profile should be Headphones." "I think it defaults t
 - Left on Car Bass, not part of this ask: a new Bluetooth device rule's preset (`BtDeviceRule.presetId` and its fallback), the per-app rule fallback (`AppPresetRule.fromJson`), and the built-in Spotify per-app rule (off by default).
 - Unit harness not run in this session (no Android SDK here); the change is two string defaults. CHANGELOG [Unreleased] updated. No build.
 - Docs commit 76e37cc on main (DEVELOPER_HANDOFF pointer, this log). Docs branch docs/developer-handoff-2026-12-11 at e703449: handoff "main now" row and a journal row for 4293700.
+
+## 2026-12-13 8:45 AM MT: Podcast grid tiles no longer flicker
+
+Asked for (first two episode tiles in the Joe Rogan grid "flickering", "the cover flickered on and off really fast", then "Yes" to the fix).
+- Commit 831347f on main. Cause, read in PodcastsPage.java (not reproduced on a phone): the episode image cache was 6 MB, about ten 384 px images (about 590 KB each), while the grid shows 12 or more tiles; the show cover cache (8 MB) had the same limit in the Discover grid. Each arriving image redrew the whole grid, tiles whose image had been evicted showed the show cover and asked for it again, and that load evicted another tile on screen: a loop.
+- Fix: both caches sized by `artCacheBytes`: two screens of ARGB_8888 pixels, capped at half of 20% of the app heap each, never below the old 6 MB and 8 MB (Android's bitmap cache guidance, developer.android.com cache-bitmap, read Dec 13). An arriving episode image updates only the tiles showing it; an arriving show cover updates only that show's tiles and never replaces an episode's own image (`ownArt`). Old lines commented out.
+- Checked: whole tree compiles (javac 21 against Robolectric android-all 14 as SDK stand-in, stub R). Unit harness not run. CHANGELOG [Unreleased], TESTING row, DEVELOPER_HANDOFF (main and docs branch) updated. No build.

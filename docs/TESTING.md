@@ -155,6 +155,7 @@ checklist referenced from the PR template.
 | Other apps' playback | With notification access on, play in another app (a browser): the Player shows that track, its buttons control it, the slider follows its timeline and seeks when the app allows; the built-in player takes over when it plays |
 | Now Playing cover | Tap the cover: it covers the top of the player, frame included, fitted to width; tap closes; changing track or tab closes or follows it (music only) |
 | Podcasts | Search (Podcast Index), follow, stream or download an episode, play it offline, speed 0.75x to 2x; **the EQ applies at every speed** (owed by the owner) |
+| Podcast image grids | Open a show with many episodes (4 columns): every tile keeps its image, none flips between the episode image and the show cover; scroll down and back; Discover grid covers stay steady too (831347f, unbuilt) |
 | Podcast downloads | Download, list, play offline and delete saved episodes (owed by the owner) |
 | Playlist editor | Text size 7 to 18 sp by pinch and ⋮ menu, columns resize with no minimum, full-screen editor follows the text size |
 | Reverb | Acoustic Space presets change the sound of the built-in player only |
