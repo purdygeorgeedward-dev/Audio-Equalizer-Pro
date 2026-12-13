@@ -7,6 +7,9 @@ All notable changes to **Audio Equalizer Pro** (formerly **Kokerqualizer**, rena
 
 ## [Unreleased]
 
+## [1.0.0-beta.26] - 2026-12-13
+
+- Build 73, following 1.0.0-beta.25 (build 72).
 - Player: the EQ sub-tab is deleted (it repeated the Equalizer tab: preset name, mini curve, previous/next preset, EQ on/off, Open equalizer). The Player sub-tabs are Playlist, Folders, Radio, Settings, Podcasts. The equalizer is on the EQUALIZER tab; EQ on/off is in the ⋮ menu. A Player last left on EQ opens on Playlist.
 
 ## [1.0.0-beta.25] - 2026-12-13
