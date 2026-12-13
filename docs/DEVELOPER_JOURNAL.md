@@ -39,6 +39,7 @@ Full detail: [push log](https://github.com/purdygeorgeedward-dev/Audio-Equalizer
 | `54a47f6` | Dec 13 | New Bluetooth device rules, the five built-in per-app rules and rule fallbacks default to Headphones; saved rules stay. Phone-speaker route still Phone Speaker. Not built |
 | `5cc24fd` | Dec 13 | Default accent hue 31 `#FF931F` (was hue 35 `#FFA21F`, same saturation and brightness); a saved `#FFA21F` or `#FF8A1F` follows it, other picks kept. Rainbow wheel with the current accent in the center on All tools > Settings and Player > Settings Accent color (`ProWidgets.AccentWheelDrawable`). Previews in `previews/accent-2026-12-13/`. Not built |
 | `2303405` | Dec 13 | **1.0.0-beta.24**, versionCode 71, CI #37 passed (release-signed APK and `.aab`, 386 assertions). Holds 8261e36, 4293700, 831347f, 2426599, 54a47f6 and 5cc24fd. Target branch `release-1.0.0-beta.24`; tag is the owner's to make |
+| `e8cc71c` | Dec 13 | Owner: "Custom hue 31 has not replaced the orange preset." Orange swatch (second of ten) changed from `#FF6600` to the hue 31 default `#FF931F`; generated themes re-run; a saved `#FF6600` moves to the default. Unit harness 388/0. Not built |
 
 Decisions recorded in these days: radio station logos and the old genre curves stay deleted (the
 owner's call, Dec 11); MusicBrainz at $0 until the app makes money (Dec 11); Suno video dropped over
