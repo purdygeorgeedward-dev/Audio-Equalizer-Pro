@@ -628,3 +628,4 @@ Asked for ("They should all default to headphones.").
 - Built-in per-app rules are made only when an install has none saved, so existing users keep theirs. Saved Bluetooth rules keep their preset.
 - Still not Headphones: the phone-speaker route preset (`phonePresetId`, Phone Speaker). Not part of this ask.
 - Unit harness not run in this session (no Android SDK here). CHANGELOG [Unreleased] updated. No build.
+- Docs commit 8ecc7b6 on main (DEVELOPER_HANDOFF pointer, this log). Docs branch docs/developer-handoff-2026-12-11 at e3d58f0: handoff "main now" row and a journal row for 54a47f6.
