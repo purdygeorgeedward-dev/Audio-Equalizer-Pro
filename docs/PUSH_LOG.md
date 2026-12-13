@@ -833,3 +833,10 @@ Asked for ("A touch more.").
 - `ProPlayerViews.HALO_BOOST` 0.35 to 0.6. Old value commented out.
 - Checked: whole app compiles, 0 errors; Robolectric render `previews/player-2026-12-13/buttons-more-glow-2.png`.
 - Docs: DEVELOPER_HANDOFF (main and docs branch), this log. [skip ci], no build.
+
+## 2026-12-13 11:57 AM MT: commit 5b6d2e1 (branch main)
+
+Asked about ("Why is the right side of the play pause button dark?"). Cause: the button to its right is drawn after it and covered that side of the halo.
+- New `ProPlayerViews.raiseIfLit(View, boolean)`: a lit or pressed `IconButton` or `ToolButton` gets `translationZ` 1 (outline provider null, no shadow), so it draws above its neighbours. Called from `setLit` and `drawableStateChanged`.
+- Checked: whole app compiles, 0 errors; Robolectric render `previews/player-2026-12-13/buttons-lit-on-top.png`.
+- Docs: CHANGELOG [Unreleased], DEVELOPER_HANDOFF (main and docs branch), this log. [skip ci], no build.
