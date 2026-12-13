@@ -7,6 +7,10 @@ All notable changes to **Audio Equalizer Pro** (formerly **Kokerqualizer**, rena
 
 ## [Unreleased]
 
+## [1.0.0-beta.27] - 2026-12-13
+
+- Build 74, following 1.0.0-beta.26 (build 73).
+
 - Equalizer: the Link button is a round spun-steel button like the knobs (it read as black before), with a soft accent halo while linked. Save and Reset have their icons closer to the words, and the preset name is a little smaller, so longer preset names fit.
 
 - Lit buttons (shuffle, repeat, the Player tools, genre cards and the like) show a soft round glow around the button instead of an accent line, and the glow is no longer cut off into a box.
