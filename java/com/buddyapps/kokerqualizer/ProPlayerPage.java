@@ -280,10 +280,12 @@ final class ProPlayerPage implements PlayerEngine.Listener {
         playlistEditorActions = new LinearLayout(ctx);
         playlistEditorActions.setGravity(Gravity.CENTER_VERTICAL);
         playlistEditorActions.setVisibility(View.GONE);
-        TextView title = ProPages.label(ctx, s(R.string.player_playlist_editor), 14f, ProTheme.TEXT, 0f);
-        title.setEllipsize(android.text.TextUtils.TruncateAt.END);
-        title.setAccessibilityHeading(true);
-        playlistEditorActions.addView(title, new LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.WRAP_CONTENT, 1f));
+        // 2026-12-12: no "Playlist editor" title; the buttons spread evenly ("Remove it. Don't bunch up
+        // the buttons weird like that either.").
+        // TextView title = ProPages.label(ctx, s(R.string.player_playlist_editor), 14f, ProTheme.TEXT, 0f);
+        // title.setEllipsize(android.text.TextUtils.TruncateAt.END);
+        // title.setAccessibilityHeading(true);
+        // playlistEditorActions.addView(title, new LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.WRAP_CONTENT, 1f));
         playlistSearchButton = playlistAction("search", R.string.player_search_music, v -> openPlaylistSearch());
         playlistPlay = playlistAction("play_arrow", R.string.player_playlist_play_selected,
                 v -> engine.playIndex(selected));
@@ -302,8 +304,16 @@ final class ProPlayerPage implements PlayerEngine.Listener {
     private ProPlayerViews.IconButton playlistAction(String icon, int description, View.OnClickListener action) {
         ProPlayerViews.IconButton button = new ProPlayerViews.IconButton(ctx, icon, 44, 21, s(description)).flush();
         button.setOnClickListener(action);
-        playlistEditorActions.addView(button);
+        // playlistEditorActions.addView(button);
+        playlistEditorActions.addView(evenCell(button), new LinearLayout.LayoutParams(0, -2, 1f));
         return button;
+    }
+
+    /** 2026-12-12: one equal-width cell with the button centered, so a row of buttons spreads evenly. */
+    private FrameLayout evenCell(View button) {
+        FrameLayout cell = new FrameLayout(ctx);
+        cell.addView(button, new FrameLayout.LayoutParams(-2, -2, Gravity.CENTER));
+        return cell;
     }
 
     boolean closePodcastPage() {
@@ -382,7 +392,9 @@ final class ProPlayerPage implements PlayerEngine.Listener {
         compactPlaylistTitle.setMarqueeRepeatLimit(-1);
         compactPlaylistTitle.setHorizontallyScrolling(true);
         compactPlaylistTitle.setSelected(true);
-        compactPlaylistStrip.addView(compactPlaylistTitle, new LinearLayout.LayoutParams(0, -2, 1f));
+        // compactPlaylistStrip.addView(compactPlaylistTitle, new LinearLayout.LayoutParams(0, -2, 1f));
+        // 2026-12-12: no song title in the corner ("It says Iceblink Luck, a song title in the corner.
+        // That sucks. Make it stop."). The title view is kept off screen; the buttons share the width.
         compactPrev = compactButton("skip_previous", R.string.player_prev,
                 () -> transport(PlaybackState.ACTION_SKIP_TO_PREVIOUS, engine::previous));
         compactPlay = compactButton("play_arrow", R.string.player_play, () -> {
@@ -403,7 +415,8 @@ final class ProPlayerPage implements PlayerEngine.Listener {
     private ProPlayerViews.IconButton compactButton(String icon, int label, Runnable action) {
         ProPlayerViews.IconButton b = new ProPlayerViews.IconButton(ctx, icon, 44, 18, s(label)).flush();
         b.setOnClickListener(v -> action.run());
-        compactPlaylistStrip.addView(b);
+        // compactPlaylistStrip.addView(b);
+        compactPlaylistStrip.addView(evenCell(b), new LinearLayout.LayoutParams(0, -2, 1f));
         return b;
     }
 

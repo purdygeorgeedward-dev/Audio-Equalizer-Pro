@@ -553,6 +553,12 @@ final class ProPlayerViews {
         private int accent = EqStore.DEFAULT_UI_ACCENT;
         private Listener listener;
         private final MetalPanelDrawable[] boxes = new MetalPanelDrawable[8];
+        // 2026-12-12: the chosen tab's halo is drawn over its neighbors with a little margin round the
+        // row so it is not cut off ("The selection glow thing is hidden under the edge of the button.
+        // Maybe they need a little margin.").
+        private static final float GLOW_PAD_DP = 5f;
+        private final float pad;
+        private final MetalPanelDrawable selBox;
 
         SubTabBar(Context ctx, String[] labels, String[] icons) {
             super(ctx);
@@ -571,6 +577,9 @@ final class ProPlayerViews {
                 boxes[i] = new MetalPanelDrawable(ctx, MetalPanelDrawable.RAISED, 8, accent, 0);
                 boxes[i].setCallback(this);
             }
+            pad = GLOW_PAD_DP * d;
+            selBox = new MetalPanelDrawable(ctx, MetalPanelDrawable.RAISED, 8, accent, GLOW_PAD_DP);
+            selBox.setCallback(this);
             txt.setTextAlign(Paint.Align.CENTER);
             line.setStrokeCap(Paint.Cap.ROUND);
             setClickable(true);
@@ -586,19 +595,22 @@ final class ProPlayerViews {
             accent = c;
             well.setAccent(c);
             for (MetalPanelDrawable b : boxes) if (b != null) b.setAccent(c);
+            selBox.setAccent(c);
             invalidate();
         }
 
         @Override
         protected boolean verifyDrawable(android.graphics.drawable.Drawable who) {
             for (MetalPanelDrawable b : boxes) if (b == who) return true;
+            if (who == selBox) return true;
             return super.verifyDrawable(who);
         }
 
         @Override
         protected void onMeasure(int wSpec, int hSpec) {
             // Old: resolveSize(Math.round(54 * d), hSpec)
-            setMeasuredDimension(MeasureSpec.getSize(wSpec), resolveSize(Math.round(56 * d), hSpec));
+            // setMeasuredDimension(MeasureSpec.getSize(wSpec), resolveSize(Math.round(56 * d), hSpec));
+            setMeasuredDimension(MeasureSpec.getSize(wSpec), resolveSize(Math.round(56 * d + 2 * pad), hSpec));
         }
 
         @Override
@@ -612,21 +624,34 @@ final class ProPlayerViews {
          */
         private void drawBoxed(Canvas c) {
             int n = labels.length;
-            float w = getWidth() / (float) n;
+            // float w = getWidth() / (float) n;
+            // 2026-12-12: boxes still touch; the margin is only round the outside of the row.
+            float w = (getWidth() - 2 * pad) / (float) n;
+            float top = pad, bottom = getHeight() - pad, h = bottom - top;
             float base = txt.getTextSize();
             float fit = 1f;
             for (String s : labels) fit = Math.min(fit, (w - 8 * d) / Math.max(1f, txt.measureText(s)));
             txt.setTextSize(base * Math.max(0.72f, Math.min(1f, fit)));
-            for (int i = 0; i < n; i++) {
+            // 2026-12-12: the chosen tab is drawn last so its halo lies over its neighbors.
+            // for (int i = 0; i < n; i++) {
+            for (int k = 0; k <= n; k++) {
+                int i = k < n ? k : selected;
+                if (i < 0 || i >= n || (k < n && i == selected)) continue;
                 boolean on = i == selected;
-                float left = w * i, right = w * (i + 1);
+                // float left = w * i, right = w * (i + 1);
+                float left = pad + w * i, right = pad + w * (i + 1);
                 float cx = (left + right) / 2f;
-                MetalPanelDrawable b = boxes[i];
+                // MetalPanelDrawable b = boxes[i];
+                // b.glow(on ? 1f : 0.18f);
+                // b.setBounds(Math.round(left), 0, Math.round(right), getHeight());
+                MetalPanelDrawable b = on ? selBox : boxes[i];
                 b.glow(on ? 1f : 0.18f);
-                b.setBounds(Math.round(left), 0, Math.round(right), getHeight());
+                if (on) b.setBounds(Math.round(left - pad), 0, Math.round(right + pad), getHeight());
+                else b.setBounds(Math.round(left), Math.round(top), Math.round(right), Math.round(bottom));
                 b.draw(c);
                 if (on) {
-                    r.set(left + 4 * d, 4 * d, right - 4 * d, getHeight() - 4 * d);
+                    // r.set(left + 4 * d, 4 * d, right - 4 * d, getHeight() - 4 * d);
+                    r.set(left + 4 * d, top + 4 * d, right - 4 * d, bottom - 4 * d);
                     sel.setShader(new LinearGradient(0, r.top, 0, r.bottom,
                             new int[]{ProTheme.alpha(ProTheme.lighten(accent, 0.15f), 170), ProTheme.alpha(accent, 120),
                                     ProTheme.alpha(ProTheme.darken(accent, 0.3f), 150)},
@@ -635,10 +660,13 @@ final class ProPlayerViews {
                     sel.setShader(null);
                 }
                 int ic = on ? ProTheme.lighten(accent, 0.55f) : ProTheme.TEXT;
-                if (on) drawIconHalo(c, cx, getHeight() * 0.35f, 21 * d, accent);
-                ProIcons.draw(c, icons[i], cx, getHeight() * 0.35f, 21 * d, ic);
+                // if (on) drawIconHalo(c, cx, getHeight() * 0.35f, 21 * d, accent);
+                // ProIcons.draw(c, icons[i], cx, getHeight() * 0.35f, 21 * d, ic);
+                // c.drawText(labels[i], cx, getHeight() * 0.81f, txt);
+                if (on) drawIconHalo(c, cx, top + h * 0.35f, 21 * d, accent);
+                ProIcons.draw(c, icons[i], cx, top + h * 0.35f, 21 * d, ic);
                 txt.setColor(on ? ProTheme.lighten(accent, 0.6f) : ProTheme.TEXT);
-                c.drawText(labels[i], cx, getHeight() * 0.81f, txt);
+                c.drawText(labels[i], cx, top + h * 0.81f, txt);
             }
             txt.setTextSize(base);
         }
@@ -680,7 +708,9 @@ final class ProPlayerViews {
         public boolean onTouchEvent(MotionEvent e) {
             if (e.getActionMasked() == MotionEvent.ACTION_DOWN) return true;
             if (e.getActionMasked() == MotionEvent.ACTION_UP) {
-                int i = Math.max(0, Math.min(labels.length - 1, (int) (e.getX() / (getWidth() / (float) labels.length))));
+                // int i = Math.max(0, Math.min(labels.length - 1, (int) (e.getX() / (getWidth() / (float) labels.length))));
+                int i = Math.max(0, Math.min(labels.length - 1,
+                        (int) ((e.getX() - pad) / ((getWidth() - 2 * pad) / (float) labels.length))));
                 if (i != selected) {
                     UiStyle.hapticTick(this, getContext());
                     selected = i;

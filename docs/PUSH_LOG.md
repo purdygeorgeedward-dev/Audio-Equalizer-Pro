@@ -450,3 +450,11 @@ Asked for ("The player should not pre-load the first song in the local files.").
 Approved ("Yes. No inconsistency. We have a collapsible top now.").
 - ProUiController.showTab: header stays the two-line AUDIO EQUALIZER / PRO title on Player (and Podcasts) instead of switching to the one-line compact title, so the tabs no longer jump up when you switch. Old line commented out with date.
 - Compile and 377 unit checks pass. No build.
+
+## 2026-12-12 10:20 PM MST — Player: no corner title, tab glow shows, editor title gone
+
+Asked for ("It says Iceblink Luck, a song title in the corner. That sucks. Make it stop." / "The selection glow thing is hidden under the edge of the button. Maybe they need a little margin." / "In the next image it says playlist editor. That sucks. Remove it. Don't bunch up the buttons weird like that either.").
+- Playlist view top strip: song title removed; the five transport buttons share the width evenly.
+- Player section tabs (Playlist, Folders, Radio, EQ, Settings, Podcasts): 5 dp margin round the row; the chosen tab is drawn last with its full halo over its neighbors. Tabs still touch each other.
+- Full-screen playlist: "Playlist editor" title removed; search, play, up and down spread evenly in equal cells, Done at the right.
+- Old lines commented out with date. Compile and 377 unit checks pass. No build.
