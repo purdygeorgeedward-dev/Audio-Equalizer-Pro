@@ -103,7 +103,8 @@ final class ProPlayerPage implements PlayerEngine.Listener {
     private FrameLayout content;
     private LinearLayout tableBox;
     private EditText radioSearch;
-    private TextView radioStarterLabel;
+    // 2026-12-13: the Starter Dial label is gone from Radio ("remove starter dial"). Old:
+    // private TextView radioStarterLabel;
     private final List<PlayerQueue.Track> starterStations = RadioStarterDial.stations();
     private int radioRequest;
     private String radioPendingQuery = "";
@@ -897,9 +898,10 @@ final class ProPlayerPage implements PlayerEngine.Listener {
         radioSearch.setEllipsize(android.text.TextUtils.TruncateAt.END);
         expandedListBar.addView(radioSearch, 0,
                 new LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.WRAP_CONTENT, 1f));
-        radioStarterLabel = ProPages.label(ctx, s(R.string.player_radio_starter), 13f, ProTheme.TEXT, 0.04f);
-        radioStarterLabel.setAccessibilityHeading(true);
-        tableCol.addView(radioStarterLabel, ProPages.fullWidth(ctx, 3));
+        // 2026-12-13: no Starter Dial label above the stations. Old:
+        // radioStarterLabel = ProPages.label(ctx, s(R.string.player_radio_starter), 13f, ProTheme.TEXT, 0.04f);
+        // radioStarterLabel.setAccessibilityHeading(true);
+        // tableCol.addView(radioStarterLabel, ProPages.fullWidth(ctx, 3));
         folderHeading = ProPages.label(ctx, "", 15f, ProTheme.TEXT, 0f);
         folderHeading.setAccessibilityHeading(true);
         folderHeading.setSingleLine(false);
@@ -1335,7 +1337,9 @@ final class ProPlayerPage implements PlayerEngine.Listener {
         tableBox.setVisibility(table ? View.VISIBLE : View.GONE);
         settingsBox.setVisibility(sub == PlayerStore.SUB_SETTINGS ? View.VISIBLE : View.GONE);
         radioSearch.setVisibility(sub == PlayerStore.SUB_RADIO && !ps.radioFavoritesOnly ? View.VISIBLE : View.GONE);
-        syncRadioStarterLabel();
+        // syncRadioStarterLabel();
+        // 2026-12-13: Radio has no Station / Location header bar; the other tables keep theirs.
+        header.setVisibility(sub == PlayerStore.SUB_RADIO ? View.GONE : View.VISIBLE);
         // folderHeading.setVisibility(sub == PlayerStore.SUB_FOLDERS && openedFolder != null ? View.VISIBLE : View.GONE);
         // 2026-12-13: the heading names the folder being listed below the top level too.
         folderHeading.setVisibility(sub == PlayerStore.SUB_FOLDERS && (openedFolder != null || !folderPath.isEmpty())
@@ -1363,10 +1367,11 @@ final class ProPlayerPage implements PlayerEngine.Listener {
             // header.set(COLS_RADIO, new String[]{"", "", up(R.string.player_col_station), up(R.string.player_col_genre),
             //         up(R.string.player_col_location)}, new boolean[]{false, false, false, false, false});
             // Location above genre in each row; the header names the first line only (it fits a phone).
-            header.set(COLS_RADIO, new String[]{"", "", s(R.string.player_col_station),
-                    s(R.string.player_col_location)},
-                    new boolean[]{false, false, false, false});
-            header.setSort(-1, false);
+            // 2026-12-13: the header bar is hidden on Radio. Old:
+            // header.set(COLS_RADIO, new String[]{"", "", s(R.string.player_col_station),
+            //         s(R.string.player_col_location)},
+            //         new boolean[]{false, false, false, false});
+            // header.setSort(-1, false);
             if (!radioLoadedOnce && !ps.radioFavoritesOnly) loadRadio();
         }
         syncHeaderScale();
@@ -1912,15 +1917,16 @@ final class ProPlayerPage implements PlayerEngine.Listener {
         adapter.notifyDataSetChanged();
     }
 
-    private void syncRadioStarterLabel() {
-        radioStarterLabel.setVisibility(ps.subTab == PlayerStore.SUB_RADIO && !ps.radioFavoritesOnly
-                && ps.radioQuery.isEmpty() ? View.VISIBLE : View.GONE);
-    }
+    // 2026-12-13: Starter Dial label removed. Old:
+    // private void syncRadioStarterLabel() {
+    //     radioStarterLabel.setVisibility(ps.subTab == PlayerStore.SUB_RADIO && !ps.radioFavoritesOnly
+    //             && ps.radioQuery.isEmpty() ? View.VISIBLE : View.GONE);
+    // }
 
     private void loadRadio() {
         if (radioLoading && ps.radioQuery.equals(radioPendingQuery)) return;
         int request = ++radioRequest;
-        syncRadioStarterLabel();
+        // syncRadioStarterLabel();
         if (ps.radioQuery.isEmpty()) {
             radioLoading = false;
             radioError = null;
