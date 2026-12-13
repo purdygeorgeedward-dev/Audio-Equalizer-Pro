@@ -77,7 +77,7 @@ sync with CI. The test-only `org.json` classes replace the Android SDK stubs on 
 | Unsaved edits and reset | Live curve kept apart from the saved preset; Reset restores factory or saved values |
 | Linked Bands | `LinkedBandDrag` falloff, reversibility, other presets untouched |
 | Pop preset | Pop factory preset and its one-time migration |
-| Playlist layout | `PlaylistColumnLayout` divider dragging, saved widths, folder dividers and scroll arbitration; `PlaylistSearch` on-device matching |
+| Playlist layout | `PlaylistColumnLayout` divider dragging, saved widths, folder dividers (no minimum width, icon column follows text size) and scroll arbitration; `PlaylistSearch` on-device matching |
 | Source checks | No self-recursive `@Override`s, status banner tags are resource ids, drawer version read at runtime |
 | Session broadcasts | `AudioSessionGate` accepts an observed playback, delays a session the platform did not list, and rejects an unknown open that names no package |
 | Measurement capture | `PcmFramer` joins short microphone reads into one FFT frame and keeps the leftover tail |
@@ -158,6 +158,7 @@ checklist referenced from the PR template.
 | Podcast image grids | Open a show with many episodes (4 columns): every tile keeps its image, none flips between the episode image and the show cover; scroll down and back; Discover grid covers stay steady too (831347f, unbuilt) |
 | Podcast downloads | Download, list, play offline and delete saved episodes (owed by the owner) |
 | Playlist editor | Text size 7 to 18 sp by pinch and ⋮ menu, columns resize with no minimum, full-screen editor follows the text size |
+| Folders view | Pinch and ⋮ Playlist text size change the Folders text too (shared setting); Folder/Tracks and Filename/Artist/Dur dividers drag to a sliver; Full screen opens with thin side and bottom margins and Done closes it; tapping a folder with subfolders goes one level down, "Songs in this folder" opens its songs, "Up one folder" and Back go up a level; a sideways drag on the list slides long names to their end and a vertical swipe still scrolls; divider drags still work (2426599, unbuilt) |
 | Reverb | Acoustic Space presets change the sound of the built-in player only |
 | Radio search row | Player > Radio with the top open: search field and Full screen share one row, Full screen label whole, stations visible below; Favorites only hides the search and Full screen fills the row; in full screen the search sits beside Done (8261e36, unbuilt) |
 | Loudspeaker (test) | Mic is live only while the button is held; feedback shift and limiter on by default |

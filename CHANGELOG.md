@@ -11,6 +11,9 @@ All notable changes to **Audio Equalizer Pro** (formerly **Kokerqualizer**, rena
 - The equalizer starts on the Headphones preset (was Car Bass) on a new install or after a settings reset. Existing users keep the preset they picked.
 - New Bluetooth device rules and the five built-in per-app rules (Spotify, YouTube Music, YouTube, Audible, SoundCloud) also start on Headphones. A rule with no saved preset falls back to Headphones. Saved choices stay.
 - Podcasts: episode and show cover grids no longer flicker between an episode's image and the show's cover. The image caches are sized for the screen, and an image that arrives updates only its own tile.
+- Player Folders view works like the playlist: it uses the playlist text size (7 to 18 sp, by pinch or the ⋮ Playlist text size menu) and the headings, row height and folder icon follow it; its columns have no minimum width; a Full screen button opens it with 2 dp side and bottom margins.
+- Folders view browses the folder tree one level at a time: a folder with subfolders opens to its subfolders, with a "Songs in this folder" row when it has songs of its own; "Up one folder" (and Back) goes up a level and replaces "Back to folders". Track counts include subfolders.
+- Folders view: drag sideways on the list to slide long folder names and file names, so the end of a name can be read.
 
 ## [1.0.0-beta.23] - 2026-12-13
 

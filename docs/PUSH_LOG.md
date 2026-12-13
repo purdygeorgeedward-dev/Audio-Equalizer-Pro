@@ -608,3 +608,15 @@ Asked for (first two episode tiles in the Joe Rogan grid "flickering", "the cove
 - Fix: both caches sized by `artCacheBytes`: two screens of ARGB_8888 pixels, capped at half of 20% of the app heap each, never below the old 6 MB and 8 MB (Android's bitmap cache guidance, developer.android.com cache-bitmap, read Dec 13). An arriving episode image updates only the tiles showing it; an arriving show cover updates only that show's tiles and never replaces an episode's own image (`ownArt`). Old lines commented out.
 - Checked: whole tree compiles (javac 21 against Robolectric android-all 14 as SDK stand-in, stub R). Unit harness not run. CHANGELOG [Unreleased], TESTING row, DEVELOPER_HANDOFF (main and docs branch) updated. No build.
 - Docs commit fcc0335 on main (CHANGELOG, TESTING, DEVELOPER_HANDOFF pointer, this log). Docs branch docs/developer-handoff-2026-12-11 at a38845b (main now row, journal row).
+
+## 2026-12-13 10:05 AM MT: Folders view works like the playlist; sideways slide and up one folder
+
+Asked for ("The folders view doesn't pinch zoom or work like the playlist view.", then "Yes. Playlist works well now." to: match the playlist view (pinch, text size, columns, thin margins) and add sideways scroll and up-a-level, push with no build). Sideways scroll and up-a-level are items 3 and 4 of the Dec 13 playlist editor list.
+- Commit 2426599 on main. Old code commented out with dated notes.
+- Text size: the Folders view shares the playlist text size (one setting): rows, headings, row height, # column and folder icon follow it; pinch works in Folders (`dispatchTouchEvent`), and ⋮ Playlist text size changes it too. Menu label unchanged.
+- Columns: folder list Folder/Tracks divider has no minimum (2 dp sliver, `PlaylistColumnLayout.folders()`); the song table already had none once a divider moved.
+- Margins: Folders gets the Full screen button (same `expandedListToggle` as playlist and radio); full screen uses the 2 dp side and bottom margins; Done or Back closes it.
+- Up a level: Folders lists one level of the tree (`folderPath`, `buildFolderRows`): subfolders with counts that include their subfolders, plus "Songs in this folder" when the folder has songs of its own. A folder with no subfolders opens its song table as before. "Up one folder" replaces "Back to folders"; Back does the same, then closes full screen. A rescan that removes the listed folder goes back to the top.
+- Sideways scroll: a sideways drag on the Folders list (not on a divider) slides the Folder or Filename column's text left to show the end of long names (`folderShift`, `TableRow.titleShift`); columns and the Tracks/Artist/Dur values stay put. Vertical swipes and taps are unchanged.
+- Bottom EQ button (item 6) left alone: another thread removes the Player EQ sub-tab.
+- Checked: unit harness 384 passed, 0 failed (javac against Robolectric android-all 14 as SDK stand-in); new checks for the folder column minimum and icon width. Whole tree compiled and rendered in the Robolectric preview harness. Previews: /mnt/project-files/audio-equalizer-pro/previews/folders-view-2026-12-13/ (before/ and after/). No build.
