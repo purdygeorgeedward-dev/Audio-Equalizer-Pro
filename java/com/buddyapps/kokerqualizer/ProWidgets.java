@@ -1076,6 +1076,9 @@ final class ProWidgets {
         private int accent;
         private float glow;
 
+        /** 2026-12-13: how much wider the Link halo reaches while on. */
+        static final float LINK_ON_HALO = 1.6f;
+
         SteelButtonDrawable(Context ctx, int accent) {
             this.ctx = ctx;
             this.dpUnit = ProTheme.dp(ctx, 1f);
@@ -1097,10 +1100,25 @@ final class ProWidgets {
             if (r <= 0f) return;
             if (glow > 0f) {
                 halo.setStyle(Paint.Style.FILL);
-                halo.setColor(ProTheme.alpha(accent, (int) (235 * glow)));
-                halo.setMaskFilter(new android.graphics.BlurMaskFilter(dpUnit * MetalPanelDrawable.HALO_DP,
+                // halo.setColor(ProTheme.alpha(accent, (int) (235 * glow)));
+                // 2026-12-13: more glow on Link (owner: "The link button needs more glow."): full alpha,
+                // the wide pass twice, then a tight pass at the edge, like the chosen preset card.
+                // ("Like when it's active it needs a lot more."): at rest one pass like every other button;
+                // when on, a halo twice as wide drawn twice, then a tight bright pass at the rim.
+                boolean on = glow > ProPlayerViews.REST_GLOW + 0.05f;
+                halo.setColor(ProTheme.alpha(accent, (int) (255 * glow)));
+                halo.setMaskFilter(new android.graphics.BlurMaskFilter(
+                        dpUnit * MetalPanelDrawable.HALO_DP * (on ? LINK_ON_HALO : 1f),
                         android.graphics.BlurMaskFilter.Blur.OUTER));
                 c.drawCircle(cx, cy, r, halo);
+                if (on) {
+                    c.drawCircle(cx, cy, r, halo);
+                    c.drawCircle(cx, cy, r, halo);
+                    halo.setMaskFilter(new android.graphics.BlurMaskFilter(dpUnit * MetalPanelDrawable.HALO_DP * 0.6f,
+                            android.graphics.BlurMaskFilter.Blur.OUTER));
+                    c.drawCircle(cx, cy, r, halo);
+                    c.drawCircle(cx, cy, r, halo);
+                }
                 halo.setMaskFilter(null);
             }
             ProTheme.drawSteel(c, ctx, cx, cy, r, false);
