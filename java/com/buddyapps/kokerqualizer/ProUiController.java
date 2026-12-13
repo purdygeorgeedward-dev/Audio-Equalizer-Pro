@@ -225,7 +225,9 @@ class ProUiController {
         // 2026-12-08: slim header on the PLAYER tab so the track list has room.
         boolean podcasts = index == EqStore.PRO_TAB_PODCASTS;
         boolean player = index == EqStore.PRO_TAB_PLAYER || podcasts;
-        if (header != null) header.setCompact(player);
+        // if (header != null) header.setCompact(player);
+        // 2026-12-12: same two-line title on every tab so the header never changes height ("No inconsistency.").
+        if (header != null) header.setCompact(false);
         // 2026-12-07: player tab
         if (pageViews[EqStore.PRO_TAB_PLAYER] != null) {
             if (player) playerPage.showPodcastDestination(podcasts);

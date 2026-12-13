@@ -444,3 +444,9 @@ Asked for ("The player should not pre-load the first song in the local files.").
 - PlayerQueue: a new list, or tracks added to an empty list, no longer make the first track current. App start with no saved track and opening a saved playlist also pick nothing.
 - Play with nothing picked still starts the first track. Old lines commented out with date.
 - Compile and 377 unit checks pass. No build.
+
+## 2026-12-12 6:10 PM MST — Two-line title on the Player tab too
+
+Approved ("Yes. No inconsistency. We have a collapsible top now.").
+- ProUiController.showTab: header stays the two-line AUDIO EQUALIZER / PRO title on Player (and Podcasts) instead of switching to the one-line compact title, so the tabs no longer jump up when you switch. Old line commented out with date.
+- Compile and 377 unit checks pass. No build.
