@@ -620,6 +620,7 @@ Asked for ("The folders view doesn't pinch zoom or work like the playlist view."
 - Sideways scroll: a sideways drag on the Folders list (not on a divider) slides the Folder or Filename column's text left to show the end of long names (`folderShift`, `TableRow.titleShift`); columns and the Tracks/Artist/Dur values stay put. Vertical swipes and taps are unchanged.
 - Bottom EQ button (item 6) left alone: another thread removes the Player EQ sub-tab.
 - Checked: unit harness 384 passed, 0 failed (javac against Robolectric android-all 14 as SDK stand-in); new checks for the folder column minimum and icon width. Whole tree compiled and rendered in the Robolectric preview harness. Previews: /mnt/project-files/audio-equalizer-pro/previews/folders-view-2026-12-13/ (before/ and after/). No build.
+- Docs commit 71bd59d on main (CHANGELOG, TESTING, ARCHITECTURE, DEVELOPER_HANDOFF pointer, this log). Docs branch docs/developer-handoff-2026-12-11 at de2066e: handoff "main now" row, open items row, journal row for 2426599.
 
 ## 2026-12-13 8:46 AM MT: Bluetooth and per-app rules default to Headphones
 
