@@ -37,6 +37,7 @@ Full detail: [push log](https://github.com/purdygeorgeedward-dev/Audio-Equalizer
 | `831347f` | Dec 13 | Podcast episode and show cover grids: tiles flipped between episode image and show cover (6 MB / 8 MB caches too small for a full grid, and every arrival redrew the whole grid). Caches sized for two screens (capped at 10% of heap each), arrivals update only their own tiles. Not built |
 | `2426599` | Dec 13 | Folders view works like the playlist: shares the playlist text size and pinch, folder columns have no minimum, Full screen with 2 dp margins; browses the folder tree one level at a time with "Songs in this folder" and Up one folder (replaces Back to folders); sideways drag on the list slides long names to their end. Not built |
 | `54a47f6` | Dec 13 | New Bluetooth device rules, the five built-in per-app rules and rule fallbacks default to Headphones; saved rules stay. Phone-speaker route still Phone Speaker. Not built |
+| `5cc24fd` | Dec 13 | Default accent hue 31 `#FF931F` (was hue 35 `#FFA21F`, same saturation and brightness); a saved `#FFA21F` or `#FF8A1F` follows it, other picks kept. Rainbow wheel with the current accent in the center on All tools > Settings and Player > Settings Accent color (`ProWidgets.AccentWheelDrawable`). Previews in `previews/accent-2026-12-13/`. Not built |
 
 Decisions recorded in these days: radio station logos and the old genre curves stay deleted (the
 owner's call, Dec 11); MusicBrainz at $0 until the app makes money (Dec 11); Suno video dropped over
