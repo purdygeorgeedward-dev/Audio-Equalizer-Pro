@@ -9,6 +9,7 @@ Current build (2026-12-13): **1.0.0-beta.27**, versionCode **74**, source `09c65
 Release notes for beta.27 cover everything since beta.26.
 
 Pushed since beta.27 (not built):
+- `COMMIT` `PRESET_HALO_DP` 18 (was 28; owner: "Less halo."). Preview `presets-less-halo.png`.
 - `2f45502` Chosen preset lights up, others dimmer: `GenreCard` medallion ring glow, inner glow and brighter icon when selected, dimmer ring/icon/art otherwise; `SpectrumBarsView.drawMini(..., lit)` brighter with a soft blur when lit, `DIM_ALPHA` 150 when not; `PresetRow` passes `selected` too. Preview `presets-lit-dim.png`.
 - `29d19b3` `PRESET_SLIM_DP` 1.5 (was 2; owner: "A little less."), a 3 dp seam. Preview `presets-slim-1.5dp.png`.
 - `6fa88fe` Preset cards and rows: face inset 2 dp on every side (`MetalPanelDrawable.inset`, `ProWidgets.PRESET_SLIM_DP`; was `flush()`), a 4 dp seam where the glow from behind shows. Preview `previews/preset-halo-2026-12-13/presets-slim-2dp.png`.

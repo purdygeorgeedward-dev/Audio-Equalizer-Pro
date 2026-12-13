@@ -913,7 +913,9 @@ final class ProWidgets {
     }
 
     /** 2026-12-13: how far a chosen preset card's or row's halo reaches, in dp. */
-    static final float PRESET_HALO_DP = 28f;
+    // 2026-12-13: smaller ("Less halo."). Old:
+    // static final float PRESET_HALO_DP = 28f;
+    static final float PRESET_HALO_DP = 18f;
     /** 2026-12-13: clear space on every side of a preset card's or row's face, in dp. */
     // 2026-12-13: "A little less." Old: 2f.
     // static final float PRESET_SLIM_DP = 2f;

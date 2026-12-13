@@ -774,3 +774,10 @@ Asked for ("Of course the icon and the settings envelope will light up a little 
 - `SpectrumBarsView.drawMini(..., lit)`: lit draws brighter bars over a soft blur of themselves; not lit draws them at `DIM_ALPHA`. `GenreCard` and `PresetRow` pass `selected`. The old 5-argument `drawMini` is unchanged for other callers. Old lines commented out.
 - Checked: whole app compiles, 0 errors; unit harness 388 passed, 0 failed; Robolectric render `previews/preset-halo-2026-12-13/presets-lit-dim.png`.
 - Docs: CHANGELOG [Unreleased], DEVELOPER_HANDOFF (main and docs branch), this log. [skip ci], no build.
+
+## 2026-12-13 10:58 AM MT: commit COMMIT (branch main)
+
+Asked for ("Less halo.").
+- `ProWidgets.PRESET_HALO_DP` 28 to 18 dp, so the chosen preset card's or row's halo reaches less far. Old value commented out.
+- Checked: whole app compiles, 0 errors; Robolectric render `previews/preset-halo-2026-12-13/presets-less-halo.png`.
+- Docs: CHANGELOG [Unreleased], DEVELOPER_HANDOFF (main and docs branch), this log. [skip ci], no build.
