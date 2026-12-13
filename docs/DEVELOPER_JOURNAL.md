@@ -78,6 +78,7 @@ Full detail: [push log](https://github.com/purdygeorgeedward-dev/Audio-Equalizer
 | `f831fc9` | Dec 13 | Owner: Link needs a lot more glow when on. Wider, stronger halo when on; rest unchanged. Not built |
 | `f0aea85` | Dec 13 | Owner: way more glow on the Volume screen, less on the knob, no glow on tick marks; analyzer rows much darker toward the bottom. Not built |
 | `31ca352` | Dec 13 | Owner: no titles embedded in metal; mini strip title is a scrolling LED dot display (right to left), art slot and Next button removed. Not built |
+| `9394751` | Dec 13 | Owner: Next button back on the mini strip beside play/pause. Not built |
 
 Decisions recorded in these days: radio station logos and the old genre curves stay deleted (the
 owner's call, Dec 11); MusicBrainz at $0 until the app makes money (Dec 11); Suno video dropped over
