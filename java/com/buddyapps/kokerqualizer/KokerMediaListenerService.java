@@ -244,6 +244,32 @@ public class KokerMediaListenerService extends NotificationListenerService {
         }
     }
 
+    /**
+     * 2026-12-13: Web mode. Another app's session in any state: playing first, then paused, then any
+     * other app that has a media session at all (some apps report no "playing" state).
+     */
+    static MediaController getExternalController(Context ctx) {
+        MediaController mc = getActiveController(ctx, true);
+        if (mc != null || !hasMediaAccess(ctx)) return mc;
+        List<MediaController> list = null;
+        MediaController selected = null;
+        try {
+            MediaSessionManager mgr = (MediaSessionManager) ctx.getSystemService(Context.MEDIA_SESSION_SERVICE);
+            if (mgr == null) return null;
+            list = mgr.getActiveSessions(new ComponentName(ctx, KokerMediaListenerService.class));
+            if (list == null) return null;
+            for (MediaController c : list) {
+                if (!ctx.getPackageName().equals(c.getPackageName())) { selected = c; break; }
+            }
+            return selected;
+        } catch (Throwable t) {
+            selected = null;
+            return null;
+        } finally {
+            if (list != null) for (MediaController c : list) if (c != selected) release(c);
+        }
+    }
+
     public static String getNowPlayingLabel(Context ctx) {
         MediaController mc = getActiveController(ctx);
         if (mc == null) return null;

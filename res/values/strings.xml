@@ -388,6 +388,10 @@
     <string name="player_playlist_move_down">Move selected track down</string>
     <string name="player_sub_folders">Folders</string>
     <string name="player_sub_radio">Radio</string>
+    <!-- 2026-12-13: Web mode tab and its status lines. -->
+    <string name="player_sub_web">Web</string>
+    <string name="player_web_playing">Showing %1$s</string>
+    <string name="player_web_none">No other app is playing. Start it there, and it shows here.</string>
     <!-- 2026-12-11: was <string name="player_control_external">Control browser / other app</string> -->
     <string name="player_control_external">Switch players</string>
     <string name="player_control_local">Return to built-in player</string>

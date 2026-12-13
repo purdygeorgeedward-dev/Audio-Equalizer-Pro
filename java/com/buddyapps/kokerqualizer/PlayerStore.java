@@ -24,6 +24,8 @@ final class PlayerStore {
     static final int SUB_RADIO = 2;
     static final int SUB_SETTINGS = 4;
     static final int SUB_PODCASTS = 5;
+    // 2026-12-13: Web mode: show and control whatever another app (Suno, a browser) is playing.
+    static final int SUB_WEB = 6;
 
     private final SharedPreferences prefs;
 
@@ -52,7 +54,8 @@ final class PlayerStore {
 
     private PlayerStore(Context app) {
         prefs = app.getSharedPreferences(PREFS, Context.MODE_PRIVATE);
-        subTab = clamp(prefs.getInt("subTab", SUB_PLAYLIST), SUB_PLAYLIST, SUB_PODCASTS);
+        // subTab = clamp(prefs.getInt("subTab", SUB_PLAYLIST), SUB_PLAYLIST, SUB_PODCASTS);
+        subTab = clamp(prefs.getInt("subTab", SUB_PLAYLIST), SUB_PLAYLIST, SUB_WEB);  // 2026-12-13
         // 2026-12-13: 3 was the deleted EQ sub-tab; a Player last left there opens on Playlist.
         if (subTab == 3) subTab = SUB_PLAYLIST;
         bigView = prefs.getBoolean("bigView", false);

@@ -127,6 +127,10 @@ final class ProPlayerPage implements PlayerEngine.Listener {
     private TextView setAccent;
     private TextView setRescan;
     private MetalPanelDrawable setPanel;
+    // 2026-12-13: Web mode panel.
+    private View webBox;
+    private TextView webStatus;
+    private MetalPanelDrawable webPanel;
 
     private final Adapter adapter = new Adapter();
     private int selected = -1;
@@ -169,7 +173,10 @@ final class ProPlayerPage implements PlayerEngine.Listener {
             //         || (!preferLocalPlayback && !engine.isPlaying()))) syncNow();
             // 2026-12-12: while the built-in player is not playing, keep checking for another app
             // that is, so the player switches to it by itself.
-            if (root.hasWindowFocus() && (showingExternalPlayback || !engine.isPlaying())) syncNow();
+            // if (root.hasWindowFocus() && (showingExternalPlayback || !engine.isPlaying())) syncNow();
+            // 2026-12-13: Web mode keeps checking even while the built-in player plays.
+            if (root.hasWindowFocus() && (showingExternalPlayback || !engine.isPlaying()
+                    || ps.subTab == PlayerStore.SUB_WEB)) syncNow();
             else updateTime();
             main.postDelayed(this, 500);
         }
@@ -201,12 +208,19 @@ final class ProPlayerPage implements PlayerEngine.Listener {
         // 2026-12-11: buttons and stacked button rows touch ("No space. Just stick rows of buttons together."). Old: listMode.addView(small.volumeRow, ProPages.fullWidth(ctx, 6));
         listMode.addView(small.volumeRow, ProPages.fullWidth(ctx, 0));
 
+        // subTabs = new ProPlayerViews.SubTabBar(ctx,
+        //         new String[]{s(R.string.player_sub_playlist), s(R.string.player_sub_folders), s(R.string.player_sub_radio),
+        //                 s(R.string.player_sub_settings), s(R.string.podcasts_title)},
+        //         new String[]{"queue_music", "folder", "radio", "settings", "headphones"},
+        //         new int[]{PlayerStore.SUB_PLAYLIST, PlayerStore.SUB_FOLDERS, PlayerStore.SUB_RADIO,
+        //                 PlayerStore.SUB_SETTINGS, PlayerStore.SUB_PODCASTS});
+        // 2026-12-13: Web mode beside Radio (owner: "Let's try a web button." / "I think it will work as another mode.").
         subTabs = new ProPlayerViews.SubTabBar(ctx,
                 new String[]{s(R.string.player_sub_playlist), s(R.string.player_sub_folders), s(R.string.player_sub_radio),
-                        s(R.string.player_sub_settings), s(R.string.podcasts_title)},
-                new String[]{"queue_music", "folder", "radio", "settings", "headphones"},
+                        s(R.string.player_sub_web), s(R.string.player_sub_settings), s(R.string.podcasts_title)},
+                new String[]{"queue_music", "folder", "radio", "language", "settings", "headphones"},
                 new int[]{PlayerStore.SUB_PLAYLIST, PlayerStore.SUB_FOLDERS, PlayerStore.SUB_RADIO,
-                        PlayerStore.SUB_SETTINGS, PlayerStore.SUB_PODCASTS});
+                        PlayerStore.SUB_WEB, PlayerStore.SUB_SETTINGS, PlayerStore.SUB_PODCASTS});
         subTabs.setListener(i -> {
             if (i == PlayerStore.SUB_PODCASTS) c.openTab(EqStore.PRO_TAB_PODCASTS);
             else selectSub(i);
@@ -232,6 +246,8 @@ final class ProPlayerPage implements PlayerEngine.Listener {
         content.addView(podcasts.view(), match());
         content.addView(tableBox, match());
         content.addView(settingsBox, match());
+        webBox = buildWebBox();  // 2026-12-13
+        content.addView(webBox, match());
 
         buttons = new LinearLayout(ctx);
         buttons.setOrientation(LinearLayout.HORIZONTAL);
@@ -1415,6 +1431,7 @@ final class ProPlayerPage implements PlayerEngine.Listener {
         if (sub == PlayerStore.SUB_PODCASTS) podcasts.onShown();
         tableBox.setVisibility(table ? View.VISIBLE : View.GONE);
         settingsBox.setVisibility(sub == PlayerStore.SUB_SETTINGS ? View.VISIBLE : View.GONE);
+        webBox.setVisibility(sub == PlayerStore.SUB_WEB ? View.VISIBLE : View.GONE);  // 2026-12-13
         radioSearch.setVisibility(sub == PlayerStore.SUB_RADIO && !ps.radioFavoritesOnly ? View.VISIBLE : View.GONE);
         // syncRadioStarterLabel();
         // 2026-12-13: Radio has no Station / Location header bar; the other tables keep theirs.
@@ -2191,6 +2208,32 @@ final class ProPlayerPage implements PlayerEngine.Listener {
     // Settings sub-tab
     // =============================================================================================
 
+    /** 2026-12-13: Web mode: one line naming the other app shown in the player above. */
+    private View buildWebBox() {
+        LinearLayout col = new LinearLayout(ctx);
+        col.setOrientation(LinearLayout.VERTICAL);
+        webPanel = new MetalPanelDrawable(ctx, MetalPanelDrawable.RAISED, 14, accent, 3);
+        col.setBackground(webPanel);
+        int p = ProTheme.dpi(ctx, 14);
+        col.setPadding(p, ProTheme.dpi(ctx, 8), p, p);
+        col.addView(new ProWidgets.SectionTitle(ctx, up(R.string.player_sub_web), null, 12f, true), ProPages.fullWidth(ctx, 0));
+        webStatus = ProPages.label(ctx, s(R.string.player_web_none), 15f, ProTheme.TEXT, 0f);
+        col.addView(webStatus, ProPages.fullWidth(ctx, 8));
+        ScrollView sv = new ScrollView(ctx);
+        sv.setVerticalScrollBarEnabled(false);
+        sv.addView(col);
+        return sv;
+    }
+
+    private String appLabel(String pkg) {
+        try {
+            android.content.pm.PackageManager pm = ctx.getPackageManager();
+            return pm.getApplicationLabel(pm.getApplicationInfo(pkg, 0)).toString();
+        } catch (Throwable t) {
+            return pkg;
+        }
+    }
+
     private View buildSettingsBox() {
         ScrollView sv = new ScrollView(ctx);
         sv.setVerticalScrollBarEnabled(false);
@@ -2422,6 +2465,7 @@ final class ProPlayerPage implements PlayerEngine.Listener {
             n.spectrum.setHint(permHint);
         }
         setPanel.setAccent(accent);
+        webPanel.setAccent(accent);  // 2026-12-13
         setResume.setAccent(accent);
         setUnplug.setAccent(accent);
         setOnlineCover.setAccent(accent);
@@ -2474,8 +2518,18 @@ final class ProPlayerPage implements PlayerEngine.Listener {
         // 2026-12-12: automatic source. The built-in player wins while it plays; otherwise another
         // app that is playing is shown and controlled, and stays shown while it is only paused.
         boolean localActive = st == PlayerEngine.PLAYING || st == PlayerEngine.PREPARING;
-        MediaController external = localActive ? null : KokerMediaListenerService.getActiveController(ctx, true);
-        if (external != null) {
+        // MediaController external = localActive ? null : KokerMediaListenerService.getActiveController(ctx, true);
+        // 2026-12-13: Web mode shows another app even while the built-in player plays, and takes it in
+        // any state it reports (playing, paused, stopped or none).
+        boolean web = ps.subTab == PlayerStore.SUB_WEB;
+        MediaController external = web ? KokerMediaListenerService.getExternalController(ctx)
+                : localActive ? null : KokerMediaListenerService.getActiveController(ctx, true);
+        if (web) {
+            String status = external == null ? s(R.string.player_web_none)
+                    : ctx.getString(R.string.player_web_playing, appLabel(external.getPackageName()));
+            if (!status.contentEquals(webStatus.getText())) webStatus.setText(status);
+        }
+        if (external != null && !web) {
             int externalState = PlaybackState.STATE_NONE;
             try {
                 PlaybackState state = external.getPlaybackState();
