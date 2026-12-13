@@ -678,3 +678,12 @@ His answer to whether it could go without moving its preset arrows and EQ switch
 - Checked: whole app compiles (javac against Robolectric android-all 14 with a generated R; again against android-all 16 after applying on main at 83454a8). Unit harness 388 passed, 0 failed. No previews rendered (preview harness not in this container); his screenshots are in previews/player-eq-removed-2026-12-13/before.
 - Written in the Player EQ thread (patches in patches/player-eq-deleted-2026-12-13/), applied and pushed from the accent thread, which has push access.
 - Docs: CHANGELOG [Unreleased], ARCHITECTURE, DEVELOPER_HANDOFF (main and docs branch), this log. [skip ci], no build.
+
+## 2026-12-13 9:31 AM MT: Build 1.0.0-beta.26 (versionCode 73)
+
+Asked for ("Build 26").
+- Version commit e758eab on main: app.properties 1.0.0-beta.26, versionCode 73 (old values commented); README version table regenerated; CHANGELOG [Unreleased] moved to [1.0.0-beta.26]; RELEASING codes list (next build takes 74).
+- CI #39 (run 49134454982) started with Run workflow on main at e758eab: passed, release-signed, 388 unit assertions, 0 failed. Artifacts: APK https://github.com/purdygeorgeedward-dev/Audio-Equalizer-Pro/actions/runs/49134454982/artifacts/16685086062 and .aab https://github.com/purdygeorgeedward-dev/Audio-Equalizer-Pro/actions/runs/49134454982/artifacts/16684592520 (expire 2026-12-27).
+- Release target branch release-1.0.0-beta.26 pushed at e758eab. Tag v1.0.0-beta.26 and the GitHub release are the owner's to make.
+- In the build since beta.25: 6b83347 (Player EQ sub-tab deleted). Release notes cover everything since beta.23.
+- Docs: release notes docs/releases/v1.0.0-beta.26.md and index row, ROADMAP, TESTING, DEVELOPER_HANDOFF pointer, this log. Handoff branch docs/developer-handoff-2026-12-11: current build, main now, artifacts and journal rows.
