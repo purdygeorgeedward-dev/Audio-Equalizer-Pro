@@ -24,6 +24,7 @@ import android.widget.AdapterView;
 import android.widget.BaseAdapter;
 import android.widget.EditText;
 import android.widget.FrameLayout;
+import android.widget.ImageView;
 import android.widget.LinearLayout;
 import android.widget.ListView;
 import android.widget.PopupMenu;
@@ -258,6 +259,10 @@ final class ProPlayerPage implements PlayerEngine.Listener {
                 ViewGroup.LayoutParams.WRAP_CONTENT));
         bigScroll.addOnLayoutChangeListener((v, l, t, r, b, ol, ot, or, ob) -> bigScroll.post(this::fitBigArt));
         root.addView(bigMode, match());
+        buildCoverView();
+        root.addOnLayoutChangeListener((v, l, t, r, b, ol, ot, or, ob) -> {
+            if (coverShown != COVER_NONE && (r - l != or - ol || b - t != ob - ot)) root.post(() -> showCoverView(coverShown));
+        });
 
         subTabs.setSelected(ps.subTab);
         applySub();
@@ -609,6 +614,10 @@ final class ProPlayerPage implements PlayerEngine.Listener {
                 artBox = new FrameLayout(ctx);
                 artBox.addView(art, match());
                 panel.addView(artBox, alp);
+                // 2026-12-12: tapping the cover fills the whole Now Playing panel with it, over the frame
+                // ("when you tap the now playing image it expands to the full size of the panel",
+                // "No. The whole area. Over the rivets.").
+                art.setOnClickListener(v -> showCoverView(COVER_MUSIC));
                 title.setGravity(Gravity.CENTER);
                 artist.setGravity(Gravity.CENTER);
                 format.setGravity(Gravity.CENTER);
@@ -1219,6 +1228,7 @@ final class ProPlayerPage implements PlayerEngine.Listener {
     }
 
     private void selectSub(int i) {
+        hideCoverView();  // 2026-12-12
         hideKeyboard();
         ps.subTab = i;
         ps.saveSettings();
@@ -2017,7 +2027,110 @@ final class ProPlayerPage implements PlayerEngine.Listener {
         }
     }
 
+    // =============================================================================================
+    // 2026-12-12: full-area cover view. A tap on the Now Playing cover lays it over the whole panel,
+    // frame and rivets included, fitted to the width; a tap closes it.
+    // =============================================================================================
+    private static final int COVER_NONE = 0, COVER_MUSIC = 1;
+    private ImageView coverView;
+    private int coverShown = COVER_NONE;
+    private float coverRadius;
+
+    private void buildCoverView() {
+        coverView = new ImageView(ctx);
+        // coverView.setScaleType(ImageView.ScaleType.CENTER_CROP);
+        // 2026-12-12: fit to width ("Width is the important factor."); dark space above and below
+        // when the area is taller than the cover, top and bottom trimmed when it is shorter.
+        coverView.setScaleType(ImageView.ScaleType.MATRIX);
+        coverView.setBackgroundColor(ProTheme.BG);
+        coverView.setVisibility(View.GONE);
+        coverView.setClickable(true);
+        coverView.setOnClickListener(v -> hideCoverView());
+        coverView.setOutlineProvider(new android.view.ViewOutlineProvider() {
+            @Override public void getOutline(View v, android.graphics.Outline o) {
+                o.setRoundRect(0, 0, v.getWidth(), v.getHeight(), coverRadius);
+            }
+        });
+        coverView.setClipToOutline(true);
+        root.addView(coverView, new FrameLayout.LayoutParams(0, 0));
+    }
+
+    private android.graphics.Bitmap coverBitmap(int which) {
+        if (which == COVER_MUSIC) return big.art.bitmap();
+        return null;
+    }
+
+    private android.graphics.drawable.Drawable coverFor(int which) {
+        android.graphics.Bitmap b = coverBitmap(which);
+        return b == null ? null : new android.graphics.drawable.BitmapDrawable(ctx.getResources(), b);
+    }
+
+    private void showCoverView(int which) {
+        android.graphics.drawable.Drawable d = coverFor(which);
+        // The whole outer frame from its top edge (rivets included) down to the Now Playing panel's bottom.
+        View area = bigCol;
+        if (which != COVER_MUSIC || d == null || area.getWidth() <= 0 || root.getWidth() <= 0) { hideCoverView(); return; }
+        int[] rp = new int[2], ap = new int[2];
+        root.getLocationInWindow(rp);
+        area.getLocationInWindow(ap);
+        int left = ap[0] - rp[0], top = ap[1] - rp[1];
+        int w = area.getWidth(), h = area.getHeight();
+        {
+            int[] pp2 = new int[2];
+            big.panel.getLocationInWindow(pp2);
+            h = Math.max(0, pp2[1] + big.panel.getHeight() - ap[1]);
+            int[] sp = new int[2];
+            bigScroll.getLocationInWindow(sp);
+            if (ap[1] < sp[1]) {  // scrolled: start at the visible top of the scroll area
+                h -= sp[1] - ap[1];
+                top = sp[1] - rp[1];
+            }
+            coverRadius = ProTheme.dp(ctx, 16);
+        }
+        FrameLayout.LayoutParams lp = (FrameLayout.LayoutParams) coverView.getLayoutParams();
+        lp.width = w; lp.height = h; lp.leftMargin = left; lp.topMargin = top;
+        lp.gravity = Gravity.TOP | Gravity.START;
+        coverView.setLayoutParams(lp);
+        coverView.setImageDrawable(d);
+        fitCoverWidth(w, h);
+        coverView.setVisibility(View.VISIBLE);
+        coverView.bringToFront();
+        coverView.invalidateOutline();
+        coverShown = which;
+    }
+
+    /** Scale the cover to the view's width and centre it vertically. */
+    private void fitCoverWidth(int w, int h) {
+        android.graphics.drawable.Drawable d = coverView.getDrawable();
+        if (d == null || w <= 0 || d.getIntrinsicWidth() <= 0) return;
+        float scale = w / (float) d.getIntrinsicWidth();
+        android.graphics.Matrix m = new android.graphics.Matrix();
+        m.setScale(scale, scale);
+        m.postTranslate(0, (h - d.getIntrinsicHeight() * scale) / 2f);
+        coverView.setImageMatrix(m);
+    }
+
+    private void hideCoverView() {
+        if (coverView == null) return;
+        coverShown = COVER_NONE;
+        coverView.setVisibility(View.GONE);
+        coverView.setImageDrawable(null);
+    }
+
+    /** Keep the shown cover current when the track or episode changes. */
+    private void refreshCoverView() {
+        if (coverShown == COVER_NONE) return;
+        if (coverView.getDrawable() instanceof android.graphics.drawable.BitmapDrawable
+                && ((android.graphics.drawable.BitmapDrawable) coverView.getDrawable()).getBitmap() == coverBitmap(coverShown)) return;
+        android.graphics.drawable.Drawable d = coverFor(coverShown);
+        if (d == null) { hideCoverView(); return; }
+        coverView.setImageDrawable(d);
+        ViewGroup.LayoutParams clp = coverView.getLayoutParams();
+        fitCoverWidth(clp.width, clp.height);
+    }
+
     private void applyMode() {
+        hideCoverView();  // 2026-12-12
         listMode.setVisibility(ps.bigView ? View.GONE : View.VISIBLE);
         // bigScroll.setVisibility(ps.bigView ? View.VISIBLE : View.GONE);
         bigMode.setVisibility(ps.bigView ? View.VISIBLE : View.GONE);
@@ -2147,6 +2260,7 @@ final class ProPlayerPage implements PlayerEngine.Listener {
             n.panelBg.setAccent(accent);
             n.art.setAccent(accent);
             n.art.setArt(engine.art(), t != null && t.radio);
+            if (n == big && coverShown == COVER_MUSIC) refreshCoverView();  // 2026-12-12
             if (t == null) {
                 n.title.setText(R.string.player_now_nothing);
                 n.artist.setText(engine.queue().size() == 0 ? s(R.string.player_tap_add) : "");
@@ -2256,6 +2370,7 @@ final class ProPlayerPage implements PlayerEngine.Listener {
                 n.panelBg.setAccent(accent);
                 n.art.setAccent(accent);
                 n.art.setArt(art, false);
+                if (n == big && coverShown == COVER_MUSIC) refreshCoverView();  // 2026-12-12
                 n.title.setText(title == null ? s(R.string.player_external_waiting) : title);
                 n.title.setTextColor(ProTheme.lighten(accent, 0.15f));
                 n.artist.setText(artist);

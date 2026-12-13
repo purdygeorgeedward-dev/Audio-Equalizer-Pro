@@ -191,6 +191,9 @@ final class ProPlayerViews {
             setImportantForAccessibility(IMPORTANT_FOR_ACCESSIBILITY_NO);
         }
 
+        /** 2026-12-12: the cover shown, for the full-panel cover view. */
+        Bitmap bitmap() { return bmp; }
+
         void setArt(Bitmap b, boolean isRadio) {
             if (bmp == b && radio == isRadio) return;
             bmp = b;

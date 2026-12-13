@@ -480,3 +480,9 @@ Approved ("The line gadget doesn't connect to the timeline in Suno. Could it?" t
 - When the player is following another app, the Now Playing slider and times show that app's position and length (from its media session), updated every 0.5 s while it plays.
 - Dragging the slider seeks that app when it allows seeking. If the app reports no position or length, the slider stays off as before.
 - Old lines commented out with date. Compile and 377 unit checks pass. No build.
+
+## 2026-12-12 11:10 PM MST — Tap the Now Playing cover to expand it (music)
+
+Asked for ("How about when you tap the now playing image it expands to the full size of the panel?" / "No. The whole area. Over the rivets." / "Width is the important factor." / "Just do the cover expansion for music tracks.").
+- Now Playing: a tap on the cover lays it over the outer frame from its top edge (rivets covered) down to the bottom of the Now Playing panel, fitted to the width, dark behind any leftover space. A tap closes it. It closes when the view or player tab changes and follows track changes.
+- Music only; no podcast change. ArtView gets a bitmap() getter. Compile and 377 unit checks pass.
