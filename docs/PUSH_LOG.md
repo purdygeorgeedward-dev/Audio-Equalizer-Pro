@@ -977,3 +977,10 @@ Asked for ("No LED dots on the player screen with the picture box. Just make the
 - `ProPlayerPage.NowViews`: song title white in the big and list views (was the accent). Old lines commented out.
 - Checked: whole app compiles.
 - Docs: CHANGELOG [Unreleased], DEVELOPER_HANDOFF (main and docs branch), this log. [skip ci], no build.
+
+## 2026-12-13 3:35 PM MT: commit 4df70c7 (branch main)
+
+Asked for ("See, I really don't want text on metal panels."; mockup: "That looks great!").
+- `ProPlayerPage.NowViews` (list view): title, artist, format and time sit in a dark sunken window; small gap above the level meter. Old lines commented out.
+- Checked: whole app compiles; render `now-playing-text-window.png`.
+- Docs: CHANGELOG [Unreleased], DEVELOPER_HANDOFF (main and docs branch), this log. [skip ci], no build.
