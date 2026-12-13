@@ -267,6 +267,9 @@ final class ProPlayerViews {
     /** 2026-12-13: extra halo on lit player buttons and the chosen tab ("A tiny bit more glow."). */
     // 2026-12-13: "A touch more." Old: static final float HALO_BOOST = 0.35f;
     static final float HALO_BOOST = 0.6f;
+    // 2026-12-13: unlit player buttons keep a faint halo (owner, after a side-by-side: "The faint glow is
+    // nice." then "Yes."). 0 = no glow at rest, as in beta.29.
+    static final float REST_GLOW = 0.35f;
 
     static final float BUTTON_GAP_DP = 0.6f;
 
@@ -317,6 +320,9 @@ final class ProPlayerViews {
             bg = new MetalPanelDrawable(ctx, MetalPanelDrawable.RAISED, sizeDp / 2f, accent, 2);
             // 2026-12-13: "A tiny bit more glow."
             bg.haloBoost(HALO_BOOST);
+            // 2026-12-13: faint halo at rest.
+            restGlow = REST_GLOW;
+            bg.haloOnly(true).glow(restGlow);
             setBackground(bg);
             setContentDescription(description);
             setClickable(true);
@@ -335,10 +341,12 @@ final class ProPlayerViews {
             accentIcon = true;
             // 2026-12-13: no rim or halo unless lit ("When not selected don't put any halo around
             // buttons."). Old: restGlow = 0.4f;
-            restGlow = 0f;
+            // restGlow = 0f;
+            restGlow = REST_GLOW;  // 2026-12-13: faint halo at rest
             bg = new MetalPanelDrawable(getContext(), MetalPanelDrawable.RAISED, 9, accent, 3);
             // 2026-12-13: "A tiny bit more glow."
             bg.haloBoost(HALO_BOOST);
+            bg.haloOnly(true);
             // 2026-12-13: a sliver of space between buttons ("A sliver of space in between please."). Old:
             // if (flush) bg.flush();
             if (flush) bg.inset(BUTTON_GAP_DP);
@@ -362,8 +370,9 @@ final class ProPlayerViews {
         IconButton accentRest() {
             accentIcon = true;
             // 2026-12-13: no rim at rest. Old: restGlow = 0.4f;
-            restGlow = 0f;
-            bg.glow(restGlow);
+            // restGlow = 0f;
+            restGlow = REST_GLOW;  // 2026-12-13: faint halo at rest
+            bg.haloOnly(true).glow(restGlow);
             return this;
         }
 
@@ -378,7 +387,8 @@ final class ProPlayerViews {
             lit = on;
             // 2026-12-08: boxed buttons keep a soft rim when off. Old: bg.glow(on ? 0.85f : 0f);
             // 2026-12-13: lit shows a soft halo with no accent line.
-            bg.haloOnly(on || isPressed());
+            // bg.haloOnly(on || isPressed());
+            bg.haloOnly(true);  // 2026-12-13: halo lit or at rest, never the accent line
             bg.glow(on ? 0.95f : restGlow);
             // 2026-12-13: a lit button draws above its neighbours, so the next button does not
             // cover the right side of its halo ("Why is the right side of the play pause button dark?").
@@ -431,7 +441,8 @@ final class ProPlayerViews {
         protected void drawableStateChanged() {
             super.drawableStateChanged();
             // Old: bg.glow(isPressed() ? 0.6f : (lit ? 0.85f : 0f));
-            bg.haloOnly(isPressed() || lit);
+            // bg.haloOnly(isPressed() || lit);
+            bg.haloOnly(true);  // 2026-12-13
             bg.glow(isPressed() ? 1f : (lit ? 0.95f : restGlow));
             raiseIfLit(this, isPressed() || lit);  // 2026-12-13
             ProWidgets.invalidateHalo(this);
@@ -462,6 +473,7 @@ final class ProPlayerViews {
             bg = new MetalPanelDrawable(ctx, MetalPanelDrawable.RAISED, 9, accent, 3);
             // 2026-12-13: "A tiny bit more glow."
             bg.haloBoost(HALO_BOOST);
+            bg.haloOnly(true);  // 2026-12-13: faint halo at rest
             bg.glow(REST);
             setBackground(bg);
             // 2026-12-08: owner's beta2 test: "The little scrolling menu displays at the bottom are too
@@ -484,7 +496,8 @@ final class ProPlayerViews {
 
         // 2026-12-13: no rim at rest ("When not selected don't put any halo around buttons."). Old:
         // private static final float REST = 0.4f;
-        private static final float REST = 0f;
+        // private static final float REST = 0f;
+        private static final float REST = REST_GLOW;  // 2026-12-13: faint halo at rest
 
         /** 2026-12-11: no clear space around the face, so tool buttons in a row touch. */
         ToolButton flush() {
@@ -499,7 +512,8 @@ final class ProPlayerViews {
             lit = on;
             // Old: bg.glow(on ? 0.8f : 0f);
             // 2026-12-13: lit shows a soft halo with no accent line.
-            bg.haloOnly(on || isPressed());
+            // bg.haloOnly(on || isPressed());
+            bg.haloOnly(true);  // 2026-12-13
             bg.glow(on ? 0.95f : REST);
             raiseIfLit(this, on || isPressed());  // 2026-12-13, as IconButton
             // invalidate();
@@ -605,7 +619,8 @@ final class ProPlayerViews {
         protected void drawableStateChanged() {
             super.drawableStateChanged();
             // Old: bg.glow(isPressed() ? 0.6f : (lit ? 0.8f : 0f));
-            bg.haloOnly(isPressed() || lit);
+            // bg.haloOnly(isPressed() || lit);
+            bg.haloOnly(true);  // 2026-12-13
             bg.glow(isPressed() ? 1f : (lit ? 0.95f : REST));
             raiseIfLit(this, isPressed() || lit);  // 2026-12-13
             ProWidgets.invalidateHalo(this);

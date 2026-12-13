@@ -7,6 +7,7 @@ All notable changes to **Audio Equalizer Pro** (formerly **Kokerqualizer**, rena
 
 ## [Unreleased]
 
+- Player: buttons that aren't lit keep a faint glow, so the whole row glows softly and the lit button glows brightest.
 ## [1.0.0-beta.29] - 2026-12-13
 
 - Build 76, following 1.0.0-beta.28 (build 75).
