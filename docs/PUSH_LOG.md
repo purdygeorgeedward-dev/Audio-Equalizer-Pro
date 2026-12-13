@@ -702,3 +702,11 @@ Asked for ("Don't draw a radio icon next to the station names.").
 - Radio rows: the radio icon column is 0 wide and no icon is drawn (`ProPlayerPage.COLS_RADIO`, `logoCol = -1`). Rows are the star, the station name, then location over genre. The Now Playing fallback art is unchanged. Old code commented out.
 - Checked: whole app compiles, 0 errors.
 - Docs: CHANGELOG [Unreleased], DEVELOPER_HANDOFF (main and docs branch), this log. [skip ci], no build.
+
+## 2026-12-13 9:50 AM MT: commit 111a444 (branch main)
+
+Asked for ("When in full screen there is a done button at the top. It could also have two down arrows since that's what it does.").
+- New icon "double_arrow_down" in `ProIcons` (two stacked expand_more chevrons, built in this file).
+- Playlist editor Done uses it instead of the check mark; the Radio and Folders full-screen Done shows it before the word. Full screen (closed) has no icon, as before. Old code commented out.
+- Checked: whole app compiles, 0 errors; icon shape drawn and looked at.
+- Docs: CHANGELOG [Unreleased], DEVELOPER_HANDOFF (main and docs branch), this log. [skip ci], no build.

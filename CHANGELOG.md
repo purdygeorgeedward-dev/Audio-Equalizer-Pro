@@ -7,6 +7,8 @@ All notable changes to **Audio Equalizer Pro** (formerly **Kokerqualizer**, rena
 
 ## [Unreleased]
 
+- Full screen lists: the Done button at the top shows two down arrows beside the word Done (Playlist, Folders and Radio). The playlist editor's Done had a check mark before.
+
 - Radio: no radio icon beside the station names. Each row is the star, then the station name, then location over genre.
 
 - Radio: the "Starter Dial" label and the Station / Location header bar are gone. The starter stations still list when the search box is empty, and each row still shows the station with its location and genre.
