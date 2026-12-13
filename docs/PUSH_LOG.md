@@ -695,3 +695,10 @@ Asked for ("On the radio section remove "starter dial" and remove the bar that s
 - Checked: whole app compiles (javac with a generated R), 0 errors.
 - Also tried to post the beta.26 GitHub release through the API on his yes ("Yes, try posting releases."): refused, HTTP 403 "Creating, editing, or deleting releases is not permitted for this session type." Tags and releases stay his.
 - Docs: CHANGELOG [Unreleased], ARCHITECTURE, DEVELOPER_HANDOFF (main and docs branch), this log. [skip ci], no build.
+
+## 2026-12-13 9:43 AM MT: commit 14a1f16 (branch main)
+
+Asked for ("Don't draw a radio icon next to the station names.").
+- Radio rows: the radio icon column is 0 wide and no icon is drawn (`ProPlayerPage.COLS_RADIO`, `logoCol = -1`). Rows are the star, the station name, then location over genre. The Now Playing fallback art is unchanged. Old code commented out.
+- Checked: whole app compiles, 0 errors.
+- Docs: CHANGELOG [Unreleased], DEVELOPER_HANDOFF (main and docs branch), this log. [skip ci], no build.
