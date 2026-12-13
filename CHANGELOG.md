@@ -14,6 +14,7 @@ All notable changes to **Audio Equalizer Pro** (formerly **Kokerqualizer**, rena
 - Mini player strip (Volume, EQ, Presets): the title is a scrolling LED dot display (right to left, accent-colored dots) instead of text on the metal; the small art slot is gone. Play/pause and Next stay.
 - Player: the shuffle and repeat messages pop up just above their buttons.
 - Volume: dragging the big knob near the screen's side edges turns the knob instead of triggering Android's back swipe (which moved the app to the previous tab).
+- Player Folders: tapping a song plays through that folder in the order shown (shuffle and repeat stay within the folder); the playlist is left alone.
 
 ## [1.0.0-beta.30] - 2026-12-13
 

@@ -54,6 +54,13 @@ final class PlayerEngine {
     private PlayerQueue.Track episode;
     private List<PlayerQueue.Track> stationList;
     private int stationIndex;
+    /**
+     * 2026-12-13: songs started from the Folders view play through that folder, in the order shown,
+     * without touching the playlist (owner: "I ended up with a random track instead if the next one in
+     * the list in folder view." / "It just jumped to another folder for no reason"). Null otherwise.
+     * Shuffle and repeat follow the playlist's settings.
+     */
+    private PlayerQueue folderQueue;
     private int sessionId;
     private int reverbId;  // 2026-12-11: EqEngine's Acoustic Space reverb (aux effect on session 0)
     private int state = IDLE;
@@ -154,7 +161,15 @@ final class PlayerEngine {
 
     boolean hasTrack() { return current() != null; }
 
-    PlayerQueue.Track current() { return episode != null ? episode : station != null ? station : queue.current(); }
+    // 2026-12-13: folder playback added. Old:
+    // PlayerQueue.Track current() { return episode != null ? episode : station != null ? station : queue.current(); }
+    PlayerQueue.Track current() {
+        return episode != null ? episode : station != null ? station
+                : folderQueue != null ? folderQueue.current() : queue.current();
+    }
+
+    /** True while songs from a folder are playing (not the playlist). */
+    boolean onFolder() { return folderQueue != null && station == null && episode == null; }
 
     String error() { return error; }
 
@@ -198,7 +213,7 @@ final class PlayerEngine {
     // ---------------------------------------------------------------------------------------------
 
     void setPlaylist(List<PlayerQueue.Track> list, int playIndex, boolean start) {
-        boolean wasPlayingMusic = station == null && episode == null && state != IDLE;
+        boolean wasPlayingMusic = station == null && episode == null && folderQueue == null && state != IDLE;
         queue.setAll(list, playIndex);
         persistPlaylist();
         if (start && queue.current() != null) playIndex(queue.currentIndex());
@@ -213,13 +228,13 @@ final class PlayerEngine {
         boolean empty = queue.size() == 0;
         int n = queue.addAll(list);
         persistPlaylist();
-        if (empty && station == null && episode == null && queue.current() != null) loadArtAndFormat();
+        if (empty && station == null && episode == null && folderQueue == null && queue.current() != null) loadArtAndFormat();
         changed();
         return n;
     }
 
     void removeAt(int i) {
-        boolean wasCurrent = station == null && episode == null && i == queue.currentIndex();
+        boolean wasCurrent = station == null && episode == null && folderQueue == null && i == queue.currentIndex();
         queue.remove(i);
         persistPlaylist();
         if (wasCurrent) {
@@ -233,7 +248,7 @@ final class PlayerEngine {
     }
 
     void clearPlaylist() {
-        if (station == null && episode == null) stop();
+        if (station == null && episode == null && folderQueue == null) stop();
         queue.clear();
         persistPlaylist();
         loadArtAndFormat();
@@ -266,6 +281,7 @@ final class PlayerEngine {
 
     void setShuffle(boolean on) {
         queue.setShuffle(on);
+        if (folderQueue != null) folderQueue.setShuffle(on);
         store.shuffle = on;
         store.saveSettings();
         changed();
@@ -273,6 +289,7 @@ final class PlayerEngine {
 
     int cycleRepeat() {
         int r = queue.cycleRepeat();
+        if (folderQueue != null) folderQueue.setRepeat(r);
         store.repeat = r;
         store.saveSettings();
         changed();
@@ -305,6 +322,7 @@ final class PlayerEngine {
         leavePodcast();
         station = null;
         stationList = null;
+        folderQueue = null;
         queue.setCurrent(i);
         store.lastIndex = i;
         store.lastPositionMs = 0;
@@ -317,9 +335,41 @@ final class PlayerEngine {
      * Plays one station from {@code stations} without touching the music playlist. Next and
      * Previous then move through that station list.
      */
+    /**
+     * 2026-12-13: plays {@code tracks[index]} from a folder; Next, Previous and the end of a song then
+     * move through that folder only. The playlist is left as it was, with nothing marked as playing.
+     */
+    void playFolder(List<PlayerQueue.Track> tracks, int index) {
+        if (tracks == null || index < 0 || index >= tracks.size()) return;
+        leavePodcast();
+        station = null;
+        stationList = null;
+        List<PlayerQueue.Track> copy = new ArrayList<>();
+        for (PlayerQueue.Track t : tracks) copy.add(t.copy());
+        PlayerQueue fq = new PlayerQueue();
+        fq.setRepeat(queue.repeat());
+        fq.setAll(copy, index);
+        fq.setShuffle(queue.shuffle());
+        folderQueue = fq;
+        queue.setCurrent(-1);
+        store.lastIndex = -1;
+        store.lastPositionMs = 0;
+        store.saveSettings();
+        pendingSeekMs = -1;
+        start(true);
+    }
+
+    private void playFolderIndex(int i, boolean takeOver) {
+        if (folderQueue == null || folderQueue.get(i) == null) return;
+        folderQueue.setCurrent(i);
+        pendingSeekMs = -1;
+        start(true, takeOver);
+    }
+
     void playStation(List<PlayerQueue.Track> stations, int index) {
         if (stations == null || index < 0 || index >= stations.size()) return;
         leavePodcast();
+        folderQueue = null;
         stationList = new ArrayList<>();
         for (PlayerQueue.Track t : stations) stationList.add(t.copy());
         stationIndex = index;
@@ -482,6 +532,12 @@ final class PlayerEngine {
     void next() {
         if (episode != null) { skipEpisodeBy(30000); return; }
         if (station != null) { stepStation(1); return; }
+        if (folderQueue != null) {
+            int f = folderQueue.next();
+            if (f < 0) { stop(); return; }
+            playFolderIndex(f, true);
+            return;
+        }
         int n = queue.next();
         if (n < 0) { stop(); return; }
         playIndex(n);
@@ -492,6 +548,11 @@ final class PlayerEngine {
         // Past 3 seconds in, Previous restarts the track, like most players.
         if (station != null) { stepStation(-1); return; }
         if (positionMs() > 3000) { seekTo(0); return; }
+        if (folderQueue != null) {
+            int f = folderQueue.previous();
+            if (f >= 0) playFolderIndex(f, true);
+            return;
+        }
         int p = queue.previous();
         if (p >= 0) playIndex(p);
     }
@@ -517,7 +578,7 @@ final class PlayerEngine {
             pendingSeekMs = Math.max(0, ms);
         }
         if (episode != null) store.savePodcastPosition(episode.podcastId, ms);
-        else store.lastPositionMs = ms;
+        else if (folderQueue == null) store.lastPositionMs = ms;
         changed();
     }
 
@@ -527,6 +588,7 @@ final class PlayerEngine {
             return;
         }
         if (onRadio()) return;
+        if (folderQueue != null) return;  // 2026-12-13: folder songs are not resumed at launch
         store.lastPositionMs = positionMs();
         store.lastIndex = queue.currentIndex();
         store.saveSettings();
@@ -660,6 +722,18 @@ final class PlayerEngine {
             pendingSeekMs = -1;
             onStopped(true);
             changed();
+            return;
+        }
+        if (folderQueue != null) {
+            int f = folderQueue.afterCompletion();
+            if (f < 0) {
+                release();
+                state = IDLE;
+                onStopped(true);
+                changed();
+                return;
+            }
+            playFolderIndex(f, false);
             return;
         }
         int n = queue.afterCompletion();

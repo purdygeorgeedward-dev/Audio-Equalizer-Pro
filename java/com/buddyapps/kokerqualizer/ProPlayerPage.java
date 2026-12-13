@@ -1969,7 +1969,17 @@ final class ProPlayerPage implements PlayerEngine.Listener {
     private void openFolderTrack(PlayerQueue.Track track) {
         // 2026-12-13: a tap plays the song, no pop-up ("Folders view has a stupid pop-up to ask if you
         // want to play the song instead of just playing the song"). The old pop-up stays below as openFolderTrackOld.
-        useFolderTrack(track, true);
+        // useFolderTrack(track, true);
+        // 2026-12-13: plays through the open folder in the order shown, leaving the playlist alone
+        // (owner: "I ended up with a random track instead if the next one in the list in folder view." /
+        // "It just jumped to another folder for no reason"). useFolderTrack added it to the playlist,
+        // so Next followed the playlist instead.
+        List<PlayerQueue.Track> tracks = openedFolderItems();
+        int index = tracks.indexOf(track);
+        if (index < 0) { useFolderTrack(track, true); return; }
+        externalPlayback = false;
+        preferLocalPlayback = true;
+        engine.playFolder(tracks, index);
     }
 
     @SuppressWarnings("unused")
