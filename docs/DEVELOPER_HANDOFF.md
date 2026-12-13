@@ -17,7 +17,7 @@ A built-in music, radio and podcast player sits in the Player tab, but the equal
 
 | | |
 |---|---|
-| Last build | **1.0.0-beta.24**, versionCode **71**, built 2026-12-13 9:00 AM MT, [CI #37](https://github.com/purdygeorgeedward-dev/Audio-Equalizer-Pro/actions/runs/49130803574) (APK and signed `.aab`, 386 assertions), source `2303405`, target branch `release-1.0.0-beta.24` |
+| Last build | **1.0.0-beta.24**, versionCode **71**, built 2026-12-13 8:57 AM MT, [CI #37](https://github.com/purdygeorgeedward-dev/Audio-Equalizer-Pro/actions/runs/49130803574) (APK and signed `.aab`, 386 assertions), source `2303405`, target branch `release-1.0.0-beta.24` |
 | main now | `792b4c2` (2026-12-13), docs only after the beta.24 version commit `2303405`. No unbuilt code changes. Not pushed: the Player EQ sub-tab removal (another thread) |
 | Next build | versionCode **72**; version name is the owner's call (1.0.0-beta.25 follows the pattern) |
 | Play Store | Not uploaded. Closed test needs 12 testers for 14 days. The owner holds the first `.aab` upload until the app is finished. Play Console declaration for the special-use `EqService` and a demo video are still owed |
