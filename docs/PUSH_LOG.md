@@ -577,3 +577,8 @@ Asked for ("Build it.").
 - docs/releases/v1.0.0-beta.23.md added: title, tag v1.0.0-beta.23 (his to make), target release-1.0.0-beta.23 at 0bb7eb1, build 70, CI #36 run 49126788617 (APK and signed app bundle, passed).
 - docs/releases/README.md row, ROADMAP current release and done items, TESTING check count and two manual checks.
 - docs/DEVELOPER_HANDOFF.md added on main (current state); the docs branch docs/developer-handoff-2026-12-11 gets the same section plus a journal entry.
+
+## 2026-12-13 8:50 AM MT: Handoff brought up to date through 1.0.0-beta.23
+
+- Docs branch docs/developer-handoff-2026-12-11 at d98992f: handoff "Where things stand" (last build beta.23, next code 71), recent builds table with the beta.23 APK and AAB links, tags line; journal row for beta.23.
+- main docs/DEVELOPER_HANDOFF.md cut to a pointer to the branch with the current build, so the two don't drift.
