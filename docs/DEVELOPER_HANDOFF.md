@@ -8,6 +8,10 @@ Current build (2026-12-13): **1.0.0-beta.26**, versionCode **73**, source `e758e
 (APK and signed `.aab`, 388 assertions). Next build takes versionCode **74**. Build steps: [RELEASING.md § Every build](RELEASING.md#every-build).
 Release notes for beta.26 cover everything since beta.23 (no GitHub releases made for beta.24 or beta.25 yet).
 
+Pushed since beta.26 (not built):
+- `51bc583` Radio: Starter Dial label and the Station / Location header bar removed, old code commented out (`ProPlayerPage.buildTable`, `applySub`, `strings.xml player_radio_starter`). Starter stations still list.
+- GitHub releases: a Claude session cannot create them (API answers 403 "not permitted for this session type", tried 2026-12-13 for beta.26). Tags and releases stay the owner's.
+
 In beta.26 (since beta.25):
 - `6b83347` Player EQ sub-tab deleted outright (owner: "DELETE IT"); sub-tabs Playlist, Folders, Radio, Settings, Podcasts; a saved EQ sub-tab opens Playlist (`ProPlayerPage`, `ProPlayerViews.SubTabBar` ids, `PlayerStore`).
 

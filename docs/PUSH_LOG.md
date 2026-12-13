@@ -687,3 +687,11 @@ Asked for ("Build 26").
 - Release target branch release-1.0.0-beta.26 pushed at e758eab. Tag v1.0.0-beta.26 and the GitHub release are the owner's to make.
 - In the build since beta.25: 6b83347 (Player EQ sub-tab deleted). Release notes cover everything since beta.23.
 - Docs: release notes docs/releases/v1.0.0-beta.26.md and index row, ROADMAP, TESTING, DEVELOPER_HANDOFF pointer, this log. Handoff branch docs/developer-handoff-2026-12-11: current build, main now, artifacts and journal rows.
+
+## 2026-12-13 9:45 AM MT: commit 51bc583 (branch main)
+
+Asked for ("On the radio section remove "starter dial" and remove the bar that says station and location.").
+- Radio: the Starter Dial label is gone and the Station / Location header bar is hidden on Radio only; Playlist and Folders keep their headers. Old code commented out (`ProPlayerPage`, `strings.xml`). The starter stations still list when the search is empty.
+- Checked: whole app compiles (javac with a generated R), 0 errors.
+- Also tried to post the beta.26 GitHub release through the API on his yes ("Yes, try posting releases."): refused, HTTP 403 "Creating, editing, or deleting releases is not permitted for this session type." Tags and releases stay his.
+- Docs: CHANGELOG [Unreleased], ARCHITECTURE, DEVELOPER_HANDOFF (main and docs branch), this log. [skip ci], no build.

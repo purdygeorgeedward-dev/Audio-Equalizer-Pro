@@ -7,6 +7,8 @@ All notable changes to **Audio Equalizer Pro** (formerly **Kokerqualizer**, rena
 
 ## [Unreleased]
 
+- Radio: the "Starter Dial" label and the Station / Location header bar are gone. The starter stations still list when the search box is empty, and each row still shows the station with its location and genre.
+
 ## [1.0.0-beta.26] - 2026-12-13
 
 - Build 73, following 1.0.0-beta.25 (build 72).
