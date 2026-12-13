@@ -893,3 +893,12 @@ Asked for ("Let's try a web button." then "I think it will work as another mode.
 - `KokerMediaListenerService.getExternalController`: active external session first, else first session of any other package.
 - Checked: whole app compiles, 0 errors; Robolectric render `web-mode-tab.png`.
 - Docs: CHANGELOG [Unreleased], DEVELOPER_HANDOFF (main and docs branch), this log. [skip ci], no build.
+
+## 2026-12-13 1:45 PM MT: commit 3cbc2c0 (branch main)
+
+Asked for ("Can we have the faint glow around the other buttons too? All buttons?").
+- `ProWidgets.metalButton`: halo only at `ProPlayerViews.REST_GLOW`, parents unclipped on attach; `tintButton`: halo only, glow at least REST_GLOW (metal buttons and the steel Link button).
+- `GenreCard`, `PresetRow`: not chosen = REST_GLOW with the short halo; chosen unchanged.
+- `ProPlayerViews.SubTabBar` tabs not chosen and `SteelScrollBar` buttons: REST_GLOW, halo only. Old lines commented out.
+- Checked: whole app compiles, 0 errors; Robolectric renders `all-glow-presets.png`, `all-glow-eq-row.png`, `all-glow-player.png`.
+- Docs: CHANGELOG [Unreleased], DEVELOPER_HANDOFF (main and docs branch), this log. [skip ci], no build.

@@ -9,6 +9,7 @@ All notable changes to **Audio Equalizer Pro** (formerly **Kokerqualizer**, rena
 
 - Player: buttons that aren't lit keep a faint glow, so the whole row glows softly and the lit button glows brightest.
 - Player: new Web tab beside Radio. While it's chosen the player shows and controls whatever another app is playing (any state), with a line naming that app.
+- All buttons keep a faint glow when not lit: Save, Reset, the preset picker, Link, preset cards and rows, the Player tabs, list scroll buttons, podcast and settings buttons. Lit or chosen ones glow brighter, with no accent line.
 
 ## [1.0.0-beta.29] - 2026-12-13
 
