@@ -446,7 +446,9 @@ public class EqStore {
         public boolean carNightDim = false;       // #30 low-glare night dash
         public boolean carGpsHighway = false;     // #31 GPS speed-linked HWY boost
         public boolean perAppAutoSwitch = false;  // #37 per-app auto-preset profiles
-        public String activePresetId = "car_bass";
+        // 2026-12-13: new installs and a settings reset start on Headphones (owner's ask).
+        // public String activePresetId = "car_bass";
+        public String activePresetId = "headphones";
         public String phonePresetId = "phone_speaker";
         // Pro UI (mockup screens)
         public int uiAccent = DEFAULT_UI_ACCENT;  // one app-wide accent the user picks
@@ -645,7 +647,9 @@ public class EqStore {
             s.carNightDim = o.optBoolean("carNightDim", false);
             s.carGpsHighway = o.optBoolean("carGpsHighway", false);
             s.perAppAutoSwitch = o.optBoolean("perAppAutoSwitch", false);
-            s.activePresetId = optStr(o, "activePresetId", "car_bass");
+            // 2026-12-13: a settings blob with no active preset falls back to Headphones.
+            // s.activePresetId = optStr(o, "activePresetId", "car_bass");
+            s.activePresetId = optStr(o, "activePresetId", "headphones");
             s.phonePresetId = optStr(o, "phonePresetId", "phone_speaker");
             s.uiAccent = 0xFF000000 | o.optInt("uiAccent", DEFAULT_UI_ACCENT);
             // 2026-12-11: a saved old default follows the nudged default.
