@@ -710,3 +710,11 @@ Asked for ("When in full screen there is a done button at the top. It could also
 - Playlist editor Done uses it instead of the check mark; the Radio and Folders full-screen Done shows it before the word. Full screen (closed) has no icon, as before. Old code commented out.
 - Checked: whole app compiles, 0 errors; icon shape drawn and looked at.
 - Docs: CHANGELOG [Unreleased], DEVELOPER_HANDOFF (main and docs branch), this log. [skip ci], no build.
+
+## 2026-12-13 9:55 AM MT: commit fd0088e (branch main)
+
+Asked for ("Instead of an illuminated button with a line around it, could the active button just have a halo effect?").
+- Player sub-tab bar: the chosen tab draws no lit accent fill and no accent border line; only the blurred halo behind it, plus the icon halo and accent-colored icon and label. New `MetalPanelDrawable.haloOnly(boolean)` skips the border. Old code commented out.
+- Not changed: the main tabs (underline) and lit icon buttons such as shuffle and repeat (still have the border).
+- Checked: whole app compiles, 0 errors; unit harness 388 passed, 0 failed.
+- Docs: CHANGELOG [Unreleased], DEVELOPER_HANDOFF (main and docs branch), this log. [skip ci], no build.

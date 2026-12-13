@@ -7,6 +7,8 @@ All notable changes to **Audio Equalizer Pro** (formerly **Kokerqualizer**, rena
 
 ## [Unreleased]
 
+- Player tabs (Playlist, Folders, Radio, Settings, Podcasts): the chosen tab is marked by a soft halo around it instead of a lit orange fill with a line around it. Its icon and label stay in the accent color.
+
 - Full screen lists: the Done button at the top shows two down arrows beside the word Done (Playlist, Folders and Radio). The playlist editor's Done had a check mark before.
 
 - Radio: no radio icon beside the station names. Each row is the star, then the station name, then location over genre.
