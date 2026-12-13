@@ -558,3 +558,4 @@ His words: "All documentation is supposed to get updated with every build, which
 - docs/PRIVACY.md: removed the line saying covers are never looked up online; podcast covers saved on disk and downloads recorded; notification access covers following other apps.
 - This log: two heading times corrected; the owner's Dec 11 README and beta.18 commits recorded.
 - The developer handoff stays on the docs/developer-handoff-2026-12-11 branch (updated in a separate push, recorded below).
+- Commits: 62c1acc on main (all the above). Developer handoff and journal rewritten through beta.22 on the docs/developer-handoff-2026-12-11 branch: 57d2313. The handoff stays on that branch (the repo keeps it on a docs-only branch); docs/README.md on main links to it.
