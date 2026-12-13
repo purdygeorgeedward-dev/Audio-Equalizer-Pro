@@ -3,12 +3,15 @@
 The full handoff and the developer journal live on the docs branch
 [`docs/developer-handoff-2026-12-11`](https://github.com/purdygeorgeedward-dev/Audio-Equalizer-Pro/blob/docs/developer-handoff-2026-12-11/docs/DEVELOPER_HANDOFF.md). Read that first.
 
-Current build (2026-12-13): **1.0.0-beta.28**, versionCode **75**, source `15a1565`, target branch
-`release-1.0.0-beta.28`, [CI #41](https://github.com/purdygeorgeedward-dev/Audio-Equalizer-Pro/actions/runs/49144390755)
-(APK and signed `.aab`, 388 assertions). Next build takes versionCode **76**. Build steps: [RELEASING.md § Every build](RELEASING.md#every-build).
-Release notes for beta.28 cover everything since beta.27.
+Current build (2026-12-13): **1.0.0-beta.29**, versionCode **76**, source `ab83e1a`, target branch
+`release-1.0.0-beta.29`, [CI #42](https://github.com/purdygeorgeedward-dev/Audio-Equalizer-Pro/actions/runs/49151253452)
+(APK and signed `.aab`, 388 assertions). Next build takes versionCode **77**. Build steps: [RELEASING.md § Every build](RELEASING.md#every-build).
+Release notes for beta.29 cover everything since beta.28.
 
-Pushed since beta.28 (not built):
+Pushed since beta.29 (not built): none.
+
+In beta.29 (since beta.28):
+- `ab83e1a` Version 1.0.0-beta.29 (code 76) (owner: "Ok. Build it.").
 - `b918025` Folders song table: Filename header sorts A to Z by file name too (`SORT_FILENAME`, `PlayerQueue.sortText` of the file label), second tap reverses (owner: "And tapping title or filename should alpha sort by that."). Playlist Title already sorted.
 - `2f90040` Folders song table: Artist header is tappable and sorts the folder's songs by artist (`PlayerQueue.comparator(SORT_ARTIST)`), second tap reverses; `folderSortKey`/`folderSortDesc` carry to other folders this session (owner: "When I tap artist on the bar in the folders display it should sort by artist.").
 - `139ff66` Playlist/Folders strip: separate pause and play buttons in the big player's order (prev, pause, play, next, stop, Full screen); play lit while playing, pause lit while paused; old single play/pause commented out (owner: "Can the playlist buttons be the same play pause setup as the other parts?"). Preview `strip-separate-play-pause.png`.

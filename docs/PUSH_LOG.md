@@ -869,3 +869,10 @@ Asked for ("And tapping title or filename should alpha sort by that.").
 - `ProPlayerPage`: Filename column in a folder's song table is sortable; `sortFolder(SORT_FILENAME)` sorts by the file label case-folded (`PlayerQueue.sortText`), second tap reverses; header arrow and "Sorted by Filename". The Playlist's Title header already sorted A to Z. Old lines commented out.
 - Checked: whole app compiles, 0 errors.
 - Docs: CHANGELOG [Unreleased], DEVELOPER_HANDOFF (main and docs branch), this log. [skip ci], no build.
+
+## 2026-12-13 12:09 PM MT: commit ab83e1a (branch main), build 1.0.0-beta.29
+
+Asked for ("Ok. Build it.").
+- `app.properties` versionCode 76, versionName 1.0.0-beta.29 (old values commented); README version table regenerated (`tools/readme-versions.sh --check` passed); CHANGELOG `[1.0.0-beta.29]`; RELEASING codes list (next build takes 77).
+- Branch `release-1.0.0-beta.29` pushed at `ab83e1a`. CI #42, run 49151253452, on main: success, 388 assertions passed. APK artifact 16690934131, AAB artifact 16691955876, both expire 2026-12-27.
+- Docs (this commit, [skip ci]): `docs/releases/v1.0.0-beta.29.md`, releases README row, TESTING, ROADMAP, ARCHITECTURE, DEVELOPER_HANDOFF (main and docs branch), journal, this log.
