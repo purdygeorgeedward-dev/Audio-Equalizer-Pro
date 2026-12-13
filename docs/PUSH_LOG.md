@@ -590,3 +590,5 @@ Asked for ("The full screen button and the search button could share a row.").
 - Previews (Robolectric, before and after at 411x891, 384x780 and 360x640 dp): /mnt/project-files/audio-equalizer-pro/previews/radio-row-2026-12-13/. At 384x780 dp about two and a half station rows show with the top open (about one before). At 360x640 dp still no station row shows with the top open; nothing else changed.
 - CHANGELOG [Unreleased], TESTING manual row, DEVELOPER_HANDOFF (main and docs branch) updated in the docs commits after this one. No build.
 
+- Docs commit 212dfd6 on main (CHANGELOG, TESTING, DEVELOPER_HANDOFF pointer, this log). Docs branch docs/developer-handoff-2026-12-11 at f9ee6f8: handoff "main now" row and a journal row for 8261e36.
+
