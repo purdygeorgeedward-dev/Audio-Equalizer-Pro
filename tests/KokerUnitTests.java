@@ -1082,6 +1082,16 @@ public class KokerUnitTests {
         EqStore.Settings sb = EqStore.Settings.fromJson(st.toJson());
         check("Pro settings round-trip", sb.uiAccent == 0xFF00E5FF && sb.volumeBoost
                 && sb.proTab == EqStore.PRO_TAB_PRESETS && sb.presetSort == EqStore.SORT_ZA && sb.presetFavOnly);
+        // 2026-12-13: default accent is hue 31; saved hue 35 and hue 29 defaults follow it, a picked color stays.
+        check("default accent is hue 31", EqStore.DEFAULT_UI_ACCENT == 0xFFFF931F);
+        org.json.JSONObject acc = st.toJson();
+        acc.put("uiAccent", 0xFFFFA21F);
+        boolean h35 = EqStore.Settings.fromJson(acc).uiAccent == EqStore.DEFAULT_UI_ACCENT;
+        acc.put("uiAccent", 0xFFFF8A1F);
+        boolean h29 = EqStore.Settings.fromJson(acc).uiAccent == EqStore.DEFAULT_UI_ACCENT;
+        acc.put("uiAccent", 0xFF00E5FF);
+        boolean kept = EqStore.Settings.fromJson(acc).uiAccent == 0xFF00E5FF;
+        check("old default accents move to hue 31, picked accent kept", h35 && h29 && kept);
         org.json.JSONObject bad = st.toJson();
         st.proTab = EqStore.PRO_TAB_PODCASTS;
         check("Podcast top tab survives settings round trip",

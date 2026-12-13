@@ -2209,8 +2209,10 @@ final class ProPlayerPage implements PlayerEngine.Listener {
         col.setPadding(p, ProTheme.dpi(ctx, 8), p, p);
         col.addView(new ProWidgets.SectionTitle(ctx, up(R.string.player_sub_settings), null, 12f, true), ProPages.fullWidth(ctx, 0));
         setAccent = ProWidgets.metalButton(ctx, null, s(R.string.pro_menu_accent), accent, 14f, 12);
-        setAccent.setCompoundDrawablesRelativeWithIntrinsicBounds(R.drawable.ic_accent_wheel, 0, 0, 0);
-        setAccent.setCompoundDrawablePadding(ProTheme.dpi(ctx, 10));
+        // 2026-12-13: wheel drawn in code (metal bezel, rainbow ring, accent center). Old:
+        // setAccent.setCompoundDrawablesRelativeWithIntrinsicBounds(R.drawable.ic_accent_wheel, 0, 0, 0);
+        // setAccent.setCompoundDrawablePadding(ProTheme.dpi(ctx, 10));
+        ProWidgets.addAccentWheel(setAccent, accent);
         setAccent.setMinHeight(ProTheme.dpi(ctx, 44));
         setAccent.setOnClickListener(v -> c.showAccentPicker());
         col.addView(setAccent, ProPages.fullWidth(ctx, 6));
@@ -2433,6 +2435,7 @@ final class ProPlayerPage implements PlayerEngine.Listener {
         if (setOnlineCover.isChecked() != ps.onlineCoverArt) setOnlineCover.setChecked(ps.onlineCoverArt, false);
         ProWidgets.tintButton(setRescan, accent, 0f);
         ProWidgets.tintButton(setAccent, accent, 0.4f);
+        ProWidgets.tintAccentWheel(setAccent, accent);
         syncEq();
         syncNow();
         adapter.notifyDataSetChanged();

@@ -22,7 +22,8 @@ def hue_color(h):
 entries = (
     [("s%d" % i, c) for i, c in enumerate(SWATCHES)]
     # 2026-12-11: default nudged to hue 35. Old: + [("default", 0xFF8A1F), ("neutral", 0xE6E6E6)]
-    + [("default", 0xFFA21F), ("neutral", 0xE6E6E6)]
+    # 2026-12-13: default moved to hue 31. Old: + [("default", 0xFFA21F), ("neutral", 0xE6E6E6)]
+    + [("default", 0xFF931F), ("neutral", 0xE6E6E6)]
     + [("h%03d" % h, hue_color(h)) for h in HUES]
 )
 x = ['<?xml version="1.0" encoding="utf-8"?>',

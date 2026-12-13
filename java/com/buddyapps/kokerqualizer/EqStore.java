@@ -62,9 +62,13 @@ public class EqStore {
     /** Pro UI default accent: the orange sampled from the mockups. The user can change it. */
     // 2026-12-11: nudged from hue 29 to hue 35 (same saturation and brightness), closer to the
     // mockups' glow (hue 32-38). Old: public static final int DEFAULT_UI_ACCENT = 0xFFFF8A1F;
-    public static final int DEFAULT_UI_ACCENT = 0xFFFFA21F;
+    // 2026-12-13: owner asked for hue 31 (same saturation 0.88 and brightness 1.0). Old:
+    // public static final int DEFAULT_UI_ACCENT = 0xFFFFA21F;
+    public static final int DEFAULT_UI_ACCENT = 0xFFFF931F;
     /** 2026-12-11: the default before the nudge; saved settings holding it move to the new default. */
     static final int OLD_DEFAULT_UI_ACCENT = 0xFFFF8A1F;
+    /** 2026-12-13: the hue 35 default (Dec 11 to Dec 13); saved settings holding it move to hue 31. */
+    static final int OLD_DEFAULT_UI_ACCENT_2 = 0xFFFFA21F;
     /** Extra input gain the Volume Boost switch adds, in dB (engine clamp is +15 dB total). */
     public static final float VOLUME_BOOST_DB = 10f;
 
@@ -659,7 +663,9 @@ public class EqStore {
             s.phonePresetId = optStr(o, "phonePresetId", "phone_speaker");
             s.uiAccent = 0xFF000000 | o.optInt("uiAccent", DEFAULT_UI_ACCENT);
             // 2026-12-11: a saved old default follows the nudged default.
-            if (s.uiAccent == OLD_DEFAULT_UI_ACCENT) s.uiAccent = DEFAULT_UI_ACCENT;
+            // if (s.uiAccent == OLD_DEFAULT_UI_ACCENT) s.uiAccent = DEFAULT_UI_ACCENT;
+            // 2026-12-13: both earlier defaults follow the hue 31 default; any other pick is kept.
+            if (s.uiAccent == OLD_DEFAULT_UI_ACCENT || s.uiAccent == OLD_DEFAULT_UI_ACCENT_2) s.uiAccent = DEFAULT_UI_ACCENT;
             s.volumeBoost = o.optBoolean("volumeBoost", false);
             // 2026-12-07: allow the PLAYER tab.
             // s.proTab = Math.max(PRO_TAB_VOLUME, Math.min(PRO_TAB_PRESETS, o.optInt("proTab", PRO_TAB_VOLUME)));

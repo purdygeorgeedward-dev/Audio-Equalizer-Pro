@@ -612,6 +612,8 @@ class RoutingAndSettingsPanels {
         TextView accentButton = ProWidgets.metalButton(ctx, null, ctx.getString(R.string.pro_menu_accent),
                 accent, 14f, 12);
         accentButton.setMinHeight(ProTheme.dpi(ctx, 44));
+        // 2026-12-13: color wheel so the button reads as a color picker (none here before).
+        ProWidgets.addAccentWheel(accentButton, accent);
         accentButton.setOnClickListener(v -> host.showAccentPicker());
         wrap.addView(accentButton, ProPages.fullWidth(ctx, 0));
 

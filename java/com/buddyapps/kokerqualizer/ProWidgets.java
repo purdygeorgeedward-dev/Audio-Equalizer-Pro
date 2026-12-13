@@ -813,6 +813,98 @@ final class ProWidgets {
     }
 
     // =====================================================================================
+    // 2026-12-13: color wheel for the Accent Color buttons (owner: "we still don't have any kind
+    // of color wheel or rainbow on the button for Accent Color in Settings"). Drawn in code in the
+    // brushed-metal style: dark steel bezel, a full-hue rainbow ring at the hue slider's saturation
+    // and brightness, a sunken steel well and a center jewel in the current accent.
+    // =====================================================================================
+    static final class AccentWheelDrawable extends android.graphics.drawable.Drawable {
+        private final int size;
+        private final Paint bezel = new Paint(Paint.ANTI_ALIAS_FLAG);
+        private final Paint ring = new Paint(Paint.ANTI_ALIAS_FLAG);
+        private final Paint well = new Paint(Paint.ANTI_ALIAS_FLAG);
+        private final Paint jewel = new Paint(Paint.ANTI_ALIAS_FLAG);
+        private final Paint jewelGlow = new Paint(Paint.ANTI_ALIAS_FLAG);
+        private final Paint line = new Paint(Paint.ANTI_ALIAS_FLAG);
+        private int accent;
+        private android.graphics.Rect shaded;
+
+        AccentWheelDrawable(Context ctx, int accent, float sizeDp) {
+            size = Math.round(ProTheme.dp(ctx, sizeDp));
+            this.accent = 0xFF000000 | accent;
+            line.setStyle(Paint.Style.STROKE);
+            jewelGlow.setMaskFilter(new BlurMaskFilter(Math.max(1f, size * 0.09f), BlurMaskFilter.Blur.NORMAL));
+            setBounds(0, 0, size, size);
+        }
+
+        void setAccent(int c) {
+            c |= 0xFF000000;
+            if (c != accent) { accent = c; invalidateSelf(); }
+        }
+
+        private void shade(android.graphics.Rect b) {
+            if (b.equals(shaded)) return;
+            shaded = new android.graphics.Rect(b);
+            float cx = b.exactCenterX(), cy = b.exactCenterY(), r = Math.min(b.width(), b.height()) / 2f;
+            bezel.setShader(new android.graphics.LinearGradient(cx, cy - r, cx, cy + r,
+                    new int[]{ProTheme.METAL_LIGHT, ProTheme.METAL, ProTheme.EDGE_DARK}, null, Shader.TileMode.CLAMP));
+            int[] hues = new int[13];
+            for (int i = 0; i < hues.length; i++) hues[i] = HueSliderView.colorForHue(i * 30f);
+            android.graphics.SweepGradient sg = new android.graphics.SweepGradient(cx, cy, hues, null);
+            // Red at the top, hues going clockwise.
+            android.graphics.Matrix m = new android.graphics.Matrix();
+            m.setRotate(-90f, cx, cy);
+            sg.setLocalMatrix(m);
+            ring.setShader(sg);
+            well.setShader(new RadialGradient(cx, cy - r * 0.15f, r * 0.5f,
+                    new int[]{ProTheme.METAL, ProTheme.INSET}, null, Shader.TileMode.CLAMP));
+        }
+
+        @Override public void draw(Canvas c) {
+            android.graphics.Rect b = getBounds();
+            if (b.isEmpty()) return;
+            shade(b);
+            float cx = b.exactCenterX(), cy = b.exactCenterY(), r = Math.min(b.width(), b.height()) / 2f;
+            c.drawCircle(cx, cy, r, bezel);                          // steel bezel
+            c.drawCircle(cx, cy, r * 0.86f, ring);                   // rainbow ring
+            line.setStrokeWidth(Math.max(1f, r * 0.05f));
+            line.setColor(0x66000000);
+            c.drawCircle(cx, cy, r * 0.86f, line);                   // ring's outer edge
+            c.drawCircle(cx, cy, r * 0.47f, well);                   // sunken well
+            line.setColor(0x99000000);
+            c.drawCircle(cx, cy, r * 0.47f, line);
+            jewelGlow.setColor(ProTheme.alpha(accent, 150));
+            c.drawCircle(cx, cy, r * 0.30f, jewelGlow);              // accent glow
+            jewel.setColor(accent);
+            c.drawCircle(cx, cy, r * 0.25f, jewel);                  // current accent
+            line.setColor(0x55FFFFFF);
+            line.setStrokeWidth(Math.max(1f, r * 0.04f));
+            c.drawCircle(cx, cy, r * 0.25f, line);
+        }
+
+        @Override public int getIntrinsicWidth() { return size; }
+        @Override public int getIntrinsicHeight() { return size; }
+        @Override public void setAlpha(int a) {}
+        @Override public void setColorFilter(android.graphics.ColorFilter f) {}
+        @Override public int getOpacity() { return android.graphics.PixelFormat.TRANSLUCENT; }
+    }
+
+    /** 2026-12-13: puts the color wheel on an Accent Color metal button, left of its label. */
+    static AccentWheelDrawable addAccentWheel(TextView b, int accent) {
+        Context ctx = b.getContext();
+        AccentWheelDrawable w = new AccentWheelDrawable(ctx, accent, 26f);
+        b.setCompoundDrawablesRelative(w, null, null, null);
+        b.setCompoundDrawablePadding(ProTheme.dpi(ctx, 10));
+        return w;
+    }
+
+    /** 2026-12-13: re-tints the wheel's center to the accent, if the button has one. */
+    static void tintAccentWheel(TextView b, int accent) {
+        android.graphics.drawable.Drawable[] ds = b.getCompoundDrawablesRelative();
+        if (ds[0] instanceof AccentWheelDrawable) ((AccentWheelDrawable) ds[0]).setAccent(accent);
+    }
+
+    // =====================================================================================
     // Section title with fading flourish lines: "PRESET LIBRARY", "USER PRESETS & FAVORITES"
     // =====================================================================================
     static class SectionTitle extends View {

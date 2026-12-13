@@ -10,7 +10,8 @@
         <!-- 2026-12-08: dialogs and popup menus used Material's default teal-green accent. Start
              on the default orange; ProTheme.applyAccentTheme switches to the user's accent. -->
         <!-- 2026-12-11: default orange nudged to hue 35. Old: #FFFF8A1F -->
-        <item name="android:colorAccent">#FFFFA21F</item>
+        <!-- 2026-12-13: default orange moved to hue 31. Old: <item name="android:colorAccent">#FFFFA21F</item> -->
+        <item name="android:colorAccent">#FFFF931F</item>
         <item name="android:alertDialogTheme">@style/AccentAlert_s0</item>
     </style>
 </resources>
