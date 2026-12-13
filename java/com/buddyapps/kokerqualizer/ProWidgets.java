@@ -381,9 +381,19 @@ final class ProWidgets {
             bg = new MetalPanelDrawable(ctx, MetalPanelDrawable.RAISED, 12, EqStore.DEFAULT_UI_ACCENT);
             setBackground(bg);
             int p = Math.round(8 * d);
-            setPadding(p, Math.round(10 * d), p, Math.round(10 * d));
+            // setPadding(p, Math.round(10 * d), p, Math.round(10 * d));
+            // 2026-12-12: no side padding ("Just kill the margins."). On a 360 dp wide screen the card's
+            // inside was about 58 dp, narrower than the 66 dp switch, so its round ends were cut off.
+            // The switch now gets the card's full width; the title and value keep their old 8 dp inset.
+            setPadding(0, Math.round(10 * d), 0, Math.round(10 * d));
+            setClipToPadding(false);
+            setClipChildren(false);
+            int inset = p;
             titleRow = new TitleRow(ctx, icon, title);
-            addView(titleRow, new LayoutParams(LayoutParams.MATCH_PARENT, Math.round(26 * d)));
+            // addView(titleRow, new LayoutParams(LayoutParams.MATCH_PARENT, Math.round(26 * d)));
+            LayoutParams trp = new LayoutParams(LayoutParams.MATCH_PARENT, Math.round(26 * d));
+            trp.leftMargin = trp.rightMargin = inset;
+            addView(titleRow, trp);
             toggle = new SteelSwitchView(ctx);
             LayoutParams tlp = new LayoutParams(Math.round(66 * d), Math.round(34 * d));
             tlp.topMargin = Math.round(6 * d);
@@ -419,7 +429,10 @@ final class ProWidgets {
             int vp = Math.round(4 * d);
             // value.setPadding(vp, vp, vp, 0);
             value.setPadding(Math.round(d), vp, Math.round(d), 0);  // 2026-12-11: room for one-line values
-            addView(value, new LayoutParams(LayoutParams.MATCH_PARENT, LayoutParams.WRAP_CONTENT));
+            // addView(value, new LayoutParams(LayoutParams.MATCH_PARENT, LayoutParams.WRAP_CONTENT));
+            LayoutParams vlp = new LayoutParams(LayoutParams.MATCH_PARENT, LayoutParams.WRAP_CONTENT);
+            vlp.leftMargin = vlp.rightMargin = inset;
+            addView(value, vlp);
             setContentDescription(title);
         }
 

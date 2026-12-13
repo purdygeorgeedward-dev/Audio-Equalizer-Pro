@@ -504,3 +504,10 @@ Asked for ("Then build the aab.").
 ## 2026-12-12 11:25 PM MST — Release notes for 1.0.0-beta.21
 
 - docs/releases/v1.0.0-beta.21.md: title, tag v1.0.0-beta.21, target ecf2d4a (branch release-1.0.0-beta.21), notes to paste. APK from CI #33, signed app bundle from CI #34 (both passed). No build.
+
+## 2026-12-12 11:30 PM MST — EQ switches no longer cut off
+
+Asked for ("The controls at the bottom chop off the sides of the curves" / "I don't know why it has to shrink. Why doesn't it fit?" / "Just kill the margins.").
+- Cause: each Bass/Treble/Compressor/Limiter card had 8 dp padding on both sides. On a 360 dp wide screen that left about 58 dp inside, less than the 66 dp switch, so the card clipped the switch's round ends (knob on one side, track on the other).
+- ProWidgets.ToggleCard: side padding removed; clip-to-padding and clip-children off. The switch keeps its size and now uses the card's full width. Title and value keep their old 8 dp inset as margins, so they look the same.
+- Old lines commented out with date. Compile and 377 unit checks pass. Preview at 360 dp: switches whole. No build.
