@@ -1107,6 +1107,7 @@ final class ProPages {
                 case "genre_podcast": return "podcasts";
                 case "genre_cinema": return "movie";
                 case "genre_bassboost": return "speaker";
+                case "genre_gothic": return "dark_mode";  // 2026-12-13
                 default: return "music_note";
             }
         }

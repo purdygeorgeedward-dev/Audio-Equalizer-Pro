@@ -30,6 +30,9 @@ public class EqStore {
     private static final String KEY_GENRES_MIGRATED = "genre_presets_v1";
     private static final String KEY_POP_MIGRATED = "genre_pop_v1";
     private static final String POP_ID = "genre_pop";
+    // 2026-12-13: Gothic genre card (owner: "Can we have a preset for Gothic ? Nobody does that.").
+    private static final String KEY_GOTHIC_MIGRATED = "genre_gothic_v1";
+    private static final String GOTHIC_ID = "genre_gothic";
 
     public static final int DEFAULT_ACCENT = 0xFF39FF14; // Neon Shocking Green!
 
@@ -92,7 +95,8 @@ public class EqStore {
      */
     public static final String[] GENRE_IDS = new String[] {
             "genre_rock", "genre_jazz", "genre_classical", "genre_electronic", "genre_hiphop",
-            POP_ID, "genre_acoustic", "genre_vocal", "genre_podcast", "genre_cinema", "genre_bassboost"
+            // POP_ID, "genre_acoustic", "genre_vocal", "genre_podcast", "genre_cinema", "genre_bassboost"
+            POP_ID, GOTHIC_ID, "genre_acoustic", "genre_vocal", "genre_podcast", "genre_cinema", "genre_bassboost"
     };
 
     public static final int ORB_DT_POPUP = 0;
@@ -744,6 +748,9 @@ public class EqStore {
         }
         boolean migratePop = !prefs.getBoolean(KEY_POP_MIGRATED, false);
         if (migratePop && findPreset(POP_ID) == null) presets.add(popPreset());
+        // 2026-12-13: existing installs get the Gothic card once; deleting it later sticks.
+        boolean migrateGothic = !prefs.getBoolean(KEY_GOTHIC_MIGRATED, false);
+        if (migrateGothic && findPreset(GOTHIC_ID) == null) presets.add(gothicPreset());
 
         String bJson = prefs.getString(KEY_BT_RULES, null);
         if (bJson != null) {
@@ -806,7 +813,8 @@ public class EqStore {
             prefs.edit().putBoolean(KEY_GENRES_MIGRATED, true).apply();
         }
         // The migration marker and preset are written in the same preferences transaction.
-        if (migratePop) save();
+        // if (migratePop) save();
+        if (migratePop || migrateGothic) save();
         if (settings.presetLocked) captureLockedSnapshot();
     }
 
@@ -894,6 +902,7 @@ public class EqStore {
                 .putString(KEY_APP_RULES, aArr.toString())
                 .putString(KEY_SETTINGS, settingsSnap.toJson().toString())
                 .putBoolean(KEY_POP_MIGRATED, true)
+                .putBoolean(KEY_GOTHIC_MIGRATED, true)
                 .apply();
     }
 
@@ -1817,6 +1826,12 @@ public class EqStore {
      * <li>Podcast: low shelf -6 @100 Hz, bell -1 @300 Hz (1.5 oct), bell +3 @2.5 kHz (2.5 oct), high shelf -3 @10 kHz</li>
      * <li>Cinema: low shelf +5 @70 Hz, bell +2.5 @2 kHz (2 oct), high shelf +2 @9 kHz</li>
      * <li>Bass Boost: low shelf +8 @120 Hz</li>
+     * <li>Gothic (2026-12-13): low shelf +2.5 @100 Hz (tom-heavy drums), bell +2.5 @220 Hz (2 oct; deep
+     * baritone vocals and the melodic bass line), bell +1 @900 Hz (1.5 oct; bass melody definition),
+     * bell -1.5 @3 kHz (2 oct; darker, less edge), high shelf +2.5 @10 kHz (reverb and effects-laden
+     * guitar shimmer). Traits from the Wikipedia "Gothic rock" article and MasterClass's gothic rock
+     * guide, read 2026-12-13: melodic bass lines, tribal/tom drums, deep droning vocals, processed
+     * guitars, reverb.</li>
      * </ul>
      * Dynamics are left neutral so the curve is what the user hears; Auto Gain covers the headroom.
      */
@@ -1828,12 +1843,17 @@ public class EqStore {
         list.add(genre("genre_classical", "Classical", new float[]{1f, 0.5f, 0.5f, 0f, 0f, 0f, -0.5f, -0.5f, 0f, 1f}));
         list.add(genre("genre_electronic", "Electronic", new float[]{4.5f, 3f, 1.5f, -0.5f, -1.5f, 0.5f, 1.5f, 1.5f, 1.5f, 2.5f}));
         list.add(genre("genre_hiphop", "Hip-Hop", new float[]{5.5f, 4f, 2f, 0f, -1f, 1f, 2f, 1f, 0.5f, 1f}));
+        list.add(gothicPreset());
         list.add(genre("genre_acoustic", "Acoustic", new float[]{1f, 1f, 1.5f, 1.5f, -0.5f, -0.5f, 2f, 2.5f, 1.5f, 1.5f}));
         list.add(genre("genre_vocal", "Vocal", new float[]{-3f, -2.5f, -1.5f, -0.5f, 0f, 1.5f, 3.5f, 3f, 1f, 0f}));
         list.add(genre("genre_podcast", "Podcast", new float[]{-5.5f, -4.5f, -2.5f, -1.5f, -0.5f, 1.5f, 2.5f, 2f, -0.5f, -2f}));
         list.add(genre("genre_cinema", "Cinema", new float[]{4f, 3f, 1f, 0.5f, 0.5f, 1.5f, 2.5f, 1.5f, 1f, 1.5f}));
         list.add(genre("genre_bassboost", "Bass Boost", new float[]{7.5f, 6.5f, 4f, 1.5f, 0.5f, 0f, 0f, 0f, 0f, 0f}));
         return list;
+    }
+
+    private static EqPreset gothicPreset() {
+        return genre(GOTHIC_ID, "Gothic", new float[]{2.5f, 2f, 2.5f, 3f, 1.5f, 1f, -1f, -1f, .5f, 2f});
     }
 
     private static EqPreset popPreset() {
