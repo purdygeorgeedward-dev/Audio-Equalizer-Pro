@@ -775,7 +775,7 @@ Asked for ("Of course the icon and the settings envelope will light up a little 
 - Checked: whole app compiles, 0 errors; unit harness 388 passed, 0 failed; Robolectric render `previews/preset-halo-2026-12-13/presets-lit-dim.png`.
 - Docs: CHANGELOG [Unreleased], DEVELOPER_HANDOFF (main and docs branch), this log. [skip ci], no build.
 
-## 2026-12-13 10:58 AM MT: commit COMMIT (branch main)
+## 2026-12-13 10:58 AM MT: commit b226c99 (branch main)
 
 Asked for ("Less halo.").
 - `ProWidgets.PRESET_HALO_DP` 28 to 18 dp, so the chosen preset card's or row's halo reaches less far. Old value commented out.
