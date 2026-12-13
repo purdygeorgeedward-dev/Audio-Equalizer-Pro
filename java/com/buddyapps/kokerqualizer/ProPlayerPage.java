@@ -709,9 +709,19 @@ final class ProPlayerPage implements PlayerEngine.Listener {
                 title.setGravity(Gravity.CENTER);
                 artist.setGravity(Gravity.CENTER);
                 format.setGravity(Gravity.CENTER);
-                panel.addView(title, ProPages.fullWidth(ctx, 14));
-                panel.addView(artist, ProPages.fullWidth(ctx, 2));
-                panel.addView(format, ProPages.fullWidth(ctx, 4));
+                // 2026-12-13: title, artist and format in a dark sunken window, not on the metal (owner:
+                // "All the title listings."). Old:
+                // panel.addView(title, ProPages.fullWidth(ctx, 14));
+                // panel.addView(artist, ProPages.fullWidth(ctx, 2));
+                // panel.addView(format, ProPages.fullWidth(ctx, 4));
+                LinearLayout bigWindow = new LinearLayout(ctx);
+                bigWindow.setOrientation(LinearLayout.VERTICAL);
+                bigWindow.setBackground(new MetalPanelDrawable(ctx, MetalPanelDrawable.SUNKEN, 10, accent));
+                bigWindow.setPadding(ProTheme.dpi(ctx, 12), ProTheme.dpi(ctx, 8), ProTheme.dpi(ctx, 12), ProTheme.dpi(ctx, 8));
+                bigWindow.addView(title, ProPages.fullWidth(ctx, 0));
+                bigWindow.addView(artist, ProPages.fullWidth(ctx, 2));
+                bigWindow.addView(format, ProPages.fullWidth(ctx, 4));
+                panel.addView(bigWindow, ProPages.fullWidth(ctx, 14));
 
                 vuRow = new LinearLayout(ctx);
                 vuRow.setOrientation(LinearLayout.HORIZONTAL);

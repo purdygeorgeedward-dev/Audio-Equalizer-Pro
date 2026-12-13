@@ -17,6 +17,9 @@ All notable changes to **Audio Equalizer Pro** (formerly **Kokerqualizer**, rena
 - Player Folders: tapping a song plays through that folder in the order shown (shuffle and repeat stay within the folder); the playlist is left alone.
 - Player: the Now Playing song title is white instead of the accent color.
 - Player (list view): the title, artist, format and time sit in a dark sunken window instead of on the metal, with a small gap above the level meter.
+- Mini player strip (Volume, EQ, Presets): the title is white text in a dark sunken window (scrolls when long) instead of the LED dot display.
+- Player (big view): the title, artist and format sit in a dark sunken window under the cover.
+- Podcasts: the playing episode line sits in a dark sunken window beside its cover.
 
 ## [1.0.0-beta.30] - 2026-12-13
 

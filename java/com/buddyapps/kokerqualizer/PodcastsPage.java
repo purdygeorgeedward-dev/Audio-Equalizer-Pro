@@ -323,7 +323,16 @@ final class PodcastsPage {
         LinearLayout.LayoutParams pcp = new LinearLayout.LayoutParams(coverEdge, coverEdge);
         pcp.rightMargin = ProTheme.dpi(ctx, 8);
         nowRow.addView(playingCover, pcp);
-        nowRow.addView(position, new LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.WRAP_CONTENT, 1f));
+        // 2026-12-13: the episode line sits in a dark sunken window, not on the metal (owner: "All the
+        // title listings."). Old:
+        // nowRow.addView(position, new LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.WRAP_CONTENT, 1f));
+        FrameLayout positionWindow = new FrameLayout(ctx);
+        positionWindow.setBackground(new MetalPanelDrawable(ctx, MetalPanelDrawable.SUNKEN, 8, accent));
+        positionWindow.setPadding(ProTheme.dpi(ctx, 10), 0, ProTheme.dpi(ctx, 10), 0);
+        position.setTextColor(0xFFFFFFFF);
+        positionWindow.addView(position, new FrameLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT,
+                ViewGroup.LayoutParams.WRAP_CONTENT, Gravity.CENTER_VERTICAL));
+        nowRow.addView(positionWindow, new LinearLayout.LayoutParams(0, coverEdge, 1f));
         playback.addView(nowRow, ProPages.fullWidth(ctx, 2));
 
         timeline = new SeekBar(ctx);
