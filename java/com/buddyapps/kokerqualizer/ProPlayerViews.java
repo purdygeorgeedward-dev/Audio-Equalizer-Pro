@@ -593,6 +593,9 @@ final class ProPlayerViews {
             }
             pad = GLOW_PAD_DP * d;
             selBox = new MetalPanelDrawable(ctx, MetalPanelDrawable.RAISED, 8, accent, GLOW_PAD_DP);
+            // 2026-12-13: the chosen tab has only a halo, no lit fill and no line around it ("Instead of an
+            // illuminated button with a line around it, could the active button just have a halo effect?").
+            selBox.haloOnly(true);
             selBox.setCallback(this);
             txt.setTextAlign(Paint.Align.CENTER);
             line.setStrokeCap(Paint.Cap.ROUND);
@@ -668,16 +671,17 @@ final class ProPlayerViews {
                 if (on) b.setBounds(Math.round(left - pad), 0, Math.round(right + pad), getHeight());
                 else b.setBounds(Math.round(left), Math.round(top), Math.round(right), Math.round(bottom));
                 b.draw(c);
-                if (on) {
-                    // r.set(left + 4 * d, 4 * d, right - 4 * d, getHeight() - 4 * d);
-                    r.set(left + 4 * d, top + 4 * d, right - 4 * d, bottom - 4 * d);
-                    sel.setShader(new LinearGradient(0, r.top, 0, r.bottom,
-                            new int[]{ProTheme.alpha(ProTheme.lighten(accent, 0.15f), 170), ProTheme.alpha(accent, 120),
-                                    ProTheme.alpha(ProTheme.darken(accent, 0.3f), 150)},
-                            new float[]{0f, 0.5f, 1f}, Shader.TileMode.CLAMP));
-                    c.drawRoundRect(r, 7 * d, 7 * d, sel);
-                    sel.setShader(null);
-                }
+                // 2026-12-13: no lit accent fill on the chosen tab; the halo alone marks it. Old:
+                // if (on) {
+                //     // r.set(left + 4 * d, 4 * d, right - 4 * d, getHeight() - 4 * d);
+                //     r.set(left + 4 * d, top + 4 * d, right - 4 * d, bottom - 4 * d);
+                //     sel.setShader(new LinearGradient(0, r.top, 0, r.bottom,
+                //             new int[]{ProTheme.alpha(ProTheme.lighten(accent, 0.15f), 170), ProTheme.alpha(accent, 120),
+                //                     ProTheme.alpha(ProTheme.darken(accent, 0.3f), 150)},
+                //             new float[]{0f, 0.5f, 1f}, Shader.TileMode.CLAMP));
+                //     c.drawRoundRect(r, 7 * d, 7 * d, sel);
+                //     sel.setShader(null);
+                // }
                 int ic = on ? ProTheme.lighten(accent, 0.55f) : ProTheme.TEXT;
                 // if (on) drawIconHalo(c, cx, getHeight() * 0.35f, 21 * d, accent);
                 // ProIcons.draw(c, icons[i], cx, getHeight() * 0.35f, 21 * d, ic);

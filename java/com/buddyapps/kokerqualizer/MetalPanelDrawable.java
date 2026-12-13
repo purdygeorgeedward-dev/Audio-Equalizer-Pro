@@ -69,6 +69,11 @@ class MetalPanelDrawable extends Drawable {
     MetalPanelDrawable flush() { outerPad = 0f; invalidateSelf(); return this; }
 
     MetalPanelDrawable glow(float v) { glow = clamp01(v); invalidateSelf(); return this; }
+
+    /** 2026-12-13: glow shows only as the halo behind the panel, with no accent border line. */
+    private boolean haloOnly;
+
+    MetalPanelDrawable haloOnly(boolean v) { haloOnly = v; invalidateSelf(); return this; }
     MetalPanelDrawable topGlow(float v) { topGlow = clamp01(v); invalidateSelf(); return this; }
     MetalPanelDrawable bottomGlow(float v) { bottomGlow = clamp01(v); invalidateSelf(); return this; }
     MetalPanelDrawable screws(boolean on) { screws = on; invalidateSelf(); return this; }
@@ -138,7 +143,8 @@ class MetalPanelDrawable extends Drawable {
         r.inset(-in, -in);
 
         // Accent border
-        if (glow > 0f) {
+        // if (glow > 0f) {
+        if (glow > 0f && !haloOnly) {
             stroke.setShader(null);
             stroke.setColor(ProTheme.alpha(ProTheme.lighten(accent, 0.15f), (int) (255 * glow)));
             stroke.setStrokeWidth(dpUnit * 1.6f);
