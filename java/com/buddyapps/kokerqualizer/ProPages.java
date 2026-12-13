@@ -419,7 +419,9 @@ final class ProPages {
             presetLabel = label(ctx, ctx.getString(R.string.pro_preset_short), 12.5f, ProTheme.TEXT_DIM, 0.04f);
             // 2026-12-12: "Preset" label off the row to make room for the Link button. Old:
             // top.addView(presetLabel);
-            presetBtn = ProWidgets.metalButton(ctx, null, "", EqStore.DEFAULT_UI_ACCENT, 14f, 10);
+            // 2026-12-13: smaller preset name ("Also make that font smaller."). Old: 14f.
+            // presetBtn = ProWidgets.metalButton(ctx, null, "", EqStore.DEFAULT_UI_ACCENT, 14f, 10);
+            presetBtn = ProWidgets.metalButton(ctx, null, "", EqStore.DEFAULT_UI_ACCENT, 12.5f, 10);
             presetBtn.setAllCaps(false);
             presetBtn.setLetterSpacing(0.04f);
             presetBtn.setGravity(Gravity.CENTER_VERTICAL | Gravity.START);
@@ -493,11 +495,20 @@ final class ProPages {
             // ("Like a little round metal button. When you tap it and it's on, it's it lights up").
             // 26 dp metal disc with 5 dp kept clear on every side so the halo is not clipped.
             linkBtn = new TextView(ctx);
-            linkBtn.setBackground(new MetalPanelDrawable(ctx, MetalPanelDrawable.RAISED, 13,
-                    EqStore.DEFAULT_UI_ACCENT, 5));
+            // 2026-12-13: spun-steel face like the knobs, soft halo while on ("Make the link button in
+            // the EQ metal, not black."). Old: brushed panel disc with 5 dp kept clear, which read as black.
+            // linkBtn.setBackground(new MetalPanelDrawable(ctx, MetalPanelDrawable.RAISED, 13,
+            //         EqStore.DEFAULT_UI_ACCENT, 5));
+            linkBtn.setBackground(new ProWidgets.SteelButtonDrawable(ctx, EqStore.DEFAULT_UI_ACCENT));
+            linkBtn.addOnAttachStateChangeListener(new View.OnAttachStateChangeListener() {
+                @Override public void onViewAttachedToWindow(View v) { ProWidgets.unclipParents(v); }
+                @Override public void onViewDetachedFromWindow(View v) { }
+            });
             linkBtn.setClickable(true);
             linkBtn.setFocusable(true);
-            int linkSize = ProTheme.dpi(ctx, 36);
+            // 2026-12-13: the steel disc fills the button now. Old: 36 dp with a 26 dp disc.
+            // int linkSize = ProTheme.dpi(ctx, 36);
+            int linkSize = ProTheme.dpi(ctx, 30);
             linkBtn.setContentDescription(ctx.getString(R.string.pro_linked_bands));
             linkBtn.setOnClickListener(v -> {
                 linkedDrag.finish();
@@ -666,9 +677,13 @@ final class ProPages {
         }
 
         private TextView compact(TextView b) {
-            int px = ProTheme.dpi(ctx, 10), py = ProTheme.dpi(ctx, 9);
+            // 2026-12-13: icons sit closer to the labels so the preset name has more room ("Scoot the
+            // icons in the other buttons closer to the labels"). Old: 10 dp sides, 6 dp icon gap.
+            // int px = ProTheme.dpi(ctx, 10), py = ProTheme.dpi(ctx, 9);
+            int px = ProTheme.dpi(ctx, 8), py = ProTheme.dpi(ctx, 9);
             b.setPadding(px, py, px, py);
-            b.setCompoundDrawablePadding(ProTheme.dpi(ctx, 6));
+            // b.setCompoundDrawablePadding(ProTheme.dpi(ctx, 6));
+            b.setCompoundDrawablePadding(ProTheme.dpi(ctx, 2));
             b.setLetterSpacing(0.1f);
             return b;
         }

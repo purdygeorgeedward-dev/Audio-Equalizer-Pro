@@ -838,7 +838,62 @@ final class ProWidgets {
             MetalPanelDrawable m = (MetalPanelDrawable) b.getBackground();
             m.setAccent(accent);
             m.glow(glow);
+        } else if (b.getBackground() instanceof SteelButtonDrawable) {
+            // 2026-12-13: round steel button (EQ Link).
+            ((SteelButtonDrawable) b.getBackground()).set(accent, glow);
+            invalidateHalo(b);
         }
+    }
+
+    /**
+     * 2026-12-13: small round button in the spun-steel finish of the knobs, with a soft accent halo
+     * while on (owner: "Make the link button in the EQ metal, not black."). The halo reaches past the
+     * view, so the button's parents are unclipped when it is attached.
+     */
+    static final class SteelButtonDrawable extends android.graphics.drawable.Drawable {
+        private final Context ctx;
+        private final float dpUnit;
+        private final Paint halo = new Paint(Paint.ANTI_ALIAS_FLAG);
+        private final Paint rim = new Paint(Paint.ANTI_ALIAS_FLAG);
+        private int accent;
+        private float glow;
+
+        SteelButtonDrawable(Context ctx, int accent) {
+            this.ctx = ctx;
+            this.dpUnit = ProTheme.dp(ctx, 1f);
+            this.accent = accent;
+            rim.setStyle(Paint.Style.STROKE);
+        }
+
+        void set(int accent, float glow) {
+            this.accent = accent;
+            this.glow = Math.max(0f, Math.min(1f, glow));
+            invalidateSelf();
+        }
+
+        @Override public void draw(Canvas c) {
+            android.graphics.Rect b = getBounds();
+            if (b.isEmpty()) return;
+            float cx = b.exactCenterX(), cy = b.exactCenterY();
+            float r = Math.min(b.width(), b.height()) / 2f - dpUnit;
+            if (r <= 0f) return;
+            if (glow > 0f) {
+                halo.setStyle(Paint.Style.FILL);
+                halo.setColor(ProTheme.alpha(accent, (int) (235 * glow)));
+                halo.setMaskFilter(new android.graphics.BlurMaskFilter(dpUnit * MetalPanelDrawable.HALO_DP,
+                        android.graphics.BlurMaskFilter.Blur.OUTER));
+                c.drawCircle(cx, cy, r, halo);
+                halo.setMaskFilter(null);
+            }
+            ProTheme.drawSteel(c, ctx, cx, cy, r, false);
+            rim.setStrokeWidth(dpUnit * 1.2f);
+            rim.setColor(ProTheme.EDGE_DARK);
+            c.drawCircle(cx, cy, r, rim);
+        }
+
+        @Override public void setAlpha(int alpha) { }
+        @Override public void setColorFilter(android.graphics.ColorFilter cf) { }
+        @Override public int getOpacity() { return android.graphics.PixelFormat.TRANSLUCENT; }
     }
 
     // =====================================================================================
