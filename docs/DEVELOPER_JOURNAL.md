@@ -53,6 +53,7 @@ Full detail: [push log](https://github.com/purdygeorgeedward-dev/Audio-Equalizer
 | `fcb3cc3` | Dec 13 | Owner: "The halo around presets is almost nothing." Preset cards and rows never unclipped their parents in beta.27, so the halo was clipped to the card. Now 28 dp, brighter, parents unclipped, chosen card lifted over neighbours (`setTranslationZ`, no shadow). EQ Link button 22 dp. Not built |
 | `7a33bcb` | Dec 13 | Owner: "It should look like it comes from behind the buttons, so it shouldn't so dramatically over shine the neighboring buttons." Chosen preset drawn under its neighbours; a 35% copy of the halo in the grid or list overlay (`ProWidgets.HaloSpill`) gives a faint light over them. Not built |
 | `6fa88fe` | Dec 13 | Owner: "It should be able to show around the edges just enough to look selected." Preset card and row faces inset 2 dp a side (`MetalPanelDrawable.inset`), so the glow from behind shows in a 4 dp seam. Not built |
+| `29d19b3` | Dec 13 | Owner: "A little less." Preset slim 1.5 dp a side (was 2). Not built |
 
 Decisions recorded in these days: radio station logos and the old genre curves stay deleted (the
 owner's call, Dec 11); MusicBrainz at $0 until the app makes money (Dec 11); Suno video dropped over
