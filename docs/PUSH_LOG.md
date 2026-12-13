@@ -902,3 +902,10 @@ Asked for ("Can we have the faint glow around the other buttons too? All buttons
 - `ProPlayerViews.SubTabBar` tabs not chosen and `SteelScrollBar` buttons: REST_GLOW, halo only. Old lines commented out.
 - Checked: whole app compiles, 0 errors; Robolectric renders `all-glow-presets.png`, `all-glow-eq-row.png`, `all-glow-player.png`.
 - Docs: CHANGELOG [Unreleased], DEVELOPER_HANDOFF (main and docs branch), this log. [skip ci], no build.
+
+## 2026-12-13 1:59 PM MT: commit e615e24 (branch main)
+
+Asked for ("A little more glow.").
+- `ProPlayerViews.REST_GLOW` 0.45 (was 0.35, old line commented out); applies to every button's rest glow.
+- Checked: whole app compiles, 0 errors; renders `more-glow-presets.png`, `more-glow-player.png`, `more-glow-eq-row.png`.
+- Docs: CHANGELOG [Unreleased], DEVELOPER_HANDOFF (main and docs branch), this log. [skip ci], no build.
