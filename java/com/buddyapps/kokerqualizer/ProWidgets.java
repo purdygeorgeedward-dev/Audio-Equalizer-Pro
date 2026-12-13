@@ -649,7 +649,9 @@ final class ProWidgets {
             medal.setStrokeWidth(1.6f * d);
             // 2026-12-13: on the chosen card the rim, the icon and the mini curve light up too
             // (owner: "the icon and the settings envelope will light up a little too").
-            if (selected) {
+            // 2026-12-13: every preset lights up ("Maybe better to light them all up to look pretty."). Old:
+            // if (selected) {
+            if (selected || LIGHT_ALL_PRESETS) {
                 medal.setColor(ProTheme.alpha(accent, 200));
                 medal.setStrokeWidth(3f * d);
                 medal.setMaskFilter(new android.graphics.BlurMaskFilter(4f * d, android.graphics.BlurMaskFilter.Blur.NORMAL));
@@ -672,13 +674,13 @@ final class ProWidgets {
             medal.setStyle(Paint.Style.FILL);
             if (art != null) {
                 box.set(mx - mr * 0.86f, my - mr * 0.86f, mx + mr * 0.86f, my + mr * 0.86f);
-                medal.setAlpha(selected ? 255 : SpectrumBarsView.DIM_ALPHA);
+                medal.setAlpha(selected || LIGHT_ALL_PRESETS ? 255 : SpectrumBarsView.DIM_ALPHA);
                 c.drawBitmap(art, null, box, medal);
                 medal.setAlpha(255);
             } else if (icon != null) {
                 // Old: ProIcons.draw(c, icon, mx, my, mr * 1.25f, ProTheme.lighten(accent, 0.35f));
                 // 2026-12-13: dimmer when not chosen.
-                ProIcons.draw(c, icon, mx, my, mr * 1.25f, selected ? ProTheme.lighten(accent, 0.6f)
+                ProIcons.draw(c, icon, mx, my, mr * 1.25f, selected || LIGHT_ALL_PRESETS ? ProTheme.lighten(accent, 0.6f)
                         : ProTheme.alpha(ProTheme.lighten(accent, 0.2f), SpectrumBarsView.DIM_ALPHA));
             }
             float sx = mx + mr + 9 * d;
@@ -708,7 +710,8 @@ final class ProWidgets {
                     preset.favorite ? accent : ProTheme.TEXT_DIM);
             box.set(tx, my - 2 * d, getWidth() - pad - 10 * d, getHeight() - pad - 10 * d);
             // Old: SpectrumBarsView.drawMini(c, box, preset.bands10, accent, d);
-            SpectrumBarsView.drawMini(c, box, preset.bands10, accent, d, selected);
+            // 2026-12-13: lit on every preset. Old: ... drawMini(..., selected);
+            SpectrumBarsView.drawMini(c, box, preset.bands10, accent, d, selected || LIGHT_ALL_PRESETS);
         }
 
         @Override
@@ -844,7 +847,8 @@ final class ProWidgets {
             box.set(curveL, cy - 9 * d, moreX() - 22 * d, cy + 11 * d);
             // 2026-12-13: the chosen row's mini curve lights up too. Old:
             // SpectrumBarsView.drawMini(c, box, preset.bands10, accent, d);
-            SpectrumBarsView.drawMini(c, box, preset.bands10, accent, d, selected);
+            // 2026-12-13: lit on every preset. Old: ... drawMini(..., selected);
+            SpectrumBarsView.drawMini(c, box, preset.bands10, accent, d, selected || LIGHT_ALL_PRESETS);
             ProIcons.draw(c, "more_vert", moreX(), cy, 24 * d, ProTheme.TEXT);
         }
 
@@ -911,6 +915,13 @@ final class ProWidgets {
             p = g.getParent();
         }
     }
+
+    /**
+     * 2026-12-13: every preset card and row has the lit icon, ring and curve; only the chosen one
+     * has the halo. Owner: "Maybe better to light them all up to look pretty." (was: only the chosen
+     * one lit, the others dimmed). Set false to go back to that.
+     */
+    static final boolean LIGHT_ALL_PRESETS = true;
 
     /** 2026-12-13: how far a chosen preset card's or row's halo reaches, in dp. */
     // 2026-12-13: smaller ("Less halo."). Old:

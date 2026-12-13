@@ -781,3 +781,10 @@ Asked for ("Less halo.").
 - `ProWidgets.PRESET_HALO_DP` 28 to 18 dp, so the chosen preset card's or row's halo reaches less far. Old value commented out.
 - Checked: whole app compiles, 0 errors; Robolectric render `previews/preset-halo-2026-12-13/presets-less-halo.png`.
 - Docs: CHANGELOG [Unreleased], DEVELOPER_HANDOFF (main and docs branch), this log. [skip ci], no build.
+
+## 2026-12-13 10:58 AM MT: commit COMMIT (branch main)
+
+Asked for ("Maybe better to light them all up to look pretty.").
+- New `ProWidgets.LIGHT_ALL_PRESETS` (true): every `GenreCard` gets the lit medallion ring, inner glow and bright icon, and every card and `PresetRow` draws its mini curve lit. Only the chosen one keeps the halo. The dimmed look of 2f45502 stays in the code behind the flag. Old conditions commented out.
+- Checked: whole app compiles, 0 errors; Robolectric render `previews/preset-halo-2026-12-13/presets-all-lit.png`.
+- Docs: CHANGELOG [Unreleased], DEVELOPER_HANDOFF (main and docs branch), this log. [skip ci], no build.
