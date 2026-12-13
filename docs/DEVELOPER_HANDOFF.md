@@ -11,7 +11,10 @@ Release notes for beta.25 cover everything since beta.23, in case beta.24 gets n
 In beta.25 (since beta.24):
 - `e8cc71c` Orange swatch is the hue 31 default `#FF931F` (was `#FF6600`); a saved old Orange moves to it (`tools/gen-accent-themes.py`, `AccentThemes`, `accent_themes.xml`, `EqStore.OLD_ORANGE_SWATCH`).
 
-In beta.24 (everything pushed to main since beta.23). Not in it: the Player EQ sub-tab removal (written in another thread, not pushed).
+Pushed since beta.25 (no build yet):
+- `6b83347` Player EQ sub-tab deleted outright (owner: "DELETE IT"), not commented out: `buildEqBox`, `EqMiniView`, `syncEq`, `stepPreset`, its fields and six strings gone; sub-tabs are Playlist, Folders, Radio, Settings, Podcasts (`ProPlayerPage`, `ProPlayerViews.SubTabBar` ids, `PlayerStore`: `SUB_EQ` gone, saved value 3 opens Playlist).
+
+In beta.24 (everything pushed to main since beta.23).
 - `8261e36` Radio: station search and Full screen share one row (`ProPlayerPage.buildTable`, `syncExpandedListBar`).
 - `4293700` Default EQ preset is Headphones (was Car Bass) for new installs and settings resets (`EqStore.Settings`).
 - `831347f` Podcasts: cover grid tiles no longer flicker (image caches sized for the screen, `artCacheBytes`; an arriving image updates only its tiles) (`PodcastsPage`).

@@ -666,3 +666,15 @@ Asked for ("Build it again with the fix.").
 - Release target branch release-1.0.0-beta.25 pushed at 869c594. Tag v1.0.0-beta.25 and the GitHub release are the owner's to make.
 - In the build since beta.24: e8cc71c (Orange swatch is the hue 31 default). Release notes cover everything since beta.23, since the owner may skip a GitHub release for beta.24. Not in it: the Player EQ sub-tab removal (not pushed).
 - Docs: release notes docs/releases/v1.0.0-beta.25.md and index row, ROADMAP, TESTING check count, DEVELOPER_HANDOFF pointer, this log. Handoff branch docs/developer-handoff-2026-12-11: current build, main now, artifacts and journal rows.
+
+## 2026-12-13 9:17 AM MT: Player EQ sub-tab deleted
+
+His answer to whether it could go without moving its preset arrows and EQ switch: screenshots with the EQ button and panel blanked out, then "Fucking destroy that tab on the bottom. Don't comment it out. DELETE IT!!!!!!!!"
+- 6b83347: ProPlayerPage: EQ sub-tab deleted outright, not commented out (buildEqBox, EqMiniView, syncEq, stepPreset, the eq* fields, two unused imports). Player sub-tabs: Playlist, Folders, Radio, Settings, Podcasts.
+- ProPlayerViews.SubTabBar takes the sub-tab id at each position (setSelected takes an id, the listener reports one), so a tab can be left out without renumbering.
+- PlayerStore: SUB_EQ deleted; other numbers unchanged so saved settings still match. A Player last left on EQ (saved 3) opens on Playlist.
+- strings.xml: player_sub_eq, player_eq_title, player_eq_on, player_eq_prev, player_eq_next, player_eq_open deleted.
+- The preset arrows and EQ switch were not moved anywhere: the Equalizer tab keeps its preset dropdown; EQ on/off stays in the ⋮ menu.
+- Checked: whole app compiles (javac against Robolectric android-all 14 with a generated R; again against android-all 16 after applying on main at 83454a8). Unit harness 388 passed, 0 failed. No previews rendered (preview harness not in this container); his screenshots are in previews/player-eq-removed-2026-12-13/before.
+- Written in the Player EQ thread (patches in patches/player-eq-deleted-2026-12-13/), applied and pushed from the accent thread, which has push access.
+- Docs: CHANGELOG [Unreleased], ARCHITECTURE, DEVELOPER_HANDOFF (main and docs branch), this log. [skip ci], no build.
