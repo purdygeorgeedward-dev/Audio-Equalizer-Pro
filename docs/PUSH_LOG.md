@@ -855,3 +855,10 @@ Asked for ("Can the playlist buttons be the same play pause setup as the other p
 - `syncCompactPlaylist(title, playing, paused)`: play lit while playing or loading, pause lit while paused. Old version commented out.
 - Checked: whole app compiles, 0 errors; Robolectric render `previews/player-2026-12-13/strip-separate-play-pause.png` (playing, then paused).
 - Docs: CHANGELOG [Unreleased], DEVELOPER_HANDOFF (main and docs branch), this log. [skip ci], no build.
+
+## 2026-12-13 12:12 PM MT: commit 2f90040 (branch main)
+
+Asked for ("When I tap artist on the bar in the folders display it should sort by artist.").
+- `ProPlayerPage`: folder song table header marks Artist sortable; `onHeader` col 2 in an opened folder calls new `sortFolder`, which sorts that folder's list with `PlayerQueue.comparator(SORT_ARTIST)` (blank artists last, title breaks ties), reversed on a second tap, and shows the arrow and "Sorted by Artist". `applyFolderSort` keeps the order when another folder opens or after a rescan. Old header line commented out.
+- Checked: whole app compiles, 0 errors.
+- Docs: CHANGELOG [Unreleased], DEVELOPER_HANDOFF (main and docs branch), this log. [skip ci], no build.

@@ -9,6 +9,7 @@ Current build (2026-12-13): **1.0.0-beta.28**, versionCode **75**, source `15a15
 Release notes for beta.28 cover everything since beta.27.
 
 Pushed since beta.28 (not built):
+- `2f90040` Folders song table: Artist header is tappable and sorts the folder's songs by artist (`PlayerQueue.comparator(SORT_ARTIST)`), second tap reverses; `folderSortKey`/`folderSortDesc` carry to other folders this session (owner: "When I tap artist on the bar in the folders display it should sort by artist.").
 - `139ff66` Playlist/Folders strip: separate pause and play buttons in the big player's order (prev, pause, play, next, stop, Full screen); play lit while playing, pause lit while paused; old single play/pause commented out (owner: "Can the playlist buttons be the same play pause setup as the other parts?"). Preview `strip-separate-play-pause.png`.
 - `2643622` `ProIcons` "play_pause" drawn 1.4x around the centre, as big as the other transport icons. Preview `play-pause-bigger.png`.
 - `5b6d2e1` `ProPlayerViews.raiseIfLit`: lit or pressed player buttons at `translationZ` 1, so the right-hand neighbour no longer covers their halo. Preview `buttons-lit-on-top.png`.
