@@ -876,3 +876,11 @@ Asked for ("Ok. Build it.").
 - `app.properties` versionCode 76, versionName 1.0.0-beta.29 (old values commented); README version table regenerated (`tools/readme-versions.sh --check` passed); CHANGELOG `[1.0.0-beta.29]`; RELEASING codes list (next build takes 77).
 - Branch `release-1.0.0-beta.29` pushed at `ab83e1a`. CI #42, run 49151253452, on main: success, 388 assertions passed. APK artifact 16690934131, AAB artifact 16691955876, both expire 2026-12-27.
 - Docs (this commit, [skip ci]): `docs/releases/v1.0.0-beta.29.md`, releases README row, TESTING, ROADMAP, ARCHITECTURE, DEVELOPER_HANDOFF (main and docs branch), journal, this log.
+
+## 2026-12-13 12:47 PM MT: commit 366dd8d (branch main)
+
+Asked for (side-by-side `previews/player-2026-12-13/glow-compare.png`; owner: "The faint glow is nice." then "Yes.").
+- `ProPlayerViews.REST_GLOW` 0.35: `IconButton` (round and boxed, `accentRest`) and `ToolButton` glow faintly at rest; `haloOnly(true)` in every state, so rest and lit both show a soft halo and no accent line. Old lines commented out.
+- Rebased onto the owner's own commits `71051c6` (logo jpg upload) and `aa617ed` (README logo and layout); `tools/readme-versions.sh --check` still passes.
+- Checked: whole app compiles, 0 errors; Robolectric render `faint-glow-at-rest.png` matches the approved comparison pixel for pixel.
+- Docs: CHANGELOG [Unreleased], DEVELOPER_HANDOFF (main and docs branch), this log. [skip ci], no build.
