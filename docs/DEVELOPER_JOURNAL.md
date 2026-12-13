@@ -57,6 +57,7 @@ Full detail: [push log](https://github.com/purdygeorgeedward-dev/Audio-Equalizer
 | `2f45502` | Dec 13 | Owner: icon and curve light up on the chosen preset; "The unselected ones could be dimmer." Not built |
 | `b226c99` | Dec 13 | Owner: "Less halo." Preset halo 18 dp (was 28). Not built |
 | `5ce99ca` | Dec 13 | Owner: "Maybe better to light them all up to look pretty." Every preset lit; halo only on the chosen one. Not built |
+| `15a1565` | Dec 13 | Owner: "Let me see a little stronger", "Let's build it." Glow bleed 0.55. Built beta.28 code 75, CI #41 passed, target `release-1.0.0-beta.28` |
 
 Decisions recorded in these days: radio station logos and the old genre curves stay deleted (the
 owner's call, Dec 11); MusicBrainz at $0 until the app makes money (Dec 11); Suno video dropped over
