@@ -826,3 +826,10 @@ Asked for ("A tiny bit more glow.").
 - New `MetalPanelDrawable.haloBoost(v)`: an extra tight halo pass (`HALO_DP` x 0.6) at `v` x the glow. `ProPlayerViews.HALO_BOOST` 0.35 on `IconButton`, `ToolButton` and the chosen `SubTabBar` box; shows only while lit.
 - Checked: whole app compiles, 0 errors; Robolectric render `previews/player-2026-12-13/buttons-more-glow.png`.
 - Docs: CHANGELOG [Unreleased], DEVELOPER_HANDOFF (main and docs branch), this log. [skip ci], no build.
+
+## 2026-12-13 11:54 AM MT: commit ca3463c (branch main)
+
+Asked for ("A touch more.").
+- `ProPlayerViews.HALO_BOOST` 0.35 to 0.6. Old value commented out.
+- Checked: whole app compiles, 0 errors; Robolectric render `previews/player-2026-12-13/buttons-more-glow-2.png`.
+- Docs: DEVELOPER_HANDOFF (main and docs branch), this log. [skip ci], no build.
