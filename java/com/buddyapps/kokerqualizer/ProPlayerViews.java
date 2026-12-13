@@ -269,7 +269,8 @@ final class ProPlayerViews {
     static final float HALO_BOOST = 0.6f;
     // 2026-12-13: unlit player buttons keep a faint halo (owner, after a side-by-side: "The faint glow is
     // nice." then "Yes."). 0 = no glow at rest, as in beta.29.
-    static final float REST_GLOW = 0.35f;
+    // static final float REST_GLOW = 0.35f;
+    static final float REST_GLOW = 0.45f;  // 2026-12-13: "A little more glow."
 
     static final float BUTTON_GAP_DP = 0.6f;
 
