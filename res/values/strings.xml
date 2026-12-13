@@ -388,7 +388,6 @@
     <string name="player_playlist_move_down">Move selected track down</string>
     <string name="player_sub_folders">Folders</string>
     <string name="player_sub_radio">Radio</string>
-    <string name="player_sub_eq">EQ</string>
     <!-- 2026-12-11: was <string name="player_control_external">Control browser / other app</string> -->
     <string name="player_control_external">Switch players</string>
     <string name="player_control_local">Return to built-in player</string>
@@ -511,11 +510,6 @@
     <string name="player_station_url">Stream address (http:// or https://)</string>
     <string name="player_station_genre">Genre</string>
     <string name="player_station_bad">Enter a name and a stream address that starts with http:// or https://</string>
-    <string name="player_eq_title">Equalizer</string>
-    <string name="player_eq_on">EQ</string>
-    <string name="player_eq_prev">Previous preset</string>
-    <string name="player_eq_next">Next preset</string>
-    <string name="player_eq_open">OPEN EQUALIZER</string>
     <string name="player_set_resume">Resume where I left off</string>
     <string name="player_set_unplug">Pause when headphones are unplugged</string>
     <string name="player_set_rescan">RESCAN MUSIC LIBRARY</string>

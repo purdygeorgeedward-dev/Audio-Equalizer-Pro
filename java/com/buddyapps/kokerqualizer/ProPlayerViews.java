@@ -563,6 +563,8 @@ final class ProPlayerViews {
         private int selected;
         private int accent = EqStore.DEFAULT_UI_ACCENT;
         private Listener listener;
+        /** 2026-12-13: the sub-tab id shown at each position. */
+        private final int[] ids;
         private final MetalPanelDrawable[] boxes = new MetalPanelDrawable[8];
         // 2026-12-12: the chosen tab's halo is drawn over its neighbors with a little margin round the
         // row so it is not cut off ("The selection glow thing is hidden under the edge of the button.
@@ -571,8 +573,9 @@ final class ProPlayerViews {
         private final float pad;
         private final MetalPanelDrawable selBox;
 
-        SubTabBar(Context ctx, String[] labels, String[] icons) {
+        SubTabBar(Context ctx, String[] labels, String[] icons, int[] ids) {
             super(ctx);
+            this.ids = ids;
             this.labels = labels;
             this.icons = icons;
             d = ProTheme.dp(ctx, 1f);
@@ -599,7 +602,12 @@ final class ProPlayerViews {
 
         void setListener(Listener l) { listener = l; }
 
-        void setSelected(int i) { if (selected != i) { selected = i; invalidate(); } }
+        /** Takes a sub-tab id; an id not on the bar leaves the selection as it is. */
+        void setSelected(int id) {
+            for (int i = 0; i < ids.length; i++) {
+                if (ids[i] == id) { if (selected != i) { selected = i; invalidate(); } return; }
+            }
+        }
 
         void setAccent(int c) {
             if (accent == c) return;
@@ -726,7 +734,7 @@ final class ProPlayerViews {
                     UiStyle.hapticTick(this, getContext());
                     selected = i;
                     invalidate();
-                    if (listener != null) listener.onSubTab(i);
+                    if (listener != null) listener.onSubTab(ids[i]);
                 }
                 performClick();
             }

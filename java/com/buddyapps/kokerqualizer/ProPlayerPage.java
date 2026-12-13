@@ -9,8 +9,6 @@ import android.media.MediaMetadata;
 import android.media.session.MediaController;
 import android.media.session.PlaybackState;
 import android.provider.Settings;
-import android.graphics.Canvas;
-import android.graphics.RectF;
 import android.net.Uri;
 import android.os.Handler;
 import android.os.Looper;
@@ -116,17 +114,9 @@ final class ProPlayerPage implements PlayerEngine.Listener {
     private TextView empty;
     private LinearLayout buttons;
     private final List<ProPlayerViews.ToolButton> toolButtons = new ArrayList<>();
-    private View eqBox;
     private View settingsBox;
     private PodcastsPage podcasts;
     private ButterchurnDialog butterchurn;
-    private EqMiniView eqMini;
-    private TextView eqName;
-    private SteelSwitchView eqSwitch;
-    private ProPlayerViews.IconButton eqPrev;
-    private ProPlayerViews.IconButton eqNext;
-    private TextView eqOpen;
-    private MetalPanelDrawable eqPanel;
     private SteelSwitchView setResume;
     private SteelSwitchView setUnplug;
     private SteelSwitchView setOnlineCover;
@@ -205,8 +195,10 @@ final class ProPlayerPage implements PlayerEngine.Listener {
 
         subTabs = new ProPlayerViews.SubTabBar(ctx,
                 new String[]{s(R.string.player_sub_playlist), s(R.string.player_sub_folders), s(R.string.player_sub_radio),
-                        s(R.string.player_sub_eq), s(R.string.player_sub_settings), s(R.string.podcasts_title)},
-                new String[]{"queue_music", "folder", "radio", "eq_sliders", "settings", "headphones"});
+                        s(R.string.player_sub_settings), s(R.string.podcasts_title)},
+                new String[]{"queue_music", "folder", "radio", "settings", "headphones"},
+                new int[]{PlayerStore.SUB_PLAYLIST, PlayerStore.SUB_FOLDERS, PlayerStore.SUB_RADIO,
+                        PlayerStore.SUB_SETTINGS, PlayerStore.SUB_PODCASTS});
         subTabs.setListener(i -> {
             if (i == PlayerStore.SUB_PODCASTS) c.openTab(EqStore.PRO_TAB_PODCASTS);
             else selectSub(i);
@@ -223,7 +215,6 @@ final class ProPlayerPage implements PlayerEngine.Listener {
         content.setMinimumHeight(ProTheme.dpi(ctx, 150));
         listMode.addView(content, clp);
         buildTable();
-        eqBox = buildEqBox();
         settingsBox = buildSettingsBox();
         podcasts = new PodcastsPage(ctx, engine, io, main, accent, episode -> {
             externalPlayback = false;
@@ -232,7 +223,6 @@ final class ProPlayerPage implements PlayerEngine.Listener {
         });
         content.addView(podcasts.view(), match());
         content.addView(tableBox, match());
-        content.addView(eqBox, match());
         content.addView(settingsBox, match());
 
         buttons = new LinearLayout(ctx);
@@ -1343,7 +1333,6 @@ final class ProPlayerPage implements PlayerEngine.Listener {
         podcasts.view().setVisibility(sub == PlayerStore.SUB_PODCASTS ? View.VISIBLE : View.GONE);
         if (sub == PlayerStore.SUB_PODCASTS) podcasts.onShown();
         tableBox.setVisibility(table ? View.VISIBLE : View.GONE);
-        eqBox.setVisibility(sub == PlayerStore.SUB_EQ ? View.VISIBLE : View.GONE);
         settingsBox.setVisibility(sub == PlayerStore.SUB_SETTINGS ? View.VISIBLE : View.GONE);
         radioSearch.setVisibility(sub == PlayerStore.SUB_RADIO && !ps.radioFavoritesOnly ? View.VISIBLE : View.GONE);
         syncRadioStarterLabel();
@@ -1385,7 +1374,6 @@ final class ProPlayerPage implements PlayerEngine.Listener {
         adapter.notifyDataSetChanged();
         syncPlaylistEditorActions();
         updateEmpty();
-        if (sub == PlayerStore.SUB_EQ) syncEq();
     }
 
     private void syncPlaylistHeader() {
@@ -2099,104 +2087,8 @@ final class ProPlayerPage implements PlayerEngine.Listener {
     }
 
     // =============================================================================================
-    // EQ and Settings sub-tabs
+    // Settings sub-tab
     // =============================================================================================
-
-    /** The active preset's curve as mini bars, like the preset cards. */
-    private static final class EqMiniView extends View {
-        float[] bands;
-        int accent = EqStore.DEFAULT_UI_ACCENT;
-        private final RectF box = new RectF();
-
-        EqMiniView(Context ctx) { super(ctx); setImportantForAccessibility(IMPORTANT_FOR_ACCESSIBILITY_NO); }
-
-        @Override protected void onDraw(Canvas c) {
-            float d = ProTheme.dp(getContext(), 1f);
-            box.set(10 * d, 6 * d, getWidth() - 10 * d, getHeight() - 6 * d);
-            SpectrumBarsView.drawMini(c, box, bands, accent, d);
-        }
-    }
-
-    private View buildEqBox() {
-        ScrollView sv = new ScrollView(ctx);
-        sv.setVerticalScrollBarEnabled(false);
-        LinearLayout col = new LinearLayout(ctx);
-        col.setOrientation(LinearLayout.VERTICAL);
-        eqPanel = new MetalPanelDrawable(ctx, MetalPanelDrawable.RAISED, 14, accent, 3);
-        col.setBackground(eqPanel);
-        int p = ProTheme.dpi(ctx, 14);
-        col.setPadding(p, ProTheme.dpi(ctx, 8), p, p);
-        col.addView(new ProWidgets.SectionTitle(ctx, up(R.string.player_eq_title), null, 12f, true), ProPages.fullWidth(ctx, 0));
-        eqName = ProPages.label(ctx, "", 18f, accent, 0.04f);
-        eqName.setGravity(Gravity.CENTER);
-        eqName.setEllipsize(android.text.TextUtils.TruncateAt.END);
-        col.addView(eqName, ProPages.fullWidth(ctx, 0));
-        eqMini = new EqMiniView(ctx);
-        LinearLayout.LayoutParams mlp = new LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ProTheme.dpi(ctx, 64));
-        mlp.topMargin = ProTheme.dpi(ctx, 6);
-        col.addView(eqMini, mlp);
-
-        LinearLayout row = new LinearLayout(ctx);
-        row.setOrientation(LinearLayout.HORIZONTAL);
-        row.setGravity(Gravity.CENTER_VERTICAL);
-        eqPrev = new ProPlayerViews.IconButton(ctx, "skip_previous", 44, 22, s(R.string.player_eq_prev));
-        eqNext = new ProPlayerViews.IconButton(ctx, "skip_next", 44, 22, s(R.string.player_eq_next));
-        eqPrev.setOnClickListener(v -> stepPreset(-1));
-        eqNext.setOnClickListener(v -> stepPreset(1));
-        row.addView(eqPrev);
-        LinearLayout mid = new LinearLayout(ctx);
-        mid.setOrientation(LinearLayout.HORIZONTAL);
-        mid.setGravity(Gravity.CENTER);
-        TextView onLabel = ProPages.label(ctx, up(R.string.player_eq_on), 12f, ProTheme.TEXT, 0.14f);
-        onLabel.setPadding(0, 0, ProTheme.dpi(ctx, 10), 0);
-        mid.addView(onLabel);
-        eqSwitch = new SteelSwitchView(ctx);
-        eqSwitch.setContentDescription(s(R.string.player_eq_on));
-        eqSwitch.setListener((v, on) -> {
-            c.store.updateSettings(st -> st.eqEnabled = on);
-            c.engine.triggerSmoothRamp();
-            EqService.startOrRefresh(ctx);
-            c.host.refreshAllUi(false);
-        });
-        mid.addView(eqSwitch, new LinearLayout.LayoutParams(ProTheme.dpi(ctx, 62), ProTheme.dpi(ctx, 32)));
-        row.addView(mid, new LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.WRAP_CONTENT, 1f));
-        row.addView(eqNext);
-        col.addView(row, ProPages.fullWidth(ctx, 10));
-
-        eqOpen = ProWidgets.metalButton(ctx, "eq_sliders", s(R.string.player_eq_open), accent, 12f, 12);
-        eqOpen.setOnClickListener(v -> c.openTab(EqStore.PRO_TAB_EQ));
-        col.addView(eqOpen, ProPages.fullWidth(ctx, 14));
-        sv.addView(col);
-        return sv;
-    }
-
-    private void stepPreset(int dir) {
-        if (c.store.getSettings().presetLocked) { c.host.showLockedToast(); return; }
-        c.host.clearUndo();
-        c.host.resetMorphPadBase();
-        c.store.cyclePreset(dir);
-        c.engine.setAbFlatCompare(false);
-        c.engine.triggerSmoothRamp();
-        c.engine.applyCurrent();
-        EqService.startOrRefresh(ctx);
-        c.host.refreshAllUi(false);
-    }
-
-    private void syncEq() {
-        EqStore.EqPreset p = c.store.getActivePreset();
-        EqStore.Settings st = c.store.getSettings();
-        eqName.setText(p == null ? "" : p.name);
-        eqName.setTextColor(ProTheme.lighten(accent, 0.15f));
-        eqMini.bands = p == null ? null : p.bands10;
-        eqMini.accent = accent;
-        eqMini.invalidate();
-        eqPanel.setAccent(accent);
-        eqSwitch.setAccent(accent);
-        if (eqSwitch.isChecked() != st.eqEnabled) eqSwitch.setChecked(st.eqEnabled, false);
-        eqPrev.setAccent(accent);
-        eqNext.setAccent(accent);
-        ProWidgets.tintButton(eqOpen, accent, 0.4f);
-    }
 
     private View buildSettingsBox() {
         ScrollView sv = new ScrollView(ctx);
@@ -2436,7 +2328,6 @@ final class ProPlayerPage implements PlayerEngine.Listener {
         ProWidgets.tintButton(setRescan, accent, 0f);
         ProWidgets.tintButton(setAccent, accent, 0.4f);
         ProWidgets.tintAccentWheel(setAccent, accent);
-        syncEq();
         syncNow();
         adapter.notifyDataSetChanged();
     }

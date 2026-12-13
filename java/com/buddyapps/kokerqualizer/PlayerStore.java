@@ -22,7 +22,6 @@ final class PlayerStore {
     static final int SUB_PLAYLIST = 0;
     static final int SUB_FOLDERS = 1;
     static final int SUB_RADIO = 2;
-    static final int SUB_EQ = 3;
     static final int SUB_SETTINGS = 4;
     static final int SUB_PODCASTS = 5;
 
@@ -54,6 +53,8 @@ final class PlayerStore {
     private PlayerStore(Context app) {
         prefs = app.getSharedPreferences(PREFS, Context.MODE_PRIVATE);
         subTab = clamp(prefs.getInt("subTab", SUB_PLAYLIST), SUB_PLAYLIST, SUB_PODCASTS);
+        // 2026-12-13: 3 was the deleted EQ sub-tab; a Player last left there opens on Playlist.
+        if (subTab == 3) subTab = SUB_PLAYLIST;
         bigView = prefs.getBoolean("bigView", false);
         shuffle = prefs.getBoolean("shuffle", false);
         repeat = clamp(prefs.getInt("repeat", PlayerQueue.REPEAT_OFF), PlayerQueue.REPEAT_OFF, PlayerQueue.REPEAT_ONE);
