@@ -319,7 +319,10 @@ final class ProPlayerPage implements PlayerEngine.Listener {
         playlistMoveDown = playlistAction("arrow_downward", R.string.player_playlist_move_down, v -> moveSelected(1));
         // 2026-12-12: Done sits in the same row as a matching button ("the buttons at the top in full
         // screen playlist editor are bad").
-        playlistDone = playlistAction("check", R.string.player_playlist_done, v -> setExpandedListOpen(false));
+        // playlistDone = playlistAction("check", R.string.player_playlist_done, v -> setExpandedListOpen(false));
+        // 2026-12-13: Done shows two down arrows, since it closes full screen ("It could also have two down
+        // arrows since that's what it does.").
+        playlistDone = playlistAction("double_arrow_down", R.string.player_playlist_done, v -> setExpandedListOpen(false));
         playlistDone.setIconOnly(false);
         expandedListBar.addView(playlistEditorActions, new LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.WRAP_CONTENT, 1f));
 
@@ -440,6 +443,16 @@ final class ProPlayerPage implements PlayerEngine.Listener {
                 : radio ? R.string.player_open_radio_list
                 : folderList ? R.string.player_open_folders_list : R.string.player_open_playlist_editor));
         expandedListToggle.setText(expandedListOpen ? R.string.player_playlist_done : openLabel);
+        // 2026-12-13: Done in full screen carries two down arrows before the word; Full screen has none.
+        if (expandedListOpen) {
+            int ip = ProTheme.dpi(ctx, 22);
+            android.graphics.drawable.Drawable down = ProIcons.drawable("double_arrow_down", ProTheme.TEXT, ip);
+            down.setBounds(0, 0, ip, ip);
+            expandedListToggle.setCompoundDrawables(down, null, null, null);
+            expandedListToggle.setCompoundDrawablePadding(ProTheme.dpi(ctx, 8));
+        } else {
+            expandedListToggle.setCompoundDrawables(null, null, null, null);
+        }
     }
 
     private void buildCompactPlaylistStrip() {
