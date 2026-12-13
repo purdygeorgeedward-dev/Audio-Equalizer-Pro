@@ -1,0 +1,39 @@
+# Audio Equalizer Pro developer handoff
+
+The full handoff and the developer journal live on the docs branch
+[`docs/developer-handoff-2026-12-11`](https://github.com/purdygeorgeedward-dev/Audio-Equalizer-Pro/blob/docs/developer-handoff-2026-12-11/docs/DEVELOPER_HANDOFF.md). Read that first.
+
+Current build (2026-12-13): **1.0.0-beta.27**, versionCode **74**, source `09c65dd`, target branch
+`release-1.0.0-beta.27`, [CI #40](https://github.com/purdygeorgeedward-dev/Audio-Equalizer-Pro/actions/runs/49138143903)
+(APK and signed `.aab`, 388 assertions). Next build takes versionCode **75**. Build steps: [RELEASING.md § Every build](RELEASING.md#every-build).
+Release notes for beta.27 cover everything since beta.26.
+
+Pushed since beta.27 (not built):
+- `2f45502` Chosen preset lights up, others dimmer: `GenreCard` medallion ring glow, inner glow and brighter icon when selected, dimmer ring/icon/art otherwise; `SpectrumBarsView.drawMini(..., lit)` brighter with a soft blur when lit, `DIM_ALPHA` 150 when not; `PresetRow` passes `selected` too. Preview `presets-lit-dim.png`.
+- `29d19b3` `PRESET_SLIM_DP` 1.5 (was 2; owner: "A little less."), a 3 dp seam. Preview `presets-slim-1.5dp.png`.
+- `6fa88fe` Preset cards and rows: face inset 2 dp on every side (`MetalPanelDrawable.inset`, `ProWidgets.PRESET_SLIM_DP`; was `flush()`), a 4 dp seam where the glow from behind shows. Preview `previews/preset-halo-2026-12-13/presets-slim-2dp.png`.
+- `7a33bcb` Preset halos come from behind: the chosen card or row is drawn first (`translationZ` 0, every other card and grid row at `HALO_Z`), so neighbours cover its halo; a faint copy (`ProWidgets.HaloSpill`, `SPILL` 0.35, drawn by `MetalPanelDrawable.drawHalo`) sits in an ancestor's overlay over the neighbours, follows layout, and goes on detach. New id `halo_spill` in `res/values/ids.xml`. Replaces fcb3cc3's lift over neighbours (commented out).
+- `fcb3cc3` Preset halos: `MetalPanelDrawable.haloDp()` (preset cards and rows use `ProWidgets.PRESET_HALO_DP` 28 dp; wide pass drawn twice plus a tight pass); `GenreCard` and `PresetRow` unclip their parents on attach and lift over neighbours with `setTranslationZ` (`HALO_Z`, outline provider null so no shadow; the grid row is lifted too via `ProWidgets.liftParent`). In beta.27 their halos were clipped to the card. EQ Link button 22 dp (was 30). Previews `previews/preset-halo-2026-12-13/`.
+
+In beta.27 (since beta.26):
+- `b4db01e` EQ row: Link button is a spun-steel disc (`ProWidgets.SteelButtonDrawable`, uses `ProTheme.drawSteel`, soft halo while linked, 30 dp); Save/Reset icon gap 2 dp and side padding 8 dp (`EqPage.compact`); preset name 12.5 sp (was 14). Previews `previews/eq-row-2026-12-13/`.
+- `9b02883` Soft halos on lit buttons: `MetalPanelDrawable.haloOnly` draws an OUTER blur of the panel shape (`HALO_DP` 9); `IconButton`, `ToolButton`, genre cards and `SubTabBar` use it; `ProWidgets.unclipParents` stops parents clipping the halo into a box (never a scrolling list).
+- `fd0088e` Player sub-tabs: chosen tab is halo only (`MetalPanelDrawable.haloOnly`, no accent border; `SubTabBar.drawBoxed` accent fill commented out). Other lit buttons followed in 9b02883.
+- `111a444` Full screen Done shows two down arrows: new hand-built `ProIcons` "double_arrow_down" (two stacked expand_more chevrons) on `playlistDone` (was "check") and on `expandedListToggle` while open (`syncExpandedListBar`). Old code commented out.
+- `14a1f16` Radio: no radio icon beside station names (`COLS_RADIO` icon column 0 wide, `logoCol = -1`), old code commented out.
+- `51bc583` Radio: Starter Dial label and the Station / Location header bar removed, old code commented out (`ProPlayerPage.buildTable`, `applySub`, `strings.xml player_radio_starter`). Starter stations still list.
+- GitHub releases: a Claude session cannot create them (API answers 403 "not permitted for this session type", tried 2026-12-13 for beta.26). Tags and releases stay the owner's.
+
+In beta.26 (since beta.25):
+- `6b83347` Player EQ sub-tab deleted outright (owner: "DELETE IT"); sub-tabs Playlist, Folders, Radio, Settings, Podcasts; a saved EQ sub-tab opens Playlist (`ProPlayerPage`, `ProPlayerViews.SubTabBar` ids, `PlayerStore`).
+
+In beta.25 (since beta.24):
+- `e8cc71c` Orange swatch is the hue 31 default `#FF931F` (was `#FF6600`); a saved old Orange moves to it (`tools/gen-accent-themes.py`, `AccentThemes`, `accent_themes.xml`, `EqStore.OLD_ORANGE_SWATCH`).
+
+In beta.24 (everything pushed to main since beta.23).
+- `8261e36` Radio: station search and Full screen share one row (`ProPlayerPage.buildTable`, `syncExpandedListBar`).
+- `4293700` Default EQ preset is Headphones (was Car Bass) for new installs and settings resets (`EqStore.Settings`).
+- `831347f` Podcasts: cover grid tiles no longer flicker (image caches sized for the screen, `artCacheBytes`; an arriving image updates only its tiles) (`PodcastsPage`).
+- `2426599` Folders view works like the playlist: shared playlist text size and pinch, no column minimum, Full screen with 2 dp margins, folder tree one level at a time with Up one folder, sideways drag slides long names (`ProPlayerPage`, `PlaylistColumnLayout.folders()`, `TableRow.titleShift`).
+- `54a47f6` New Bluetooth device rules, the five built-in per-app rules and the rule fallbacks default to Headphones too (`EqStore`).
+- `5cc24fd` Default accent hue 31 `#FF931F` (was hue 35 `#FFA21F`; a saved old default follows it) and a rainbow wheel on both Accent color buttons (`EqStore`, `styles.xml`, `accent_themes.xml`, `ProWidgets.AccentWheelDrawable`, `RoutingAndSettingsPanels`, `ProPlayerPage`).
