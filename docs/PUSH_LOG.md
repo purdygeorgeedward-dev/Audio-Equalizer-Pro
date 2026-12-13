@@ -942,3 +942,10 @@ Asked for ("I told you before: NO TITLES EMBEDDED IN METAL. It's not realistic."
 - Checked: whole app compiles; KokerUnitTests 388 passed locally; render `mini-strip-led-playonly.png`.
 - Not included: knob back-swipe fix (asked first).
 - Docs: CHANGELOG [Unreleased], DEVELOPER_HANDOFF (main and docs branch), this log. [skip ci], no build.
+
+## 2026-12-13 2:37 PM MT: commit 9394751 (branch main)
+
+Asked for ("Oh, wait. I see. It's a play/pause and a next track button. My bad. Those are good.").
+- `ProUiController` mini strip: Next button added back beside play/pause. CHANGELOG line corrected.
+- Checked: whole app compiles.
+- Docs: CHANGELOG [Unreleased], DEVELOPER_HANDOFF (main and docs branch), this log. [skip ci], no build.
