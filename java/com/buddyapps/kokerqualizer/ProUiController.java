@@ -452,12 +452,12 @@ class ProUiController {
         miniPlay.setOnClickListener(v -> PlayerEngine.get(act).togglePlay());
         miniNext.setOnClickListener(v -> PlayerEngine.get(act).next());
         miniStrip.addView(miniPlay);
-        // 2026-12-13: play/pause only; the Next button is left off the strip (owner: "Can we have just
-        // a play/pause button there instead of both?").
-        // LinearLayout.LayoutParams nlp = new LinearLayout.LayoutParams(ViewGroup.LayoutParams.WRAP_CONTENT,
-        //         ViewGroup.LayoutParams.WRAP_CONTENT);
-        // // nlp.leftMargin = ProTheme.dpi(act, 6);
-        // miniStrip.addView(miniNext, nlp);
+        // 2026-12-13: Next was taken off ("Can we have just a play/pause button there instead of
+        // both?") and put back ("It's a play/pause and a next track button. My bad. Those are good.").
+        LinearLayout.LayoutParams nlp = new LinearLayout.LayoutParams(ViewGroup.LayoutParams.WRAP_CONTENT,
+                ViewGroup.LayoutParams.WRAP_CONTENT);
+        // nlp.leftMargin = ProTheme.dpi(act, 6);
+        miniStrip.addView(miniNext, nlp);
         LinearLayout.LayoutParams lp = new LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT,
                 ViewGroup.LayoutParams.WRAP_CONTENT);
         lp.leftMargin = side + ProTheme.dpi(act, 4);
