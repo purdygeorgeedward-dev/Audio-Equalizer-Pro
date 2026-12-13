@@ -577,7 +577,10 @@ final class ProWidgets {
             bg.haloOnly(isSelected);
             bg.glow(isSelected ? 1f : 0f);
             // 2026-12-13: the chosen card draws over the cards around it, so its halo is not hidden.
-            setTranslationZ(isSelected ? HALO_Z : 0f);
+            // 2026-12-13: the glow comes from behind: the chosen card is drawn first and the cards
+            // around it sit on top of its halo ("It should look like it comes from behind the buttons").
+            // Old: setTranslationZ(isSelected ? HALO_Z : 0f);
+            setTranslationZ(isSelected ? 0f : HALO_Z);
             setContentDescription(p.name + (p.favorite ? ", favorite" : "") + (isSelected ? ", active" : ""));
             // invalidate();
             invalidateHalo(this);
@@ -588,7 +591,24 @@ final class ProWidgets {
             super.onAttachedToWindow();
             // 2026-12-13: the halo reaches past the card ("should not be cut off by box areas").
             unclipParents(this);
-            if (selected) liftParent(this);
+            // Old: if (selected) liftParent(this);
+            // 2026-12-13: rows without the chosen card sit above the row that has it.
+            if (getParent() instanceof android.view.ViewGroup) {
+                android.view.ViewGroup row = (android.view.ViewGroup) getParent();
+                boolean rowHasChosen = false;
+                for (int i = 0; i < row.getChildCount(); i++) {
+                    View k = row.getChildAt(i);
+                    if (k instanceof GenreCard && ((GenreCard) k).selected) rowHasChosen = true;
+                }
+                if (rowHasChosen) sinkParent(this); else liftParent(this);
+            }
+            if (selected) HaloSpill.attach(this, bg, 2);
+        }
+
+        @Override
+        protected void onDetachedFromWindow() {
+            HaloSpill.detach(this);
+            super.onDetachedFromWindow();
         }
 
         void setListener(Listener l) { listener = l; }
@@ -747,7 +767,8 @@ final class ProWidgets {
             // 2026-12-13: full strength (owner: "The presets don't show much light at all."). Old: 0.9f.
             // bg.glow(isSelected ? 0.9f : 0f);
             bg.glow(isSelected ? 1f : 0f);
-            setTranslationZ(isSelected ? HALO_Z : 0f);
+            // 2026-12-13: glow from behind, rows around it on top. Old: setTranslationZ(isSelected ? HALO_Z : 0f);
+            setTranslationZ(isSelected ? 0f : HALO_Z);
             setContentDescription(p.name + ", " + subtitle + (isSelected ? ", active" : ""));
             // invalidate();
             invalidateHalo(this);
@@ -757,6 +778,13 @@ final class ProWidgets {
         protected void onAttachedToWindow() {
             super.onAttachedToWindow();
             unclipParents(this);
+            if (selected) HaloSpill.attach(this, bg, 1);
+        }
+
+        @Override
+        protected void onDetachedFromWindow() {
+            HaloSpill.detach(this);
+            super.onDetachedFromWindow();
         }
 
         void setListener(Listener l) { listener = l; }
@@ -864,6 +892,84 @@ final class ProWidgets {
                 || g instanceof android.widget.HorizontalScrollView) return;
         g.setOutlineProvider(null);
         g.setTranslationZ(HALO_Z);
+    }
+
+    /** 2026-12-13: puts a view's row back at the bottom, so the rows around it cover its halo. */
+    static void sinkParent(View v) {
+        if (!(v.getParent() instanceof android.view.ViewGroup)) return;
+        android.view.ViewGroup g = (android.view.ViewGroup) v.getParent();
+        if (g instanceof android.widget.AbsListView || g instanceof android.widget.ScrollView
+                || g instanceof android.widget.HorizontalScrollView) return;
+        g.setOutlineProvider(null);
+        g.setTranslationZ(0f);
+    }
+
+    /**
+     * 2026-12-13: the faint part of a chosen preset's halo that shows over the cards around it, as light
+     * spilling from behind them ("it shouldn't so dramatically over shine the neighboring buttons").
+     * The strong halo is drawn behind the neighbours by the card itself; this drawable sits in an
+     * ancestor's overlay, over the neighbours, at {@link #SPILL} strength.
+     */
+    static final class HaloSpill extends android.graphics.drawable.Drawable {
+        /** Strength of the light over the neighbouring cards, 0..1. */
+        static final float SPILL = 0.35f;
+        private final View card;
+        private final MetalPanelDrawable panel;
+        private final android.view.ViewGroup host;
+        private final View.OnLayoutChangeListener follow;
+
+        private HaloSpill(View card, MetalPanelDrawable panel, android.view.ViewGroup host) {
+            this.card = card;
+            this.panel = panel;
+            this.host = host;
+            this.follow = (v, l, t, r, b, ol, ot, or, ob) -> place();
+        }
+
+        static void attach(View card, MetalPanelDrawable panel, int levelsUp) {
+            detach(card);
+            android.view.ViewParent p = card.getParent();
+            for (int i = 1; i < levelsUp && p != null; i++) p = p.getParent();
+            if (!(p instanceof android.view.ViewGroup)) return;
+            HaloSpill s = new HaloSpill(card, panel, (android.view.ViewGroup) p);
+            card.setTag(R.id.halo_spill, s);
+            // A container with no background may skip its own draw pass, and its overlay with it.
+            s.host.setWillNotDraw(false);
+            s.host.getOverlay().add(s);
+            card.addOnLayoutChangeListener(s.follow);
+            s.host.addOnLayoutChangeListener(s.follow);
+            s.place();
+        }
+
+        static void detach(View card) {
+            Object o = card.getTag(R.id.halo_spill);
+            if (!(o instanceof HaloSpill)) return;
+            HaloSpill s = (HaloSpill) o;
+            s.host.getOverlay().remove(s);
+            card.removeOnLayoutChangeListener(s.follow);
+            s.host.removeOnLayoutChangeListener(s.follow);
+            card.setTag(R.id.halo_spill, null);
+        }
+
+        private void place() {
+            android.graphics.Rect r = new android.graphics.Rect(0, 0, card.getWidth(), card.getHeight());
+            try {
+                host.offsetDescendantRectToMyCoords(card, r);
+            } catch (IllegalArgumentException notInside) {
+                return;
+            }
+            setBounds(r);
+            invalidateSelf();
+            host.invalidate();
+        }
+
+        @Override public void draw(Canvas c) {
+            if (getBounds().isEmpty()) return;
+            panel.drawHalo(c, getBounds(), SPILL);
+        }
+
+        @Override public void setAlpha(int alpha) { }
+        @Override public void setColorFilter(android.graphics.ColorFilter cf) { }
+        @Override public int getOpacity() { return android.graphics.PixelFormat.TRANSLUCENT; }
     }
 
     /** 2026-12-13: a halo past a view's edge is repainted with its parent, so none is left behind. */

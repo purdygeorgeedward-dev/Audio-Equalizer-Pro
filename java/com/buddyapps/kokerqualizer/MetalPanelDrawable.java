@@ -192,6 +192,20 @@ class MetalPanelDrawable extends Drawable {
         }
     }
 
+    /**
+     * 2026-12-13: draws only this panel's halo for {@code bounds}, at {@code strength} of its glow.
+     * Used for the faint light a chosen preset spills over the cards around it.
+     */
+    void drawHalo(Canvas c, Rect bounds, float strength) {
+        if (glow <= 0f || strength <= 0f) return;
+        RectF h = new RectF(bounds.left + outerPad, bounds.top + outerPad, bounds.right - outerPad, bounds.bottom - outerPad);
+        haloPaint.setStyle(Paint.Style.FILL);
+        haloPaint.setColor(ProTheme.alpha(accent, (int) (255 * glow * Math.min(1f, strength))));
+        haloPaint.setMaskFilter(new BlurMaskFilter(dpUnit * haloDp, BlurMaskFilter.Blur.OUTER));
+        c.drawRoundRect(h, radius, radius, haloPaint);
+        haloPaint.setMaskFilter(null);
+    }
+
     @Override public void setAlpha(int alpha) { fill.setAlpha(alpha); }
     @Override public void setColorFilter(ColorFilter cf) { fill.setColorFilter(cf); }
     @Override public int getOpacity() { return PixelFormat.TRANSLUCENT; }
