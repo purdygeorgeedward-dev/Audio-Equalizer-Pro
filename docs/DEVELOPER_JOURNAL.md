@@ -62,6 +62,7 @@ Full detail: [push log](https://github.com/purdygeorgeedward-dev/Audio-Equalizer
 | `cd78097` | Dec 13 | Owner: "A sliver of space in between please." Player buttons 2 dp apart. Not built |
 | `a2dc0c9` | Dec 13 | Owner: "A little less." Player button gap 1.2 dp. Not built |
 | `7cac3c5` | Dec 13 | Owner: "A tiny bit more glow." Halo boost on lit player buttons and chosen tab. Not built |
+| `ca3463c` | Dec 13 | Owner: "A touch more." Halo boost 0.6. Not built |
 
 Decisions recorded in these days: radio station logos and the old genre curves stay deleted (the
 owner's call, Dec 11); MusicBrainz at $0 until the app makes money (Dec 11); Suno video dropped over
