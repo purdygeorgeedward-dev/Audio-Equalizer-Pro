@@ -83,6 +83,7 @@ Full detail: [push log](https://github.com/purdygeorgeedward-dev/Audio-Equalizer
 | `98770b6` | Dec 13 | Owner: big knob would not turn and Back moved to the previous tab; knob band excluded from the system back swipe. Not built |
 | `aa4bb32` | Dec 13 | Owner: folder taps jumped to random tracks or other folders; folder songs now play through their own folder, playlist untouched. Not built |
 | `c21a4ec` | Dec 13 | Owner: Player Now Playing song title white, no LED dots on the Player screen. Not built |
+| `4df70c7` | Dec 13 | Owner: Player list-view title, artist, format and time in a dark sunken window, not on the metal. Not built |
 
 Decisions recorded in these days: radio station logos and the old genre curves stay deleted (the
 owner's call, Dec 11); MusicBrainz at $0 until the app makes money (Dec 11); Suno video dropped over
