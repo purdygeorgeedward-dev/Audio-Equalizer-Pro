@@ -14,7 +14,7 @@ Related: [Building](BUILDING.md) · [Architecture](ARCHITECTURE.md) · [Audit](A
 |---|---|
 | Entry point | `tests/KokerUnitTests.java` — `public static void main(String[])` |
 | Support | `tests/android/util/Base64.java` — 23-line shim, see below; `tests/org/json/*.java` — real `org.json` for the JVM (the SDK jar only has stubs) |
-| Size | 40 named cases, 386 assertions; all passed in CI #37 (1.0.0-beta.24, 2026-12-13) |
+| Size | 40 named cases, 386 assertions; all passed in CI #37 (1.0.0-beta.24, 2026-12-13). 388 on main since e8cc71c (local run, not built) |
 <!-- 2026-12-13 old: | Size | 40 named cases, 377 assertions; all passed in CI #36 (1.0.0-beta.23, 2026-12-13) | -->
 | Framework | none — a `check(String name, boolean cond)` assertion helper plus a `runCase(...)` runner that isolates each case |
 | Exit status | `0` all passed, `1` if any assertion failed or a case threw — safe for CI |
@@ -157,7 +157,7 @@ checklist referenced from the PR template.
 | Now Playing cover | Tap the cover: it covers the top of the player, frame included, fitted to width; tap closes; changing track or tab closes or follows it (music only) |
 | Podcasts | Search (Podcast Index), follow, stream or download an episode, play it offline, speed 0.75x to 2x; **the EQ applies at every speed** (owed by the owner) |
 | Podcast image grids | Open a show with many episodes (4 columns): every tile keeps its image, none flips between the episode image and the show cover; scroll down and back; Discover grid covers stay steady too (831347f, 1.0.0-beta.24) |
-| Accent color button | All tools > Settings and Player > Settings: Accent color shows the rainbow wheel with the current accent in the center; pick a new color and the center follows; a new install starts on #FF931F (hue 31), a saved #FFA21F or #FF8A1F moves to it, any other pick stays (5cc24fd, 1.0.0-beta.24) |
+| Accent color button | All tools > Settings and Player > Settings: Accent color shows the rainbow wheel with the current accent in the center; pick a new color and the center follows; a new install starts on #FF931F (hue 31), a saved #FFA21F or #FF8A1F moves to it, any other pick stays (5cc24fd, 1.0.0-beta.24); the Orange swatch is #FF931F and its ring shows on a fresh install, a saved #FF6600 moves to it (e8cc71c, unbuilt) |
 | Podcast downloads | Download, list, play offline and delete saved episodes (owed by the owner) |
 | Playlist editor | Text size 7 to 18 sp by pinch and ⋮ menu, columns resize with no minimum, full-screen editor follows the text size |
 | Folders view | Pinch and ⋮ Playlist text size change the Folders text too (shared setting); Folder/Tracks and Filename/Artist/Dur dividers drag to a sliver; Full screen opens with thin side and bottom margins and Done closes it; tapping a folder with subfolders goes one level down, "Songs in this folder" opens its songs, "Up one folder" and Back go up a level; a sideways drag on the list slides long names to their end and a vertical swipe still scrolls; divider drags still work (2426599, unbuilt) |

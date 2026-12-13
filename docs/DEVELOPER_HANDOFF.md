@@ -7,6 +7,9 @@ Current build (2026-12-13): **1.0.0-beta.24**, versionCode **71**, source `23034
 `release-1.0.0-beta.24`, [CI #37](https://github.com/purdygeorgeedward-dev/Audio-Equalizer-Pro/actions/runs/49130803574)
 (APK and signed `.aab`, 386 assertions). Next build takes versionCode **72**. Build steps: [RELEASING.md § Every build](RELEASING.md#every-build).
 
+Pushed to main since beta.24, not built yet (2026-12-13):
+- `e8cc71c` Orange swatch is the hue 31 default `#FF931F` (was `#FF6600`); a saved old Orange moves to it (`tools/gen-accent-themes.py`, `AccentThemes`, `accent_themes.xml`, `EqStore.OLD_ORANGE_SWATCH`).
+
 In beta.24 (everything pushed to main since beta.23). Not in it: the Player EQ sub-tab removal (written in another thread, not pushed).
 - `8261e36` Radio: station search and Full screen share one row (`ProPlayerPage.buildTable`, `syncExpandedListBar`).
 - `4293700` Default EQ preset is Headphones (was Car Bass) for new installs and settings resets (`EqStore.Settings`).

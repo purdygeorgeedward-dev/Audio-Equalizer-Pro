@@ -7,6 +7,8 @@ All notable changes to **Audio Equalizer Pro** (formerly **Kokerqualizer**, rena
 
 ## [Unreleased]
 
+- The Orange swatch in the accent picker is now the hue 31 default (#FF931F), was #FF6600, so the default and Orange are the same color and the white ring lands on Orange. A saved old Orange (#FF6600) moves to it.
+
 ## [1.0.0-beta.24] - 2026-12-13
 
 - Build 71, following 1.0.0-beta.23 (build 70).

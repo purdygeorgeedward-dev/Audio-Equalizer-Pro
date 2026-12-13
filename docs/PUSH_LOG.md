@@ -649,3 +649,11 @@ Asked for ("Yes. And build.", to attaching the repo and pushing the accent chang
 - Release target branch release-1.0.0-beta.24 pushed at 2303405. Tag v1.0.0-beta.24 and the GitHub release are the owner's to make.
 - In the build: 8261e36, 4293700, 831347f, 2426599, 54a47f6, 5cc24fd. Not in it: the Player EQ sub-tab removal (not pushed).
 - Docs: release notes docs/releases/v1.0.0-beta.24.md and index row, ROADMAP current release and done rows, TESTING check count, DEVELOPER_HANDOFF pointer, this log. Handoff branch docs/developer-handoff-2026-12-11: current build, main now and journal rows.
+
+## 2026-12-13 9:04 AM MT: Orange swatch is the hue 31 default
+
+Asked for ("Custom hue 31 has not replaced the orange preset.").
+- Commit e8cc71c on main. The accent picker's Orange swatch (second of ten) was #FF6600, so the hue 31 default #FF931F matched no swatch and no ring showed. tools/gen-accent-themes.py SWATCHES: Orange is now 0xFF931F (old list commented); re-run, so AccentThemes.SWATCH_COLORS and the AccentTheme_s1 / AccentAlert_s1 overlays are #FF931F. One picker serves All tools > Settings and Player > Settings, so both change. Default and Orange are now one color: the ring lands on Orange on a fresh install, and hue 31 on the slider lands on it too.
+- EqStore: a saved #FF6600 moves to the default (OLD_ORANGE_SWATCH), alongside the old #FFA21F and #FF8A1F defaults. Old line commented. Other picks kept.
+- Checked: unit harness 388 passed, 0 failed (two new checks: Orange swatch equals the default; a saved #FF6600 moves to it). No build. Not in beta.24.
+- Docs: CHANGELOG [Unreleased], TESTING, DEVELOPER_HANDOFF pointer, this log. Handoff branch docs/developer-handoff-2026-12-11: main now row and a journal row.
