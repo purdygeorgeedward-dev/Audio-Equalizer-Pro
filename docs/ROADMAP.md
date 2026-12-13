@@ -5,7 +5,8 @@ item below is a link to the finding that justifies it — nothing here is invent
 
 | | |
 |---|---|
-| Current release | 1.0.0-beta.26 (`versionCode` 73), built 2026-12-13 from `e758eab` |
+| Current release | 1.0.0-beta.27 (`versionCode` 74), built 2026-12-13 from `09c65dd` |
+<!-- 2026-12-13 old: | Current release | 1.0.0-beta.26 (`versionCode` 73), built 2026-12-13 from `e758eab` | -->
 <!-- 2026-12-13 old: | Current release | 1.0.0-beta.22 (`versionCode` 69), built 2026-12-12; main is at `39203f5` with unbuilt playlist editor changes (2026-12-13) | -->
 <!-- 2026-12-13 old: | Current release | 2.0.14 (`versionCode` 45) | -->
 | Basis | 40 audit findings, 2026-12-04 |
@@ -161,6 +162,10 @@ mockups. Work is driven by the owner's requests, not the audit. Per-build detail
 | Podcast cover grids no longer flicker | beta.24 |
 | Orange swatch is the hue 31 default | beta.25 |
 | Player EQ sub-tab deleted | beta.26 |
+| Radio: Starter Dial label, Station / Location header bar and station icons removed | beta.27 |
+| Full screen Done shows two down arrows | beta.27 |
+| Soft round halos on lit buttons, no accent line, not cut into boxes | beta.27 |
+| EQ: steel Link button, Save/Reset icons closer, smaller preset name | beta.27 |
 
 Open, waiting on the owner (nobody starts these without the owner's go-ahead):
 

@@ -3,15 +3,17 @@
 The full handoff and the developer journal live on the docs branch
 [`docs/developer-handoff-2026-12-11`](https://github.com/purdygeorgeedward-dev/Audio-Equalizer-Pro/blob/docs/developer-handoff-2026-12-11/docs/DEVELOPER_HANDOFF.md). Read that first.
 
-Current build (2026-12-13): **1.0.0-beta.26**, versionCode **73**, source `e758eab`, target branch
-`release-1.0.0-beta.26`, [CI #39](https://github.com/purdygeorgeedward-dev/Audio-Equalizer-Pro/actions/runs/49134454982)
-(APK and signed `.aab`, 388 assertions). Next build takes versionCode **74**. Build steps: [RELEASING.md § Every build](RELEASING.md#every-build).
-Release notes for beta.26 cover everything since beta.23 (no GitHub releases made for beta.24 or beta.25 yet).
+Current build (2026-12-13): **1.0.0-beta.27**, versionCode **74**, source `09c65dd`, target branch
+`release-1.0.0-beta.27`, [CI #40](https://github.com/purdygeorgeedward-dev/Audio-Equalizer-Pro/actions/runs/49138143903)
+(APK and signed `.aab`, 388 assertions). Next build takes versionCode **75**. Build steps: [RELEASING.md § Every build](RELEASING.md#every-build).
+Release notes for beta.27 cover everything since beta.26.
 
-Pushed since beta.26 (not built):
+Pushed since beta.27 (not built): nothing yet.
+
+In beta.27 (since beta.26):
 - `b4db01e` EQ row: Link button is a spun-steel disc (`ProWidgets.SteelButtonDrawable`, uses `ProTheme.drawSteel`, soft halo while linked, 30 dp); Save/Reset icon gap 2 dp and side padding 8 dp (`EqPage.compact`); preset name 12.5 sp (was 14). Previews `previews/eq-row-2026-12-13/`.
 - `9b02883` Soft halos on lit buttons: `MetalPanelDrawable.haloOnly` draws an OUTER blur of the panel shape (`HALO_DP` 9); `IconButton`, `ToolButton`, genre cards and `SubTabBar` use it; `ProWidgets.unclipParents` stops parents clipping the halo into a box (never a scrolling list).
-- `fd0088e` Player sub-tabs: chosen tab is halo only (`MetalPanelDrawable.haloOnly`, no accent border; `SubTabBar.drawBoxed` accent fill commented out). Other lit buttons (shuffle, repeat and the like) still have the border.
+- `fd0088e` Player sub-tabs: chosen tab is halo only (`MetalPanelDrawable.haloOnly`, no accent border; `SubTabBar.drawBoxed` accent fill commented out). Other lit buttons followed in 9b02883.
 - `111a444` Full screen Done shows two down arrows: new hand-built `ProIcons` "double_arrow_down" (two stacked expand_more chevrons) on `playlistDone` (was "check") and on `expandedListToggle` while open (`syncExpandedListBar`). Old code commented out.
 - `14a1f16` Radio: no radio icon beside station names (`COLS_RADIO` icon column 0 wide, `logoCol = -1`), old code commented out.
 - `51bc583` Radio: Starter Dial label and the Station / Location header bar removed, old code commented out (`ProPlayerPage.buildTable`, `applySub`, `strings.xml player_radio_starter`). Starter stations still list.

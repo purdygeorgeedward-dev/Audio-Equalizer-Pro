@@ -726,3 +726,11 @@ Asked for ("The circles around the round buttons light up but get cut off into b
 - b4db01e: EQ Link button is a spun-steel disc (`ProWidgets.SteelButtonDrawable`) with the soft halo while linked; Save and Reset icon gap 6 to 2 dp, side padding 10 to 8 dp; preset name 14 to 12.5 sp. Old code commented out.
 - Checked: whole app compiles, 0 errors; unit harness 388 passed, 0 failed; Robolectric renders of the lit buttons and the EQ row (previews in `previews/eq-row-2026-12-13/`).
 - Docs: CHANGELOG [Unreleased], DEVELOPER_HANDOFF (main and docs branch), this log. [skip ci]. Build beta.27 follows (asked for).
+
+## 2026-12-13 10:10 AM MT: commit 09c65dd (branch main), build 1.0.0-beta.27
+
+Asked for ("Let's try it on all the buttons if the same type and see how it looks in a build.").
+- app.properties versionCode 74, versionName 1.0.0-beta.27 (old values commented out); README table regenerated and checked; CHANGELOG [1.0.0-beta.27]; RELEASING code list (next 75).
+- Run workflow on main: [CI #40](https://github.com/purdygeorgeedward-dev/Audio-Equalizer-Pro/actions/runs/49138143903) passed, 388 assertions, release-signed APK (artifact 16686178091) and `.aab` (artifact 16686257159), expire 2026-12-27.
+- Target branch `release-1.0.0-beta.27` pushed at 09c65dd. Tag `v1.0.0-beta.27` and the GitHub release are the owner's.
+- Docs: releases/v1.0.0-beta.27.md (notes cover everything since beta.26), releases/README, ROADMAP, TESTING, ARCHITECTURE, DEVELOPER_HANDOFF (main and docs branch), DEVELOPER_JOURNAL, this log. [skip ci].
