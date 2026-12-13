@@ -81,6 +81,7 @@ Full detail: [push log](https://github.com/purdygeorgeedward-dev/Audio-Equalizer
 | `9394751` | Dec 13 | Owner: Next button back on the mini strip beside play/pause. Not built |
 | `4e34992` | Dec 13 | Owner: shuffle and repeat messages pop up just above their buttons. Not built |
 | `98770b6` | Dec 13 | Owner: big knob would not turn and Back moved to the previous tab; knob band excluded from the system back swipe. Not built |
+| `aa4bb32` | Dec 13 | Owner: folder taps jumped to random tracks or other folders; folder songs now play through their own folder, playlist untouched. Not built |
 
 Decisions recorded in these days: radio station logos and the old genre curves stay deleted (the
 owner's call, Dec 11); MusicBrainz at $0 until the app makes money (Dec 11); Suno video dropped over
