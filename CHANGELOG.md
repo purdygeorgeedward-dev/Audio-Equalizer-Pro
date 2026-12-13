@@ -14,6 +14,8 @@ All notable changes to **Audio Equalizer Pro** (formerly **Kokerqualizer**, rena
 - Player Folders view works like the playlist: it uses the playlist text size (7 to 18 sp, by pinch or the ⋮ Playlist text size menu) and the headings, row height and folder icon follow it; its columns have no minimum width; a Full screen button opens it with 2 dp side and bottom margins.
 - Folders view browses the folder tree one level at a time: a folder with subfolders opens to its subfolders, with a "Songs in this folder" row when it has songs of its own; "Up one folder" (and Back) goes up a level and replaces "Back to folders". Track counts include subfolders.
 - Folders view: drag sideways on the list to slide long folder names and file names, so the end of a name can be read.
+- Default orange moved from hue 35 (#FFA21F) to hue 31 (#FF931F), same saturation and brightness. A saved old default (#FFA21F or #FF8A1F) follows it; any other picked color is kept.
+- Accent color buttons in All tools > Settings and Player > Settings show a small rainbow wheel in a steel bezel with the current accent in the center (All tools > Settings had none; Player > Settings had a flat 8-slice wheel).
 
 ## [1.0.0-beta.23] - 2026-12-13
 

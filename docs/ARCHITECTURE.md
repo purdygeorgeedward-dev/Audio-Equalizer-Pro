@@ -96,7 +96,7 @@ The dependency rule is one-way: **entry points → controllers → state → eng
 | `ProUiController.java` | Shell: two-line header, collapsible top bar (thin chevron bar), four tabs, ⋮ menu, accent dialog, Back history through tabs and screens (never leaves the app) |
 | `ProPages.java` | VOLUME, EQUALIZER and PRESETS pages; landscape two-pane Equalizer; preset row with Save, Reset and the round Link button (Linked Bands) |
 | `ProWidgets.java` | Header, tab bar, Bass/Treble/Compressor/Limiter toggle cards (no side padding since 1.0.0-beta.22), genre preset cards and rows |
-| `ProTheme.java` · `AccentThemes.java` · `MetalPanelDrawable.java` · `ProIcons.java` | Brushed-metal look, accent color (default `#FFA21F`, hue 35), generated accent styles, every metal surface, icons drawn in code (Material Symbols paths, Apache 2.0) |
+| `ProTheme.java` · `AccentThemes.java` · `MetalPanelDrawable.java` · `ProIcons.java` | Brushed-metal look, accent color (default `#FF931F`, hue 31, since 2026-12-13; `#FFA21F` hue 35 before), generated accent styles, every metal surface, icons drawn in code (Material Symbols paths, Apache 2.0) |
 | `VolumeKnobView` · `AnalogVuView` · `BalanceSliderView` · `SpectrumBarsView` · `EqCurveGraphView` · `EqSliderBankView` · `SteelSwitchView` · `HueSliderView` | The drawn controls on the Pro pages |
 | `LinkedBandDrag.java` | Pure gesture math for Linked Bands: each frame is recomputed from the starting curve (unit tested) |
 

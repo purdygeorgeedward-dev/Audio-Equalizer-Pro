@@ -630,3 +630,12 @@ Asked for ("They should all default to headphones.").
 - Still not Headphones: the phone-speaker route preset (`phonePresetId`, Phone Speaker). Not part of this ask.
 - Unit harness not run in this session (no Android SDK here). CHANGELOG [Unreleased] updated. No build.
 - Docs commit 8ecc7b6 on main (DEVELOPER_HANDOFF pointer, this log). Docs branch docs/developer-handoff-2026-12-11 at e3d58f0: handoff "main now" row and a journal row for 54a47f6.
+
+## 2026-12-13 8:53 AM MT: Default accent hue 31; color wheel on Accent color buttons
+
+Asked for ("Can we change the orange default to hue 31? And we still don't have any kind of color wheel or rainbow on the button for Accent Color in Settings.").
+- Commit 5cc24fd on main. Old lines commented out with dated notes.
+- Default accent: hue 35 `#FFA21F` to hue 31 `#FF931F`, same saturation (0.88) and brightness (1.0), matching the Settings hue slider at 31: `EqStore.DEFAULT_UI_ACCENT`, `styles.xml` colorAccent, `tools/gen-accent-themes.py` (re-run; only `AccentAlert_default` and `AccentTheme_default` changed in `accent_themes.xml`). A saved `#FFA21F` or `#FF8A1F` moves to the new default (`OLD_DEFAULT_UI_ACCENT_2`); any other pick is kept. Amber `#FFB300` unchanged. Preset accent (`DEFAULT_ACCENT`) unchanged.
+- Color wheel: new `ProWidgets.AccentWheelDrawable`, drawn in code (original): steel bezel, 12-hue rainbow ring from `HueSliderView.colorForHue`, sunken well and the current accent as a glowing center. Added to All tools > Settings Accent color (had none) and to Player > Settings Accent color (replaces the flat 8-slice `ic_accent_wheel.xml` from 4eab8f7, which stays in res, unused). The center follows a new pick.
+- Checked: whole tree compiles (javac against android-all 16, stub R); unit harness 379 passed, 0 failed, with new checks for the default and the migration; Robolectric previews at 384x780 dp: /mnt/project-files/audio-equalizer-pro/previews/accent-2026-12-13/ (before/ and after/, plus a hue 35 vs 31 swatch). No build.
+- Docs: CHANGELOG [Unreleased], ARCHITECTURE, TESTING row, DEVELOPER_HANDOFF pointer, this log. Handoff branch docs/developer-handoff-2026-12-11: "main now" row and a journal row.
