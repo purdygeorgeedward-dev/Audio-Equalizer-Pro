@@ -7,6 +7,8 @@ All notable changes to **Audio Equalizer Pro** (formerly **Kokerqualizer**, rena
 
 ## [Unreleased]
 
+- Presets: the chosen preset card and preset row glow much more, with a wide halo that shows past the card's edges and over the cards around it instead of being cut off. The Link button on the Equalizer is smaller.
+
 ## [1.0.0-beta.27] - 2026-12-13
 
 - Build 74, following 1.0.0-beta.26 (build 73).

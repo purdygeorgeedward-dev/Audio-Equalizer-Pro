@@ -734,3 +734,12 @@ Asked for ("Let's try it on all the buttons if the same type and see how it look
 - Run workflow on main: [CI #40](https://github.com/purdygeorgeedward-dev/Audio-Equalizer-Pro/actions/runs/49138143903) passed, 388 assertions, release-signed APK (artifact 16686178091) and `.aab` (artifact 16686257159), expire 2026-12-27.
 - Target branch `release-1.0.0-beta.27` pushed at 09c65dd. Tag `v1.0.0-beta.27` and the GitHub release are the owner's.
 - Docs: releases/v1.0.0-beta.27.md (notes cover everything since beta.26), releases/README, ROADMAP, TESTING, ARCHITECTURE, DEVELOPER_HANDOFF (main and docs branch), DEVELOPER_JOURNAL, this log. [skip ci].
+
+## 2026-12-13 10:25 AM MT: commit fcb3cc3 (branch main)
+
+Asked for ("The presets don't show much light at all. These need to be much bigger halo effects and should not be cut off by box areas. Also please make the link button smaller." and "The halo around presets is almost nothing.").
+- Cause: in beta.27 the preset cards and rows never unclipped their parents, so their halo was clipped to the card, and touching neighbours covered it.
+- Preset cards and rows: halo reach 28 dp (`MetalPanelDrawable.haloDp`), brighter (wide pass twice plus a tight pass, full strength on rows too, was 0.9), parents unclipped on attach, chosen card and its grid row lifted over neighbours (`setTranslationZ`, no shadow). Old code commented out.
+- EQ Link button 22 dp (was 30).
+- Checked: whole app compiles, 0 errors; unit harness 388 passed, 0 failed; Robolectric renders in `previews/preset-halo-2026-12-13/`.
+- Docs: CHANGELOG [Unreleased], DEVELOPER_HANDOFF (main and docs branch), this log. [skip ci], no build.

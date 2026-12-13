@@ -8,7 +8,8 @@ Current build (2026-12-13): **1.0.0-beta.27**, versionCode **74**, source `09c65
 (APK and signed `.aab`, 388 assertions). Next build takes versionCode **75**. Build steps: [RELEASING.md § Every build](RELEASING.md#every-build).
 Release notes for beta.27 cover everything since beta.26.
 
-Pushed since beta.27 (not built): nothing yet.
+Pushed since beta.27 (not built):
+- `fcb3cc3` Preset halos: `MetalPanelDrawable.haloDp()` (preset cards and rows use `ProWidgets.PRESET_HALO_DP` 28 dp; wide pass drawn twice plus a tight pass); `GenreCard` and `PresetRow` unclip their parents on attach and lift over neighbours with `setTranslationZ` (`HALO_Z`, outline provider null so no shadow; the grid row is lifted too via `ProWidgets.liftParent`). In beta.27 their halos were clipped to the card. EQ Link button 22 dp (was 30). Previews `previews/preset-halo-2026-12-13/`.
 
 In beta.27 (since beta.26):
 - `b4db01e` EQ row: Link button is a spun-steel disc (`ProWidgets.SteelButtonDrawable`, uses `ProTheme.drawSteel`, soft halo while linked, 30 dp); Save/Reset icon gap 2 dp and side padding 8 dp (`EqPage.compact`); preset name 12.5 sp (was 14). Previews `previews/eq-row-2026-12-13/`.
