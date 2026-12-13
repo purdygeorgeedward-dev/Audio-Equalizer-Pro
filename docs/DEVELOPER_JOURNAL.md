@@ -13,3 +13,25 @@
 Earlier changes: Rock Reset restores factory values, added Pop, optional Linked Bands, and Bass/Treble tilt. A supported audio route is required for dynamics effects; unavailable Compressor/Limiter are not claimed to work. Audio handoff changes separate internal playback from browser playback. Physical-device verification of Stop and local-to-Chrome handoff is still needed.
 
 See the [developer handoff](DEVELOPER_HANDOFF.md) for the restart sequence.
+
+## 2026-12-11 to 2026-12-13 · main, betas 16 to 22
+
+The visualizer branch was merged into main for 1.0.0-beta.16; from then on all work is on main.
+Full detail: [push log](https://github.com/purdygeorgeedward-dev/Audio-Equalizer-Pro/blob/main/docs/PUSH_LOG.md), [CHANGELOG](https://github.com/purdygeorgeedward-dev/Audio-Equalizer-Pro/blob/main/CHANGELOG.md),
+[version history](https://github.com/purdygeorgeedward-dev/Audio-Equalizer-Pro/blob/main/docs/releases/README.md).
+
+| Build | Date (MT) | Changes and evidence |
+| --- | --- | --- |
+| beta.16 (63) | Dec 11 | Podcasts on Podcast Index, Butterchurn visualizer and preset reset merged; draggable column widths; special-use EQ service; default orange hue 35. CI #28 |
+| beta.17 (64) | Dec 11 | Version bump only, first build with the Podcast Index keys. CI #29 |
+| beta.18 (65) | Dec 11 | Podcast downloads, timeline and speed; resizable cover grids; playlist text size; collapsible top bar; two-pane landscape equalizer. Version commits made by the owner. CI #30 |
+| beta.19 (66) | Dec 11–12 | Preset cards touch and are bigger; Back stays in the app; online cover lookup back as a switch, off by default. CI #31 |
+| beta.20 (67) | Dec 12 | Round Link button for Linked Bands; Acoustic Space reverb with the built-in player; Loudspeaker (test). CI #32 |
+| beta.21 (68) | Dec 12 | Player follows whichever app is playing (Switch players removed); slider follows its timeline; music cover tap-to-expand; no preselected track. CI #33; first signed `.aab` CI #34 |
+| beta.22 (69) | Dec 12 | Equalizer switches no longer clipped (card side padding removed). APK and `.aab` CI #35 |
+| `39203f5` | Dec 13 | Playlist editor: text floor 7 sp, pinch fixed, no column minimum, 2 dp margins. Not built |
+| `62c1acc` | Dec 13 | All documents brought up to date; every-build checklist added to RELEASING.md |
+
+Decisions recorded in these days: radio station logos and the old genre curves stay deleted (the
+owner's call, Dec 11); MusicBrainz at $0 until the app makes money (Dec 11); Suno video dropped over
+Suno's terms (Dec 12); every build updates every document, this handoff included (Dec 13).

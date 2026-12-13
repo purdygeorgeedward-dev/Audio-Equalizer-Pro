@@ -1,16 +1,97 @@
 # Audio Equalizer Pro developer handoff
 
-**Parked while Krimble comes first.** Last source checkpoint for the Visualizer Test is [`feature/butterchurn-visualizer` at `2b75a54`](https://github.com/purdygeorgeedward-dev/Audio-Equalizer-Pro/commit/2b75a54b27df170efd91adb9685b73d8079dc89f), version **1.0.0-beta.16-visualizer.10**, build code **71**. This is the existing private test app, not a Play or GitHub Release. See the [journal](DEVELOPER_JOURNAL.md), [build instructions](BUILDING.md), and [tests](TESTING.md).
+Updated 2026-12-13. Read this first if you are a new session, a new developer or another AI picking up
+the work. It lives on the `docs/developer-handoff-2026-12-11` branch; every other document is read
+from **main** (links below go to main). The previous version of this file (Visualizer Test era) is
+commit `bcacbbc` on this branch.
 
-## Next device checks
+## Purpose
 
-1. On Galaxy A26, search Critical Role, confirm publisher art, tap Follow, find it in My Shows, and start an episode. Verify timeline seeking, Back, and play/pause/Stop. Keep Featured, My Shows and live Top 20 separate. Do not add to Featured without explicit approval; search/follow is the user's choice.
-2. Drag actual Folders column dividers left and right without triggering a row tap or breaking vertical scrolling. Number column stays compact and left of the song title. Opening a folder must not start playback.
-3. Start a local MP3, then play in Chrome/Suno, then Stop. Audio should not overlap; show which player owns controls. Check notification access separately from ordinary audio-focus behavior. Do not promise automatic external video discovery from incomplete media metadata.
-4. Check Rock after unsaved edits, Pop, optional Linked Bands, and Bass/Treble. State unavailable dynamics accurately. Full-screen visualizer should respond to local tracks and controls must sit below system bars. Check Bluetooth and long playback separately.
+Audio Equalizer Pro is a paid Android equalizer for Google Play, published under Purdy Design. It
+started from Kokerqualizer ([StallionNz/kokerqualizer](https://github.com/StallionNz/kokerqualizer),
+Apache 2.0, `DynamicsProcessing`). The owner's goal: a great equalizer with a polished screen that
+matches the owner's mockups exactly (dark brushed metal, accent glow; default accent `#FFA21F`, hue 35).
+A built-in music, radio and podcast player sits in the Player tab, but the equalizer comes first.
 
-## Build and release guardrails
+## Where things stand
 
-- Keep the existing Visualizer Test application ID and signing identity for in-place upgrades. Don't create a new signing key or put keys in the repository. Advance code and label on the next candidate. Never overwrite the ordinary app package with a test variant.
-- Record target SHA, tag, title, version, release notes and pre-release status for any GitHub test release. Documentation records are not tags/release objects. Verify the APK before distribution. No Play rollout is implied.
-- Keep original Butterchurn presets unless rights to third-party presets/textures are verified. Preserve the engine license notices. Check commercial metadata API and artwork usage separately before shipping online cover lookup. Keep an opt-out and clear, useful lookup status.
+| | |
+|---|---|
+| Last build | **1.0.0-beta.22**, versionCode **69**, built 2026-12-12 11:33 PM MT, [CI #35](https://github.com/purdygeorgeedward-dev/Audio-Equalizer-Pro/actions/runs/49077037219) (APK and signed `.aab`), source `9266ef4`, target branch `release-1.0.0-beta.22` |
+| main now | `62c1acc` (docs, 2026-12-13). Unbuilt code change since beta.22: `39203f5` playlist editor (text down to 7 sp, pinch fixed, no column minimum, 2 dp margins) |
+| Next build | versionCode **70**; version name is the owner's call (1.0.0-beta.23 follows the pattern) |
+| Play Store | Not uploaded. Closed test needs 12 testers for 14 days. The owner holds the first `.aab` upload until the app is finished. Play Console declaration for the special-use `EqService` and a demo video are still owed |
+| Phone | The owner tests on a Galaxy A26 |
+
+## The owner's rules for working here
+
+These are the owner's words or close to them. Only what the owner calls a rule is a rule; the rest is
+how the owner wants the work done.
+
+- **Rule:** "Don't make changes without approval." No code change, push or build unless the owner approved that specific change. When the owner says "make that change", do it; don't hold it back.
+- **Rule:** "Anything not okayed for commercial use gets pulled." Check every third-party library, asset and service against its current license and terms before using it. Items not cleared for a paid app are deleted outright (no retired copies), with one short line in the notes.
+- "Stop waiting on my answer." Make small calls yourself; ask only when a step truly can't go on without the owner. Discuss before starting unasked work; do only what was asked.
+- Never rely on general knowledge; research fresh each time.
+- Comment out old code with a dated note rather than deleting it (pulled third-party items are the exception). Push with `[skip ci]`; builds run only when the owner asks ("Don't auto build on push").
+- Every push gets a dated entry in [docs/PUSH_LOG.md](https://github.com/purdygeorgeedward-dev/Audio-Equalizer-Pro/blob/main/docs/PUSH_LOG.md).
+- **Every build updates every document**, this handoff included ([checklist](https://github.com/purdygeorgeedward-dev/Audio-Equalizer-Pro/blob/main/docs/RELEASING.md#every-build)). After every build, report the release notes, push the release target branch and give the APK link.
+- Never write "not tested on a phone" in release notes.
+- "We don't want to do anything but be a great equalizer." No piracy-like features, nothing that may violate someone's rights. Suno video was dropped over Suno's terms; don't raise it again.
+- Player look must match the owner's five player mockups, not just resemble them; accent color instead of fixed orange; no window buttons; rows of buttons touch with no gaps.
+- New job, new working thread or session, briefed from these docs, to limit drift.
+- No emojis in anything written to the owner.
+
+## How to work in the repository
+
+1. Read, on main: [README](https://github.com/purdygeorgeedward-dev/Audio-Equalizer-Pro/blob/main/README.md), [Architecture](https://github.com/purdygeorgeedward-dev/Audio-Equalizer-Pro/blob/main/docs/ARCHITECTURE.md), [Building](https://github.com/purdygeorgeedward-dev/Audio-Equalizer-Pro/blob/main/docs/BUILDING.md), [Releasing](https://github.com/purdygeorgeedward-dev/Audio-Equalizer-Pro/blob/main/docs/RELEASING.md), [Testing](https://github.com/purdygeorgeedward-dev/Audio-Equalizer-Pro/blob/main/docs/TESTING.md), [Push log](https://github.com/purdygeorgeedward-dev/Audio-Equalizer-Pro/blob/main/docs/PUSH_LOG.md) (newest at the bottom), [CHANGELOG](https://github.com/purdygeorgeedward-dev/Audio-Equalizer-Pro/blob/main/CHANGELOG.md), [Roadmap § Product track](https://github.com/purdygeorgeedward-dev/Audio-Equalizer-Pro/blob/main/docs/ROADMAP.md#product-track).
+2. Build has no Gradle: `build-apk.sh` (aapt2, javac, d8, zipalign, apksigner) and `tools/build-aab.sh` (bundletool 1.18.3) with values from `app.properties`. Java package stays `com.buddyapps.kokerqualizer`; installed package is `com.purdydesign.audioequalizerpro`.
+3. CI (`.github/workflows/ci.yml`) runs only when started with **Run workflow** on main. It runs the unit harness (`tests/KokerUnitTests.java`, 40 cases, 377 assertions), builds the release-signed APK and `.aab`, and uploads `audio-equalizer-pro-apk` and `audio-equalizer-pro-aab` (kept 14 days).
+4. Repository secrets (names only): `RELEASE_KEYSTORE_BASE64`, `RELEASE_KEYSTORE_PASSWORD`, `RELEASE_KEY_ALIAS` (`audioeq`), `RELEASE_KEY_PASSWORD`, `PODCASTINDEX_API_KEY`, `PODCASTINDEX_API_SECRET`. Never put key material in the repository or in notes.
+5. UI previews: changes are shown to the owner as rendered pictures before or after a push. The Robolectric preview harness is not in the repository; previews are kept in the project files under `audio-equalizer-pro/previews/<change>-<date>/`.
+6. AI sessions can push branches but get 403 on tags; tags and GitHub release entries are the owner's.
+
+## Build and release procedure
+
+Follow [Releasing § Every build](https://github.com/purdygeorgeedward-dev/Audio-Equalizer-Pro/blob/main/docs/RELEASING.md#every-build). In short: version commit
+(`app.properties`, unique higher versionCode, README version row via `tools/readme-versions.sh`) →
+CHANGELOG → Run workflow → push `release-<versionName>` at the version commit → release notes in
+`docs/releases/v<versionName>.md` and a row in [releases/README.md](https://github.com/purdygeorgeedward-dev/Audio-Equalizer-Pro/blob/main/docs/releases/README.md) →
+push log → every other document whose facts changed → this handoff → report tag, title, target,
+notes and the APK and `.aab` links to the owner. Details of the bundle: [Releasing § App bundle](https://github.com/purdygeorgeedward-dev/Audio-Equalizer-Pro/blob/main/docs/RELEASING.md#app-bundle).
+
+### Recent builds and artifacts
+
+| Version | Code | Source | CI | APK | AAB | Artifacts expire |
+|---|---:|---|---|---|---|---|
+| 1.0.0-beta.22 | 69 | `9266ef4` | #35 | [APK](https://github.com/purdygeorgeedward-dev/Audio-Equalizer-Pro/actions/runs/49077037219/artifacts/16660358561) | [AAB](https://github.com/purdygeorgeedward-dev/Audio-Equalizer-Pro/actions/runs/49077037219/artifacts/16660512971) | 2026-12-27 |
+| 1.0.0-beta.21 | 68 | `ecf2d4a` | #33 / #34 | [APK](https://github.com/purdygeorgeedward-dev/Audio-Equalizer-Pro/actions/runs/49074960939/artifacts/16659856644) | [AAB](https://github.com/purdygeorgeedward-dev/Audio-Equalizer-Pro/actions/runs/49075202461/artifacts/16659781528) | 2026-12-27 |
+| 1.0.0-beta.20 | 67 | `9134b48` | #32 | [APK](https://github.com/purdygeorgeedward-dev/Audio-Equalizer-Pro/actions/runs/49030423753/artifacts/16640004516) | — | 2026-12-26 |
+| 1.0.0-beta.19 | 66 | `04702f0` | #31 | [APK](https://github.com/purdygeorgeedward-dev/Audio-Equalizer-Pro/actions/runs/48934405483/artifacts/16599378592) | — | 2026-12-26 |
+| 1.0.0-beta.18 | 65 | `f199887` | #30 | [APK](https://github.com/purdygeorgeedward-dev/Audio-Equalizer-Pro/actions/runs/48931019012/artifacts/16597857224) | — | 2026-12-26 |
+| 1.0.0-beta.17 | 64 | `b587786` | #29 | [APK](https://github.com/purdygeorgeedward-dev/Audio-Equalizer-Pro/actions/runs/48842578987/artifacts/16554013147) | — | 2026-12-25 |
+
+### Tags and GitHub releases (as of 2026-12-13, the owner's to fix)
+
+- `v1.0.0-beta.18`: release is still a **draft**, target main; no `release-1.0.0-beta.18` branch exists.
+- `v1.0.0-beta.19`: tag points at `e482e60` (a later notes commit), not the built commit `04702f0`.
+- beta.20: tag is named `v.1.0.0-beta.20` (extra dot); it points at the right commit `9134b48`.
+- beta.21 and beta.22: no tags or releases yet. Targets `release-1.0.0-beta.21` (`ecf2d4a`) and `release-1.0.0-beta.22` (`9266ef4`).
+- The old handoff named a "Visualizer Test" build, 1.0.0-beta.16-visualizer.10 with code 71, on `feature/butterchurn-visualizer` at `2b75a54`. That branch's `app.properties` says code 62, and no CI run shows a code 71 build. If a code 71 build is installed on the phone, codes 70 and below won't install over it until it is uninstalled. Ask the owner if this matters before choosing the next code.
+
+## Open items (the owner's; nobody starts them without the owner's go-ahead)
+
+| Item | State |
+|---|---|
+| Playlist editor: sideways scroll for long folder names, a way up one folder, remove the bottom equalizer button | Approved 2026-12-13 with the rest of the editor list; waiting on the owner's screenshot because the bottom equalizer button wasn't found in the editor. Previews in `previews/playlist-editor-2026-12-13/` |
+| Permissions at first launch (notifications, microphone, music files, Bluetooth) | Proposed 2026-12-12, not approved |
+| One shared Now Playing view for music, radio and podcasts | Proposed 2026-12-12, not approved |
+| Cover tap-to-expand for podcasts | Music is done (beta.21); podcasts not approved |
+| Switch back to the Timbre DSP base | The owner said on 2026-12-07 "We should have stuck with Timbre DSP"; undecided |
+| Echo or delay effect | Needs its own audio engine; not started |
+| Phone checks owed by the owner | EQ at every podcast speed; podcast downloads |
+| beta.16: Settings page squashed, spectrum still while Suno plays in a browser | The owner chose to check newer betas first |
+| MusicBrainz cover lookup | Off by default. MetaBrainz Stealth Start-Up plan applied for (pending); the $0 tier covers the closed test, a public release needs a paid plan |
+| Google Play | Special-use service declaration and demo video; closed test (12 testers, 14 days); first `.aab` upload when the owner says the app is finished |
+| Release notes for beta.17 and beta.18 | No notes files exist; offered earlier, no answer |
+
+See the [journal](DEVELOPER_JOURNAL.md) for the day-by-day history.
