@@ -18,7 +18,7 @@ A built-in music, radio and podcast player sits in the Player tab, but the equal
 | | |
 |---|---|
 | Last build | **1.0.0-beta.23**, versionCode **70**, built 2026-12-13 8:30 AM MT, [CI #36](https://github.com/purdygeorgeedward-dev/Audio-Equalizer-Pro/actions/runs/49126788617) (APK and signed `.aab`, 377 assertions), source `0bb7eb1`, target branch `release-1.0.0-beta.23` |
-| main now | `8ecc7b6` (2026-12-13). Unbuilt code changes since beta.23: `8261e36` radio station search and Full screen share one row; `4293700` default EQ preset is Headphones (was Car Bass); `831347f` podcast cover grids no longer flicker; `54a47f6` Bluetooth and per-app rules default to Headphones |
+| main now | `71bd59d` (2026-12-13). Unbuilt code changes since beta.23: `8261e36` radio station search and Full screen share one row; `4293700` default EQ preset is Headphones (was Car Bass); `831347f` podcast cover grids no longer flicker; `54a47f6` Bluetooth and per-app rules default to Headphones; `2426599` Folders view works like the playlist (shared text size and pinch, no column minimum, Full screen with 2 dp margins), folder tree with Up one folder, sideways drag slides long names |
 | Next build | versionCode **71**; version name is the owner's call (1.0.0-beta.24 follows the pattern) |
 | Play Store | Not uploaded. Closed test needs 12 testers for 14 days. The owner holds the first `.aab` upload until the app is finished. Play Console declaration for the special-use `EqService` and a demo video are still owed |
 | Phone | The owner tests on a Galaxy A26 |
@@ -83,7 +83,7 @@ notes and the APK and `.aab` links to the owner. Details of the bundle: [Releasi
 
 | Item | State |
 |---|---|
-| Playlist editor: sideways scroll for long folder names, a way up one folder, remove the bottom equalizer button | Approved 2026-12-13 with the rest of the editor list; waiting on the owner's screenshot because the bottom equalizer button wasn't found in the editor. Previews in `previews/playlist-editor-2026-12-13/` |
+| Playlist editor list, Dec 13: remove the bottom equalizer button | Sideways scroll and up one folder done in the Folders view (`2426599`, not built). The bottom equalizer button is the Player EQ sub-tab's OPEN EQUALIZER; the owner said yes to removing that sub-tab (another thread). Previews in `previews/playlist-editor-2026-12-13/` and `previews/folders-view-2026-12-13/` |
 | Permissions at first launch (notifications, microphone, music files, Bluetooth) | Proposed 2026-12-12, not approved |
 | One shared Now Playing view for music, radio and podcasts | Proposed 2026-12-12, not approved |
 | Cover tap-to-expand for podcasts | Music is done (beta.21); podcasts not approved |
