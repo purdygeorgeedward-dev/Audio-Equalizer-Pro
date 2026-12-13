@@ -68,6 +68,7 @@ Full detail: [push log](https://github.com/purdygeorgeedward-dev/Audio-Equalizer
 | `139ff66` | Dec 13 | Owner asked for the big player's play/pause setup on the Playlist/Folders strip. Separate pause and play buttons. Not built |
 | `2f90040` | Dec 13 | Owner asked for Artist on the Folders header bar to sort. Tap sorts by artist, again reverses. Not built |
 | `b918025` | Dec 13 | Owner asked for Filename on the Folders header to sort A to Z too. Not built |
+| `ab83e1a` | Dec 13 | Owner: "Ok. Build it." 1.0.0-beta.29, code 76, CI #42 passed (388 assertions), branch release-1.0.0-beta.29. Next code 77 |
 
 Decisions recorded in these days: radio station logos and the old genre curves stay deleted (the
 owner's call, Dec 11); MusicBrainz at $0 until the app makes money (Dec 11); Suno video dropped over
