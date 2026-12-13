@@ -812,3 +812,10 @@ Asked for ("A sliver of space in between please.").
 - `ProPlayerViews.IconButton` and `ToolButton`: `flush()` and `boxed()` faces use `MetalPanelDrawable.inset(BUTTON_GAP_DP)` (new constant, 1 dp a side) instead of `flush()`, so touching buttons and stacked rows have a 2 dp gap. Old lines commented out.
 - Checked: whole app compiles, 0 errors; Robolectric render `previews/player-2026-12-13/buttons-sliver.png`.
 - Docs: CHANGELOG [Unreleased], DEVELOPER_HANDOFF (main and docs branch), this log. [skip ci], no build.
+
+## 2026-12-13 11:50 AM MT: commit a2dc0c9 (branch main)
+
+Asked for ("A little less.").
+- `ProPlayerViews.BUTTON_GAP_DP` 1 to 0.6 dp a side, so the gap between player buttons is 1.2 dp (about 3 pixels on a 1080-wide phone). Old value commented out.
+- Checked: whole app compiles, 0 errors.
+- Docs: CHANGELOG [Unreleased], DEVELOPER_HANDOFF (main and docs branch), this log. [skip ci], no build.
