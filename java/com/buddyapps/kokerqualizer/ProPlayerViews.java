@@ -314,7 +314,9 @@ final class ProPlayerViews {
             boxWdp = wDp;
             boxHdp = hDp;
             accentIcon = true;
-            restGlow = 0.4f;
+            // 2026-12-13: no rim or halo unless lit ("When not selected don't put any halo around
+            // buttons."). Old: restGlow = 0.4f;
+            restGlow = 0f;
             bg = new MetalPanelDrawable(getContext(), MetalPanelDrawable.RAISED, 9, accent, 3);
             if (flush) bg.flush();
             bg.glow(restGlow);
@@ -334,7 +336,8 @@ final class ProPlayerViews {
         /** 2026-12-08: accent icon and a soft rim at rest on a round button (the speaker button). */
         IconButton accentRest() {
             accentIcon = true;
-            restGlow = 0.4f;
+            // 2026-12-13: no rim at rest. Old: restGlow = 0.4f;
+            restGlow = 0f;
             bg.glow(restGlow);
             return this;
         }
@@ -390,7 +393,9 @@ final class ProPlayerViews {
             if (!isEnabled()) col = ProTheme.TEXT_MUTED;
             else if (lit) col = ProTheme.lighten(accent, accentIcon ? 0.4f : 0.2f);
             else col = accentIcon ? accent : color;
-            if (accentIcon && isEnabled()) drawIconHalo(c, getWidth() / 2f, getHeight() / 2f, iconDp * d, col);
+            // 2026-12-13: icon halo only while lit or pressed. Old:
+            // if (accentIcon && isEnabled()) drawIconHalo(c, getWidth() / 2f, getHeight() / 2f, iconDp * d, col);
+            if (accentIcon && isEnabled() && (lit || isPressed())) drawIconHalo(c, getWidth() / 2f, getHeight() / 2f, iconDp * d, col);
             ProIcons.draw(c, icon, getWidth() / 2f, getHeight() / 2f, iconDp * d, col);
         }
 
@@ -446,7 +451,9 @@ final class ProPlayerViews {
             invalidate();
         }
 
-        private static final float REST = 0.4f;
+        // 2026-12-13: no rim at rest ("When not selected don't put any halo around buttons."). Old:
+        // private static final float REST = 0.4f;
+        private static final float REST = 0f;
 
         /** 2026-12-11: no clear space around the face, so tool buttons in a row touch. */
         ToolButton flush() {
@@ -530,11 +537,13 @@ final class ProPlayerViews {
             if (iconOnly) {
                 cy = getHeight() / 2f;
                 is = (compact ? 24 : 30) * d;
-                drawIconHalo(c, cx, cy, is, ic);
+                // 2026-12-13: icon halo only while lit or pressed. Old: drawIconHalo(c, cx, cy, is, ic);
+                if (lit || isPressed()) drawIconHalo(c, cx, cy, is, ic);
                 ProIcons.draw(c, icon, cx, cy, is, ic);
                 return;
             }
-            drawIconHalo(c, cx, cy, is, ic);
+            // 2026-12-13: icon halo only while lit or pressed. Old: drawIconHalo(c, cx, cy, is, ic);
+            if (lit || isPressed()) drawIconHalo(c, cx, cy, is, ic);
             if ("add".equals(icon)) {
                 // a plain plus: the minus bar drawn twice
                 c.save();
@@ -696,7 +705,8 @@ final class ProPlayerViews {
                 // b.glow(on ? 1f : 0.18f);
                 // b.setBounds(Math.round(left), 0, Math.round(right), getHeight());
                 MetalPanelDrawable b = on ? selBox : boxes[i];
-                b.glow(on ? 1f : 0.18f);
+                // 2026-12-13: tabs that are not chosen have no glow. Old: b.glow(on ? 1f : 0.18f);
+                b.glow(on ? 1f : 0f);
                 if (on) b.setBounds(Math.round(left - pad), 0, Math.round(right + pad), getHeight());
                 else b.setBounds(Math.round(left), Math.round(top), Math.round(right), Math.round(bottom));
                 b.draw(c);
@@ -1368,8 +1378,9 @@ final class ProPlayerViews {
         @Override
         protected void onDraw(Canvas c) {
             float b = btn(), w = getWidth(), h = getHeight();
-            upBox.glow(pressed == -1 ? 1f : 0.35f);
-            downBox.glow(pressed == 1 ? 1f : 0.35f);
+            // 2026-12-13: no glow unless pressed. Old: 0.35f at rest.
+            upBox.glow(pressed == -1 ? 1f : 0f);
+            downBox.glow(pressed == 1 ? 1f : 0f);
             upBox.setBounds(0, 0, Math.round(w), Math.round(b));
             downBox.setBounds(0, Math.round(h - b), Math.round(w), Math.round(h));
             upBox.draw(c);

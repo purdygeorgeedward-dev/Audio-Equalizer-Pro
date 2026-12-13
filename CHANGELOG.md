@@ -7,6 +7,11 @@ All notable changes to **Audio Equalizer Pro** (formerly **Kokerqualizer**, rena
 
 ## [Unreleased]
 
+- Player: the play/pause button under the playlist and folders shows one play/pause symbol and lights while music plays, instead of switching between a play and a lit pause symbol.
+- Player: buttons that are not on or chosen have no halo or accent rim at rest (transport buttons, tool buttons, the Player tabs and the list scroll buttons). Only lit buttons glow.
+- Player: the Full screen button shows two up arrows.
+- Folders: tapping a song plays it, with no pop-up asking first.
+
 ## [1.0.0-beta.28] - 2026-12-13
 
 - Build 75, following 1.0.0-beta.27 (build 74).

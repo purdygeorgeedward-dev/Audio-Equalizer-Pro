@@ -451,7 +451,13 @@ final class ProPlayerPage implements PlayerEngine.Listener {
             expandedListToggle.setCompoundDrawables(down, null, null, null);
             expandedListToggle.setCompoundDrawablePadding(ProTheme.dpi(ctx, 8));
         } else {
-            expandedListToggle.setCompoundDrawables(null, null, null, null);
+            // 2026-12-13: Full screen carries two up arrows ("Full screen button should have up arrows
+            // since it goes up."). Old: expandedListToggle.setCompoundDrawables(null, null, null, null);
+            int ip = ProTheme.dpi(ctx, 22);
+            android.graphics.drawable.Drawable up = ProIcons.drawable("double_arrow_up", ProTheme.TEXT, ip);
+            up.setBounds(0, 0, ip, ip);
+            expandedListToggle.setCompoundDrawables(up, null, null, null);
+            expandedListToggle.setCompoundDrawablePadding(ProTheme.dpi(ctx, 8));
         }
     }
 
@@ -471,7 +477,9 @@ final class ProPlayerPage implements PlayerEngine.Listener {
         // That sucks. Make it stop."). The title view is kept off screen; the buttons share the width.
         compactPrev = compactButton("skip_previous", R.string.player_prev,
                 () -> transport(PlaybackState.ACTION_SKIP_TO_PREVIOUS, engine::previous));
-        compactPlay = compactButton("play_arrow", R.string.player_play, () -> {
+        // 2026-12-13: one play/pause button with a fixed play/pause symbol, lit while playing (owner:
+        // "Either make it a hybrid button symbol or make separate buttons"). Old icon: "play_arrow".
+        compactPlay = compactButton("play_pause", R.string.player_play, () -> {
             boolean playing = compactPlay.isSelected();
             transport(playing ? PlaybackState.ACTION_PAUSE : PlaybackState.ACTION_PLAY, engine::togglePlay);
         });
@@ -496,7 +504,8 @@ final class ProPlayerPage implements PlayerEngine.Listener {
 
     private void syncCompactPlaylist(CharSequence title, boolean playing) {
         compactPlaylistTitle.setText(title == null || title.length() == 0 ? s(R.string.player_now_nothing) : title);
-        compactPlay.setIcon(playing ? "pause" : "play_arrow", s(playing ? R.string.player_pause : R.string.player_play));
+        // Old: compactPlay.setIcon(playing ? "pause" : "play_arrow", s(playing ? R.string.player_pause : R.string.player_play));
+        compactPlay.setIcon("play_pause", s(playing ? R.string.player_pause : R.string.player_play));
         compactPlay.setSelected(playing);
         compactPlay.setLit(playing);
     }
@@ -1877,6 +1886,13 @@ final class ProPlayerPage implements PlayerEngine.Listener {
     }
 
     private void openFolderTrack(PlayerQueue.Track track) {
+        // 2026-12-13: a tap plays the song, no pop-up ("Folders view has a stupid pop-up to ask if you
+        // want to play the song instead of just playing the song"). The old pop-up stays below as openFolderTrackOld.
+        useFolderTrack(track, true);
+    }
+
+    @SuppressWarnings("unused")
+    private void openFolderTrackOld(PlayerQueue.Track track) {
         AlertDialog.Builder actions = new AlertDialog.Builder(c.act)
                 .setTitle(fileLabel(track))
                 .setMessage(track.artist.isEmpty() ? track.title : track.title + " · " + track.artist)

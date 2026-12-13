@@ -36,6 +36,10 @@ final class ProIcons {
             "bolt", "M10.55 18.2L15.72 12L11.72 12L12.45 6.33L7.83 13L11.3 13L10.55 18.2ZM8 22L9 15L4 15L13 2L15 2L14 10L20 10L10 22L8 22ZM11.78 12.25Z",
             "check", "M9.55 18L3.85 12.3L5.28 10.88L9.55 15.15L18.73 5.97L20.15 7.4L9.55 18Z",
             "close", "M6.4 19L5 17.6L10.6 12L5 6.4L6.4 5L12 10.6L17.6 5L19 6.4L13.4 12L19 17.6L17.6 19L12 13.4L6.4 19Z",
+            // 2026-12-13: Material Symbols play_pause (Apache 2.0), for the one play/pause button.
+            "play_pause", "M5 16.2L5 7.8L11 12L5 16.2ZM13 16L13 8L15 8L15 16L13 16ZM17 16L17 8L19 8L19 16L17 16Z",
+            // 2026-12-13: double_arrow_down turned upside down, for the Full screen button.
+            "double_arrow_up", "M12 11.82L6 17.82L7.4 19.23L12 14.63L16.6 19.23L18 17.82L12 11.82ZM12 6.02L6 12.02L7.4 13.43L12 8.83L16.6 13.43L18 12.02L12 6.02Z",
             "expand_more", "M12 15.38L6 9.38L7.4 7.97L12 12.57L16.6 7.97L18 9.38L12 15.38Z",
             // 2026-12-13: two stacked expand_more chevrons, built here, for the full-screen Done button.
             "double_arrow_down", "M12 12.18L6 6.18L7.4 4.77L12 9.37L16.6 4.77L18 6.18L12 12.18ZM12 17.98L6 11.98L7.4 10.57L12 15.17L16.6 10.57L18 11.98L12 17.98Z",
