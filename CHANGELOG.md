@@ -11,6 +11,7 @@ All notable changes to **Audio Equalizer Pro** (formerly **Kokerqualizer**, rena
 - Player: buttons that are not on or chosen have no halo or accent rim at rest (transport buttons, tool buttons, the Player tabs and the list scroll buttons). Only lit buttons glow.
 - Player: the Full screen button shows two up arrows.
 - Folders: tapping a song plays it, with no pop-up asking first.
+- Player: a sliver of space (2 dp) between neighbouring buttons and between stacked button rows, where they touched before.
 
 ## [1.0.0-beta.28] - 2026-12-13
 

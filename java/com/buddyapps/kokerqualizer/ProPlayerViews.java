@@ -262,6 +262,9 @@ final class ProPlayerViews {
     // =============================================================================================
     // Round or rounded metal button with one icon (transport, shuffle, repeat, view switch)
     // =============================================================================================
+    /** 2026-12-13: clear space on each side of a player button, so neighbours have a sliver between them. */
+    static final float BUTTON_GAP_DP = 1f;
+
     private static final Paint GLOW_PAINT = new Paint(Paint.ANTI_ALIAS_FLAG);
 
     private static void drawIconHalo(Canvas c, float cx, float cy, float size, int color) {
@@ -318,7 +321,9 @@ final class ProPlayerViews {
             // buttons."). Old: restGlow = 0.4f;
             restGlow = 0f;
             bg = new MetalPanelDrawable(getContext(), MetalPanelDrawable.RAISED, 9, accent, 3);
-            if (flush) bg.flush();
+            // 2026-12-13: a sliver of space between buttons ("A sliver of space in between please."). Old:
+            // if (flush) bg.flush();
+            if (flush) bg.inset(BUTTON_GAP_DP);
             bg.glow(restGlow);
             setBackground(bg);
             return this;
@@ -329,7 +334,9 @@ final class ProPlayerViews {
 
         IconButton flush() {
             flush = true;
-            bg.flush();
+            // 2026-12-13: a sliver of space between buttons ("A sliver of space in between please."). Old:
+            // bg.flush();
+            bg.inset(BUTTON_GAP_DP);
             return this;
         }
 
@@ -457,7 +464,9 @@ final class ProPlayerViews {
 
         /** 2026-12-11: no clear space around the face, so tool buttons in a row touch. */
         ToolButton flush() {
-            bg.flush();
+            // 2026-12-13: a sliver of space between buttons ("A sliver of space in between please."). Old:
+            // bg.flush();
+            bg.inset(BUTTON_GAP_DP);
             return this;
         }
 
