@@ -12,6 +12,7 @@ All notable changes to **Audio Equalizer Pro** (formerly **Kokerqualizer**, rena
 - Player: the Full screen button shows two up arrows.
 - Folders: tapping a song plays it, with no pop-up asking first.
 - Player: a sliver of space (1.2 dp) between neighbouring buttons and between stacked button rows, where they touched before.
+- Player: lit buttons and the chosen Player tab glow a little more.
 
 ## [1.0.0-beta.28] - 2026-12-13
 

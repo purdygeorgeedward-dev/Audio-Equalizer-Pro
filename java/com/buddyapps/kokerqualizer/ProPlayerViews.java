@@ -264,6 +264,9 @@ final class ProPlayerViews {
     // =============================================================================================
     /** 2026-12-13: clear space on each side of a player button, so neighbours have a sliver between them. */
     // 2026-12-13: "A little less." Old: static final float BUTTON_GAP_DP = 1f;
+    /** 2026-12-13: extra halo on lit player buttons and the chosen tab ("A tiny bit more glow."). */
+    static final float HALO_BOOST = 0.35f;
+
     static final float BUTTON_GAP_DP = 0.6f;
 
     private static final Paint GLOW_PAINT = new Paint(Paint.ANTI_ALIAS_FLAG);
@@ -302,6 +305,8 @@ final class ProPlayerViews {
             this.sizeDp = sizeDp;
             d = ProTheme.dp(ctx, 1f);
             bg = new MetalPanelDrawable(ctx, MetalPanelDrawable.RAISED, sizeDp / 2f, accent, 2);
+            // 2026-12-13: "A tiny bit more glow."
+            bg.haloBoost(HALO_BOOST);
             setBackground(bg);
             setContentDescription(description);
             setClickable(true);
@@ -322,6 +327,8 @@ final class ProPlayerViews {
             // buttons."). Old: restGlow = 0.4f;
             restGlow = 0f;
             bg = new MetalPanelDrawable(getContext(), MetalPanelDrawable.RAISED, 9, accent, 3);
+            // 2026-12-13: "A tiny bit more glow."
+            bg.haloBoost(HALO_BOOST);
             // 2026-12-13: a sliver of space between buttons ("A sliver of space in between please."). Old:
             // if (flush) bg.flush();
             if (flush) bg.inset(BUTTON_GAP_DP);
@@ -439,6 +446,8 @@ final class ProPlayerViews {
             d = ProTheme.dp(ctx, 1f);
             // Old: bg = new MetalPanelDrawable(ctx, MetalPanelDrawable.RAISED, 10, accent, 2);
             bg = new MetalPanelDrawable(ctx, MetalPanelDrawable.RAISED, 9, accent, 3);
+            // 2026-12-13: "A tiny bit more glow."
+            bg.haloBoost(HALO_BOOST);
             bg.glow(REST);
             setBackground(bg);
             // 2026-12-08: owner's beta2 test: "The little scrolling menu displays at the bottom are too
@@ -634,6 +643,8 @@ final class ProPlayerViews {
             }
             pad = GLOW_PAD_DP * d;
             selBox = new MetalPanelDrawable(ctx, MetalPanelDrawable.RAISED, 8, accent, GLOW_PAD_DP);
+            // 2026-12-13: "A tiny bit more glow."
+            selBox.haloBoost(HALO_BOOST);
             // 2026-12-13: the chosen tab has only a halo, no lit fill and no line around it ("Instead of an
             // illuminated button with a line around it, could the active button just have a halo effect?").
             selBox.haloOnly(true);

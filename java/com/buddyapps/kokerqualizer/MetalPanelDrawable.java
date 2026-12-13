@@ -50,6 +50,11 @@ class MetalPanelDrawable extends Drawable {
     private float haloDp = HALO_DP;
 
     MetalPanelDrawable haloDp(float dp) { haloDp = dp; invalidateSelf(); return this; }
+
+    /** 2026-12-13: an extra tight halo pass at this share of the glow, for a little more light. */
+    private float haloBoost;
+
+    MetalPanelDrawable haloBoost(float v) { haloBoost = clamp01(v); invalidateSelf(); return this; }
     private final RectF r = new RectF();
     private BitmapShader brushed;
 
@@ -121,6 +126,11 @@ class MetalPanelDrawable extends Drawable {
             if (haloDp > HALO_DP) {
                 // A big halo: the wide pass twice so the light carries further out, then the tight pass.
                 c.drawRoundRect(r, radius, radius, haloPaint);
+                haloPaint.setMaskFilter(new BlurMaskFilter(dpUnit * HALO_DP * 0.6f, BlurMaskFilter.Blur.OUTER));
+                c.drawRoundRect(r, radius, radius, haloPaint);
+            }
+            if (haloBoost > 0f) {
+                haloPaint.setColor(ProTheme.alpha(accent, (int) (255 * glow * haloBoost)));
                 haloPaint.setMaskFilter(new BlurMaskFilter(dpUnit * HALO_DP * 0.6f, BlurMaskFilter.Blur.OUTER));
                 c.drawRoundRect(r, radius, radius, haloPaint);
             }
