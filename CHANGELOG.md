@@ -14,6 +14,7 @@ All notable changes to **Audio Equalizer Pro** (formerly **Kokerqualizer**, rena
 - Player: a sliver of space (1.2 dp) between neighbouring buttons and between stacked button rows, where they touched before.
 - Player: lit buttons and the chosen Player tab glow a little more.
 - Player: a lit button's glow shows on its right side too; the button next to it no longer covers it.
+- Player: the play/pause symbol is bigger, as big as the other transport symbols.
 
 ## [1.0.0-beta.28] - 2026-12-13
 

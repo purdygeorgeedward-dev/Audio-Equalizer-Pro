@@ -37,7 +37,10 @@ final class ProIcons {
             "check", "M9.55 18L3.85 12.3L5.28 10.88L9.55 15.15L18.73 5.97L20.15 7.4L9.55 18Z",
             "close", "M6.4 19L5 17.6L10.6 12L5 6.4L6.4 5L12 10.6L17.6 5L19 6.4L13.4 12L19 17.6L17.6 19L12 13.4L6.4 19Z",
             // 2026-12-13: Material Symbols play_pause (Apache 2.0), for the one play/pause button.
-            "play_pause", "M5 16.2L5 7.8L11 12L5 16.2ZM13 16L13 8L15 8L15 16L13 16ZM17 16L17 8L19 8L19 16L17 16Z",
+            // 2026-12-13: drawn 1.4x around the centre so it is as big as the other transport icons
+            // ("Why is that play/pause icon so small?"). Old (Material size):
+            // "play_pause", "M5 16.2L5 7.8L11 12L5 16.2ZM13 16L13 8L15 8L15 16L13 16ZM17 16L17 8L19 8L19 16L17 16Z",
+            "play_pause", "M2.2 17.88L2.2 6.12L10.6 12L2.2 17.88ZM13.4 17.6L13.4 6.4L16.2 6.4L16.2 17.6L13.4 17.6ZM19 17.6L19 6.4L21.8 6.4L21.8 17.6L19 17.6Z",
             // 2026-12-13: double_arrow_down turned upside down, for the Full screen button.
             "double_arrow_up", "M12 11.82L6 17.82L7.4 19.23L12 14.63L16.6 19.23L18 17.82L12 11.82ZM12 6.02L6 12.02L7.4 13.43L12 8.83L16.6 13.43L18 12.02L12 6.02Z",
             "expand_more", "M12 15.38L6 9.38L7.4 7.97L12 12.57L16.6 7.97L18 9.38L12 15.38Z",
