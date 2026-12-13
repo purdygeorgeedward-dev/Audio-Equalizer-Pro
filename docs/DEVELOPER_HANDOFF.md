@@ -8,7 +8,9 @@ Current build (2026-12-13): **1.0.0-beta.29**, versionCode **76**, source `ab83e
 (APK and signed `.aab`, 388 assertions). Next build takes versionCode **77**. Build steps: [RELEASING.md § Every build](RELEASING.md#every-build).
 Release notes for beta.29 cover everything since beta.28.
 
-Pushed since beta.29 (not built): none.
+Pushed since beta.29 (not built):
+- `366dd8d` `ProPlayerViews.REST_GLOW` 0.35: unlit `IconButton`s and `ToolButton`s keep a faint halo (`haloOnly` always true, so never the accent line); lit stays 0.95 (owner, after a side-by-side: "The faint glow is nice." then "Yes."). 0 brings back beta.29's look. Preview `faint-glow-at-rest.png`, comparison `glow-compare.png`.
+- `71051c6`, `aa617ed` (owner's own commits): `audio-equalizer-pro-logo.jpg` added, README logo and layout changed.
 
 In beta.29 (since beta.28):
 - `ab83e1a` Version 1.0.0-beta.29 (code 76) (owner: "Ok. Build it.").
