@@ -956,3 +956,10 @@ Asked for ("Can the shuffle and repeat messages appear a little above the button
 - `KokerStatus.showAbove`: the status banner sits 8 dp above the tapped button; other messages keep the 96 dp spot. Player shuffle and repeat use it. Old lines commented out.
 - Checked: whole app compiles; KokerUnitTests 388 passed locally. Not rendered (needs the running Player).
 - Docs: CHANGELOG [Unreleased], DEVELOPER_HANDOFF (main and docs branch), this log. [skip ci], no build.
+
+## 2026-12-13 3:00 PM MT: commit 98770b6 (branch main)
+
+Asked for ("The big knob won't move, then kicks me to another tab."; go-ahead "Let's get all of this done today.").
+- `VolumeKnobView`: system gesture exclusion over the knob's band (Android 10+, at most 200 dp per edge), so a drag starting at the screen edge turns the knob instead of firing Back.
+- Checked: whole app compiles; KokerUnitTests 388 passed locally.
+- Docs: CHANGELOG [Unreleased], DEVELOPER_HANDOFF (main and docs branch), this log. [skip ci], no build.
