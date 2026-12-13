@@ -949,3 +949,10 @@ Asked for ("Oh, wait. I see. It's a play/pause and a next track button. My bad. 
 - `ProUiController` mini strip: Next button added back beside play/pause. CHANGELOG line corrected.
 - Checked: whole app compiles.
 - Docs: CHANGELOG [Unreleased], DEVELOPER_HANDOFF (main and docs branch), this log. [skip ci], no build.
+
+## 2026-12-13 2:58 PM MT: commit 4e34992 (branch main)
+
+Asked for ("Can the shuffle and repeat messages appear a little above the buttons?").
+- `KokerStatus.showAbove`: the status banner sits 8 dp above the tapped button; other messages keep the 96 dp spot. Player shuffle and repeat use it. Old lines commented out.
+- Checked: whole app compiles; KokerUnitTests 388 passed locally. Not rendered (needs the running Player).
+- Docs: CHANGELOG [Unreleased], DEVELOPER_HANDOFF (main and docs branch), this log. [skip ci], no build.
