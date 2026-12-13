@@ -795,3 +795,13 @@ Asked for ("Let me see a little stronger", then "I'm wasting time. Let's build i
 - `15a1565`: `ProWidgets.HaloSpill.SPILL` 0.35 to 0.55 (stronger glow bleed over the neighbours; old value commented out); version 1.0.0-beta.28, versionCode 75 (app.properties, README, CHANGELOG, RELEASING).
 - Build: [CI #41](https://github.com/purdygeorgeedward-dev/Audio-Equalizer-Pro/actions/runs/49144390755) passed, 388 assertions; APK artifact 16688234306, AAB artifact 16689240390, both expire 2026-12-27. Target branch `release-1.0.0-beta.28` pushed at `15a1565`.
 - Docs: release notes `docs/releases/v1.0.0-beta.28.md` and index row, ROADMAP, TESTING, ARCHITECTURE, DEVELOPER_HANDOFF (main and docs branch), this log. [skip ci].
+
+## 2026-12-13 12:00 PM MT: commit a3fe082 (branch main)
+
+Asked for (owner's beta.28 Player notes: play/pause "Either make it a hybrid button symbol or make separate buttons", "When not selected don't put any halo around buttons.", "Full screen button should have up arrows since it goes up.", Folders pop-up "instead of just playing the song").
+- `ProPlayerPage` compact play button (under Playlist and Folders): fixed new `ProIcons` "play_pause" (Material Symbols, Apache 2.0), lit while playing. Was "play_arrow"/"pause" swapping.
+- `ProPlayerViews.IconButton` rest glow 0 (was 0.4) for `boxed()` and `accentRest()`; icon halo only while lit or pressed. `ToolButton` `REST` 0 (was 0.4), icon halo only while lit or pressed. `SubTabBar` tabs not chosen glow 0 (was 0.18). `SteelScrollBar` up/down 0 at rest (was 0.35).
+- Full screen (`expandedListToggle`, closed): new hand-built `ProIcons` "double_arrow_up" before the word.
+- Folders: `openFolderTrack` plays the song at once; the old pop-up stays as `openFolderTrackOld` (unused).
+- Old lines commented out. Checked: whole app compiles, 0 errors; Robolectric render `previews/player-2026-12-13/buttons-no-rest-halo.png`.
+- Docs: CHANGELOG [Unreleased], DEVELOPER_HANDOFF (main and docs branch), this log. [skip ci], no build.

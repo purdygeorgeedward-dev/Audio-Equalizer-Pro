@@ -8,7 +8,8 @@ Current build (2026-12-13): **1.0.0-beta.28**, versionCode **75**, source `15a15
 (APK and signed `.aab`, 388 assertions). Next build takes versionCode **76**. Build steps: [RELEASING.md § Every build](RELEASING.md#every-build).
 Release notes for beta.28 cover everything since beta.27.
 
-Pushed since beta.28 (not built): nothing yet.
+Pushed since beta.28 (not built):
+- `a3fe082` Player: compact play button uses fixed `ProIcons` "play_pause", lit while playing; no rest glow or icon halo on `IconButton`/`ToolButton` (rest 0, was 0.4), `SubTabBar` (0, was 0.18) and `SteelScrollBar` (0, was 0.35); Full screen shows `ProIcons` "double_arrow_up"; Folders tap plays at once (`openFolderTrackOld` keeps the pop-up). Preview `previews/player-2026-12-13/buttons-no-rest-halo.png`.
 
 In beta.28 (since beta.27):
 - `15a1565` Version 1.0.0-beta.28 (code 75); `ProWidgets.HaloSpill.SPILL` 0.55 (was 0.35; owner: "Let me see a little stronger", then "Let's build it."). Preview `presets-spill-55.png`.
