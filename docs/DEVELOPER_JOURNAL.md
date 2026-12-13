@@ -41,6 +41,7 @@ Full detail: [push log](https://github.com/purdygeorgeedward-dev/Audio-Equalizer
 | `2303405` | Dec 13 | **1.0.0-beta.24**, versionCode 71, CI #37 passed (release-signed APK and `.aab`, 386 assertions). Holds 8261e36, 4293700, 831347f, 2426599, 54a47f6 and 5cc24fd. Target branch `release-1.0.0-beta.24`; tag is the owner's to make |
 | `e8cc71c` | Dec 13 | Owner: "Custom hue 31 has not replaced the orange preset." Orange swatch (second of ten) changed from `#FF6600` to the hue 31 default `#FF931F`; generated themes re-run; a saved `#FF6600` moves to the default. Unit harness 388/0. Not built |
 | `869c594` | Dec 13 | **1.0.0-beta.25**, versionCode 72, CI #38 passed (release-signed APK and `.aab`, 388 assertions). Adds e8cc71c to beta.24. Release notes cover everything since beta.23. Target branch `release-1.0.0-beta.25`; tag is the owner's to make |
+| `6b83347` | Dec 13 | Owner: "Fucking destroy that tab on the bottom. Don't comment it out. DELETE IT!!!!!!!!" Player EQ sub-tab deleted outright: `buildEqBox`, `EqMiniView`, `syncEq`, `stepPreset`, the eq fields and six strings; `SubTabBar` maps positions to sub-tab ids; `SUB_EQ` gone, saved 3 opens Playlist. Compiles; unit harness 388/0. Not built |
 
 Decisions recorded in these days: radio station logos and the old genre curves stay deleted (the
 owner's call, Dec 11); MusicBrainz at $0 until the app makes money (Dec 11); Suno video dropped over

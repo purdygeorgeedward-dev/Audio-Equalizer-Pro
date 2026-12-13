@@ -18,7 +18,7 @@ A built-in music, radio and podcast player sits in the Player tab, but the equal
 | | |
 |---|---|
 | Last build | **1.0.0-beta.25**, versionCode **72**, built 2026-12-13 9:07 AM MT, [CI #38](https://github.com/purdygeorgeedward-dev/Audio-Equalizer-Pro/actions/runs/49131927745) (APK and signed `.aab`, 388 assertions), source `869c594`, target branch `release-1.0.0-beta.25`. Its release notes cover everything since beta.23 |
-| main now | `83454a8` (2026-12-13), docs only after the beta.25 version commit `869c594`. No unbuilt code changes. Not pushed: the Player EQ sub-tab removal (another thread) |
+| main now | `22c8e02` (2026-12-13). Unbuilt code change since beta.25: `6b83347` Player EQ sub-tab deleted outright (owner: "DELETE IT"); sub-tabs are Playlist, Folders, Radio, Settings, Podcasts; a saved EQ sub-tab opens Playlist |
 | Next build | versionCode **73**; version name is the owner's call (1.0.0-beta.26 follows the pattern) |
 | Play Store | Not uploaded. Closed test needs 12 testers for 14 days. The owner holds the first `.aab` upload until the app is finished. Play Console declaration for the special-use `EqService` and a demo video are still owed |
 | Phone | The owner tests on a Galaxy A26 |
@@ -85,7 +85,7 @@ notes and the APK and `.aab` links to the owner. Details of the bundle: [Releasi
 
 | Item | State |
 |---|---|
-| Playlist editor list, Dec 13: remove the bottom equalizer button | Sideways scroll and up one folder done in the Folders view (`2426599`, not built). The bottom equalizer button is the Player EQ sub-tab's OPEN EQUALIZER; the owner said yes to removing that sub-tab (another thread). Previews in `previews/playlist-editor-2026-12-13/` and `previews/folders-view-2026-12-13/` |
+| Playlist editor list, Dec 13: remove the bottom equalizer button | Done. Sideways scroll and up one folder in the Folders view (`2426599`, beta.24). The bottom equalizer button was the Player EQ sub-tab's OPEN EQUALIZER; the whole sub-tab was deleted in `6b83347` (not built). Previews in `previews/playlist-editor-2026-12-13/` and `previews/folders-view-2026-12-13/` |
 | Permissions at first launch (notifications, microphone, music files, Bluetooth) | Proposed 2026-12-12, not approved |
 | One shared Now Playing view for music, radio and podcasts | Proposed 2026-12-12, not approved |
 | Cover tap-to-expand for podcasts | Music is done (beta.21); podcasts not approved |
