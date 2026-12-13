@@ -1102,9 +1102,13 @@ final class ProPlayerPage implements PlayerEngine.Listener {
     private final ProPlayerViews.Columns folderColumns = new ProPlayerViews.Columns(
             new float[]{0, 0, 0}, new float[]{0, 0, 0}).grid(2)
             .resizable(PlaylistColumnLayout.folders());
-    /** Star, logo, station, location over genre. */
+    /** Star, (no icon), station, location over genre. */
+    // 2026-12-13: no radio icon beside the station names ("Don't draw a radio icon next to the station
+    // names."); its column is 0 wide, so the station name starts after the star. Old:
+    // private static final ProPlayerViews.Columns COLS_RADIO = new ProPlayerViews.Columns(
+    //         new float[]{30, 44, 0, 0}, new float[]{0, 0, 0.56f, 0.44f}).grid(1, 3);
     private static final ProPlayerViews.Columns COLS_RADIO = new ProPlayerViews.Columns(
-            new float[]{30, 44, 0, 0}, new float[]{0, 0, 0.56f, 0.44f}).grid(1, 3);
+            new float[]{30, 0, 0, 0}, new float[]{0, 0, 0.56f, 0.44f}).grid(1, 3);
 
     /** 2026-12-11: puts back the column widths saved by the resize-done listener. */
     private void restoreColumnWidths() {
@@ -1275,7 +1279,8 @@ final class ProPlayerPage implements PlayerEngine.Listener {
                     row.titleCol = 2;
                     row.markCol = 0;
                     row.mark = isSaved(t) ? 3 : 2;
-                    row.logoCol = 1;
+                    // row.logoCol = 1;
+                    row.logoCol = -1; // 2026-12-13: no radio icon
                     PlayerQueue.Track cur = engine.current();
                     row.playing = engine.onRadio() && cur != null && cur.key().equals(t.key());
                     row.cells[2] = t.title;
