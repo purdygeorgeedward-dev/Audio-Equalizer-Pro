@@ -145,8 +145,11 @@ final class ProPlayerPage implements PlayerEngine.Listener {
     private final Runnable ticker = new Runnable() {
         @Override public void run() {
             if (!visible) return;
-            if (root.hasWindowFocus() && (externalPlayback || showingExternalPlayback
-                    || (!preferLocalPlayback && !engine.isPlaying()))) syncNow();
+            // if (root.hasWindowFocus() && (externalPlayback || showingExternalPlayback
+            //         || (!preferLocalPlayback && !engine.isPlaying()))) syncNow();
+            // 2026-12-12: while the built-in player is not playing, keep checking for another app
+            // that is, so the player switches to it by itself.
+            if (root.hasWindowFocus() && (showingExternalPlayback || !engine.isPlaying())) syncNow();
             else updateTime();
             main.postDelayed(this, 500);
         }
@@ -223,7 +226,9 @@ final class ProPlayerPage implements PlayerEngine.Listener {
         bigCol = ProPages.column(ctx);
         big = new NowViews(true);
         bigPlaybackSource = playbackSourceButton();
-        bigCol.addView(bigPlaybackSource, ProPages.fullWidth(ctx, 2));
+        // 2026-12-12: no Switch players button; the player follows whichever app is playing
+        // ("It should just switch automagically.").
+        // bigCol.addView(bigPlaybackSource, ProPages.fullWidth(ctx, 2));
         bigCol.addView(big.panel, ProPages.fullWidth(ctx, 0));
         bigCol.addView(big.vuRow, ProPages.fullWidth(ctx, 12));
         bigCol.addView(big.spectrum, ProPages.fullWidth(ctx, 12));
@@ -278,8 +283,9 @@ final class ProPlayerPage implements PlayerEngine.Listener {
         expandedListBar.setGravity(Gravity.END | Gravity.CENTER_VERTICAL);
         smallPlaybackSource = playbackSourceButton();
         smallPlaybackSource.setText(R.string.player_source_browser_short);
-        expandedListBar.addView(smallPlaybackSource,
-                new LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.WRAP_CONTENT, 1f));
+        // 2026-12-12: no Switch players button ("It should just switch automagically.").
+        // expandedListBar.addView(smallPlaybackSource,
+        //         new LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.WRAP_CONTENT, 1f));
         playlistEditorActions = new LinearLayout(ctx);
         playlistEditorActions.setGravity(Gravity.CENTER_VERTICAL);
         playlistEditorActions.setVisibility(View.GONE);
@@ -303,7 +309,10 @@ final class ProPlayerPage implements PlayerEngine.Listener {
         expandedListToggle = ProWidgets.metalButton(ctx, null, s(R.string.player_open_playlist_editor), accent, 13f, 9);
         expandedListToggle.setMinHeight(ProTheme.dpi(ctx, 44));
         expandedListToggle.setOnClickListener(v -> setExpandedListOpen(!expandedListOpen));
-        expandedListBar.addView(expandedListToggle);
+        // expandedListBar.addView(expandedListToggle);
+        // 2026-12-12: with Switch players gone, Full screen takes the whole row.
+        expandedListBar.addView(expandedListToggle,
+                new LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.WRAP_CONTENT, 1f));
         // listMode.addView(expandedListBar, ProPages.fullWidth(ctx, 4));
         listMode.addView(expandedListBar, ProPages.fullWidth(ctx, 0));
     }
@@ -2083,10 +2092,15 @@ final class ProPlayerPage implements PlayerEngine.Listener {
         if (engine.consumeExternalHandoff()) preferLocalPlayback = false;
         if (ps.subTab == PlayerStore.SUB_PODCASTS) podcasts.syncPlayback();
         int st = engine.state();
-        MediaController external = externalPlayback || (!preferLocalPlayback
-                && st != PlayerEngine.PLAYING && st != PlayerEngine.PREPARING)
-                ? KokerMediaListenerService.getActiveController(ctx, true) : null;
-        if (!externalPlayback && external != null) {
+        // MediaController external = externalPlayback || (!preferLocalPlayback
+        //         && st != PlayerEngine.PLAYING && st != PlayerEngine.PREPARING)
+        //         ? KokerMediaListenerService.getActiveController(ctx, true) : null;
+        // if (!externalPlayback && external != null) {
+        // 2026-12-12: automatic source. The built-in player wins while it plays; otherwise another
+        // app that is playing is shown and controlled, and stays shown while it is only paused.
+        boolean localActive = st == PlayerEngine.PLAYING || st == PlayerEngine.PREPARING;
+        MediaController external = localActive ? null : KokerMediaListenerService.getActiveController(ctx, true);
+        if (external != null) {
             int externalState = PlaybackState.STATE_NONE;
             try {
                 PlaybackState state = external.getPlaybackState();
@@ -2094,13 +2108,16 @@ final class ProPlayerPage implements PlayerEngine.Listener {
             } catch (RuntimeException e) {
                 KokerLog.w("Player", "External media session unavailable", e);
             }
-            if (externalState != PlaybackState.STATE_PLAYING
+            // if (externalState != PlaybackState.STATE_PLAYING
+            //         && !(showingExternalPlayback && externalState == PlaybackState.STATE_PAUSED)) {
+            if (externalState != PlaybackState.STATE_PLAYING && externalState != PlaybackState.STATE_BUFFERING
                     && !(showingExternalPlayback && externalState == PlaybackState.STATE_PAUSED)) {
                 KokerMediaListenerService.release(external);
                 external = null;
             }
         }
-        boolean showExternal = externalPlayback || external != null;
+        // boolean showExternal = externalPlayback || external != null;
+        boolean showExternal = external != null;
         if (showingExternalPlayback != showExternal) {
             showingExternalPlayback = showExternal;
             int label = showExternal ? R.string.player_control_local : R.string.player_control_external;

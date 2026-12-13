@@ -465,3 +465,11 @@ Asked for ("Yeah, the buttons at the top in full screen playlist editor are bad.
 - Search, Play, Up, Down and Done are now the same square metal buttons as Add/Remove/Save/Load/Queue, equal widths, touching, no overlap. Done (check icon + "Done") moved into that row; the separate Done text button is hidden while the editor is open (still used for the radio list).
 - Disabled tool buttons (nothing selected) show a dim icon.
 - Replaces the evenly spaced round buttons from 204b046. Old lines commented out with date. Compile and 377 unit checks pass. No build.
+
+## 2026-12-12 10:45 PM MST — Player follows whichever app is playing; Switch players removed
+
+Approved ("Absolutely. It should just switch automagically.").
+- ProPlayerPage.syncNow: the built-in player is shown while it plays or loads. Otherwise, if another app's media session is playing (e.g. Suno in a browser), the player shows that app's track and its buttons control it; it stays on that app while it is only paused. Checked every 0.5 s while the built-in player is not playing.
+- Switch players buttons removed from Playlist and Now Playing; Full screen now takes the whole row.
+- Seeing other apps still needs the app's notification access turned on in Android settings.
+- Old lines commented out with date. Compile and 377 unit checks pass. No build.
