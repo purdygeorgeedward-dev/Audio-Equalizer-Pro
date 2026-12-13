@@ -909,3 +909,10 @@ Asked for ("A little more glow.").
 - `ProPlayerViews.REST_GLOW` 0.45 (was 0.35, old line commented out); applies to every button's rest glow.
 - Checked: whole app compiles, 0 errors; renders `more-glow-presets.png`, `more-glow-player.png`, `more-glow-eq-row.png`.
 - Docs: CHANGELOG [Unreleased], DEVELOPER_HANDOFF (main and docs branch), this log. [skip ci], no build.
+
+## 2026-12-13 2:02 PM MT: commit 12551d0 (branch main), build 1.0.0-beta.30
+
+Asked for ("I think we're pretty good. Build it.").
+- `app.properties` versionCode 77, versionName 1.0.0-beta.30 (old values commented); README version table regenerated (`tools/readme-versions.sh --check` passed); CHANGELOG `[1.0.0-beta.30]`; RELEASING codes list (next build takes 78).
+- Branch `release-1.0.0-beta.30` pushed at `12551d0`. CI #43, run 49163355296, on main: success, 388 assertions passed. APK artifact 16697310124, AAB artifact 16696203434, both expire 2026-12-27.
+- Docs (this commit, [skip ci]): `docs/releases/v1.0.0-beta.30.md`, releases README row, TESTING, ROADMAP, ARCHITECTURE, DEVELOPER_HANDOFF (main and docs branch), journal, this log.

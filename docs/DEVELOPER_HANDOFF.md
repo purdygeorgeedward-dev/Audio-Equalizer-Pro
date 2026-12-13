@@ -3,12 +3,15 @@
 The full handoff and the developer journal live on the docs branch
 [`docs/developer-handoff-2026-12-11`](https://github.com/purdygeorgeedward-dev/Audio-Equalizer-Pro/blob/docs/developer-handoff-2026-12-11/docs/DEVELOPER_HANDOFF.md). Read that first.
 
-Current build (2026-12-13): **1.0.0-beta.29**, versionCode **76**, source `ab83e1a`, target branch
-`release-1.0.0-beta.29`, [CI #42](https://github.com/purdygeorgeedward-dev/Audio-Equalizer-Pro/actions/runs/49151253452)
-(APK and signed `.aab`, 388 assertions). Next build takes versionCode **77**. Build steps: [RELEASING.md § Every build](RELEASING.md#every-build).
-Release notes for beta.29 cover everything since beta.28.
+Current build (2026-12-13): **1.0.0-beta.30**, versionCode **77**, source `12551d0`, target branch
+`release-1.0.0-beta.30`, [CI #43](https://github.com/purdygeorgeedward-dev/Audio-Equalizer-Pro/actions/runs/49163355296)
+(APK and signed `.aab`, 388 assertions). Next build takes versionCode **78**. Build steps: [RELEASING.md § Every build](RELEASING.md#every-build).
+Release notes for beta.30 cover everything since beta.29.
 
-Pushed since beta.29 (not built):
+Pushed since beta.30 (not built): none.
+
+In beta.30 (since beta.29):
+- `12551d0` Version 1.0.0-beta.30 (code 77) (owner: "I think we're pretty good. Build it.").
 - `e615e24` `ProPlayerViews.REST_GLOW` 0.45 (was 0.35; owner: "A little more glow."). One constant drives the rest glow on every button. Previews `more-glow-*.png`.
 - `3cbc2c0` `REST_GLOW` on every button (owner: "Can we have the faint glow around the other buttons too? All buttons?"): `ProWidgets.metalButton` starts halo-only at REST_GLOW and unclips its parents on attach; `tintButton` sets halo-only and never goes below REST_GLOW (MetalPanelDrawable and SteelButtonDrawable/Link); `GenreCard`/`PresetRow` not chosen: REST_GLOW with the short `HALO_DP` halo (chosen keeps `PRESET_HALO_DP` at 1); `SubTabBar` tabs not chosen and `SteelScrollBar` up/down at REST_GLOW, halo only. Main top TabBar has no boxes, so unchanged. Previews `all-glow-presets.png`, `all-glow-eq-row.png`, `all-glow-player.png`.
 - `8e34555` Player sub-tab Web (`PlayerStore.SUB_WEB` 6, `ProIcons` "language" from Material Symbols, Apache 2.0) between Radio and Settings. While chosen, `syncNow` uses new `KokerMediaListenerService.getExternalController` (playing or paused session first, else any other package's session in any state) even if the built-in player is active, and shows "Showing <app>" or a none message in `webBox`. Other tabs keep the automatic choice. Owner: "Let's try a web button." / "I think it will work as another mode." (Suno wasn't picked up by the automatic switch.) Preview `web-mode-tab.png`.

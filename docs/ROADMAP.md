@@ -5,7 +5,7 @@ item below is a link to the finding that justifies it — nothing here is invent
 
 | | |
 |---|---|
-| Current release | 1.0.0-beta.29 (`versionCode` 76), built 2026-12-13 from `ab83e1a` |
+| Current release | 1.0.0-beta.30 (`versionCode` 77), built 2026-12-13 from `12551d0` |
 <!-- 2026-12-13 old: | Current release | 1.0.0-beta.27 (`versionCode` 74), built 2026-12-13 from `09c65dd` | -->
 <!-- 2026-12-13 old: | Current release | 1.0.0-beta.26 (`versionCode` 73), built 2026-12-13 from `e758eab` | -->
 <!-- 2026-12-13 old: | Current release | 1.0.0-beta.22 (`versionCode` 69), built 2026-12-12; main is at `39203f5` with unbuilt playlist editor changes (2026-12-13) | -->
@@ -169,6 +169,7 @@ mockups. Work is driven by the owner's requests, not the audit. Per-build detail
 | EQ: steel Link button, Save/Reset icons closer, smaller preset name | beta.27 |
 | Preset glow from behind with a light bleed, slimmer cards, all presets lit, smaller Link button | beta.28 |
 | Player strip with separate pause and play, no rest glow, stronger lit glow, button gaps, Full screen up arrows; Folders play on tap and sort by Filename or Artist | beta.29 |
+| Faint glow on every button at rest; Player Web mode for another app's playback | beta.30 |
 
 Open, waiting on the owner (nobody starts these without the owner's go-ahead):
 
