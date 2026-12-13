@@ -884,3 +884,12 @@ Asked for (side-by-side `previews/player-2026-12-13/glow-compare.png`; owner: "T
 - Rebased onto the owner's own commits `71051c6` (logo jpg upload) and `aa617ed` (README logo and layout); `tools/readme-versions.sh --check` still passes.
 - Checked: whole app compiles, 0 errors; Robolectric render `faint-glow-at-rest.png` matches the approved comparison pixel for pixel.
 - Docs: CHANGELOG [Unreleased], DEVELOPER_HANDOFF (main and docs branch), this log. [skip ci], no build.
+
+## 2026-12-13 1:24 PM MT: commit 8e34555 (branch main)
+
+Asked for ("Let's try a web button." then "I think it will work as another mode.").
+- `PlayerStore.SUB_WEB` 6 (subTab clamp raised); `ProIcons` "language" (Material Symbols, Apache 2.0); strings `player_sub_web`, `player_web_playing`, `player_web_none`.
+- `ProPlayerPage`: six sub-tabs (Playlist, Folders, Radio, Web, Settings, Podcasts); `buildWebBox` status panel; ticker syncs on Web; `syncNow` forces the external controller on Web, any state. Old lines commented out.
+- `KokerMediaListenerService.getExternalController`: active external session first, else first session of any other package.
+- Checked: whole app compiles, 0 errors; Robolectric render `web-mode-tab.png`.
+- Docs: CHANGELOG [Unreleased], DEVELOPER_HANDOFF (main and docs branch), this log. [skip ci], no build.

@@ -8,6 +8,8 @@ All notable changes to **Audio Equalizer Pro** (formerly **Kokerqualizer**, rena
 ## [Unreleased]
 
 - Player: buttons that aren't lit keep a faint glow, so the whole row glows softly and the lit button glows brightest.
+- Player: new Web tab beside Radio. While it's chosen the player shows and controls whatever another app is playing (any state), with a line naming that app.
+
 ## [1.0.0-beta.29] - 2026-12-13
 
 - Build 76, following 1.0.0-beta.28 (build 75).
