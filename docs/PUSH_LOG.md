@@ -620,3 +620,11 @@ Asked for ("The folders view doesn't pinch zoom or work like the playlist view."
 - Sideways scroll: a sideways drag on the Folders list (not on a divider) slides the Folder or Filename column's text left to show the end of long names (`folderShift`, `TableRow.titleShift`); columns and the Tracks/Artist/Dur values stay put. Vertical swipes and taps are unchanged.
 - Bottom EQ button (item 6) left alone: another thread removes the Player EQ sub-tab.
 - Checked: unit harness 384 passed, 0 failed (javac against Robolectric android-all 14 as SDK stand-in); new checks for the folder column minimum and icon width. Whole tree compiled and rendered in the Robolectric preview harness. Previews: /mnt/project-files/audio-equalizer-pro/previews/folders-view-2026-12-13/ (before/ and after/). No build.
+
+## 2026-12-13 8:46 AM MT: Bluetooth and per-app rules default to Headphones
+
+Asked for ("They should all default to headphones.").
+- Commit 54a47f6 on main. EqStore: a new Bluetooth device rule starts on `headphones` (`BtDeviceRule.presetId`); a Bluetooth or per-app rule with no saved preset falls back to `headphones` (both `fromJson`); the five built-in per-app rules in `createDefaultAppRules` (Spotify was Car Bass, YouTube Music EDM / Club, YouTube and Audible Vocal / Podcast, SoundCloud Deep Sub) start on `headphones`. Old lines commented out.
+- Built-in per-app rules are made only when an install has none saved, so existing users keep theirs. Saved Bluetooth rules keep their preset.
+- Still not Headphones: the phone-speaker route preset (`phonePresetId`, Phone Speaker). Not part of this ask.
+- Unit harness not run in this session (no Android SDK here). CHANGELOG [Unreleased] updated. No build.
