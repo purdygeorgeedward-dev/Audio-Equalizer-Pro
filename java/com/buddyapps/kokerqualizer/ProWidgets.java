@@ -553,7 +553,10 @@ final class ProWidgets {
             // 2026-12-12: the card face fills the whole card, so neighbours touch and the face is bigger
             // (owner: "If they are bigger they will be prettier."). Old:
             // bg = new MetalPanelDrawable(ctx, MetalPanelDrawable.RAISED, 12, accent, 4);
-            bg = new MetalPanelDrawable(ctx, MetalPanelDrawable.RAISED, 12, accent, 4).flush();
+            // 2026-12-13: face slimmed 2 dp on every side, so the chosen card's glow shows between the
+            // cards ("We may need to slim them a few pixels."). Old:
+            // bg = new MetalPanelDrawable(ctx, MetalPanelDrawable.RAISED, 12, accent, 4).flush();
+            bg = new MetalPanelDrawable(ctx, MetalPanelDrawable.RAISED, 12, accent, 4).inset(PRESET_SLIM_DP);
             // 2026-12-13: big halo on the chosen card; no elevation shadow when it is lifted over its neighbours.
             bg.haloDp(PRESET_HALO_DP);
             setOutlineProvider(null);
@@ -746,7 +749,9 @@ final class ProWidgets {
             d = ProTheme.dp(ctx, 1f);
             // 2026-12-12: the row face fills the whole row, so rows touch and the face is bigger. Old:
             // bg = new MetalPanelDrawable(ctx, MetalPanelDrawable.RAISED, 12, accent, 3);
-            bg = new MetalPanelDrawable(ctx, MetalPanelDrawable.RAISED, 12, accent, 3).flush();
+            // 2026-12-13: face slimmed 2 dp on every side, as the preset cards. Old:
+            // bg = new MetalPanelDrawable(ctx, MetalPanelDrawable.RAISED, 12, accent, 3).flush();
+            bg = new MetalPanelDrawable(ctx, MetalPanelDrawable.RAISED, 12, accent, 3).inset(PRESET_SLIM_DP);
             // 2026-12-13: big halo on the chosen row, drawn over the rows around it.
             bg.haloDp(PRESET_HALO_DP);
             setOutlineProvider(null);
@@ -881,6 +886,8 @@ final class ProWidgets {
 
     /** 2026-12-13: how far a chosen preset card's or row's halo reaches, in dp. */
     static final float PRESET_HALO_DP = 28f;
+    /** 2026-12-13: clear space on every side of a preset card's or row's face, in dp. */
+    static final float PRESET_SLIM_DP = 2f;
     /** 2026-12-13: lift (no shadow) that puts a lit view above its touching neighbours. */
     static final float HALO_Z = 2f;
 

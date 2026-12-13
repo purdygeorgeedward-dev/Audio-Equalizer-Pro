@@ -76,6 +76,9 @@ class MetalPanelDrawable extends Drawable {
      */
     MetalPanelDrawable flush() { outerPad = 0f; invalidateSelf(); return this; }
 
+    /** 2026-12-13: clear space around the panel, in dp, so a halo behind it shows between neighbours. */
+    MetalPanelDrawable inset(float dp) { outerPad = dp * dpUnit; invalidateSelf(); return this; }
+
     MetalPanelDrawable glow(float v) { glow = clamp01(v); invalidateSelf(); return this; }
 
     /** 2026-12-13: glow shows only as the halo behind the panel, with no accent border line. */
