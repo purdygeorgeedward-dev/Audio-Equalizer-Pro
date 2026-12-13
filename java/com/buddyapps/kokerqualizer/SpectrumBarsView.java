@@ -180,6 +180,35 @@ class SpectrumBarsView extends View {
      */
     static synchronized void drawMini(Canvas c, RectF box, float[] bands10, int accent, float dpUnit) {
         if (bands10 == null || bands10.length < 2 || box.width() <= 0) return;
+        drawMiniBars(c, box, bands10, accent, dpUnit);
+    }
+
+    /**
+     * 2026-12-13: {@code lit} draws the bars brighter over a soft glow of themselves, for the chosen
+     * preset (owner: "the icon and the settings envelope will light up a little too"); when false the
+     * bars are dimmed for a preset that is not chosen.
+     */
+    static synchronized void drawMini(Canvas c, RectF box, float[] bands10, int accent, float dpUnit, boolean lit) {
+        if (bands10 == null || bands10.length < 2 || box.width() <= 0) return;
+        if (lit) {
+            int bright = ProTheme.lighten(accent, 0.25f);
+            MINI.setMaskFilter(new android.graphics.BlurMaskFilter(3.5f * dpUnit, android.graphics.BlurMaskFilter.Blur.NORMAL));
+            drawMiniBars(c, box, bands10, bright, dpUnit);
+            MINI.setMaskFilter(null);
+            drawMiniBars(c, box, bands10, bright, dpUnit);
+        } else {
+            // 2026-12-13: the presets that are not chosen are dimmer (owner: "The unselected ones
+            // could be dimmer").
+            MINI.setAlpha(DIM_ALPHA);
+            drawMiniBars(c, box, bands10, accent, dpUnit);
+            MINI.setAlpha(255);
+        }
+    }
+
+    /** Alpha of a not-chosen preset's mini curve and icon (2026-12-13). */
+    static final int DIM_ALPHA = 150;
+
+    private static void drawMiniBars(Canvas c, RectF box, float[] bands10, int accent, float dpUnit) {
         int cols = Math.max(12, (int) (box.width() / (3.4f * dpUnit)));
         float colW = box.width() / cols;
         float barW = Math.max(1f, colW * 0.62f);

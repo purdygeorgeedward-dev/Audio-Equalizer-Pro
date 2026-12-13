@@ -647,14 +647,39 @@ final class ProWidgets {
             medal.setShader(null);
             medal.setStyle(Paint.Style.STROKE);
             medal.setStrokeWidth(1.6f * d);
-            medal.setColor(ProTheme.alpha(ProTheme.lighten(accent, 0.2f), 170));
+            // 2026-12-13: on the chosen card the rim, the icon and the mini curve light up too
+            // (owner: "the icon and the settings envelope will light up a little too").
+            if (selected) {
+                medal.setColor(ProTheme.alpha(accent, 200));
+                medal.setStrokeWidth(3f * d);
+                medal.setMaskFilter(new android.graphics.BlurMaskFilter(4f * d, android.graphics.BlurMaskFilter.Blur.NORMAL));
+                c.drawCircle(mx, my, mr - d, medal);
+                medal.setMaskFilter(null);
+                medal.setStrokeWidth(1.6f * d);
+                medal.setColor(ProTheme.lighten(accent, 0.3f));
+                c.drawCircle(mx, my, mr - d, medal);
+                medal.setStyle(Paint.Style.FILL);
+                medal.setShader(new RadialGradient(mx, my, mr * 0.9f,
+                        new int[]{ProTheme.alpha(accent, 90), ProTheme.alpha(accent, 0)}, null, Shader.TileMode.CLAMP));
+                c.drawCircle(mx, my, mr * 0.9f, medal);
+                medal.setShader(null);
+            } else {
+            // 2026-12-13: dimmer when not chosen. Old:
+            // medal.setColor(ProTheme.alpha(ProTheme.lighten(accent, 0.2f), 170));
+            medal.setColor(ProTheme.alpha(ProTheme.lighten(accent, 0.2f), 110));
             c.drawCircle(mx, my, mr - d, medal);
+            }
             medal.setStyle(Paint.Style.FILL);
             if (art != null) {
                 box.set(mx - mr * 0.86f, my - mr * 0.86f, mx + mr * 0.86f, my + mr * 0.86f);
+                medal.setAlpha(selected ? 255 : SpectrumBarsView.DIM_ALPHA);
                 c.drawBitmap(art, null, box, medal);
+                medal.setAlpha(255);
             } else if (icon != null) {
-                ProIcons.draw(c, icon, mx, my, mr * 1.25f, ProTheme.lighten(accent, 0.35f));
+                // Old: ProIcons.draw(c, icon, mx, my, mr * 1.25f, ProTheme.lighten(accent, 0.35f));
+                // 2026-12-13: dimmer when not chosen.
+                ProIcons.draw(c, icon, mx, my, mr * 1.25f, selected ? ProTheme.lighten(accent, 0.6f)
+                        : ProTheme.alpha(ProTheme.lighten(accent, 0.2f), SpectrumBarsView.DIM_ALPHA));
             }
             float sx = mx + mr + 9 * d;
             c.drawLine(sx, my - h * 0.32f, sx, my + h * 0.32f, sep);
@@ -682,7 +707,8 @@ final class ProWidgets {
             ProIcons.draw(c, preset.favorite ? "star_fill" : "star", starX(), starY(), 19 * d,
                     preset.favorite ? accent : ProTheme.TEXT_DIM);
             box.set(tx, my - 2 * d, getWidth() - pad - 10 * d, getHeight() - pad - 10 * d);
-            SpectrumBarsView.drawMini(c, box, preset.bands10, accent, d);
+            // Old: SpectrumBarsView.drawMini(c, box, preset.bands10, accent, d);
+            SpectrumBarsView.drawMini(c, box, preset.bands10, accent, d, selected);
         }
 
         @Override
@@ -816,7 +842,9 @@ final class ProWidgets {
                     curveL - tx - 8 * d, TextUtils.TruncateAt.END).toString();
             c.drawText(s, tx, cy + sub.getTextSize() + 2 * d, sub);
             box.set(curveL, cy - 9 * d, moreX() - 22 * d, cy + 11 * d);
-            SpectrumBarsView.drawMini(c, box, preset.bands10, accent, d);
+            // 2026-12-13: the chosen row's mini curve lights up too. Old:
+            // SpectrumBarsView.drawMini(c, box, preset.bands10, accent, d);
+            SpectrumBarsView.drawMini(c, box, preset.bands10, accent, d, selected);
             ProIcons.draw(c, "more_vert", moreX(), cy, 24 * d, ProTheme.TEXT);
         }
 
