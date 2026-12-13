@@ -12,6 +12,7 @@ All notable changes to **Audio Equalizer Pro** (formerly **Kokerqualizer**, rena
 - Volume: much more glow on the Boost panel and the balance slider; a little more on the knob's arc and pointer. The knob's tick marks don't glow.
 - Volume, EQ and Player: the spectrum analyzer's rows get much darker toward the bottom.
 - Mini player strip (Volume, EQ, Presets): the title is a scrolling LED dot display (right to left, accent-colored dots) instead of text on the metal; the small art slot is gone. Play/pause and Next stay.
+- Player: the shuffle and repeat messages pop up just above their buttons.
 
 ## [1.0.0-beta.30] - 2026-12-13
 

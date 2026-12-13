@@ -864,11 +864,14 @@ final class ProPlayerPage implements PlayerEngine.Listener {
             repeat = new ProPlayerViews.IconButton(ctx, "repeat", 42, 24, s(R.string.player_repeat_off)).flush().boxed(56, 40);
             shuffle.setOnClickListener(v -> {
                 engine.setShuffle(!engine.queue().shuffle());
-                KokerStatus.show(ctx, s(engine.queue().shuffle() ? R.string.player_shuffle_on : R.string.player_shuffle_off));
+                // 2026-12-13: shown just above the button. Old:
+                // KokerStatus.show(ctx, s(engine.queue().shuffle() ? R.string.player_shuffle_on : R.string.player_shuffle_off));
+                KokerStatus.showAbove(v, s(engine.queue().shuffle() ? R.string.player_shuffle_on : R.string.player_shuffle_off));
             });
             repeat.setOnClickListener(v -> {
                 int r = engine.cycleRepeat();
-                KokerStatus.show(ctx, s(repeatLabel(r)));
+                // 2026-12-13: shown just above the button. Old: KokerStatus.show(ctx, s(repeatLabel(r)));
+                KokerStatus.showAbove(v, s(repeatLabel(r)));
             });
             volumeRow.addView(shuffle);
             LinearLayout.LayoutParams rlp = new LinearLayout.LayoutParams(ViewGroup.LayoutParams.WRAP_CONTENT,

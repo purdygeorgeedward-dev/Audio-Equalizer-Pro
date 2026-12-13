@@ -51,6 +51,15 @@ public final class KokerStatus {
         if (ctx != null) present(ctx, ctx.getString(resId), LONG_MS);
     }
 
+    /**
+     * 2026-12-13: shows the message just above a view instead of at the usual spot near the bottom
+     * (owner: "Can the shuffle and repeat messages appear a little above the buttons?").
+     */
+    public static void showAbove(final View anchor, final CharSequence message) {
+        if (anchor == null || message == null || message.length() == 0) return;
+        runOnMain(() -> presentOnMain(anchor.getContext(), message, SHORT_MS, anchor));
+    }
+
     /** Dismiss the banner for this activity immediately. */
     public static void hide(Context ctx) {
         final Activity activity = findActivity(ctx);
@@ -68,10 +77,11 @@ public final class KokerStatus {
 
     private static void present(final Context ctx, final CharSequence message, final int durationMs) {
         if (ctx == null || message == null || message.length() == 0) return;
-        runOnMain(() -> presentOnMain(ctx, message, durationMs));
+        runOnMain(() -> presentOnMain(ctx, message, durationMs, null));
     }
 
-    private static void presentOnMain(Context ctx, CharSequence message, int durationMs) {
+    // 2026-12-13: anchor added for showAbove. Old: private static void presentOnMain(Context ctx, CharSequence message, int durationMs) {
+    private static void presentOnMain(Context ctx, CharSequence message, int durationMs, View anchor) {
         Activity activity = findActivity(ctx);
         if (activity == null) {
             toastFallback(ctx, message, durationMs);
@@ -88,6 +98,7 @@ public final class KokerStatus {
             }
         }
 
+        placeBanner(activity, banner, anchor);
         Runnable pending = (Runnable) banner.getTag(KEY_HIDE);
         if (pending != null) MAIN.removeCallbacks(pending);
         // Cancel any in-flight fade before showing the new message. On some API levels a
@@ -114,6 +125,26 @@ public final class KokerStatus {
         banner.setAlpha(0f);
         banner.animate().alpha(1f).setDuration(140).start();
         MAIN.postDelayed(hideTask, durationMs);
+    }
+
+    /** 2026-12-13: bottom margin 96 dp as before, or just above the anchor when one is given. */
+    private static void placeBanner(Activity activity, TextView banner, View anchor) {
+        if (!(banner.getLayoutParams() instanceof FrameLayout.LayoutParams)) return;
+        FrameLayout.LayoutParams lp = (FrameLayout.LayoutParams) banner.getLayoutParams();
+        int bottom = UiStyle.dp(activity, 96);
+        View content = activity.findViewById(android.R.id.content);
+        if (anchor != null && content != null && anchor.isAttachedToWindow() && content.getHeight() > 0) {
+            int[] a = new int[2];
+            int[] c = new int[2];
+            anchor.getLocationInWindow(a);
+            content.getLocationInWindow(c);
+            int anchorTop = a[1] - c[1];
+            bottom = Math.max(0, content.getHeight() - anchorTop + UiStyle.dp(activity, 8));
+        }
+        if (lp.bottomMargin != bottom) {
+            lp.bottomMargin = bottom;
+            banner.setLayoutParams(lp);
+        }
     }
 
     private static TextView createBanner(final Activity activity) {
