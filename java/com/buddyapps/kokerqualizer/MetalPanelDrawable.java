@@ -42,6 +42,10 @@ class MetalPanelDrawable extends Drawable {
     private final Paint shade = new Paint(Paint.ANTI_ALIAS_FLAG);
     private final Paint stroke = new Paint(Paint.ANTI_ALIAS_FLAG);
     private final Paint glowPaint = new Paint(Paint.ANTI_ALIAS_FLAG);
+    // 2026-12-13: soft halo outside a lit panel ("I want nice halos. Soft glows.").
+    private final Paint haloPaint = new Paint(Paint.ANTI_ALIAS_FLAG);
+    /** How far the soft halo of a halo-only panel reaches past its edge, in dp. */
+    static final float HALO_DP = 9f;
     private final RectF r = new RectF();
     private BitmapShader brushed;
 
@@ -95,6 +99,16 @@ class MetalPanelDrawable extends Drawable {
         r.set(b.left + outerPad, b.top + outerPad, b.right - outerPad, b.bottom - outerPad);
         if (r.width() <= 0 || r.height() <= 0) return;
 
+        // 2026-12-13: a halo-only panel gets a soft glow all round its own shape, reaching past its
+        // bounds (the button's parents are unclipped, see ProWidgets.unclipParents), so a round
+        // button's halo stays round instead of being cut into a box.
+        if (glow > 0f && haloOnly) {
+            haloPaint.setStyle(Paint.Style.FILL);
+            haloPaint.setColor(ProTheme.alpha(accent, (int) (235 * glow)));
+            haloPaint.setMaskFilter(new BlurMaskFilter(dpUnit * HALO_DP, BlurMaskFilter.Blur.OUTER));
+            c.drawRoundRect(r, radius, radius, haloPaint);
+            haloPaint.setMaskFilter(null);
+        } else
         // Accent halo behind the panel
         if (glow > 0f && outerPad > 0f) {
             glowPaint.setColor(ProTheme.alpha(accent, (int) (150 * glow)));

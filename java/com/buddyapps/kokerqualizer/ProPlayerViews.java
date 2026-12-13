@@ -349,8 +349,17 @@ final class ProPlayerViews {
             if (lit == on) return;
             lit = on;
             // 2026-12-08: boxed buttons keep a soft rim when off. Old: bg.glow(on ? 0.85f : 0f);
+            // 2026-12-13: lit shows a soft halo with no accent line.
+            bg.haloOnly(on || isPressed());
             bg.glow(on ? 0.95f : restGlow);
-            invalidate();
+            // invalidate();
+            ProWidgets.invalidateHalo(this);
+        }
+
+        @Override
+        protected void onAttachedToWindow() {
+            super.onAttachedToWindow();
+            ProWidgets.unclipParents(this);
         }
 
         void setAccent(int c) {
@@ -389,7 +398,9 @@ final class ProPlayerViews {
         protected void drawableStateChanged() {
             super.drawableStateChanged();
             // Old: bg.glow(isPressed() ? 0.6f : (lit ? 0.85f : 0f));
+            bg.haloOnly(isPressed() || lit);
             bg.glow(isPressed() ? 1f : (lit ? 0.95f : restGlow));
+            ProWidgets.invalidateHalo(this);
         }
     }
 
@@ -447,8 +458,17 @@ final class ProPlayerViews {
             if (lit == on) return;
             lit = on;
             // Old: bg.glow(on ? 0.8f : 0f);
+            // 2026-12-13: lit shows a soft halo with no accent line.
+            bg.haloOnly(on || isPressed());
             bg.glow(on ? 0.95f : REST);
-            invalidate();
+            // invalidate();
+            ProWidgets.invalidateHalo(this);
+        }
+
+        @Override
+        protected void onAttachedToWindow() {
+            super.onAttachedToWindow();
+            ProWidgets.unclipParents(this);
         }
 
         void setCompact(boolean compact) {
@@ -542,7 +562,9 @@ final class ProPlayerViews {
         protected void drawableStateChanged() {
             super.drawableStateChanged();
             // Old: bg.glow(isPressed() ? 0.6f : (lit ? 0.8f : 0f));
+            bg.haloOnly(isPressed() || lit);
             bg.glow(isPressed() ? 1f : (lit ? 0.95f : REST));
+            ProWidgets.invalidateHalo(this);
         }
     }
 
@@ -604,6 +626,13 @@ final class ProPlayerViews {
         }
 
         void setListener(Listener l) { listener = l; }
+
+        @Override
+        protected void onAttachedToWindow() {
+            super.onAttachedToWindow();
+            // 2026-12-13: the chosen tab's soft halo may reach past the bar's edge.
+            ProWidgets.unclipParents(this);
+        }
 
         /** Takes a sub-tab id; an id not on the bar leaves the selection as it is. */
         void setSelected(int id) {

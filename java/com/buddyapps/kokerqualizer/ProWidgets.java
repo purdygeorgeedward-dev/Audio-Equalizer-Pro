@@ -570,9 +570,12 @@ final class ProWidgets {
             selected = isSelected;
             accent = accentColor;
             bg.setAccent(accentColor);
+            // 2026-12-13: the chosen card has a soft halo and no accent line.
+            bg.haloOnly(isSelected);
             bg.glow(isSelected ? 1f : 0f);
             setContentDescription(p.name + (p.favorite ? ", favorite" : "") + (isSelected ? ", active" : ""));
-            invalidate();
+            // invalidate();
+            invalidateHalo(this);
         }
 
         void setListener(Listener l) { listener = l; }
@@ -723,9 +726,12 @@ final class ProWidgets {
             selected = isSelected;
             accent = accentColor;
             bg.setAccent(accentColor);
+            // 2026-12-13: the chosen card has a soft halo and no accent line.
+            bg.haloOnly(isSelected);
             bg.glow(isSelected ? 0.9f : 0f);
             setContentDescription(p.name + ", " + subtitle + (isSelected ? ", active" : ""));
-            invalidate();
+            // invalidate();
+            invalidateHalo(this);
         }
 
         void setListener(Listener l) { listener = l; }
@@ -801,6 +807,29 @@ final class ProWidgets {
         b.setClickable(true);
         b.setFocusable(true);
         return b;
+    }
+
+    /**
+     * 2026-12-13: lets a button's soft halo draw past its edges. Up to three parents stop clipping
+     * their children; a scrolling list or scroll view is never changed, so it still clips its own area.
+     */
+    static void unclipParents(View v) {
+        android.view.ViewParent p = v.getParent();
+        for (int n = 0; n < 3 && p instanceof android.view.ViewGroup; n++) {
+            android.view.ViewGroup g = (android.view.ViewGroup) p;
+            if (g instanceof android.widget.AbsListView || g instanceof android.widget.ScrollView
+                    || g instanceof android.widget.HorizontalScrollView
+                    || g.getClass().getName().contains("RecyclerView")) break;
+            g.setClipChildren(false);
+            g.setClipToPadding(false);
+            p = g.getParent();
+        }
+    }
+
+    /** 2026-12-13: a halo past a view's edge is repainted with its parent, so none is left behind. */
+    static void invalidateHalo(View v) {
+        v.invalidate();
+        if (v.getParent() instanceof View) ((View) v.getParent()).invalidate();
     }
 
     /** Re-tint a metal button made by {@link #metalButton}. */
