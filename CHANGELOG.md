@@ -9,6 +9,7 @@ All notable changes to **Audio Equalizer Pro** (formerly **Kokerqualizer**, rena
 
 - Radio: the station search and the Full screen button share one row, so stations show with the top open on more phones. Full screen keeps its full label; with Favorites only on, it takes the whole row as before.
 - The equalizer starts on the Headphones preset (was Car Bass) on a new install or after a settings reset. Existing users keep the preset they picked.
+- New Bluetooth device rules and the five built-in per-app rules (Spotify, YouTube Music, YouTube, Audible, SoundCloud) also start on Headphones. A rule with no saved preset falls back to Headphones. Saved choices stay.
 - Podcasts: episode and show cover grids no longer flicker between an episode's image and the show's cover. The image caches are sized for the screen, and an image that arrives updates only its own tile.
 
 ## [1.0.0-beta.23] - 2026-12-13

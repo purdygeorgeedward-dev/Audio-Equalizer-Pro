@@ -361,7 +361,9 @@ public class EqStore {
             AppPresetRule r = new AppPresetRule();
             r.packageName = o.optString("packageName", "");
             r.appLabel = o.optString("appLabel", "Music App");
-            r.presetId = o.optString("presetId", "car_bass");
+            // 2026-12-13: a rule with no saved preset falls back to Headphones (owner's ask).
+            // r.presetId = o.optString("presetId", "car_bass");
+            r.presetId = o.optString("presetId", "headphones");
             r.enabled = o.optBoolean("enabled", true);
             return r;
         }
@@ -371,7 +373,9 @@ public class EqStore {
         public String address;
         public String name;
         public boolean autoStart = false;
-        public String presetId = "car_bass";
+        // 2026-12-13: a new Bluetooth device rule starts on Headphones (owner's ask).
+        // public String presetId = "car_bass";
+        public String presetId = "headphones";
         public boolean setVolume = false;
         public int volumePercent = 90;
         public boolean autoCarMode = false;
@@ -395,7 +399,9 @@ public class EqStore {
             r.address = o.optString("address", "");
             r.name = o.optString("name", "Bluetooth Device");
             r.autoStart = o.optBoolean("autoStart", false);
-            r.presetId = o.optString("presetId", "car_bass");
+            // 2026-12-13: a rule with no saved preset falls back to Headphones (owner's ask).
+            // r.presetId = o.optString("presetId", "car_bass");
+            r.presetId = o.optString("presetId", "headphones");
             r.setVolume = o.optBoolean("setVolume", false);
             r.volumePercent = Math.max(0, Math.min(100, o.optInt("volumePercent", 90)));
             r.autoCarMode = o.optBoolean("autoCarMode", false);
@@ -904,11 +910,17 @@ public class EqStore {
 
     private static List<AppPresetRule> createDefaultAppRules() {
         List<AppPresetRule> list = new ArrayList<>();
-        list.add(makeAppRule("com.spotify.music", "Spotify", "car_bass", false));
-        list.add(makeAppRule("com.google.android.apps.youtube.music", "YouTube Music", "edm_club", false));
-        list.add(makeAppRule("com.google.android.youtube", "YouTube", "vocal_podcast", false));
-        list.add(makeAppRule("com.audible.application", "Audible / Podcasts", "vocal_podcast", false));
-        list.add(makeAppRule("com.soundcloud.android", "SoundCloud", "deep_sub", false));
+        // 2026-12-13: all built-in per-app rules start on Headphones (owner's ask).
+        // list.add(makeAppRule("com.spotify.music", "Spotify", "car_bass", false));
+        // list.add(makeAppRule("com.google.android.apps.youtube.music", "YouTube Music", "edm_club", false));
+        // list.add(makeAppRule("com.google.android.youtube", "YouTube", "vocal_podcast", false));
+        // list.add(makeAppRule("com.audible.application", "Audible / Podcasts", "vocal_podcast", false));
+        // list.add(makeAppRule("com.soundcloud.android", "SoundCloud", "deep_sub", false));
+        list.add(makeAppRule("com.spotify.music", "Spotify", "headphones", false));
+        list.add(makeAppRule("com.google.android.apps.youtube.music", "YouTube Music", "headphones", false));
+        list.add(makeAppRule("com.google.android.youtube", "YouTube", "headphones", false));
+        list.add(makeAppRule("com.audible.application", "Audible / Podcasts", "headphones", false));
+        list.add(makeAppRule("com.soundcloud.android", "SoundCloud", "headphones", false));
         return list;
     }
 
