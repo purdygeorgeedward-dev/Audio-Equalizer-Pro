@@ -411,6 +411,13 @@ final class ProPlayerPage implements PlayerEngine.Listener {
         // expandedListToggle.setVisibility(playlist || radio ? View.VISIBLE : View.GONE);
         // 2026-12-12: in the playlist editor, Done is the matching button in the top row instead.
         expandedListToggle.setVisibility((playlist && !expandedListOpen) || radio ? View.VISIBLE : View.GONE);
+        // 2026-12-13: on Radio with the search showing, Full screen sits beside the search at its own
+        // width; everywhere else it takes the whole row.
+        boolean besideSearch = radio && !ps.radioFavoritesOnly;
+        LinearLayout.LayoutParams tlp = (LinearLayout.LayoutParams) expandedListToggle.getLayoutParams();
+        tlp.width = besideSearch ? ViewGroup.LayoutParams.WRAP_CONTENT : 0;
+        tlp.weight = besideSearch ? 0f : 1f;
+        expandedListToggle.setLayoutParams(tlp);
         playlistEditorActions.setVisibility(expandedListOpen && playlist ? View.VISIBLE : View.GONE);
         int openLabel = R.string.player_expand_list;
         expandedListToggle.setContentDescription(s(expandedListOpen ? R.string.player_playlist_done
@@ -863,10 +870,17 @@ final class ProPlayerPage implements PlayerEngine.Listener {
             loadRadio();
             return true;
         });
-        LinearLayout.LayoutParams rlp = new LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT,
-                ViewGroup.LayoutParams.WRAP_CONTENT);
-        rlp.bottomMargin = ProTheme.dpi(ctx, 4);
-        tableCol.addView(radioSearch, rlp);
+        // LinearLayout.LayoutParams rlp = new LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT,
+        //         ViewGroup.LayoutParams.WRAP_CONTENT);
+        // rlp.bottomMargin = ProTheme.dpi(ctx, 4);
+        // tableCol.addView(radioSearch, rlp);
+        // 2026-12-13: the station search shares the Full screen row, so stations show with the top open
+        // ("The full screen button and the search button could share a row."). The search takes the
+        // width the Full screen button leaves; the button keeps its full label.
+        radioSearch.setMinHeight(ProTheme.dpi(ctx, 44));
+        radioSearch.setEllipsize(android.text.TextUtils.TruncateAt.END);
+        expandedListBar.addView(radioSearch, 0,
+                new LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.WRAP_CONTENT, 1f));
         radioStarterLabel = ProPages.label(ctx, s(R.string.player_radio_starter), 13f, ProTheme.TEXT, 0.04f);
         radioStarterLabel.setAccessibilityHeading(true);
         tableCol.addView(radioStarterLabel, ProPages.fullWidth(ctx, 3));
