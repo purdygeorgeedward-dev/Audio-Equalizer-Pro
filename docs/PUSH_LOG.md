@@ -500,3 +500,7 @@ Asked for ("Then build the aab.").
 - New tools/build-aab.sh: after ./build-apk.sh, links resources in proto format, lays out the base module (manifest/, dex/, res/, assets/, resources.pb), runs bundletool build-bundle, signs with the release key (jarsigner, SHA-256), validates, writes build/SHA256SUMS-aab.txt.
 - ci.yml: "Build app bundle" step downloads bundletool 1.18.3 (Google, Apache 2.0; build-time only, not in the app) and runs the script before the release key is removed; new artifact audio-equalizer-pro-aab. APK artifact and its SHA256SUMS.txt unchanged.
 - App code unchanged from 1.0.0-beta.21 (ecf2d4a). One Run workflow on main follows this push.
+
+## 2026-12-12 11:25 PM MST — Release notes for 1.0.0-beta.21
+
+- docs/releases/v1.0.0-beta.21.md: title, tag v1.0.0-beta.21, target ecf2d4a (branch release-1.0.0-beta.21), notes to paste. APK from CI #33, signed app bundle from CI #34 (both passed). No build.
