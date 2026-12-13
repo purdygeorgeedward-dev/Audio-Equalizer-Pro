@@ -592,3 +592,10 @@ Asked for ("The full screen button and the search button could share a row.").
 
 - Docs commit 212dfd6 on main (CHANGELOG, TESTING, DEVELOPER_HANDOFF pointer, this log). Docs branch docs/developer-handoff-2026-12-11 at f9ee6f8: handoff "main now" row and a journal row for 8261e36.
 
+
+## 2026-12-13 8:43 AM MT: Default EQ preset is Headphones
+
+Asked for ("The default EQ profile should be Headphones." "I think it defaults to Car.").
+- Commit 4293700 on main. EqStore.Settings: `activePresetId` starts as `headphones` (was `car_bass`), and a settings blob with no active preset falls back to `headphones`. Old lines commented out. Covers new installs and a settings reset (both use a fresh Settings). Existing users keep the preset they saved. Restore factory presets never changed the active preset and still doesn't.
+- Left on Car Bass, not part of this ask: a new Bluetooth device rule's preset (`BtDeviceRule.presetId` and its fallback), the per-app rule fallback (`AppPresetRule.fromJson`), and the built-in Spotify per-app rule (off by default).
+- Unit harness not run in this session (no Android SDK here); the change is two string defaults. CHANGELOG [Unreleased] updated. No build.
