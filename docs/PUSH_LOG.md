@@ -767,7 +767,7 @@ Asked for ("A little less.").
 - Checked: whole app compiles, 0 errors; Robolectric render `previews/preset-halo-2026-12-13/presets-slim-1.5dp.png`.
 - Docs: CHANGELOG [Unreleased], DEVELOPER_HANDOFF (main and docs branch), this log. [skip ci], no build.
 
-## 2026-12-13 10:55 AM MT: commit COMMIT (branch main)
+## 2026-12-13 10:55 AM MT: commit 2f45502 (branch main)
 
 Asked for ("Of course the icon and the settings envelope will light up a little too, right?" and "The unselected ones could be dimmer.").
 - `GenreCard`: on the chosen card the medallion ring glows (blurred accent stroke plus a bright ring), a soft accent glow sits inside the medallion and the icon is brighter; on the others the ring (alpha 110, was 170), icon and art are dimmer (`SpectrumBarsView.DIM_ALPHA` 150).
