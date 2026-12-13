@@ -847,3 +847,11 @@ Asked about ("Why is that play/pause icon so small?"). Cause: Material's play_pa
 - `ProIcons` "play_pause" path scaled 1.4x around the centre (old path commented out).
 - Checked: whole app compiles, 0 errors; Robolectric render `previews/player-2026-12-13/play-pause-bigger.png`.
 - Docs: CHANGELOG [Unreleased], DEVELOPER_HANDOFF (main and docs branch), this log. [skip ci], no build.
+
+## 2026-12-13 12:10 PM MT: commit 139ff66 (branch main)
+
+Asked for ("Can the playlist buttons be the same play pause setup as the other parts?").
+- `ProPlayerPage.buildCompactPlaylistStrip`: new `compactPause` ("pause") and `compactPlay` ("play_arrow", calls `playPressed`), order prev, pause, play, next, stop, Full screen, as in the big player. Old single "play_pause" button commented out.
+- `syncCompactPlaylist(title, playing, paused)`: play lit while playing or loading, pause lit while paused. Old version commented out.
+- Checked: whole app compiles, 0 errors; Robolectric render `previews/player-2026-12-13/strip-separate-play-pause.png` (playing, then paused).
+- Docs: CHANGELOG [Unreleased], DEVELOPER_HANDOFF (main and docs branch), this log. [skip ci], no build.
