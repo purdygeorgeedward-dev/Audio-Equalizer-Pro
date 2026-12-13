@@ -9,6 +9,8 @@ All notable changes to **Audio Equalizer Pro** (formerly **Kokerqualizer**, rena
 
 - Presets: new Gothic genre card (moon icon): fuller low end and low mids for toms, deep vocals and melodic bass, a slightly darker upper mid, and extra air for reverb.
 - EQ: the Link button glows much more while it's on.
+- Volume: much more glow on the Boost panel and the balance slider; a little more on the knob's arc and pointer. The knob's tick marks don't glow.
+- Volume, EQ and Player: the spectrum analyzer's rows get much darker toward the bottom.
 
 ## [1.0.0-beta.30] - 2026-12-13
 

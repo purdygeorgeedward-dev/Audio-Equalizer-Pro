@@ -138,10 +138,22 @@ class VolumeKnobView extends View {
         float sweep = SWEEP * value;
         if (sweep > 0.5f) {
             int col = enabledLook ? accent : 0xFF6E6863;
+            // if (enabledLook) {
+            //     arcGlow.setColor(ProTheme.alpha(col, 150));
+            //     arcGlow.setStrokeWidth(14 * d);
+            //     arcGlow.setMaskFilter(new BlurMaskFilter(10 * d, BlurMaskFilter.Blur.NORMAL));
+            //     c.drawArc(oval, START, sweep, false, arcGlow);
+            // }
+            // 2026-12-13: way more glow (owner): a wide soft pass, then a bright tight pass.
             if (enabledLook) {
-                arcGlow.setColor(ProTheme.alpha(col, 150));
+                // 2026-12-13: toned down a step ("Make it less on the knob and line around the knob").
+                arcGlow.setColor(ProTheme.alpha(col, 95));
+                arcGlow.setStrokeWidth(22 * d);
+                arcGlow.setMaskFilter(new BlurMaskFilter(16 * d, BlurMaskFilter.Blur.NORMAL));
+                c.drawArc(oval, START, sweep, false, arcGlow);
+                arcGlow.setColor(ProTheme.alpha(col, 180));
                 arcGlow.setStrokeWidth(14 * d);
-                arcGlow.setMaskFilter(new BlurMaskFilter(10 * d, BlurMaskFilter.Blur.NORMAL));
+                arcGlow.setMaskFilter(new BlurMaskFilter(9 * d, BlurMaskFilter.Blur.NORMAL));
                 c.drawArc(oval, START, sweep, false, arcGlow);
             }
             arc.setStrokeWidth(8 * d);
@@ -165,9 +177,15 @@ class VolumeKnobView extends View {
         float x0 = cx + (float) Math.cos(pa) * p0, y0 = cy + (float) Math.sin(pa) * p0;
         float x1 = cx + (float) Math.cos(pa) * p1, y1 = cy + (float) Math.sin(pa) * p1;
         int pc = enabledLook ? accent : 0xFF9A938D;
-        pointerGlow.setColor(ProTheme.alpha(pc, 170));
-        pointerGlow.setStrokeWidth(10 * d);
-        pointerGlow.setMaskFilter(new BlurMaskFilter(6 * d, BlurMaskFilter.Blur.NORMAL));
+        // pointerGlow.setColor(ProTheme.alpha(pc, 170));
+        // pointerGlow.setStrokeWidth(10 * d);
+        // pointerGlow.setMaskFilter(new BlurMaskFilter(6 * d, BlurMaskFilter.Blur.NORMAL));
+        // c.drawLine(x0, y0, x1, y1, pointerGlow);
+        // 2026-12-13: way more glow on the pointer too.
+        // 2026-12-13: toned down a step; one pass.
+        pointerGlow.setColor(ProTheme.alpha(pc, 220));
+        pointerGlow.setStrokeWidth(13 * d);
+        pointerGlow.setMaskFilter(new BlurMaskFilter(9 * d, BlurMaskFilter.Blur.NORMAL));
         c.drawLine(x0, y0, x1, y1, pointerGlow);
         pointer.setColor(ProTheme.lighten(pc, 0.4f));
         pointer.setStrokeWidth(5 * d);

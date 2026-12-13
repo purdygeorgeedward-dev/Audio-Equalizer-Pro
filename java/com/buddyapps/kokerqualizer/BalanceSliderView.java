@@ -103,9 +103,18 @@ class BalanceSliderView extends View {
         float tx = l + (rt - l) * frac;
         // fill from the left end to the thumb, as in the mockup
         if (tx > l + 1) {
-            glow.setColor(ProTheme.alpha(accent, 120));
-            glow.setStrokeWidth(6 * d);
-            glow.setMaskFilter(new BlurMaskFilter(5 * d, BlurMaskFilter.Blur.NORMAL));
+            // glow.setColor(ProTheme.alpha(accent, 120));
+            // glow.setStrokeWidth(6 * d);
+            // glow.setMaskFilter(new BlurMaskFilter(5 * d, BlurMaskFilter.Blur.NORMAL));
+            // c.drawLine(l + th / 2, y, tx, y, glow);
+            // 2026-12-13: way more glow (owner): a wide soft pass, then a bright tight pass.
+            glow.setColor(ProTheme.alpha(accent, 150));
+            glow.setStrokeWidth(20 * d);
+            glow.setMaskFilter(new BlurMaskFilter(14 * d, BlurMaskFilter.Blur.NORMAL));
+            c.drawLine(l + th / 2, y, tx, y, glow);
+            glow.setColor(ProTheme.alpha(accent, 235));
+            glow.setStrokeWidth(10 * d);
+            glow.setMaskFilter(new BlurMaskFilter(6 * d, BlurMaskFilter.Blur.NORMAL));
             c.drawLine(l + th / 2, y, tx, y, glow);
             r.set(l, y - th / 2, tx, y + th / 2);
             fill.setShader(new LinearGradient(0, r.top, 0, r.bottom, ProTheme.lighten(accent, 0.35f),

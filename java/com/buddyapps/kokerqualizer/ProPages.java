@@ -133,8 +133,15 @@ final class ProPages {
             LinearLayout boostRow = new LinearLayout(ctx);
             boostRow.setOrientation(LinearLayout.HORIZONTAL);
             boostRow.setGravity(Gravity.CENTER_VERTICAL);
-            boostPanel = new MetalPanelDrawable(ctx, MetalPanelDrawable.RAISED, 14, EqStore.DEFAULT_UI_ACCENT, 3);
+            // boostPanel = new MetalPanelDrawable(ctx, MetalPanelDrawable.RAISED, 14, EqStore.DEFAULT_UI_ACCENT, 3);
+            // 2026-12-13: way more glow (owner): the lit Boost panel gets the soft halo used on buttons.
+            boostPanel = new MetalPanelDrawable(ctx, MetalPanelDrawable.RAISED, 14, EqStore.DEFAULT_UI_ACCENT, 3)
+                    .haloOnly(true).haloDp(16f).haloBoost(1f);
             boostRow.setBackground(boostPanel);
+            boostRow.addOnAttachStateChangeListener(new View.OnAttachStateChangeListener() {
+                @Override public void onViewAttachedToWindow(View v) { ProWidgets.unclipParents(v); }
+                @Override public void onViewDetachedFromWindow(View v) { }
+            });
             int bp = ProTheme.dpi(ctx, 14);
             boostRow.setPadding(ProTheme.dpi(ctx, 16), ProTheme.dpi(ctx, 10), bp, ProTheme.dpi(ctx, 10));
             bolt = new IconView(ctx, "bolt", 26);
@@ -343,7 +350,8 @@ final class ProPages {
             knob.setAccent(accent);
             knob.setLit(true);
             boostPanel.setAccent(accent);
-            boostPanel.glow(s.volumeBoost ? 0.8f : 0f);
+            // boostPanel.glow(s.volumeBoost ? 0.8f : 0f);
+            boostPanel.glow(s.volumeBoost ? 1f : 0f);
             boost.setAccent(accent);
             bolt.setColor(s.volumeBoost ? ProTheme.lighten(accent, 0.25f) : ProTheme.TEXT_DIM);
             if (boost.isChecked() != s.volumeBoost) boost.setChecked(s.volumeBoost, false);

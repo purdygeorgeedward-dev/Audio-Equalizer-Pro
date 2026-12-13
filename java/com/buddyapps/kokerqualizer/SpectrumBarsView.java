@@ -17,6 +17,8 @@ import android.view.View;
  */
 class SpectrumBarsView extends View {
     private static final int COLS = 56;
+    /** 2026-12-13: brightness of the bottom row, as a fraction of the accent (was 0.6 to 0.65). */
+    static final float BOTTOM_LEVEL = 0.15f;
     private static final int[] LEVEL_HUES = {0xFFFF6253, 0xFFFFB52B, 0xFF72F52B};
 
     private final float[] target = new float[COLS];
@@ -129,12 +131,18 @@ class SpectrumBarsView extends View {
         float seg = 3.2f * d, gap = 1.4f * d;
         int segs = Math.max(4, (int) ((h + gap) / (seg + gap)));
         float bottom = padTop + h;
+        // bar.setShader(new LinearGradient(0, padTop, 0, bottom,
+        //         // levelHues ? LEVEL_HUES : new int[]{ProTheme.barTop(accent), accent, ProTheme.barBottom(accent)},
+        //         // 2026-12-11: no red/amber/green; the level zones are the accent hue at three brightnesses.
+        //         levelHues ? new int[]{ProTheme.lighten(accent, 0.6f), accent, ProTheme.darken(accent, 0.4f)}
+        //                 : new int[]{ProTheme.barTop(accent), accent, ProTheme.barBottom(accent)},
+        //         new float[]{0f, 0.45f, 1f}, Shader.TileMode.CLAMP));
+        // 2026-12-13: the rows get much darker toward the bottom (owner: "should get much darker
+        // as it goes to the bottom"). The bottom row is the accent at BOTTOM_LEVEL brightness.
         bar.setShader(new LinearGradient(0, padTop, 0, bottom,
-                // levelHues ? LEVEL_HUES : new int[]{ProTheme.barTop(accent), accent, ProTheme.barBottom(accent)},
-                // 2026-12-11: no red/amber/green; the level zones are the accent hue at three brightnesses.
-                levelHues ? new int[]{ProTheme.lighten(accent, 0.6f), accent, ProTheme.darken(accent, 0.4f)}
-                        : new int[]{ProTheme.barTop(accent), accent, ProTheme.barBottom(accent)},
-                new float[]{0f, 0.45f, 1f}, Shader.TileMode.CLAMP));
+                levelHues ? new int[]{ProTheme.lighten(accent, 0.6f), accent, ProTheme.darken(accent, 1f - BOTTOM_LEVEL)}
+                        : new int[]{ProTheme.barTop(accent), accent, ProTheme.darken(accent, 1f - BOTTOM_LEVEL)},
+                new float[]{0f, 0.35f, 1f}, Shader.TileMode.CLAMP));
         for (int i = 0; i < COLS; i++) {
             float x = padX + i * colW + (colW - barW) / 2f;
             int lit = Math.max(1, Math.round(level[i] * segs));
