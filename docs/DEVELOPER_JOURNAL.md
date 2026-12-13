@@ -66,6 +66,7 @@ Full detail: [push log](https://github.com/purdygeorgeedward-dev/Audio-Equalizer
 | `5b6d2e1` | Dec 13 | Owner asked why the play/pause halo was dark on the right: neighbour drawn over it. Lit buttons now draw on top. Not built |
 | `2643622` | Dec 13 | Owner asked why play/pause was small. Symbol drawn 1.4x. Not built |
 | `139ff66` | Dec 13 | Owner asked for the big player's play/pause setup on the Playlist/Folders strip. Separate pause and play buttons. Not built |
+| `2f90040` | Dec 13 | Owner asked for Artist on the Folders header bar to sort. Tap sorts by artist, again reverses. Not built |
 
 Decisions recorded in these days: radio station logos and the old genre curves stay deleted (the
 owner's call, Dec 11); MusicBrainz at $0 until the app makes money (Dec 11); Suno video dropped over
