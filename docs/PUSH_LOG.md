@@ -759,3 +759,10 @@ Asked for ("We may need to slim them a few pixels." and "It should be able to sh
 - Preset cards and preset rows: the metal face is inset 2 dp on every side (new `MetalPanelDrawable.inset(dp)`, `ProWidgets.PRESET_SLIM_DP`), leaving a 4 dp seam between neighbours where the chosen preset's glow from behind shows. Old `flush()` lines commented out.
 - Checked: whole app compiles, 0 errors; unit harness 388 passed, 0 failed; Robolectric render `previews/preset-halo-2026-12-13/presets-slim-2dp.png`.
 - Docs: CHANGELOG [Unreleased], DEVELOPER_HANDOFF (main and docs branch), this log. [skip ci], no build.
+
+## 2026-12-13 10:47 AM MT: commit 29d19b3 (branch main)
+
+Asked for ("A little less.").
+- `ProWidgets.PRESET_SLIM_DP` 2 to 1.5 dp, so the seam around preset cards and rows is 3 dp. Old value commented out.
+- Checked: whole app compiles, 0 errors; Robolectric render `previews/preset-halo-2026-12-13/presets-slim-1.5dp.png`.
+- Docs: CHANGELOG [Unreleased], DEVELOPER_HANDOFF (main and docs branch), this log. [skip ci], no build.

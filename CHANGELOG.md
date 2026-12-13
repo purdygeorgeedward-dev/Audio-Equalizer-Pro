@@ -7,7 +7,7 @@ All notable changes to **Audio Equalizer Pro** (formerly **Kokerqualizer**, rena
 
 ## [Unreleased]
 
-- Presets: the chosen preset card and preset row glow much more, with a wide halo that comes from behind the card. It shows past the card's edges and between the cards around it, with only a faint light over them, instead of being cut off. Preset cards and rows are 2 dp slimmer on every side, so the glow shows in a thin seam around the chosen one. The Link button on the Equalizer is smaller.
+- Presets: the chosen preset card and preset row glow much more, with a wide halo that comes from behind the card. It shows past the card's edges and between the cards around it, with only a faint light over them, instead of being cut off. Preset cards and rows are 1.5 dp slimmer on every side, so the glow shows in a thin seam around the chosen one. The Link button on the Equalizer is smaller.
 
 ## [1.0.0-beta.27] - 2026-12-13
 
