@@ -76,6 +76,7 @@ Full detail: [push log](https://github.com/purdygeorgeedward-dev/Audio-Equalizer
 | `12551d0` | Dec 13 | Owner: "Build it." beta.30 code 77, CI #43 run 49163355296 passed (388 assertions), branch release-1.0.0-beta.30. Next code 78 |
 | `7dee14c` | Dec 13 | Owner asked for a Gothic preset. New genre card with a researched curve and moon icon; one-time add for existing installs. Not built |
 | `f831fc9` | Dec 13 | Owner: Link needs a lot more glow when on. Wider, stronger halo when on; rest unchanged. Not built |
+| `f0aea85` | Dec 13 | Owner: way more glow on the Volume screen, less on the knob, no glow on tick marks; analyzer rows much darker toward the bottom. Not built |
 
 Decisions recorded in these days: radio station logos and the old genre curves stay deleted (the
 owner's call, Dec 11); MusicBrainz at $0 until the app makes money (Dec 11); Suno video dropped over
