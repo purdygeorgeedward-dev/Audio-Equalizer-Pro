@@ -934,3 +934,11 @@ Asked for ("All the glowing lines on the volume screen need way more glow." then
 - Checked: whole app compiles; KokerUnitTests 388 passed locally; renders `volume-glow-knob-less.png`, `analyzer-darker-bottom.png`.
 - Not included: knob back-swipe fix (asked first).
 - Docs: CHANGELOG [Unreleased], DEVELOPER_HANDOFF (main and docs branch), this log. [skip ci], no build.
+
+## 2026-12-13 2:33 PM MT: commit 31ca352 (branch main)
+
+Asked for ("I told you before: NO TITLES EMBEDDED IN METAL. It's not realistic.", "How about a scrolling LED dots display for titles. Going right to left?", "It's too small for art." then "Yes" to removing the art slot, "Can we have just a play/pause button there instead of both?").
+- New `LedMarqueeView`: scrolling LED dot title, right to left, accent dots. `ProUiController` mini strip uses it; art slot and Next button left off. Old lines commented out.
+- Checked: whole app compiles; KokerUnitTests 388 passed locally; render `mini-strip-led-playonly.png`.
+- Not included: knob back-swipe fix (asked first).
+- Docs: CHANGELOG [Unreleased], DEVELOPER_HANDOFF (main and docs branch), this log. [skip ci], no build.
