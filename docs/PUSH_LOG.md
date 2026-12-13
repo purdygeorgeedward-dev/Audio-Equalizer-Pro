@@ -789,7 +789,7 @@ Asked for ("Maybe better to light them all up to look pretty.").
 - Checked: whole app compiles, 0 errors; Robolectric render `previews/preset-halo-2026-12-13/presets-all-lit.png`.
 - Docs: CHANGELOG [Unreleased], DEVELOPER_HANDOFF (main and docs branch), this log. [skip ci], no build.
 
-## 2026-12-13 11:10 AM MT: commits 15a1565 and DOCS (branch main), build 1.0.0-beta.28
+## 2026-12-13 11:10 AM MT: commits 15a1565 and c492318 (branch main), build 1.0.0-beta.28
 
 Asked for ("Let me see a little stronger", then "I'm wasting time. Let's build it.").
 - `15a1565`: `ProWidgets.HaloSpill.SPILL` 0.35 to 0.55 (stronger glow bleed over the neighbours; old value commented out); version 1.0.0-beta.28, versionCode 75 (app.properties, README, CHANGELOG, RELEASING).
