@@ -1092,6 +1092,13 @@ public class KokerUnitTests {
         acc.put("uiAccent", 0xFF00E5FF);
         boolean kept = EqStore.Settings.fromJson(acc).uiAccent == 0xFF00E5FF;
         check("old default accents move to hue 31, picked accent kept", h35 && h29 && kept);
+        // 2026-12-13: the Orange swatch is the hue 31 default; a saved old Orange swatch moves to it.
+        String themes = readSource(new File("java/com/buddyapps/kokerqualizer/AccentThemes.java"));
+        check("Orange swatch is the hue 31 default",
+                themes.contains("SWATCH_COLORS = {0xFFFF0000, 0x" + Integer.toHexString(EqStore.DEFAULT_UI_ACCENT).toUpperCase() + ",")
+                        && !themes.contains("0xFFFF6600"));
+        acc.put("uiAccent", 0xFFFF6600);
+        check("old Orange swatch moves to hue 31", EqStore.Settings.fromJson(acc).uiAccent == EqStore.DEFAULT_UI_ACCENT);
         org.json.JSONObject bad = st.toJson();
         st.proTab = EqStore.PRO_TAB_PODCASTS;
         check("Podcast top tab survives settings round trip",

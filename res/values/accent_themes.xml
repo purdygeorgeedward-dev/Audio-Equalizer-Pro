@@ -9,10 +9,10 @@
         <item name="android:alertDialogTheme">@style/AccentAlert_s0</item>
     </style>
     <style name="AccentAlert_s1" parent="@android:style/Theme.Material.Dialog.Alert">
-        <item name="android:colorAccent">#FFFF6600</item>
+        <item name="android:colorAccent">#FFFF931F</item>
     </style>
     <style name="AccentTheme_s1">
-        <item name="android:colorAccent">#FFFF6600</item>
+        <item name="android:colorAccent">#FFFF931F</item>
         <item name="android:alertDialogTheme">@style/AccentAlert_s1</item>
     </style>
     <style name="AccentAlert_s2" parent="@android:style/Theme.Material.Dialog.Alert">

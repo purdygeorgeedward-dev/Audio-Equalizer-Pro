@@ -69,6 +69,8 @@ public class EqStore {
     static final int OLD_DEFAULT_UI_ACCENT = 0xFFFF8A1F;
     /** 2026-12-13: the hue 35 default (Dec 11 to Dec 13); saved settings holding it move to hue 31. */
     static final int OLD_DEFAULT_UI_ACCENT_2 = 0xFFFFA21F;
+    /** 2026-12-13: the old Orange swatch; the Orange swatch is now the hue 31 default, and a saved pick of it moves there. */
+    static final int OLD_ORANGE_SWATCH = 0xFFFF6600;
     /** Extra input gain the Volume Boost switch adds, in dB (engine clamp is +15 dB total). */
     public static final float VOLUME_BOOST_DB = 10f;
 
@@ -665,7 +667,10 @@ public class EqStore {
             // 2026-12-11: a saved old default follows the nudged default.
             // if (s.uiAccent == OLD_DEFAULT_UI_ACCENT) s.uiAccent = DEFAULT_UI_ACCENT;
             // 2026-12-13: both earlier defaults follow the hue 31 default; any other pick is kept.
-            if (s.uiAccent == OLD_DEFAULT_UI_ACCENT || s.uiAccent == OLD_DEFAULT_UI_ACCENT_2) s.uiAccent = DEFAULT_UI_ACCENT;
+            // if (s.uiAccent == OLD_DEFAULT_UI_ACCENT || s.uiAccent == OLD_DEFAULT_UI_ACCENT_2) s.uiAccent = DEFAULT_UI_ACCENT;
+            // 2026-12-13: a saved old Orange swatch (#FF6600) moves to the hue 31 default too.
+            if (s.uiAccent == OLD_DEFAULT_UI_ACCENT || s.uiAccent == OLD_DEFAULT_UI_ACCENT_2
+                    || s.uiAccent == OLD_ORANGE_SWATCH) s.uiAccent = DEFAULT_UI_ACCENT;
             s.volumeBoost = o.optBoolean("volumeBoost", false);
             // 2026-12-07: allow the PLAYER tab.
             // s.proTab = Math.max(PRO_TAB_VOLUME, Math.min(PRO_TAB_PRESETS, o.optInt("proTab", PRO_TAB_VOLUME)));

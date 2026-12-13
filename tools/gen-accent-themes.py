@@ -10,7 +10,9 @@ picks the closest at run time. Edit SWATCHES here to change the picker; re-run a
 import colorsys, os, sys
 
 root = sys.argv[1] if len(sys.argv) > 1 else os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
-SWATCHES = [0xFF0000, 0xFF6600, 0xFFD400, 0x00FF19, 0x00EAFF, 0x00AEFF, 0x004CFF, 0x3C00FF, 0xFF00D4, 0xD6FAFF]
+# 2026-12-13: Orange swatch is the hue 31 default (owner: "Custom hue 31 has not replaced the orange preset."). Old:
+# SWATCHES = [0xFF0000, 0xFF6600, 0xFFD400, 0x00FF19, 0x00EAFF, 0x00AEFF, 0x004CFF, 0x3C00FF, 0xFF00D4, 0xD6FAFF]
+SWATCHES = [0xFF0000, 0xFF931F, 0xFFD400, 0x00FF19, 0x00EAFF, 0x00AEFF, 0x004CFF, 0x3C00FF, 0xFF00D4, 0xD6FAFF]
 SAT, VAL = 0.88, 1.0
 HUES = list(range(0, 360, 10))
 
