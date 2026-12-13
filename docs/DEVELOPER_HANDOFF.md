@@ -18,7 +18,7 @@ A built-in music, radio and podcast player sits in the Player tab, but the equal
 | | |
 |---|---|
 | Last build | **1.0.0-beta.23**, versionCode **70**, built 2026-12-13 8:30 AM MT, [CI #36](https://github.com/purdygeorgeedward-dev/Audio-Equalizer-Pro/actions/runs/49126788617) (APK and signed `.aab`, 377 assertions), source `0bb7eb1`, target branch `release-1.0.0-beta.23` |
-| main now | `212dfd6` (2026-12-13). Unbuilt code change since beta.23: `8261e36` radio station search and Full screen share one row |
+| main now | `76e37cc` (2026-12-13). Unbuilt code changes since beta.23: `8261e36` radio station search and Full screen share one row; `4293700` default EQ preset is Headphones (was Car Bass) |
 | Next build | versionCode **71**; version name is the owner's call (1.0.0-beta.24 follows the pattern) |
 | Play Store | Not uploaded. Closed test needs 12 testers for 14 days. The owner holds the first `.aab` upload until the app is finished. Play Console declaration for the special-use `EqService` and a demo video are still owed |
 | Phone | The owner tests on a Galaxy A26 |

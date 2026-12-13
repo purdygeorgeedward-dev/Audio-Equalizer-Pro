@@ -33,6 +33,7 @@ Full detail: [push log](https://github.com/purdygeorgeedward-dev/Audio-Equalizer
 | `39203f5` | Dec 13 | Playlist editor: text floor 7 sp, pinch fixed, no column minimum, 2 dp margins. Not built |
 | `62c1acc` | Dec 13 | All documents brought up to date; every-build checklist added to RELEASING.md |
 | `8261e36` | Dec 13 | Radio: station search moved into the Full screen row so stations show with the top open; at 360x640 dp still none show. Not built |
+| `4293700` | Dec 13 | Default EQ preset is Headphones (was Car Bass) for new installs and settings resets; existing users keep theirs. Bluetooth device rules and the Spotify per-app rule still default to Car Bass. Not built |
 
 Decisions recorded in these days: radio station logos and the old genre curves stay deleted (the
 owner's call, Dec 11); MusicBrainz at $0 until the app makes money (Dec 11); Suno video dropped over
