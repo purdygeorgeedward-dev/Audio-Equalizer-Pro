@@ -765,7 +765,13 @@ final class ProPlayerPage implements PlayerEngine.Listener {
                 texts.addView(artist);
                 titleRow.addView(texts, new LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.WRAP_CONTENT, 1f));
                 // 2026-12-08: the switch moved onto the cover. Old: titleRow.addView(modeBtn);
-                info.addView(titleRow);
+                // 2026-12-13: title, artist and format sit in a dark sunken window, not on the metal
+                // ("I really don't want text on metal panels."). Old: info.addView(titleRow);
+                LinearLayout textWindow = new LinearLayout(ctx);
+                textWindow.setOrientation(LinearLayout.VERTICAL);
+                textWindow.setBackground(new MetalPanelDrawable(ctx, MetalPanelDrawable.SUNKEN, 10, accent));
+                textWindow.setPadding(ProTheme.dpi(ctx, 10), ProTheme.dpi(ctx, 6), ProTheme.dpi(ctx, 10), ProTheme.dpi(ctx, 6));
+                textWindow.addView(titleRow);
                 // 2026-12-08: format and time share one line to save height. Old:
                 // info.addView(format, ProPages.fullWidth(ctx, 4));
                 // info.addView(time, ProPages.fullWidth(ctx, 6));
@@ -779,11 +785,14 @@ final class ProPlayerPage implements PlayerEngine.Listener {
                 fmtTime.addView(format, new LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.WRAP_CONTENT, 1f));
                 time.setPadding(ProTheme.dpi(ctx, 6), 0, 0, 0);
                 fmtTime.addView(time, new LinearLayout.LayoutParams(ViewGroup.LayoutParams.WRAP_CONTENT, ViewGroup.LayoutParams.WRAP_CONTENT));
-                info.addView(fmtTime, ProPages.fullWidth(ctx, 0));
+                // 2026-12-13: in the sunken window with the title. Old: info.addView(fmtTime, ProPages.fullWidth(ctx, 0));
+                textWindow.addView(fmtTime, ProPages.fullWidth(ctx, 0));
+                info.addView(textWindow, ProPages.fullWidth(ctx, 0));
                 // The segmented level meter under the format line, as in the mockups.
                 LinearLayout.LayoutParams spl = new LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT,
                         ProTheme.dpi(ctx, 30));
-                spl.topMargin = ProTheme.dpi(ctx, -4);
+                // 2026-12-13: a small gap under the text window. Old: spl.topMargin = ProTheme.dpi(ctx, -4);
+                spl.topMargin = ProTheme.dpi(ctx, 6);
                 spl.leftMargin = ProTheme.dpi(ctx, -12);
                 spl.rightMargin = ProTheme.dpi(ctx, -12);
                 info.addView(spectrum, spl);

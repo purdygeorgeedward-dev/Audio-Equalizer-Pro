@@ -16,6 +16,7 @@ All notable changes to **Audio Equalizer Pro** (formerly **Kokerqualizer**, rena
 - Volume: dragging the big knob near the screen's side edges turns the knob instead of triggering Android's back swipe (which moved the app to the previous tab).
 - Player Folders: tapping a song plays through that folder in the order shown (shuffle and repeat stay within the folder); the playlist is left alone.
 - Player: the Now Playing song title is white instead of the accent color.
+- Player (list view): the title, artist, format and time sit in a dark sunken window instead of on the metal, with a small gap above the level meter.
 
 ## [1.0.0-beta.30] - 2026-12-13
 
