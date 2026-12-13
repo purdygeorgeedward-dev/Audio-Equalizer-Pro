@@ -962,7 +962,9 @@ final class ProWidgets {
      */
     static final class HaloSpill extends android.graphics.drawable.Drawable {
         /** Strength of the light over the neighbouring cards, 0..1. */
-        static final float SPILL = 0.35f;
+        // 2026-12-13: a little stronger bleed over the neighbours ("Let me see a little stronger"). Old:
+        // static final float SPILL = 0.35f;
+        static final float SPILL = 0.55f;
         private final View card;
         private final MetalPanelDrawable panel;
         private final android.view.ViewGroup host;
