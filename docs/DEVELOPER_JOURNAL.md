@@ -80,6 +80,7 @@ Full detail: [push log](https://github.com/purdygeorgeedward-dev/Audio-Equalizer
 | `31ca352` | Dec 13 | Owner: no titles embedded in metal; mini strip title is a scrolling LED dot display (right to left), art slot and Next button removed. Not built |
 | `9394751` | Dec 13 | Owner: Next button back on the mini strip beside play/pause. Not built |
 | `4e34992` | Dec 13 | Owner: shuffle and repeat messages pop up just above their buttons. Not built |
+| `98770b6` | Dec 13 | Owner: big knob would not turn and Back moved to the previous tab; knob band excluded from the system back swipe. Not built |
 
 Decisions recorded in these days: radio station logos and the old genre curves stay deleted (the
 owner's call, Dec 11); MusicBrainz at $0 until the app makes money (Dec 11); Suno video dropped over
