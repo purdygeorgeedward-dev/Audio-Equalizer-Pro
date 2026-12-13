@@ -111,7 +111,9 @@ final class PlayerStore {
 
     /** 2026-12-11: the episode image grid keeps its own size. */
     /** 2026-12-11: playlist text size in sp (title column); pinch or the menu sets it. */
-    static final float PLAYLIST_TEXT_MIN = 12f, PLAYLIST_TEXT_MAX = 18f, PLAYLIST_TEXT_DEFAULT = 14f;
+    // static final float PLAYLIST_TEXT_MIN = 12f, PLAYLIST_TEXT_MAX = 18f, PLAYLIST_TEXT_DEFAULT = 14f;
+    // 2026-12-13: floor lowered from 12 sp to 7 sp ("Still too big. Can't see anything.").
+    static final float PLAYLIST_TEXT_MIN = 7f, PLAYLIST_TEXT_MAX = 18f, PLAYLIST_TEXT_DEFAULT = 14f;
 
     float playlistTextSize() {
         return clampText(prefs.getFloat("playlistTextSize", PLAYLIST_TEXT_DEFAULT));

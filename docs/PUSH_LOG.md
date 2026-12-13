@@ -522,3 +522,14 @@ Asked for ("Great. Build it.").
 ## 2026-12-12 (late): Release notes for 1.0.0-beta.22
 
 - docs/releases/v1.0.0-beta.22.md added: title, tag v1.0.0-beta.22 (his to make), target release-1.0.0-beta.22 at 9266ef4, build 69, CI #35 run 49077037219 (APK and signed app bundle, passed).
+
+## 2026-12-13 4:20 AM MT: Playlist editor: smaller text, no column minimum, working pinch, thinner margins
+
+From his list ("Problems with the playlist editor", then "Ok").
+- PlayerStore: playlist text size floor 12 sp -> 7 sp (menu now lists 7-18).
+- ProPlayerPage: pinch kept the size unrounded through the gesture; rounding each tiny step to 0.5 sp had made pinching do nothing. The full-screen editor is the same list, so it follows the text size and pinch.
+- ProPlayerViews/ProPlayerPage: playlist header words and height shrink with the text size.
+- PlaylistColumnLayout: Title/Artist/Duration columns have no minimum width (2 dp only keeps the two dividers apart).
+- Editor side and bottom margins 8 dp -> 2 dp.
+- Not done yet: sideways scroll for long folder names, parent-folder button, bottom equalizer button (not found in the editor; asked him for a screenshot).
+- Previews: previews/playlist-editor-2026-12-13/. No build.

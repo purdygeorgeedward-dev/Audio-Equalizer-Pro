@@ -6,6 +6,9 @@ final class PlaylistColumnLayout {
     private boolean folderTrackDefaults;
     private float titleFraction = .55f, artistEndFraction = .80f;
     private float folderFraction = Float.NaN;
+    /** 2026-12-13: no minimum width for playlist columns ("There should be no minimum column width.");
+     *  2 dp only keeps the two dividers apart so each can still be grabbed. */
+    static final float NO_MIN = 2f;
 
     PlaylistColumnLayout() { this(false); }
 
@@ -55,8 +58,11 @@ final class PlaylistColumnLayout {
             float extra = Math.max(0f, room - titleMin - artistMin - timeMin);
             return new float[]{number, titleMin + .60f * extra, artistMin + .22f * extra, timeMin + .18f * extra};
         }
-        float first = clamp(titleFraction * room, titleMin, room - artistMin - timeMin);
-        float second = clamp(artistEndFraction * room, first + artistMin, room - timeMin);
+        // float first = clamp(titleFraction * room, titleMin, room - artistMin - timeMin);
+        // float second = clamp(artistEndFraction * room, first + artistMin, room - timeMin);
+        // 2026-12-13: no minimum column width.
+        float first = clamp(titleFraction * room, NO_MIN, room - 2 * NO_MIN);
+        float second = clamp(artistEndFraction * room, first + NO_MIN, room - NO_MIN);
         return new float[]{number, first, second - first, room - second};
     }
 
@@ -72,12 +78,20 @@ final class PlaylistColumnLayout {
         float scale = Math.min(1f, room / 185f);
         if (divider == 2 || divider == 3) folderTrackDefaults = false;
         float second = w[1] + w[2];
+        // 2026-12-13: no minimum column width. Old clamps: 66/51/37 dp times scale.
+        // if (divider == 2) {
+        //     titleFraction = clamp(x - w[0], 66f * scale, second - 51f * scale) / room;
+        //     artistEndFraction = second / room;
+        // } else if (divider == 3) {
+        //     titleFraction = w[1] / room;
+        //     artistEndFraction = clamp(x - w[0], w[1] + 51f * scale, room - 37f * scale) / room;
+        // }
         if (divider == 2) {
-            titleFraction = clamp(x - w[0], 66f * scale, second - 51f * scale) / room;
+            titleFraction = clamp(x - w[0], NO_MIN, second - NO_MIN) / room;
             artistEndFraction = second / room;
         } else if (divider == 3) {
             titleFraction = w[1] / room;
-            artistEndFraction = clamp(x - w[0], w[1] + 51f * scale, room - 37f * scale) / room;
+            artistEndFraction = clamp(x - w[0], w[1] + NO_MIN, room - NO_MIN) / room;
         }
     }
 

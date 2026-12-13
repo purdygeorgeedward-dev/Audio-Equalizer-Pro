@@ -865,6 +865,18 @@ final class ProPlayerViews {
 
         void setSort(int col, boolean descending) { sortCol = col; desc = descending; invalidate(); }
 
+        /** 2026-12-13: header words and height follow the playlist text size (1 = usual size). */
+        private float scale = 1f;
+
+        void setScale(float k) {
+            if (!(k > 0f) || k == scale) return;
+            scale = k;
+            txt.setTextSize(android.util.TypedValue.applyDimension(android.util.TypedValue.COMPLEX_UNIT_SP,
+                    15f * k, getResources().getDisplayMetrics()));
+            requestLayout();
+            invalidate();
+        }
+
         void setAccent(int c) { accent = c; invalidate(); }
 
         void setListener(Listener l) { listener = l; }
@@ -872,7 +884,10 @@ final class ProPlayerViews {
         @Override
         protected void onMeasure(int wSpec, int hSpec) {
             // Old: Math.round(30 * d)
-            setMeasuredDimension(MeasureSpec.getSize(wSpec), Math.round((cols != null && cols.playlist != null ? 40 : 31) * d));
+            // setMeasuredDimension(MeasureSpec.getSize(wSpec), Math.round((cols != null && cols.playlist != null ? 40 : 31) * d));
+            // 2026-12-13: the playlist header shrinks with the playlist text size.
+            setMeasuredDimension(MeasureSpec.getSize(wSpec),
+                    Math.round((cols != null && cols.playlist != null ? 40 * scale : 31) * d));
         }
 
         @Override

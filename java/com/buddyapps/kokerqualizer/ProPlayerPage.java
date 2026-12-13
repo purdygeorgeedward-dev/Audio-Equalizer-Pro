@@ -385,8 +385,11 @@ final class ProPlayerPage implements PlayerEngine.Listener {
         expandedListOpen = open;
         if (!open) hideKeyboard();
         int visibility = open ? View.GONE : View.VISIBLE;
-        int side = ProTheme.dpi(ctx, open ? 8 : 18);
-        listMode.setPadding(side, ProTheme.dpi(ctx, open ? 6 : 14), side, ProTheme.dpi(ctx, open ? 8 : 26));
+        // int side = ProTheme.dpi(ctx, open ? 8 : 18);
+        // listMode.setPadding(side, ProTheme.dpi(ctx, open ? 6 : 14), side, ProTheme.dpi(ctx, open ? 8 : 26));
+        // 2026-12-13: thinner editor sides and bottom ("Margins could be smaller. Sides and bottom.").
+        int side = ProTheme.dpi(ctx, open ? 2 : 18);
+        listMode.setPadding(side, ProTheme.dpi(ctx, open ? 6 : 14), side, ProTheme.dpi(ctx, open ? 2 : 26));
         syncCompactPlayerVisibility();
         subTabs.setVisibility(visibility);
         syncExpandedListBar();
@@ -901,10 +904,23 @@ final class ProPlayerPage implements PlayerEngine.Listener {
             private boolean possibleResize, resizing;
             // 2026-12-11: two fingers on the playlist set its text size.
             private boolean pinching;
+            // 2026-12-13: the size is followed unrounded through the pinch. Each step's scale factor is
+            // tiny, and rounding every step to 0.5 sp threw it away, so pinching did nothing. Old:
+            // @Override public boolean onScale(android.view.ScaleGestureDetector g) {
+            //     setPlaylistTextSize(playlistTextSp * g.getScaleFactor(), false);
+            //     return true;
+            // }
+            private float pinchSp;
             private final android.view.ScaleGestureDetector pinch = new android.view.ScaleGestureDetector(ctx,
                     new android.view.ScaleGestureDetector.SimpleOnScaleGestureListener() {
+                        @Override public boolean onScaleBegin(android.view.ScaleGestureDetector g) {
+                            pinchSp = playlistTextSp;
+                            return true;
+                        }
+
                         @Override public boolean onScale(android.view.ScaleGestureDetector g) {
-                            setPlaylistTextSize(playlistTextSp * g.getScaleFactor(), false);
+                            pinchSp = PlayerStore.clampText(pinchSp * g.getScaleFactor());
+                            setPlaylistTextSize(pinchSp, false);
                             return true;
                         }
                     });
@@ -1278,6 +1294,7 @@ final class ProPlayerPage implements PlayerEngine.Listener {
             header.setSort(-1, false);
             if (!radioLoadedOnce && !ps.radioFavoritesOnly) loadRadio();
         }
+        syncHeaderScale();
         rebuildButtons();
         adapter.notifyDataSetChanged();
         syncPlaylistEditorActions();
@@ -1287,6 +1304,7 @@ final class ProPlayerPage implements PlayerEngine.Listener {
 
     private void syncPlaylistHeader() {
         playlistColumns.playlist.setTrackCount(engine.queue().size());
+        syncHeaderScale();
         header.set(playlistColumns, new String[]{"#", s(R.string.player_col_title),
                 s(R.string.player_col_artist), s(R.string.player_col_dur)},
                 new boolean[]{false, true, true, false});
@@ -1377,8 +1395,17 @@ final class ProPlayerPage implements PlayerEngine.Listener {
         playlistTextSp = v;
         // 2026-12-12: the track-number column widens with the text.
         playlistColumns.playlist.setTextScale(v / PlayerStore.PLAYLIST_TEXT_DEFAULT);
-        if (header != null) header.invalidate();
+        // if (header != null) header.invalidate();
+        // 2026-12-13: the header shrinks with the text.
+        syncHeaderScale();
         if (ps.subTab == PlayerStore.SUB_PLAYLIST) adapter.notifyDataSetChanged();
+    }
+
+    /** 2026-12-13: playlist header follows the playlist text size; other lists keep the usual header. */
+    private void syncHeaderScale() {
+        if (header == null) return;
+        header.setScale(ps.subTab == PlayerStore.SUB_PLAYLIST ? playlistTextSp / PlayerStore.PLAYLIST_TEXT_DEFAULT : 1f);
+        header.invalidate();
     }
 
     /** 2026-12-11: ⋮ > Playlist text size. */
