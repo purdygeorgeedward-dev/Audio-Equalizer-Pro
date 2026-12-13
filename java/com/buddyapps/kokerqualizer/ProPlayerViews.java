@@ -263,7 +263,8 @@ final class ProPlayerViews {
     // Round or rounded metal button with one icon (transport, shuffle, repeat, view switch)
     // =============================================================================================
     /** 2026-12-13: clear space on each side of a player button, so neighbours have a sliver between them. */
-    static final float BUTTON_GAP_DP = 1f;
+    // 2026-12-13: "A little less." Old: static final float BUTTON_GAP_DP = 1f;
+    static final float BUTTON_GAP_DP = 0.6f;
 
     private static final Paint GLOW_PAINT = new Paint(Paint.ANTI_ALIAS_FLAG);
 
