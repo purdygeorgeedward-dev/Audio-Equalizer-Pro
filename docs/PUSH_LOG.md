@@ -926,3 +926,11 @@ Asked for ("I think we're pretty good. Build it.").
 f831fc9 asked for ("The link button needs more glow." / "Like when it's active it needs a lot more.").
 - `ProWidgets.SteelButtonDrawable`: at rest one halo pass (alpha 255); on, a 1.6x wider halo three times plus two tight passes. Old line commented out. Render `link-more-glow.png`.
 - Docs: CHANGELOG [Unreleased], DEVELOPER_HANDOFF (main and docs branch), ARCHITECTURE n/a, this log. [skip ci], no build.
+
+## 2026-12-13 2:24 PM MT: commit f0aea85 (branch main)
+
+Asked for ("All the glowing lines on the volume screen need way more glow." then "I like it on the bottom parts. Make it less on the knob and line around the knob." and "I think we need to make sure the little white marks around the knob don't glow."; analyzer: "The range of intensity in the rows of the analyzer should get much darker as it goes to the bottom.").
+- `VolumeKnobView`: arc glow wide + tight pass, pointer glow 13 dp; ticks no glow. `BalanceSliderView`: two-pass fill glow. Volume page Boost panel: soft halo. `SpectrumBarsView`: bottom row at 15% of the accent. Old lines commented out.
+- Checked: whole app compiles; KokerUnitTests 388 passed locally; renders `volume-glow-knob-less.png`, `analyzer-darker-bottom.png`.
+- Not included: knob back-swipe fix (asked first).
+- Docs: CHANGELOG [Unreleased], DEVELOPER_HANDOFF (main and docs branch), this log. [skip ci], no build.
