@@ -1,8 +1,6 @@
 <p align="center">
-  <img src="audio-equalizer-pro-logo.webp" width="100%" alt="Audio Equalizer Pro logo">
+  <img src="audio-equalizer-pro-logo.jpg" width="100%" alt="Audio Equalizer Pro logo">
 </p>
-
-# Audio Equalizer Pro
 
 **Your music. Your sound. You're in control.**
 
