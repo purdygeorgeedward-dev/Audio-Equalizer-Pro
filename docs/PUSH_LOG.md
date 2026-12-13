@@ -493,3 +493,10 @@ Asked for ("I need a build with the corrections from before." / "Just do the cov
 - app.properties: versionName 1.0.0-beta.21, versionCode 68 (old values commented). README version row regenerated with tools/readme-versions.sh. CHANGELOG section added.
 - Covers everything since 1.0.0-beta.20 (build 67, CI #32): no preselected track, two-line title everywhere, playlist strip/tab glow/editor fixes, player follows other apps, other app's timeline, music cover expand.
 - One Run workflow on main follows this push.
+
+## 2026-12-12 11:20 PM MST — App bundle (.aab) build added to CI
+
+Asked for ("Then build the aab.").
+- New tools/build-aab.sh: after ./build-apk.sh, links resources in proto format, lays out the base module (manifest/, dex/, res/, assets/, resources.pb), runs bundletool build-bundle, signs with the release key (jarsigner, SHA-256), validates, writes build/SHA256SUMS-aab.txt.
+- ci.yml: "Build app bundle" step downloads bundletool 1.18.3 (Google, Apache 2.0; build-time only, not in the app) and runs the script before the release key is removed; new artifact audio-equalizer-pro-aab. APK artifact and its SHA256SUMS.txt unchanged.
+- App code unchanged from 1.0.0-beta.21 (ecf2d4a). One Run workflow on main follows this push.

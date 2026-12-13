@@ -95,6 +95,17 @@ jobs:
           PODCASTINDEX_API_SECRET: ${{ secrets.PODCASTINDEX_API_SECRET }}
         run: ./build-apk.sh
 
+      # 2026-12-12: Android App Bundle for Google Play ("Then build the aab."). bundletool is Google's
+      # Apache 2.0 tool, downloaded here at build time only; nothing of it goes into the app.
+      - name: Build app bundle (writes build/*.aab)
+        env:
+          BUNDLETOOL_VERSION: "1.18.3"
+        run: |
+          curl -fsSL -o "$RUNNER_TEMP/bundletool-all.jar" \
+            "https://github.com/google/bundletool/releases/download/${BUNDLETOOL_VERSION}/bundletool-all-${BUNDLETOOL_VERSION}.jar"
+          sha256sum "$RUNNER_TEMP/bundletool-all.jar"
+          BUNDLETOOL="$RUNNER_TEMP/bundletool-all.jar" ./tools/build-aab.sh
+
       - name: Remove the decoded release key
         if: always()
         run: rm -f "$RUNNER_TEMP/release.jks"
@@ -157,6 +168,17 @@ jobs:
           path: |
             build/audio-equalizer-pro-*.apk
             build/SHA256SUMS.txt
+          if-no-files-found: error
+          retention-days: 14
+
+      # 2026-12-12: the app bundle for the Play Console closed test upload.
+      - name: Upload app bundle
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4
+        with:
+          name: audio-equalizer-pro-aab
+          path: |
+            build/audio-equalizer-pro-*.aab
+            build/SHA256SUMS-aab.txt
           if-no-files-found: error
           retention-days: 14
 
