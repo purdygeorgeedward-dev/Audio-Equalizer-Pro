@@ -1137,3 +1137,6 @@ RadioDirectory.logoAddress/findLogoAddress; ProPlayerPage.requestLogoLookup; Pla
 
 ## 2026-12-14 11:10 AM MT: Web mode: notification access button; stuck stations give up after 20 s (branch main)
 Owner: "PUT BACK WEB SUPPORT. MAKE SUNO WORK LIKE IT DID BEFORE." ProPlayerPage Web box: webAccess button opens ACTION_NOTIFICATION_LISTENER_SETTINGS, status reads player_web_no_access when KokerMediaListenerService.hasMediaAccess is false. PlayerEngine.open: PREPARE_TIMEOUT_MS 20000 fails a stream still PREPARING (a stuck station kept localActive true and hid external playback). CHANGELOG, handoff. Compile OK, 388/388 unit tests. Not built. [skip ci].
+
+## 2026-12-14 11:13 AM MT: Web button opens notification access like the old Switch players button (branch main)
+Owner: "The web button is supposed to be the switch player button. WHAT HAPPENED????????" Cause: f1ffef6 (Dec 12) removed Switch players, the only thing that opened notification access; 8e34555 (Dec 13) added the Web tab without it. ProPlayerPage.onModeButton: Web with no access calls openMediaAccessSettings(). CHANGELOG, handoff. Compile OK, 388/388 unit tests. Not built. [skip ci].

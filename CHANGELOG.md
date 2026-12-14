@@ -12,6 +12,8 @@ All notable changes to **Audio Everything Pro** (formerly **Audio Equalizer Pro*
 - Web: when Android notification access is off, the Web screen says other apps can't be seen and shows a Turn on notification access button (nothing in the app asked for it since the Switch players button was removed Dec 12). Without that access the app can't see Suno or any browser playing.
 - Player: a station or stream that never starts gives up after 20 seconds instead of staying "starting". A stuck station made the app ignore what another app (Suno in the browser) was playing.
 
+- Web: tapping Web works like the old Switch players button. When the app can't see other players yet, it opens Android's notification access screen.
+
 ## [1.0.0-beta.33] - 2026-12-14
 
 - Radio: LIVE shows only while the station is actually playing. A loaded station that is stopped or paused no longer reads LIVE.

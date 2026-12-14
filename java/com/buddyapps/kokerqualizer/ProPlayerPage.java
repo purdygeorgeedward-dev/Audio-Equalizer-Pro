@@ -1585,6 +1585,10 @@ final class ProPlayerPage implements PlayerEngine.Listener {
         if (ps.bigView) { ps.bigView = false; ps.saveSettings(); applyMode(); }
         if (i != ps.subTab) selectSub(i);
         else if (!leaving) subTabs.setSelected(i);
+        // 2026-12-14: Web is the old Switch players button ("The web button is supposed to be the switch
+        // player button."). Like that button, it opens Android's notification access screen when the app
+        // can't see other players yet.
+        if (i == PlayerStore.SUB_WEB && !KokerMediaListenerService.hasMediaAccess(ctx)) openMediaAccessSettings();
     }
 
     private void selectSub(int i) {
