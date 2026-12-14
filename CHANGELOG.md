@@ -7,6 +7,8 @@ All notable changes to **Audio Everything Pro** (formerly **Audio Equalizer Pro*
 
 ## [Unreleased]
 
+- Player: the mode buttons (Playlist, Folders, Radio, Web, Settings, Podcasts) are on every player screen, always at the top in the same place: the list view, Now Playing, the full-screen list and Podcasts. Any of them leaves Now Playing or the full-screen list; tapping the lit one goes back to its list.
+
 ## [1.0.0-beta.32] - 2026-12-14
 
 - Podcasts: one Now Playing for music, radio and podcasts. Tapping the playing episode's cover or title opens the same Now Playing view as music; while an episode plays its buttons read -15s and +30s, and a speed button takes the place of shuffle and repeat. Back returns to Podcasts.

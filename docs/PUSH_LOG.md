@@ -1116,3 +1116,6 @@ CI #46 run 49328655774 passed at 9:00 AM MST on release-1.0.0-beta.32 (cbdc4c6):
 
 ## 2026-12-14 9:14 AM MT: ARCHITECTURE notes for beta.32 (branch main)
 docs/ARCHITECTURE.md Lifecycle: first-launch permissions walkthrough and shared Now Playing. Docs only. [skip ci].
+
+## 2026-12-14 10:44 AM MT: mode buttons on every player screen (branch main)
+Player mode buttons pinned at the top of every player screen (list, Now Playing, full-screen list, Podcasts); any of them leaves Now Playing. ProPlayerPage, ProPlayerViews.SubTabBar; CHANGELOG, handoff. Compile OK, 388/388 unit tests. Not built. [skip ci].

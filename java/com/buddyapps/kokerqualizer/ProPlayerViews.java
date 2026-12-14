@@ -856,12 +856,16 @@ final class ProPlayerViews {
                 // int i = Math.max(0, Math.min(labels.length - 1, (int) (e.getX() / (getWidth() / (float) labels.length))));
                 int i = Math.max(0, Math.min(labels.length - 1,
                         (int) ((e.getX() - pad) / ((getWidth() - 2 * pad) / (float) labels.length))));
-                if (i != selected) {
-                    UiStyle.hapticTick(this, getContext());
-                    selected = i;
-                    invalidate();
-                    if (listener != null) listener.onSubTab(ids[i]);
-                }
+                // if (i != selected) {
+                //     UiStyle.hapticTick(this, getContext());
+                //     selected = i;
+                //     invalidate();
+                //     if (listener != null) listener.onSubTab(ids[i]);
+                // }
+                // 2026-12-14: a tap on the lit mode is passed on too, so it can leave Now Playing.
+                UiStyle.hapticTick(this, getContext());
+                if (i != selected) { selected = i; invalidate(); }
+                if (listener != null) listener.onSubTab(ids[i]);
                 performClick();
             }
             return true;

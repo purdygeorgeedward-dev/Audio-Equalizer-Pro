@@ -67,6 +67,8 @@ final class ProPlayerPage implements PlayerEngine.Listener {
     private NowViews big;
 
     private ProPlayerViews.SubTabBar subTabs;
+    /** 2026-12-14: holds the list view and Now Playing under the pinned mode buttons. */
+    private FrameLayout modes;
     private LinearLayout expandedListBar;
     private LinearLayout playlistEditorActions;
     private TextView expandedListToggle;
@@ -221,13 +223,18 @@ final class ProPlayerPage implements PlayerEngine.Listener {
                 new String[]{"queue_music", "folder", "radio", "language", "settings", "headphones"},
                 new int[]{PlayerStore.SUB_PLAYLIST, PlayerStore.SUB_FOLDERS, PlayerStore.SUB_RADIO,
                         PlayerStore.SUB_WEB, PlayerStore.SUB_SETTINGS, PlayerStore.SUB_PODCASTS});
-        subTabs.setListener(i -> {
-            if (i == PlayerStore.SUB_PODCASTS) c.openTab(EqStore.PRO_TAB_PODCASTS);
-            else selectSub(i);
-        });
+        // subTabs.setListener(i -> {
+        //     if (i == PlayerStore.SUB_PODCASTS) c.openTab(EqStore.PRO_TAB_PODCASTS);
+        //     else selectSub(i);
+        // });
+        // 2026-12-14: the mode buttons are on every player screen, always in the same place, and any of
+        // them leaves Now Playing, the full-screen list and Podcasts ("Those goddamned mode buttons should
+        // be on EVERY SCREEN IN THE PLAYER AND ALWAYS IN THE SAME PLACE.").
+        subTabs.setListener(this::onModeButton);
         // Old: listMode.addView(subTabs, ProPages.fullWidth(ctx, 10));
         // listMode.addView(subTabs, ProPages.fullWidth(ctx, 8));
-        listMode.addView(subTabs, ProPages.fullWidth(ctx, 0));
+        // listMode.addView(subTabs, ProPages.fullWidth(ctx, 0));
+        // 2026-12-14: pinned above both views (see the end of build()).
         buildExpandedListBar();
 
         content = new FrameLayout(ctx);
@@ -261,7 +268,18 @@ final class ProPlayerPage implements PlayerEngine.Listener {
         buttons.setOrientation(LinearLayout.HORIZONTAL);
         // Old: listMode.addView(buttons, ProPages.fullWidth(ctx, 8));
         listMode.addView(buttons, ProPages.fullWidth(ctx, 6));
-        root.addView(listMode, match());
+        // root.addView(listMode, match());
+        // 2026-12-14: the mode buttons sit in a strip above both views; the views share the space below.
+        LinearLayout shell = new LinearLayout(ctx);
+        shell.setOrientation(LinearLayout.VERTICAL);
+        LinearLayout.LayoutParams tlp = new LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT,
+                ViewGroup.LayoutParams.WRAP_CONTENT);
+        tlp.bottomMargin = ProTheme.dpi(ctx, 4);
+        shell.addView(subTabs, tlp);
+        modes = new FrameLayout(ctx);
+        shell.addView(modes, new LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, 0, 1f));
+        root.addView(shell, match());
+        modes.addView(listMode, match());
 
         // ---- Big now-playing mode ---------------------------------------------------------------
         // 2026-12-14: clips its own window (see ProWidgets.ClipScrollView). Old: bigScroll = new ScrollView(ctx);
@@ -299,7 +317,8 @@ final class ProPlayerPage implements PlayerEngine.Listener {
         bigMode.addView(bigBottom, new LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT,
                 ViewGroup.LayoutParams.WRAP_CONTENT));
         bigScroll.addOnLayoutChangeListener((v, l, t, r, b, ol, ot, or, ob) -> bigScroll.post(this::fitBigArt));
-        root.addView(bigMode, match());
+        // root.addView(bigMode, match());
+        modes.addView(bigMode, match());  // 2026-12-14
         buildCoverView();
         root.addOnLayoutChangeListener((v, l, t, r, b, ol, ot, or, ob) -> {
             if (coverShown != COVER_NONE && (r - l != or - ol || b - t != ob - ot)) root.post(() -> showCoverView(coverShown));
@@ -435,7 +454,7 @@ final class ProPlayerPage implements PlayerEngine.Listener {
         int side = ProTheme.dpi(ctx, open ? 2 : 18);
         listMode.setPadding(side, ProTheme.dpi(ctx, open ? 6 : 14), side, ProTheme.dpi(ctx, open ? 2 : 26));
         syncCompactPlayerVisibility();
-        subTabs.setVisibility(visibility);
+        // subTabs.setVisibility(visibility);  // 2026-12-14: the mode buttons stay on every screen
         syncExpandedListBar();
         rebuildButtons();
         if (ps.subTab == PlayerStore.SUB_PLAYLIST) {
@@ -1510,6 +1529,29 @@ final class ProPlayerPage implements PlayerEngine.Listener {
         applyMode();
     }
 
+    /**
+     * 2026-12-14: a mode button. It also leaves Now Playing, the full-screen list and Podcasts, so a
+     * tap on the mode that is already lit takes you back to that mode's list.
+     */
+    private void onModeButton(int i) {
+        if (i == PlayerStore.SUB_PODCASTS) {
+            if (expandedListOpen) setExpandedListOpen(false);
+            if (ps.bigView) { ps.bigView = false; ps.saveSettings(); applyMode(); }
+            c.openTab(EqStore.PRO_TAB_PODCASTS);
+            return;
+        }
+        if (dedicatedPodcasts) {
+            previousMusicTab = i;
+            c.openTab(EqStore.PRO_TAB_PLAYER);
+            return;
+        }
+        boolean leaving = ps.bigView || expandedListOpen;
+        if (expandedListOpen) setExpandedListOpen(false);
+        if (ps.bigView) { ps.bigView = false; ps.saveSettings(); applyMode(); }
+        if (i != ps.subTab) selectSub(i);
+        else if (!leaving) subTabs.setSelected(i);
+    }
+
     private void selectSub(int i) {
         hideCoverView();  // 2026-12-12
         hideKeyboard();
@@ -1524,7 +1566,9 @@ final class ProPlayerPage implements PlayerEngine.Listener {
         list.setVerticalScrollBarEnabled(sub == PlayerStore.SUB_PLAYLIST);
         scrollBar.setVisibility(sub == PlayerStore.SUB_PLAYLIST ? View.GONE : View.VISIBLE);
         boolean table = sub == PlayerStore.SUB_PLAYLIST || sub == PlayerStore.SUB_FOLDERS || sub == PlayerStore.SUB_RADIO;
-        subTabs.setVisibility(dedicatedPodcasts || expandedListOpen ? View.GONE : View.VISIBLE);
+        // subTabs.setVisibility(dedicatedPodcasts || expandedListOpen ? View.GONE : View.VISIBLE);
+        subTabs.setVisibility(View.VISIBLE);  // 2026-12-14: on every player screen
+        subTabs.setSelected(sub);
         syncExpandedListBar();
         syncCompactPlayerVisibility();
         podcasts.view().setVisibility(sub == PlayerStore.SUB_PODCASTS ? View.VISIBLE : View.GONE);
