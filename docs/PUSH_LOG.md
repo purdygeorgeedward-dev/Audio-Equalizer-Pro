@@ -1007,3 +1007,7 @@ Asked for ("is it possible to put the logo graphic jpg at the top of each releas
 - All 29 release notes files in docs/releases: logo banner plus Volume, Equalizer and Presets screenshots at the top of the text to paste.
 - RELEASING.md step 5: new notes start with the same block.
 - Docs only. [skip ci], no build.
+
+## 2026-12-13 5:42 PM MT: docs handoff for the subscription job (branch main)
+
+Asked for ("Okay. Hand off."). DEVELOPER_HANDOFF gains "Next job: subscriptions" with the billing research, sources, build blocker and the open free/paid question. Docs only. [skip ci], no build.
