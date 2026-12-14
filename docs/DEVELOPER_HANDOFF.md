@@ -25,7 +25,7 @@ Subscriptions (code pushed 2026-12-13/14, first built in beta.31). Owner: "Look 
 - Krimble's KrimblePaywall.java (GPL-3.0) used as a design model only; no code copied.
 
 Pushed since beta.33 (not built):
-- (none)
+- Station logo lookup (owner, Dec 14: "I'm not getting station logos." / "Yes" / "Every time the user selects a station and it doesn't have a logo, GET THE LOGO!!!!!!!!!!!"): `RadioStarterDial` stations and Favorites saved before beta.32 have no `favicon`. `RadioDirectory.logoAddress(ctx, t)` (own favicon, else remembered lookup; null = not looked up) and `findLogoAddress(ctx, t, onSelect)`: `/json/stations/search?name=` with the full name, then its first word; takes the favicon of the listing whose `url`/`url_resolved` matches the stream (scheme, query, trailing slash ignored), else one with the same stream host and the name word. Results in prefs `radio_logo_lookup` (uri → favicon, `at|uri` time; a miss retried after 7 days; network failures not stored). Rows call `requestLogoLookup`; `PlayerEngine.loadArtAndFormat` calls it with `onSelect` true, which retries a remembered miss and clears a failed logo load. Not checked against the live API (Radio Browser unreachable from the Claude session).
 
 Built in beta.33 (were "Pushed since beta.32"):
 - Radio LIVE (owner, Dec 14: "it said the radio was LIVE. IT WAS NOT ON."; "Yes"): `ProPlayerPage.setTimeText` shows LIVE (list time line and Now Playing end time) only when `engine.isPlaying()`; the ticker's `syncNow` refreshes it on stop/pause.
