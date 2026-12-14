@@ -7,6 +7,8 @@ All notable changes to **Audio Everything Pro** (formerly **Audio Equalizer Pro*
 
 ## [Unreleased]
 
+## [1.0.0-beta.31] - 2026-12-14
+
 - The app is renamed Audio Everything Pro everywhere its name shows: launcher, header, notifications, quick tile, widgets, permission and settings messages, subscription and licenses screens, backups, export folder and the APK file name. The app ID is unchanged, so installs update in place.
 - Gothic genre preset now uses the owner's own tuning: bands +5.4 to +11.8 dB, bass boost 28, punch 20, preamp +1 dB, virtualizer 35, bass and treble tilt +3 dB, limiter off.
 - Presets: new Gothic genre card (moon icon): fuller low end and low mids for toms, deep vocals and melodic bass, a slightly darker upper mid, and extra air for reverb.
