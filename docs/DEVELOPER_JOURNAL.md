@@ -111,6 +111,7 @@ Full detail: [push log](https://github.com/purdygeorgeedward-dev/Audio-Equalizer
 | `fcd4ec0` | Dec 14 | Version 1.0.0-beta.33 (code 80); CI #47 passed, APK and AAB. Notes and docs in `405194e`. |
 | `595001f` | Dec 14 | Station logo lookup in Radio Browser for stations with no logo; retried on every station pick. |
 | `6890283` | Dec 14 | Web: notification access button when access is off; stuck station gives up after 20 s so Suno shows |
+| `fa41562` | Dec 14 | Web tap opens notification access when off, like the old Switch players button |
 
 Decisions recorded in these days: radio station logos and the old genre curves stay deleted (the
 owner's call, Dec 11); MusicBrainz at $0 until the app makes money (Dec 11); Suno video dropped over
