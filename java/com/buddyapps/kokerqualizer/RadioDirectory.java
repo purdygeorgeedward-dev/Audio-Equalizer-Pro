@@ -223,6 +223,120 @@ final class RadioDirectory {
     }
 
     // ---------------------------------------------------------------------------------------------
+    // Logo lookup (2026-12-14): stations with no logo address (the built-in starter list, Favorites
+    // saved before beta.32) are looked up once in Radio Browser by name, and the logo of the listing
+    // that streams the same address is kept (owner: "I'm not getting station logos." / "Yes").
+    // ---------------------------------------------------------------------------------------------
+
+    private static final String LOOKUP_PREFS = "radio_logo_lookup";
+    private static final long LOOKUP_RETRY_MS = 7L * 24 * 3600_000L;
+    private static final java.util.Map<String, String> LOOKED =
+            Collections.synchronizedMap(new java.util.HashMap<String, String>());
+
+    /**
+     * The station's logo address: its own, or one found earlier by {@link #findLogoAddress}.
+     * "" when it has none; null when it hasn't been looked up yet.
+     */
+    static String logoAddress(Context ctx, PlayerQueue.Track t) {
+        if (t == null) return "";
+        if (t.favicon != null && !t.favicon.isEmpty()) return t.favicon;
+        if (t.uri == null || t.uri.isEmpty()) return "";
+        String hit = LOOKED.get(t.uri);
+        if (hit != null) return hit;
+        android.content.SharedPreferences p = ctx.getSharedPreferences(LOOKUP_PREFS, Context.MODE_PRIVATE);
+        if (p.contains(t.uri)) {
+            String v = p.getString(t.uri, "");
+            long at = p.getLong("at|" + t.uri, 0L);
+            if (!v.isEmpty() || System.currentTimeMillis() - at < LOOKUP_RETRY_MS) {
+                LOOKED.put(t.uri, v);
+                return v;
+            }
+        }
+        return null;
+    }
+
+    /**
+     * Looks the station up in Radio Browser when it has no logo address. Returns the address, or ""
+     * when none matches. A network failure isn't remembered, so it is tried again later. Call off
+     * the main thread.
+     */
+    static String findLogoAddress(Context ctx, PlayerQueue.Track t) {
+        return findLogoAddress(ctx, t, false);
+    }
+
+    /**
+     * 2026-12-14: with {@code onSelect}, a station picked to play that has no logo is looked up again
+     * even when an earlier lookup found none, and a logo that failed to load is fetched again
+     * (owner: "Every time the user selects a station and it doesn't have a logo, GET THE LOGO!!!!!!!!!!!").
+     */
+    static String findLogoAddress(Context ctx, PlayerQueue.Track t, boolean onSelect) {
+        String known = logoAddress(ctx, t);
+        if (onSelect && known != null && !known.isEmpty()) BAD_LOGOS.remove(known);
+        if (onSelect && known != null && known.isEmpty() && t != null && t.uri != null && !t.uri.isEmpty()
+                && (t.favicon == null || t.favicon.isEmpty())) known = null;
+        if (known != null) return known;
+        String found;
+        try {
+            found = lookupLogo(ctx, t);
+        } catch (Throwable e) {
+            return "";
+        }
+        LOOKED.put(t.uri, found);
+        ctx.getSharedPreferences(LOOKUP_PREFS, Context.MODE_PRIVATE).edit()
+                .putString(t.uri, found).putLong("at|" + t.uri, System.currentTimeMillis()).apply();
+        return found;
+    }
+
+    /** Same stream address first; otherwise a listing with the same name word on the same stream host. */
+    private static String lookupLogo(Context ctx, PlayerQueue.Track t) throws Exception {
+        String want = normalizeStream(t.uri);
+        String wantHost = streamHost(t.uri);
+        String title = t.title == null ? "" : t.title.trim();
+        String word = title.split("\\s+")[0];
+        List<String> queries = new ArrayList<>();
+        if (!title.isEmpty()) queries.add(title);
+        if (!word.isEmpty() && !word.equalsIgnoreCase(title)) queries.add(word);
+        String sameHost = "";
+        for (String q : queries) {
+            String json = get(ctx, "/json/stations/search?name=" + URLEncoder.encode(q, "UTF-8")
+                    + "&order=votes&reverse=true&limit=50");
+            JSONArray a = new JSONArray(json);
+            for (int i = 0; i < a.length(); i++) {
+                JSONObject o = a.optJSONObject(i);
+                if (o == null) continue;
+                String fav = o.optString("favicon", "").trim();
+                if (fav.isEmpty()) continue;
+                String u1 = o.optString("url", ""), u2 = o.optString("url_resolved", "");
+                if (want.equals(normalizeStream(u1)) || want.equals(normalizeStream(u2))) return fav;
+                String name = o.optString("name", "").toLowerCase(Locale.ROOT);
+                if (sameHost.isEmpty() && !wantHost.isEmpty() && name.contains(word.toLowerCase(Locale.ROOT))
+                        && (wantHost.equals(streamHost(u1)) || wantHost.equals(streamHost(u2)))) sameHost = fav;
+            }
+        }
+        return sameHost;
+    }
+
+    private static String normalizeStream(String u) {
+        if (u == null) return "";
+        String s = u.trim().toLowerCase(Locale.ROOT);
+        int q = s.indexOf('?');
+        if (q >= 0) s = s.substring(0, q);
+        if (s.startsWith("https://")) s = s.substring(8);
+        else if (s.startsWith("http://")) s = s.substring(7);
+        while (s.endsWith("/")) s = s.substring(0, s.length() - 1);
+        return s;
+    }
+
+    private static String streamHost(String u) {
+        String s = normalizeStream(u);
+        int slash = s.indexOf('/');
+        if (slash >= 0) s = s.substring(0, slash);
+        int colon = s.indexOf(':');
+        if (colon >= 0) s = s.substring(0, colon);
+        return s;
+    }
+
+    // ---------------------------------------------------------------------------------------------
     // Station logos (2026-12-14): each station's logo as listed in Radio Browser; memory only.
     // ---------------------------------------------------------------------------------------------
 

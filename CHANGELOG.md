@@ -7,6 +7,8 @@ All notable changes to **Audio Everything Pro** (formerly **Audio Equalizer Pro*
 
 ## [Unreleased]
 
+- Radio: stations with no logo address (the built-in starter stations and Favorites saved before beta.32) are looked up in Radio Browser by name, and the logo of the listing that plays the same stream is used. Each time a station is picked to play without a logo, the app tries again.
+
 ## [1.0.0-beta.33] - 2026-12-14
 
 - Radio: LIVE shows only while the station is actually playing. A loaded station that is stopped or paused no longer reads LIVE.

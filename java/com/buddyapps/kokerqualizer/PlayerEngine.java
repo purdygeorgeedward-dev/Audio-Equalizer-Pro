@@ -910,7 +910,9 @@ final class PlayerEngine {
         io.execute(() -> {
             // final Bitmap b = t.radio ? null
             // 2026-12-14: Now Playing shows the station's listed logo.
-            final Bitmap b = t.radio ? RadioDirectory.loadLogo(app, t.favicon, 512)
+            // final Bitmap b = t.radio ? RadioDirectory.loadLogo(app, t.favicon, 512)
+            // 2026-12-14: a station with no logo address is looked up once in Radio Browser.
+            final Bitmap b = t.radio ? RadioDirectory.loadLogo(app, RadioDirectory.findLogoAddress(app, t, true), 512)
                     : PlayerLibrary.embeddedArt(app, t, 640);
             final String line = PlayerLibrary.readFormat(app, t).line();
             main.post(() -> {

@@ -1294,6 +1294,24 @@ final class ProPlayerPage implements PlayerEngine.Listener {
         });
     }
 
+    // 2026-12-14: finds a logo address for a station that has none, then loads the logo.
+    private final java.util.Set<String> lookupPending = new java.util.HashSet<>();
+
+    private void requestLogoLookup(final PlayerQueue.Track t) {
+        if (t == null || t.uri == null || !lookupPending.add(t.uri)) return;
+        final int px = ProTheme.dpi(ctx, 64);
+        io.execute(() -> {
+            String fav = RadioDirectory.findLogoAddress(ctx, t);
+            if (!fav.isEmpty()) RadioDirectory.loadLogo(ctx, fav, px);
+            main.post(() -> {
+                lookupPending.remove(t.uri);
+                if (logoRefreshQueued) return;
+                logoRefreshQueued = true;
+                main.postDelayed(() -> { logoRefreshQueued = false; adapter.notifyDataSetChanged(); }, 250);
+            });
+        });
+    }
+
     /** 2026-12-11: puts back the column widths saved by the resize-done listener. */
     private void restoreColumnWidths() {
         String[] saved = (ps.columnOffsets == null ? "" : ps.columnOffsets).split("\\|", -1);
@@ -1497,8 +1515,15 @@ final class ProPlayerPage implements PlayerEngine.Listener {
                     // row.logoCol = 1;
                     // row.logoCol = -1; // 2026-12-13: no radio icon
                     row.logoCol = 1;  // 2026-12-14: station logo
-                    row.logo = RadioDirectory.cachedLogo(t.favicon);
-                    if (row.logo == null) requestLogo(t.favicon);
+                    // row.logo = RadioDirectory.cachedLogo(t.favicon);
+                    // if (row.logo == null) requestLogo(t.favicon);
+                    // 2026-12-14: stations with no logo address are looked up once in Radio Browser.
+                    String fav = RadioDirectory.logoAddress(ctx, t);
+                    if (fav == null) { row.logo = null; requestLogoLookup(t); }
+                    else {
+                        row.logo = RadioDirectory.cachedLogo(fav);
+                        if (row.logo == null) requestLogo(fav);
+                    }
                     PlayerQueue.Track cur = engine.current();
                     row.playing = engine.onRadio() && cur != null && cur.key().equals(t.key());
                     row.cells[2] = t.title;
