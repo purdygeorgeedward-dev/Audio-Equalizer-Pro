@@ -16,7 +16,7 @@ The app declares two types (AndroidManifest.xml): `specialUse` for `EqService` a
 System-wide equalizer that keeps the user's sound settings applied to other apps' audio while this app is in the background.
 
 **App functionality:**
-Audio Everything Pro is an equalizer. When the user turns the equalizer on, a foreground service keeps the user's EQ, bass and volume settings attached to the phone's audio output, so music, podcasts and videos playing in other apps (for example a streaming music app) are shaped by those settings. The service plays no audio itself. Its ongoing notification shows that the equalizer is active and has an on/off (bypass) control; turning the equalizer off in the app or from the notification stops the service.
+Audio Everything Pro is an equalizer. When the user turns the equalizer on, a foreground service keeps the user's EQ, bass and volume settings attached to the phone's audio output, so music, podcasts and videos playing in other apps (for example a streaming music app) are shaped by those settings. The service plays no audio itself. Its ongoing notification shows that the equalizer is active and has an on/off (bypass) control and previous/next preset controls, so the user can switch the equalizer off at any time.
 
 **User impact:**
 If the system defers or stops the service, the user's equalizer settings stop applying the moment they leave the app: audio from their music or video app suddenly changes back to the unequalized sound (bass boost, volume boost and their saved preset are lost) until they open the app again. A delayed start means the first part of whatever they are listening to plays with the wrong sound.

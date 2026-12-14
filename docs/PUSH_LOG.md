@@ -1107,3 +1107,6 @@ Checked before push: compiles, unit harness 388/388 pass, render previews/now-pl
 
 ## 2026-12-14 9:02 AM MT: Play Console foreground service declaration text (branch main)
 Owner, Dec 14 8:24 AM MT: "Do everything except the echo." New docs/PLAY_FGS_DECLARATION.md: description, user impact, use case and video steps for each type, from Google's form as checked 2026-12-14. Docs only. [skip ci].
+
+## 2026-12-14 9:06 AM MT: Version 1.0.0-beta.32, code 79 (branch main)
+Owner, Dec 14 8:24 AM MT: "Do everything except the echo." then build; 8:25 AM: "When we do the demo video it needs to be the next build." app.properties 1.0.0-beta.32 (79), CHANGELOG [1.0.0-beta.32] section, README version row. Target branch release-1.0.0-beta.32 at this commit; CI run dispatched on it. [skip ci].
