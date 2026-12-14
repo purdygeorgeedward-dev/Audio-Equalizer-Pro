@@ -1000,3 +1000,10 @@ Asked for ("Make that play button a play/pause." / "(symbol)" / "The little roun
 - Mini player strip: round play button always shows the play/pause symbol. Old lines commented out.
 - Checked: whole app compiles; render `mini-strip-play-pause.png`.
 - Docs: CHANGELOG [Unreleased], DEVELOPER_HANDOFF (main and docs branch), this log. [skip ci], no build.
+
+## 2026-12-13 5:40 PM MT: commit 9bf78c5 (branch main)
+
+Asked for ("is it possible to put the logo graphic jpg at the top of each release?" / "Can you paste those in with some image previews?").
+- All 29 release notes files in docs/releases: logo banner plus Volume, Equalizer and Presets screenshots at the top of the text to paste.
+- RELEASING.md step 5: new notes start with the same block.
+- Docs only. [skip ci], no build.
