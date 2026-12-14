@@ -86,6 +86,7 @@ Full detail: [push log](https://github.com/purdygeorgeedward-dev/Audio-Equalizer
 | `4df70c7` | Dec 13 | Owner: Player list-view title, artist, format and time in a dark sunken window, not on the metal. Not built |
 | `7a79fba` | Dec 13 | Owner: title text in dark sunken windows on the mini strip, Player big view and Podcasts; LED dots retired. Not built |
 | `1f0171e` | Dec 13 | Owner: mini strip round play button shows the play/pause symbol. Not built |
+| `9bf78c5` | Dec 13 | Owner: logo banner and screenshots at the top of every release notes file. Docs only |
 
 Decisions recorded in these days: radio station logos and the old genre curves stay deleted (the
 owner's call, Dec 11); MusicBrainz at $0 until the app makes money (Dec 11); Suno video dropped over
