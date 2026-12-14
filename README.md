@@ -1,5 +1,5 @@
 <p align="center">
-  <img src="audio-everything-pro-logo.jpg" width="100%" alt="Audio Everything Pro logo">
+  <img src="audio-everything-pro.jpg" width="100%" alt="Audio Everything Pro logo">
 </p>
 
 **Your music. Your sound. You're in control.**
