@@ -1067,3 +1067,11 @@ Owner reports: "Settings panel sticks in front of player." and "there is way too
 1. `ProWidgets.ClipScrollView` (new): a ScrollView that clips top and bottom to its own window. `ProPlayerPage` uses it for the Settings box, the Web box and bigScroll (old `new ScrollView(ctx)` lines commented).
 2. `MetalPanelDrawable.clipOutOtherButtons` (new): before a halo draws, every visible clickable view near the host is clipped out, so glow shows only in open space. Used in MetalPanelDrawable's halo-only path and SteelButtonDrawable's circle halo. Glow strength unchanged; preset spill (drawHalo) unchanged.
 Checked before push: compiles, unit harness 388/388 pass, Robolectric render of Player > Settings scrolled 500 px shows the box clipped below the button row. [skip ci].
+
+## 2026-12-14 6:08 AM MT: podcast grid clipped, full Featured list, long-press Follow menu (branch main)
+
+Owner reports: "Recommended podcasts map over buttons on scroll.", "Long press on a podcast icon should offer subscription options.", "Recommended podcasts should not start with just 6. Should be a full list right away." Approved fixes in `PodcastsPage.java`:
+1. Cover grid and show list clip their own top and bottom (`ProWidgets.clipToOwnHeight`, new). Old `new GridView(ctx)` / `new ListView(ctx)` lines commented.
+2. `allFeatured` starts true, so Featured shows the whole list; See All Featured stays hidden. Old field line commented.
+3. Long press on a show cover or row opens Follow/Unfollow and Open (`showMenu`, new; string `podcasts_open_show`). Unfollow on My Shows refreshes the list.
+Checked before push: compiles, unit harness 388/388 pass. [skip ci].

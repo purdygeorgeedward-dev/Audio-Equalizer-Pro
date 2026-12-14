@@ -8,6 +8,9 @@ All notable changes to **Audio Everything Pro** (formerly **Audio Equalizer Pro*
 ## [Unreleased]
 
 - Player: the Settings and Web boxes (and the big-cover view) no longer draw over the play buttons, volume row and button row when scrolled. Each scroll box now clips its own window.
+- Podcasts: the cover grid and show lists no longer draw over the buttons above them when scrolled.
+- Podcasts: Featured opens with the whole list, not the first 6 (See All Featured button gone).
+- Podcasts: long press on a show's cover or row (Featured, Popular, search results, My Shows) opens a menu with Follow or Unfollow, and Open.
 - Button glow no longer spills onto other buttons. Halos still draw at full strength, but only in open space and around the edges of a row.
 
 ## [1.0.0-beta.31] - 2026-12-14

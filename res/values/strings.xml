@@ -480,6 +480,8 @@
     <string name="podcasts_following_label">Following %1$s in My Shows</string>
     <string name="podcasts_subscribe">Follow</string>
     <string name="podcasts_unsubscribe">Unfollow</string>
+    <!-- 2026-12-14: long-press menu on a show cover or row -->
+    <string name="podcasts_open_show">Open</string>
     <string name="podcasts_resume_row">%1$s\nResume at %2$s</string>
     <string name="player_sub_settings">Settings</string>
     <string name="player_col_title">Title</string>

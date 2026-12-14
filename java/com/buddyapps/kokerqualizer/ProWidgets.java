@@ -925,6 +925,15 @@ final class ProWidgets {
      * the controls above it (owner: "Settings panel sticks in front of player."). Clipped top and
      * bottom only, so halos at the sides still show.
      */
+    /**
+     * 2026-12-14: clips {@code c} to {@code v}'s own top and bottom (sides left open for halos). For
+     * scrolling views whose parents are unclipped, so content scrolled past an edge stays inside.
+     */
+    static void clipToOwnHeight(View v, Canvas c) {
+        int w = v.getWidth();
+        c.clipRect(v.getScrollX() - w, v.getScrollY(), v.getScrollX() + 2 * w, v.getScrollY() + v.getHeight());
+    }
+
     static class ClipScrollView extends android.widget.ScrollView {
         ClipScrollView(android.content.Context ctx) { super(ctx); }
 

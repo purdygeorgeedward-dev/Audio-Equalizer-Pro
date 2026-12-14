@@ -23,6 +23,7 @@ Subscriptions (code pushed 2026-12-13/14, first built in beta.31). Owner: "Look 
 
 Pushed since beta.31 (not built):
 - Scroll boxes on the Player page (Settings, Web, big cover) use `ProWidgets.ClipScrollView`, which clips its own top and bottom. Parents are unclipped for button halos, so a plain ScrollView drew its scrolled content over the transport, volume and sub-tab rows.
+- Podcasts (`PodcastsPage`): the cover grid and the list are anonymous GridView/ListView subclasses that call `ProWidgets.clipToOwnHeight` in draw(). With no padding, an AbsListView does not clip itself, and its unclipped parents let scrolled covers draw over the buttons above. Featured starts with `allFeatured = true` (whole list). Long press on a show cover (grid) or row (search, My Shows) calls `showMenu`: Follow/Unfollow and Open (string `podcasts_open_show`).
 - Halos never paint on another button: `MetalPanelDrawable.clipOutOtherButtons` cuts every visible clickable view near the host (siblings of the view and of up to three parents, stopping at lists and scroll views) out of the canvas before the halo draws. Used by MetalPanelDrawable halos and the round SteelButtonDrawable halo. Switch: `MetalPanelDrawable.HALO_OFF_OTHER_BUTTONS`.
 
 In beta.31 (since beta.30):

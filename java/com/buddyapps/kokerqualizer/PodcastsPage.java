@@ -51,7 +51,10 @@ final class PodcastsPage {
     private boolean shown;
     private boolean popularLoaded;
     private boolean showTopChart;
-    private boolean allFeatured;
+    // private boolean allFeatured;
+    // 2026-12-14: Featured opens with the whole list (owner: "Recommended podcasts should not start with
+    // just 6. Should be a full list right away."). The See All Featured button stays hidden.
+    private boolean allFeatured = true;
     private int chartStatus = R.string.player_loading;
     private final List<PodcastDirectory.Show> featured = PodcastDirectory.featuredShows();
     private List<PodcastDirectory.Show> popular = new ArrayList<>();
@@ -198,7 +201,17 @@ final class PodcastsPage {
         });
         root.addView(featuredActions, ProPages.fullWidth(ctx, 3));
 
-        list = new ListView(ctx);
+        // list = new ListView(ctx);
+        // 2026-12-14: the list clips its own window. Its parents are unclipped for button halos, and a
+        // list with no padding then drew rows scrolled past its top over the buttons above it.
+        list = new ListView(ctx) {
+            @Override public void draw(android.graphics.Canvas c) {
+                int save = c.save();
+                ProWidgets.clipToOwnHeight(this, c);
+                super.draw(c);
+                c.restoreToCount(save);
+            }
+        };
         adapter = new ArrayAdapter<String>(ctx, android.R.layout.simple_list_item_1, rows) {
             // 2026-12-11: a third row type, the episode row with its download button. Old: return 2;
             @Override public int getViewTypeCount() { return 3; }
@@ -246,6 +259,20 @@ final class PodcastsPage {
                 playEpisode.accept(episodes.get(index));
             }
         });
+        // 2026-12-14: long press on a show row (search results, My Shows) offers the same menu as a cover.
+        list.setOnItemLongClickListener((parent, row, index, id) -> {
+            if (selectedFeed != null) return false;
+            if (isSearchPage() && index < searchResults.size()) {
+                PodcastDirectory.Show show = searchResults.get(index);
+                showMenu(row, show.feed, show.title);
+                return true;
+            }
+            if (isSubscriptionPage() && index < addresses.size()) {
+                showMenu(row, addresses.get(index), rows.get(index).split("\n", 2)[0].trim());
+                return true;
+            }
+            return false;
+        });
         empty = ProPages.label(ctx, "", 14f, ProTheme.TEXT_DIM, 0f);
         empty.setSingleLine(false);
         empty.setGravity(Gravity.CENTER);
@@ -253,7 +280,17 @@ final class PodcastsPage {
         list.setEmptyView(empty);
         root.addView(list, new LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, 0, 1f));
 
-        chartGrid = new GridView(ctx);
+        // chartGrid = new GridView(ctx);
+        // 2026-12-14: the grid clips its own window (owner: "Recommended podcasts map over buttons on
+        // scroll."). Same cause as the list above.
+        chartGrid = new GridView(ctx) {
+            @Override public void draw(android.graphics.Canvas c) {
+                int save = c.save();
+                ProWidgets.clipToOwnHeight(this, c);
+                super.draw(c);
+                c.restoreToCount(save);
+            }
+        };
         // chartGrid.setNumColumns(GridView.AUTO_FIT);
         // chartGrid.setColumnWidth(ProTheme.dpi(ctx, 96));
         chartGrid.setNumColumns(gridColumns);
@@ -309,6 +346,16 @@ final class PodcastsPage {
                 PodcastDirectory.Show show = choices.get(index);
                 openFeed(show.feed, show.title, false);
             }
+        });
+        // 2026-12-14: long press on a show's cover offers Follow or Unfollow, and Open (owner: "Long press
+        // on a podcast icon should offer subscription options.").
+        chartGrid.setOnItemLongClickListener((parent, tile, index, id) -> {
+            if (selectedFeed != null) return false;
+            List<PodcastDirectory.Show> choices = gridShows();
+            if (index >= choices.size()) return false;
+            PodcastDirectory.Show show = choices.get(index);
+            showMenu(tile, show.feed, show.title);
+            return true;
         });
         root.addView(chartGrid, new LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, 0, 1f));
 
@@ -1262,6 +1309,32 @@ final class PodcastsPage {
                 })
                 .setNegativeButton(android.R.string.cancel, null)
                 .show();
+    }
+
+    /** 2026-12-14: long-press menu for one show: Open, and Follow or Unfollow. */
+    private void showMenu(View anchor, String feed, String title) {
+        if (feed == null || feed.isEmpty()) return;
+        boolean following = shows.containsKey(feed);
+        PopupMenu menu = new PopupMenu(ctx, anchor);
+        menu.getMenu().add(0, 1, 0, following ? R.string.podcasts_unsubscribe : R.string.podcasts_subscribe);
+        menu.getMenu().add(0, 2, 1, R.string.podcasts_open_show);
+        menu.setOnMenuItemClickListener(item -> {
+            if (item.getItemId() == 2) {
+                openFeed(feed, title, false);
+            } else if (following) {
+                shows.remove(feed);
+                store.savePodcastSubscriptions(shows);
+                if (isSubscriptionPage()) showSubscriptions();
+                else if (chartGrid.getVisibility() == View.VISIBLE) chartAdapter.notifyDataSetChanged();
+                else adapter.notifyDataSetChanged();
+            } else {
+                followShow(feed, title == null || title.isEmpty() ? feed : title);
+                if (chartGrid.getVisibility() == View.VISIBLE) chartAdapter.notifyDataSetChanged();
+                else adapter.notifyDataSetChanged();
+            }
+            return true;
+        });
+        menu.show();
     }
 
     private void feedOptions(View anchor) {
