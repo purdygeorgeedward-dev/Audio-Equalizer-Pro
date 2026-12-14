@@ -1036,3 +1036,7 @@ Asked for ("I think it's all or nothing. $1.99 per month (which is cheap) or $19
 - Access still fails open when Google Play can't answer. Old lines commented out.
 - Checked: new and changed subscription classes compile against stubs.
 - Docs: CHANGELOG [Unreleased], ARCHITECTURE, PRIVACY, DEVELOPER_HANDOFF (main and docs branch), this log. [skip ci], no build.
+
+## 2026-12-13 10:34 PM MT: commit e926573 (branch main)
+
+Docs only: DEVELOPER_HANDOFF on main gets the "Release documentation checkpoint" section that was on the docs branch, so both copies match. [skip ci], no build.
