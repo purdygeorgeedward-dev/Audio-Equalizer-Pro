@@ -320,6 +320,16 @@ BT/boot → BluetoothAndBootReceiver → START + extras → EqService
 Shutdown (⏻) → APP_SHUTDOWN → release effect, hide orb, drop notification, exit
 ```
 
+First launch (2026-12-14): `MainActivity.onResume` → `ProSubscription.hasAccess()` →
+`MainPermissionController.runFirstLaunchWalkthrough()` (one explanation dialog, then one
+`requestPermissions` for every missing permission, `REQ_WALKTHROUGH`; pref `walkthrough_done`).
+Results land in `MainActivity.onRequestPermissionsResult` (mic starts the visualizer, music files
+load the library).
+
+Now Playing (2026-12-14): music, radio and podcasts share `ProPlayerPage`'s big Now Playing view.
+`PodcastsPage.setOnOpenNowPlaying` opens it; `applyPodcastControls` switches prev/next to
+-15s/+30s glyphs and shows the speed button while `PlayerEngine.onPodcast()`.
+
 `ensureForeground()` is called on **every** start path before any audio work — keep it that way,
 because starting work first is an ANR on API 26+ and a crash when targeting 34+.
 `onStartCommand` returns `START_STICKY` guarded by a `fgOk` flag so a sticky restart that cannot

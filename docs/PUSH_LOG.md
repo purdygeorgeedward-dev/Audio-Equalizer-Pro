@@ -1113,3 +1113,6 @@ Owner, Dec 14 8:24 AM MT: "Do everything except the echo." then build; 8:25 AM: 
 
 ## 2026-12-14 9:12 AM MT: beta.32 built; release notes and docs (branch main)
 CI #46 run 49328655774 passed at 9:00 AM MST on release-1.0.0-beta.32 (cbdc4c6): APK artifact 16774878355, AAB artifact 16774908159 (expire Dec 28). Notes docs/releases/v1.0.0-beta.32.md; releases README row, RELEASING version codes (next 80), ROADMAP current release, handoff current build. Tag v1.0.0-beta.32 is the owner's. [skip ci].
+
+## 2026-12-14 9:14 AM MT: ARCHITECTURE notes for beta.32 (branch main)
+docs/ARCHITECTURE.md Lifecycle: first-launch permissions walkthrough and shared Now Playing. Docs only. [skip ci].
