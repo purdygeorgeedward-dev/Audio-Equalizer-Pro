@@ -1164,3 +1164,6 @@ Owner: "Spectrum analyzer does nothing." "With web." Cause: a paused/stopped bui
 
 ## 2026-12-14 3:50 PM MT: version 1.0.0-beta.36 (code 83) (branch main)
 app.properties 83 / 1.0.0-beta.36 (old values commented); CHANGELOG [1.0.0-beta.36]; README versions. Owner: "Yes" to building beta.36. [skip ci].
+
+## 2026-12-14 3:53 PM MT: beta.36 built; release notes and docs (branch main)
+CI #50 run 49412721174 passed at 3:50 PM MST on release-1.0.0-beta.36 (a72a380): APK artifact 16817369777, AAB artifact 16817679419 (expire Dec 28). Notes docs/releases/v1.0.0-beta.36.md; releases README row, RELEASING version codes (next 84), ROADMAP current release, handoff current build. Tag v1.0.0-beta.36 is the owner's. [skip ci].
