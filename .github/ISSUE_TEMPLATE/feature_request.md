@@ -1,6 +1,6 @@
 ---
 name: Feature request
-about: Suggest a new DSP control, automation, or UI feature for Audio Equalizer Pro
+about: Suggest a new DSP control, automation, or UI feature for Audio Everything Pro
 title: "[Feature] "
 labels: enhancement
 ---

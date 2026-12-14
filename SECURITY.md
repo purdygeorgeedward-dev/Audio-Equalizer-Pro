@@ -1,6 +1,6 @@
 # Security Policy
 
-This is the security policy for Audio Equalizer Pro. The complete data inventory — what is stored, what is
+This is the security policy for Audio Everything Pro. The complete data inventory — what is stored, what is
 captured, what leaves the device — lives in **[docs/PRIVACY.md](docs/PRIVACY.md)**. Known weaknesses in
 the current implementation are tracked in the [repository audit](docs/AUDIT-2026-12-04.md#p1--security-and-privacy-exposure).
 
@@ -10,7 +10,7 @@ If you discover a security issue, please report it privately to the repository m
 Security Advisories rather than opening a public issue. Include clear reproduction steps and affected
 Android version.
 
-Please include the Audio Equalizer Pro version from **Settings → About** (or the APK filename), since the
+Please include the Audio Everything Pro version from **Settings → About** (or the APK filename), since the
 supported-version table below determines whether a fix will be backported.
 
 ## Supported Versions
@@ -40,7 +40,7 @@ believe the description is inaccurate:
 
 ## Privacy & Local-Only Design
 
-- **No telemetry or tracking**: Audio Equalizer Pro collects zero analytics, crash telemetry, or advertising identifiers.
+- **No telemetry or tracking**: Audio Everything Pro collects zero analytics, crash telemetry, or advertising identifiers.
 - **Audio capture (`RECORD_AUDIO`)**: Used solely in real time via Android's `Visualizer` API to render on-screen Spectrum, Wave, and VU meters. Audio is never recorded, stored, or transmitted.
 - **YouTube WebView cookies**: Stored locally inside Android's standard `WebView` `CookieManager` on your device only.
 - **Settings & Presets**: Stored locally in private `SharedPreferences`, excluded from Android backup, and exported only when you explicitly tap Export or Share.

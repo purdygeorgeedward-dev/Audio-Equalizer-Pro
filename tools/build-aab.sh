@@ -76,7 +76,7 @@ mv "$AAB_DIR/module/AndroidManifest.xml" "$AAB_DIR/module/manifest/AndroidManife
 cp "$OUT"/dex/classes*.dex "$AAB_DIR/module/dex/"
 ( cd "$AAB_DIR/module" && zip -q -r -D "$AAB_DIR/base.zip" . )
 
-DIST="$OUT/audio-equalizer-pro-$VERSION_NAME.aab"
+DIST="$OUT/audio-everything-pro-$VERSION_NAME.aab"
 echo "==> bundletool build-bundle"
 java -jar "$BUNDLETOOL" build-bundle --modules="$AAB_DIR/base.zip" --output="$DIST" --overwrite
 

@@ -26,13 +26,15 @@ final class OnlineCoverArt {
     private static final String COVER = "https://coverartarchive.org/release-group/";
     // 2026-12-12: the app's real version goes in the User-Agent (MusicBrainz asks for name/version
     // and a contact URL; read Dec 12, 2026). Old:
-    // private static final String AGENT = "AudioEqualizerPro/1.0 (https://github.com/purdygeorgeedward-dev/Audio-Equalizer-Pro)";
+    // private static final String AGENT = "AudioEverythingPro/1.0 (https://github.com/purdygeorgeedward-dev/Audio-Equalizer-Pro)";
     private static final String CONTACT = " ( https://github.com/purdygeorgeedward-dev/Audio-Equalizer-Pro )";
-    private static volatile String agent = "AudioEqualizerPro/1.0" + CONTACT;
+    // 2026-12-14 renamed to Audio Everything Pro; old: private static volatile String agent = "AudioEqualizerPro/1.0" + CONTACT;
+    private static volatile String agent = "AudioEverythingPro/1.0" + CONTACT;
 
     /** 2026-12-12: sets the version shown in the User-Agent. */
     static void useVersion(String version) {
-        if (version != null && !version.trim().isEmpty()) agent = "AudioEqualizerPro/" + version.trim() + CONTACT;
+        // 2026-12-14 renamed to Audio Everything Pro; old: if (version != null && !version.trim().isEmpty()) agent = "AudioEqualizerPro/" + version.trim() + CONTACT;
+        if (version != null && !version.trim().isEmpty()) agent = "AudioEverythingPro/" + version.trim() + CONTACT;
     }
     private final LruCache<String, Bitmap> covers = new LruCache<>(12);
     private final LruCache<String, Integer> misses = new LruCache<>(60);

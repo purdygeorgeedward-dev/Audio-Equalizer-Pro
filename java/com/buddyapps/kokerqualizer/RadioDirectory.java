@@ -44,7 +44,8 @@ final class RadioDirectory {
         try {
             v = ctx.getPackageManager().getPackageInfo(ctx.getPackageName(), 0).versionName;
         } catch (Throwable ignored) {}
-        return "AudioEqualizerPro/" + v + " (Android)";
+        // 2026-12-14 renamed to Audio Everything Pro; old: return "AudioEqualizerPro/" + v + " (Android)";
+        return "AudioEverythingPro/" + v + " (Android)";
     }
 
     /** Server host names from the DNS lookup, in random order. Cached for an hour. */

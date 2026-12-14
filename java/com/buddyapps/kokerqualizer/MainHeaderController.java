@@ -65,7 +65,8 @@ class MainHeaderController {
 
         titleTv = new TextView(ctx);
         // 2026-12-08 renamed; old: titleTv.setText("KOKERQUALIZER");
-        titleTv.setText("AUDIO EQUALIZER PRO");
+        // 2026-12-14 renamed to Audio Everything Pro; old: titleTv.setText("AUDIO EQUALIZER PRO");
+        titleTv.setText("AUDIO EVERYTHING PRO");
         titleTv.setTextColor(UiStyle.TEXT_PRIMARY);
         titleTv.setTextSize(14.5f);
         titleTv.setTypeface(null, android.graphics.Typeface.BOLD);

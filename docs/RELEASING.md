@@ -1,4 +1,4 @@
-# Releasing Audio Equalizer Pro
+# Releasing Audio Everything Pro
 
 [GitHub Releases](https://github.com/purdygeorgeedward-dev/Audio-Equalizer-Pro/releases) is for release notes, tags, and GitHub-generated **source archives only**. Google Play is the only public installer distribution channel. Do not attach APKs or AABs, post installer or CI artifact download links in public release notes, or enable CI’s draft-asset upload. CI artifacts are for the owner’s testing and Play preparation, and expire after 14 days.
 
@@ -49,7 +49,7 @@ See [CI signing](BUILDING.md#release-signing-in-ci) and the [device test matrix]
 <a id="app-bundle"></a>
 ## App bundle (.aab) for Google Play (2026-12-12)
 
-Google Play takes only an app bundle. Since `a053521` (first used for 1.0.0-beta.21), every CI run also runs [tools/build-aab.sh](../tools/build-aab.sh) after `build-apk.sh`: it links the resources in proto format, lays out the base module, runs Google's bundletool 1.18.3 (Apache 2.0, downloaded at build time, not part of the app), signs the bundle with the release key (jarsigner, SHA-256) and validates it. Artifact `audio-equalizer-pro-aab` holds `audio-equalizer-pro-<versionName>.aab` and `SHA256SUMS-aab.txt`. Without the release key secrets the bundle is left unsigned, and Play refuses it.
+Google Play takes only an app bundle. Since `a053521` (first used for 1.0.0-beta.21), every CI run also runs [tools/build-aab.sh](../tools/build-aab.sh) after `build-apk.sh`: it links the resources in proto format, lays out the base module, runs Google's bundletool 1.18.3 (Apache 2.0, downloaded at build time, not part of the app), signs the bundle with the release key (jarsigner, SHA-256) and validates it. Artifact `audio-everything-pro-aab` holds `audio-everything-pro-<versionName>.aab` and `SHA256SUMS-aab.txt`. Without the release key secrets the bundle is left unsigned, and Play refuses it.
 
 Play's first upload goes to a closed test (12 testers for 14 days) before production. The owner holds the first upload until the app is finished. Before that upload, the equalizer service's special-use foreground service needs its Play Console declaration and a demo video.
 

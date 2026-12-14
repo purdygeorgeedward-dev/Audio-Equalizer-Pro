@@ -1,4 +1,4 @@
-/* Original Audio Equalizer Pro presets; no community preset or texture collection is bundled. */
+/* Original Audio Everything Pro presets; no community preset or texture collection is bundled. */
 (() => {
   'use strict';
   const canvas = document.getElementById('screen');

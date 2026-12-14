@@ -1,7 +1,7 @@
-# Building Audio Equalizer Pro
+# Building Audio Everything Pro
 
 <!-- 2026-12-13: title was "Building Kokerqualizer". -->
-Audio Equalizer Pro builds with **no Gradle and no AndroidX**: `aapt2`, `javac`, `d8`, `zipalign`,
+Audio Everything Pro builds with **no Gradle and no AndroidX**: `aapt2`, `javac`, `d8`, `zipalign`,
 `apksigner`. This document is the canonical pipeline.
 
 > **Status (2026-12-13):** `build-apk.sh` at the repository root implements the pipeline below
@@ -103,8 +103,8 @@ into the build (CI reads them from repository secrets). Without them the app bui
 search says it isn't set up.
 
 <!-- 2026-12-08 old: The script writes `build/kokerqualizer-<versionName>.apk` and `build/SHA256SUMS.txt`. -->
-The script writes `build/audio-equalizer-pro-<versionName>.apk` and `build/SHA256SUMS.txt`.
-`tools/build-aab.sh` writes `build/audio-equalizer-pro-<versionName>.aab` and
+The script writes `build/audio-everything-pro-<versionName>.apk` and `build/SHA256SUMS.txt`.
+`tools/build-aab.sh` writes `build/audio-everything-pro-<versionName>.aab` and
 `build/SHA256SUMS-aab.txt` ([details](RELEASING.md#app-bundle)).
 
 **Package ID (2026-12-08).** `applicationId` in `app.properties` (`com.purdydesign.audioequalizerpro`)
@@ -186,9 +186,9 @@ keytool -genkeypair -v -keystore koker-release.jks -alias koker \
 
 "$BT/apksigner" sign \
     --ks koker-release.jks --ks-key-alias koker \
-    --out audio-equalizer-pro-<versionName>.apk aligned.apk
+    --out audio-everything-pro-<versionName>.apk aligned.apk
 
-"$BT/apksigner" verify --print-certs audio-equalizer-pro-<versionName>.apk
+"$BT/apksigner" verify --print-certs audio-everything-pro-<versionName>.apk
 ```
 
 `*.jks` and `*.keystore` are in `.gitignore` ([audit P4-7](AUDIT-2026-12-04.md#p4-7)), so a
@@ -198,7 +198,7 @@ Keep a copy somewhere safe: losing it means you can no longer update an installe
 ## Install on a device
 
 ```bash
-adb install -r build/audio-equalizer-pro-<versionName>.apk
+adb install -r build/audio-everything-pro-<versionName>.apk
 ```
 
 If the build already on the phone was signed with a different key, `adb install -r` fails with
@@ -209,9 +209,9 @@ A build with a lower `versionCode` than the installed one also refuses to instal
 ## Verify the artifact
 
 ```bash
-"$BT/aapt2" dump badging audio-equalizer-pro-<versionName>.apk | head -20
-"$BT/aapt2" dump permissions audio-equalizer-pro-<versionName>.apk
-sha256sum audio-equalizer-pro-<versionName>.apk > SHA256SUMS.txt
+"$BT/aapt2" dump badging audio-everything-pro-<versionName>.apk | head -20
+"$BT/aapt2" dump permissions audio-everything-pro-<versionName>.apk
+sha256sum audio-everything-pro-<versionName>.apk > SHA256SUMS.txt
 ```
 
 Check, every release:

@@ -33,7 +33,8 @@ final class PodcastDirectory {
     static final int CHART_SIZE = 20;
     private static final int MAX_BYTES = 1024 * 1024;
 
-    private static volatile String apiKey = "", apiSecret = "", userAgent = "AudioEqualizerPro";
+    // 2026-12-14 renamed to Audio Everything Pro; old: private static volatile String apiKey = "", apiSecret = "", userAgent = "AudioEqualizerPro";
+    private static volatile String apiKey = "", apiSecret = "", userAgent = "AudioEverythingPro";
 
     /** Sets the Podcast Index credentials and the User-Agent the API asks for. */
     static void configure(String key, String secret, String agent) {

@@ -1,4 +1,4 @@
-# Audio Equalizer Pro documentation
+# Audio Everything Pro documentation
 
 Index of everything in `docs/`, plus the repository-root documents that are part of the same set. Each
 page links to the others, and all technical claims trace back to

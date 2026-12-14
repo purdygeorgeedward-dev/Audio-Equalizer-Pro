@@ -123,7 +123,8 @@ final class PodcastsPage {
         coverDisk = PodcastCoverStore.shared(ctx);  // 2026-12-11: shared with the player
         // 2026-12-11: podcast search and the popular list come from Podcast Index (keys put in at build).
         PodcastDirectory.configure(ctx.getString(R.string.podcastindex_api_key),
-                ctx.getString(R.string.podcastindex_api_secret), "AudioEqualizerPro/" + appVersion(ctx));
+                // 2026-12-14 renamed to Audio Everything Pro; old: ctx.getString(R.string.podcastindex_api_secret), "AudioEqualizerPro/" + appVersion(ctx));
+                ctx.getString(R.string.podcastindex_api_secret), "AudioEverythingPro/" + appVersion(ctx));
 
         root = new LinearLayout(ctx);
         root.setOrientation(LinearLayout.VERTICAL);

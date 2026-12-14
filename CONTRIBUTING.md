@@ -1,6 +1,6 @@
-# Contributing to Audio Equalizer Pro
+# Contributing to Audio Everything Pro
 
-Thank you for your interest in improving **Audio Equalizer Pro**!
+Thank you for your interest in improving **Audio Everything Pro**!
 
 ## Read This First
 

@@ -110,7 +110,8 @@ public class BubbleOrbView extends View {
 
     private void updateA11y() {
         // 2026-12-08 renamed to Audio Equalizer Pro; old: setContentDescription("Kokerqualizer floating control. "
-        setContentDescription("Audio Equalizer Pro floating control. "
+        // 2026-12-14 renamed to Audio Everything Pro; old: setContentDescription("Audio Equalizer Pro floating control. "
+        setContentDescription("Audio Everything Pro floating control. "
                 + (eqOn ? "Equalizer on. " : "Equalizer off. ")
                 + (open ? "Panel open. " : "")
                 + "Double-tap to open the equalizer.");

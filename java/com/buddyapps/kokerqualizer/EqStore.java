@@ -18,7 +18,8 @@ import java.util.concurrent.Executors;
 public class EqStore {
     private static final String PREFS = "kokerqualizer_prefs";
     /** 2026-12-08: name written into backup files ("app" key). */
-    static final String APP_JSON_NAME = "Audio Equalizer Pro";
+    // 2026-12-14 renamed to Audio Everything Pro; old: static final String APP_JSON_NAME = "Audio Equalizer Pro";
+    static final String APP_JSON_NAME = "Audio Everything Pro";
     /** Backups made before the 2026-12-08 rename. */
     static final String LEGACY_APP_JSON_NAME = "Kokerqualizer";
     private static final String KEY_PRESETS = "presets_json";
@@ -1355,7 +1356,8 @@ public class EqStore {
             root = new JSONObject(jsonText);
         } catch (Exception e) {
             // 2026-12-08 renamed; old: throw new Exception("Not a Kokerqualizer JSON file");
-            throw new Exception("Not an Audio Equalizer Pro JSON file");
+            // 2026-12-14 renamed to Audio Everything Pro; old: throw new Exception("Not an Audio Equalizer Pro JSON file");
+            throw new Exception("Not an Audio Everything Pro JSON file");
         }
         // Envelope check first, so a truncated or foreign file fails loudly instead of
         // half-applying (audit P2-2).

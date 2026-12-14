@@ -218,7 +218,8 @@ class MainNavigationController {
 
         TextView brand = new TextView(activity);
         // 2026-12-08 renamed; old: brand.setText("KOKERQUALIZER");
-        brand.setText("AUDIO EQUALIZER PRO");
+        // 2026-12-14 renamed to Audio Everything Pro; old: brand.setText("AUDIO EQUALIZER PRO");
+        brand.setText("AUDIO EVERYTHING PRO");
         // 2026-12-08: app accent, not fixed green.
         // brand.setTextColor(UiStyle.ACCENT_GREEN);
         brand.setTextColor(ProTheme.accent(activity));

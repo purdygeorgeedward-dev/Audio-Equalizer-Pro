@@ -1,10 +1,10 @@
 <p align="center">
-  <img src="audio-equalizer-pro-logo.jpg" width="100%" alt="Audio Equalizer Pro logo">
+  <img src="audio-equalizer-pro-logo.jpg" width="100%" alt="Audio Everything Pro logo">
 </p>
 
 **Your music. Your sound. You're in control.**
 
-A native Android equalizer, music player and internet radio receiver by **Purdy Design**, inspired by classic hi-fi components. Brushed-metal panels, illuminated controls, analog-style VU meters and a customizable accent color bring the stereo experience to your phone.
+A native Android equalizer, music player, internet radio and podcast player by **Purdy Design**, inspired by classic hi-fi components. Brushed-metal panels, illuminated controls, analog-style VU meters and a customizable accent color bring the stereo experience to your phone.
 
 <p align="center">
 <img src="screenshots/volume.jpg" width="31%" alt="Volume dial and stereo VU meters">
@@ -62,7 +62,7 @@ Use large preset controls in Car Mode, assign profiles to Bluetooth devices, and
 
 [GitHub Releases](https://github.com/purdygeorgeedward-dev/Audio-Equalizer-Pro/releases) provides published versions and source archives. See [release records](docs/releases/) and the [changelog](CHANGELOG.md).
 
-Get the latest successful APK build from [GitHub Actions](https://github.com/purdygeorgeedward-dev/Audio-Equalizer-Pro/actions). Download the `audio-equalizer-pro-apk` artifact, extract it and install the APK. CI builds are signed with the project's release key; the `audio-equalizer-pro-aab` artifact is the signed bundle for Google Play. Artifacts are kept for 14 days.
+Get the latest successful APK build from [GitHub Actions](https://github.com/purdygeorgeedward-dev/Audio-Equalizer-Pro/actions). Download the `audio-everything-pro-apk` artifact, extract it and install the APK. CI builds are signed with the project's release key; the `audio-everything-pro-aab` artifact is the signed bundle for Google Play. Artifacts are kept for 14 days.
 <!-- 2026-12-13 old: Test builds may be debug-signed. -->
 
 <!-- versions:start -->
@@ -83,4 +83,4 @@ No ads or trackers. The one SDK is Google Play Billing, for the subscription. Se
 
 ## License and credits
 
-Audio Equalizer Pro is developed by Purdy Design, based on [Kokerqualizer](https://github.com/StallionNz/kokerqualizer) by StallionNz. Licensed under [Apache 2.0](LICENSE). See [NOTICE](NOTICE) for attribution.
+Audio Everything Pro is developed by Purdy Design, based on [Kokerqualizer](https://github.com/StallionNz/kokerqualizer) by StallionNz. Licensed under [Apache 2.0](LICENSE). See [NOTICE](NOTICE) for attribution.

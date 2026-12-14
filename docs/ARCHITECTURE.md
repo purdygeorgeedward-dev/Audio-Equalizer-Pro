@@ -1,6 +1,6 @@
 # Architecture
 
-How Audio Equalizer Pro is put together: what the pieces are, who owns state, who talks to whom, and
+How Audio Everything Pro is put together: what the pieces are, who owns state, who talks to whom, and
 where the seams are. Read this before changing anything that touches audio.
 
 | | |

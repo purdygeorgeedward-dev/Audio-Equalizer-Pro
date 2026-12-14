@@ -1,12 +1,13 @@
 # Changelog
 
-All notable changes to **Audio Equalizer Pro** (formerly **Kokerqualizer**, renamed 2026-12-08) are documented in this file.
+All notable changes to **Audio Everything Pro** (formerly **Audio Equalizer Pro**, renamed 2026-12-14; before that **Kokerqualizer**, renamed 2026-12-08) are documented in this file.
 <!-- 2026-12-08 old: All notable changes to **Kokerqualizer** are documented in this file. -->
 
 [Beta version history and CI runs](docs/releases/README.md)
 
 ## [Unreleased]
 
+- The app is renamed Audio Everything Pro everywhere its name shows: launcher, header, notifications, quick tile, widgets, permission and settings messages, subscription and licenses screens, backups, export folder and the APK file name. The app ID is unchanged, so installs update in place.
 - Gothic genre preset now uses the owner's own tuning: bands +5.4 to +11.8 dB, bass boost 28, punch 20, preamp +1 dB, virtualizer 35, bass and treble tilt +3 dB, limiter off.
 - Presets: new Gothic genre card (moon icon): fuller low end and low mids for toms, deep vocals and melodic bass, a slightly darker upper mid, and extra air for reverb.
 - EQ: the Link button glows much more while it's on.
@@ -200,7 +201,7 @@ The first version prepared for GitHub Releases uses Android version code **58**.
 - **1.0.0-beta4 (versionCode 49)** adds a color gradient to the large Now Playing spectrum, a full-screen playlist editor, and Accent color shortcuts in Settings. It also fixes flickering player icons and lets the equalizer fall back when it cannot take control of the primary effect.
 - **1.0.0-beta3 (versionCode 48)** was a separate playlist-resizing revision. The work was merged into Beta 14; no build was found for the code 48 revision.
 - **1.0.0-beta2 (versionCode 47)** is the second beta for the owner's phone test: the effects-priority, player list and silent Volume knob fixes below. It installs as an update over 1.0.0-beta (same release key).
-- **1.0.0-beta (versionCode 46)** is the first beta as Audio Equalizer Pro (package com.purdydesign.audioequalizerpro), for the owner's phone testing. The version name restarts at 1.0.0 for the new app; versionCode keeps rising from 45 so it installs over the 2.0.14 test build.
+- **1.0.0-beta (versionCode 46)** is the first beta as Audio Everything Pro (package com.purdydesign.audioequalizerpro), for the owner's phone testing. The version name restarts at 1.0.0 for the new app; versionCode keeps rising from 45 so it installs over the 2.0.14 test build.
 - **2.0.14 (versionCode 45)** watches `android:play_audio` live while Kokerqualizer is open so an Android mute flip surfaces an immediate status banner and refreshes Audio Health Check automatically; stops/ducks Sound Test & Calibration tones on audio-focus loss while throttling route checks even without a frequency listener and routing errors through `KokerStatus`; makes YouTube track stepping/selection atomic under `YouTubeStore`'s lock; clears stale sleep-timer fade on expired restore; hardens widget `LAST_STATE` maps (`ConcurrentHashMap`), mini-widget Bluetooth refresh parity, Car Mode `RemoteBridge` single-read + backdrop unpause, and floating orb hide/touch ordering; and syncs the README version matrix for CI.
 - **2.0.13 (versionCode 44)** caps the clip warning at 9 events, adds a "Re-check audio status" button so the health rows cannot go stale while open, shows indeterminate app-op modes as amber rather than green, abandons focus on permanent loss even after a transient pause, and drops a measurement result or error if the user cancelled before delivery.
 - **2.0.12 (versionCode 43)** clears the red "CLIPS (Tap Trim)" warning after 10s of clean audio instead of leaving it up forever; a transient audio-focus loss now keeps the focus request and resumes playback on AUDIOFOCUS_GAIN instead of staying paused.
@@ -225,14 +226,14 @@ The first version prepared for GitHub Releases uses Android version code **58**.
 <!-- 2026-12-08 old: - **Volume knob sets the real media volume.** On release it sets the volume with the phone's volume panel showing, so a hearing-safety prompt can appear, then reads the real volume back and moves the knob there, with a note when the phone held a different level. The knob now follows the phone's volume keys. -->
 - **Volume knob changes what you hear, with no volume panel.** It sets media volume silently and reads back the level the phone kept. When the phone refuses or caps a silent change (hearing-safety limit, a maker's volume limiter, fixed-volume outputs), the app makes up the difference with its own gain, up to +12 dB with the limiter held on, down to mute. The knob still follows the phone's volume keys; using them drops the app's extra gain.
 - **The PLAYER tab opens on the track list.** On first open with an empty playlist it asks for music access and fills the list with the whole library.
-- **Build zip holds one APK.** CI uploads only audio-equalizer-pro-<version>.apk and its checksum, not the unsigned in-between files.
+- **Build zip holds one APK.** CI uploads only audio-everything-pro-<version>.apk and its checksum, not the unsigned in-between files.
 
 ### New launcher icon (2026-12-08)
 - **Launcher icon** is now the owner's brushed-steel volume knob art (`res/drawable-nodpi/ic_launcher_knob.png`), one full-bleed layer of the adaptive icon; launchers crop it to roughly the knob. The themed-icon (Android 13+) silhouette is a matching knob and arc. The old green waveform icon files moved to `retired/launcher-icon/`.
 - **Play Store icon** (512x512) added at `store/play-store-icon-512.png`. It is not packed into the app.
 
 ### Ready to sell (2026-12-08)
-- **New name and package ID.** The app is **Audio Equalizer Pro** (launcher, notifications, Quick Settings tile, widgets, menus, backups, share text, log tag). It installs as `com.purdydesign.audioequalizerpro` (`applicationId` in `app.properties`; the Java package stays `com.buddyapps.kokerqualizer`). Because the ID changed, it installs beside an old Kokerqualizer build instead of replacing it. Backups made under the old name still import. The APK is `audio-equalizer-pro-<version>.apk` and the CI artifact `audio-equalizer-pro-apk`.
+- **New name and package ID.** The app is **Audio Everything Pro** (launcher, notifications, Quick Settings tile, widgets, menus, backups, share text, log tag). It installs as `com.purdydesign.audioequalizerpro` (`applicationId` in `app.properties`; the Java package stays `com.buddyapps.kokerqualizer`). Because the ID changed, it installs beside an old Kokerqualizer build instead of replacing it. Backups made under the old name still import. The APK is `audio-everything-pro-<version>.apk` and the CI artifact `audio-everything-pro-apk`.
 - **Licenses and credits screen** (⋮ › Licenses and credits on the Pro screen, and in the drawer): the NOTICE credits and the full Apache License 2.0. NOTICE now names Purdy Design and says this is a modified Kokerqualizer, with the original notice kept word for word.
 - **Genre presets rewritten.** The ten genre curves are now written for this app (recipes in `EqStore.createGenrePresets()`); the old values copied from EQ guide sites are commented out and listed in NOTICE as history.
 - **Floating orb and Car Mode GPS speed switched off** (`Features.java`), and `SYSTEM_ALERT_WINDOW`, `ACCESS_COARSE_LOCATION` and `ACCESS_FINE_LOCATION` removed from the manifest. The orb's menu item, header pill, settings card and Health Check row are hidden; Car Mode's GPS button is hidden. The manual HWY boost stays.

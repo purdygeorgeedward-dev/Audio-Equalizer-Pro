@@ -1,7 +1,7 @@
 # Privacy
 
 <!-- 2026-12-08 renamed; old: "Kokerqualizer is a local audio tool." -->
-Audio Equalizer Pro is a local audio tool. It has no backend, no account, no analytics and no advertising
+Audio Everything Pro is a local audio tool. It has no backend, no account, no analytics and no advertising
 identifier. This page states exactly what is touched, so the claim is checkable against the source
 rather than taken on trust.
 
@@ -97,7 +97,7 @@ online album cover lookup (MusicBrainz / Cover Art Archive) and Suno paragraphs 
 the directory is now Podcast Index, cover lookup is left off, Suno video was deleted in beta.15. -->
 Podcasts uses [Podcast Index](https://podcastindex.org/) for Discover search and the popular list.
 The search words you submit (only when you tap Search or submit from the keyboard), the app's
-user agent (`AudioEqualizerPro/<version>`) and the app's own Podcast Index API key go to
+user agent (`AudioEverythingPro/<version>`) and the app's own Podcast Index API key go to
 Podcast Index. No account, subscriptions or listening history is sent. Builds made without a
 Podcast Index key make no directory requests and say search isn't set up.
 
@@ -105,7 +105,7 @@ Podcast Index key make no directory requests and say search isn't set up.
 Album and single covers: only if you turn on Player > Settings > Look up missing covers online, a
 local track with no embedded cover sends its artist and album (or single) title to
 [MusicBrainz](https://musicbrainz.org/), with the app's user agent
-(`AudioEqualizerPro/<version>` and the project's GitHub address), and its cover image is loaded
+(`AudioEverythingPro/<version>` and the project's GitHub address), and its cover image is loaded
 from the [Cover Art Archive](https://coverartarchive.org/). No audio, file paths or account data
 is sent. Covers are kept in memory only.
 
@@ -126,7 +126,7 @@ When you open Radio, search, or tap a station, the app makes these requests:
 
 1. **Station directory:** [Radio Browser](https://www.radio-browser.info/), a free community
    directory, over HTTPS. The app looks up the directory's servers by DNS, then sends your search
-   words (or nothing, for the popular list) and a plain user agent (`AudioEqualizerPro/<version>
+   words (or nothing, for the popular list) and a plain user agent (`AudioEverythingPro/<version>
    (Android)`). When you play a station it calls the directory's `/json/url/<station>` endpoint,
    which the directory uses to count plays. No account, ID or device data is sent.
 2. **The stream itself:** from the station's own server. Many stations only stream over plain
@@ -206,7 +206,7 @@ Since 2026-12-08 the app asks for no location permission: Car Mode's GPS speed f
 
 ## Exports and sharing
 
-- **JSON backup / share** writes presets to a file you pick (typically `Downloads/Audio Equalizer Pro/` (`Downloads/Kokerqualizer/` before 2026-12-08)) or
+- **JSON backup / share** writes presets to a file you pick (typically `Downloads/Audio Everything Pro/` (`Downloads/Kokerqualizer/` before 2026-12-08)) or
   hands them to another app via the share sheet. That file leaves the app's sandbox and is no longer
   protected by `MODE_PRIVATE` — treat it as public once exported.
 - **Share codes** (`KOKER1:…`) encode a preset into a string. Anyone you send it to gets the preset;

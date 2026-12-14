@@ -2,7 +2,7 @@
 
 ## Our Pledge
 
-We pledge to make participation in **Audio Equalizer Pro** a harassment-free, welcoming, and respectful experience for everyone, regardless of background or experience level.
+We pledge to make participation in **Audio Everything Pro** a harassment-free, welcoming, and respectful experience for everyone, regardless of background or experience level.
 
 ## Expected Behavior
 

@@ -137,7 +137,7 @@ APK's version and checksum are reproducible.
 | ✅ 10 | Continue breaking `MainActivity` into controllers — bottom bar, undo/redo, permissions, backup, preset bar, tilt card, header, visualiser/glow, EQ deck and morph pad extracted; the activity is a composition root | [P5-7](AUDIT-2026-12-04.md#p5-7) |
 
 <a id="product-track"></a>
-## Product track: Audio Equalizer Pro betas (2026-12-06 onward)
+## Product track: Audio Everything Pro betas (2026-12-06 onward)
 
 Since 2026-12-06 the app is being turned into a paid Google Play app with the owner's Pro screen
 mockups. Work is driven by the owner's requests, not the audit. Per-build detail is in the

@@ -1040,3 +1040,8 @@ Asked for ("I think it's all or nothing. $1.99 per month (which is cheap) or $19
 ## 2026-12-13 10:34 PM MT: commit e926573 (branch main)
 
 Docs only: DEVELOPER_HANDOFF on main gets the "Release documentation checkpoint" section that was on the docs branch, so both copies match. [skip ci], no build.
+
+## 2026-12-14 4:20 AM MT: rename to Audio Everything Pro (branch main)
+
+Asked for ("Also, were changing the name to Audio Everything Pro." then "Everything needs to be updated."). Every "Audio Equalizer Pro", "AUDIO EQUALIZER PRO" and "AudioEqualizerPro" became Audio Everything Pro across 70 files: app strings (launcher, notification channel, quick tile, widgets, permission and settings messages, subscription and licenses screens), the header ("AUDIO EVERYTHING" over "PRO"), notifications, share and export text, backup JSON app name, the Downloads export folder, network user agents, log tag, NOTICE and notice.txt, README (now also says podcast player), all docs, issue templates and all release notes files. APK/AAB file names and CI artifact names are now audio-everything-pro-*. Java lines keep the old line as a dated comment. Left as is: app ID com.purdydesign.audioequalizerpro (installs update in place), Java package, repo URLs, the logo image file (its artwork still shows the old name), older rename history comments, and this log's past entries. Backups from the old name still import (import never checked the name). Compiles (billing stubs locally); 388 unit assertions pass. [skip ci], no build.
+

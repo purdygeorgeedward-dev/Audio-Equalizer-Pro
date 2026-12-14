@@ -1,4 +1,4 @@
-# Audio Equalizer Pro developer handoff
+# Audio Everything Pro developer handoff
 
 The full handoff and the developer journal live on the docs branch
 [`docs/developer-handoff-2026-12-11`](https://github.com/purdygeorgeedward-dev/Audio-Equalizer-Pro/blob/docs/developer-handoff-2026-12-11/docs/DEVELOPER_HANDOFF.md). Read that first.
@@ -36,6 +36,7 @@ Pushed since beta.30 (not built):
 - `1f0171e` Mini strip play/pause symbol (owner: "Make that play button a play/pause." / "(symbol)" / "The little round one."): `ProUiController.miniPlay` built with and kept on `play_pause` (ProIcons); `syncMiniStrip` only swaps the content description. Preview `mini-strip-play-pause.png`.
 - `9bf78c5` Release notes images (owner: "is it possible to put the logo graphic jpg at the top of each release?" / "Can you paste those in with some image previews?"): every `docs/releases/v*.md` starts its paste text with the logo banner and the Volume, Equalizer and Presets screenshots via raw.githubusercontent.com links to main; `RELEASING.md` step 5 requires it for new notes. Docs only.
 - Gothic preset replaced by the owner's own tuning (EqStore.gothicPreset; limiter off, tilts +3 dB).
+- App renamed Audio Everything Pro everywhere the name shows (2026-12-14); app ID, Java package, repo name and the logo artwork unchanged. APK/AAB and CI artifacts are now audio-everything-pro-*.
 
 In beta.30 (since beta.29):
 - `12551d0` Version 1.0.0-beta.30 (code 77) (owner: "I think we're pretty good. Build it.").

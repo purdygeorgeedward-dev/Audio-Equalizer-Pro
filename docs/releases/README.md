@@ -1,4 +1,4 @@
-# Audio Equalizer Pro version history
+# Audio Everything Pro version history
 
 This is a record of source versions and test builds, not a list of published releases. GitHub Actions artifacts are temporary. A passing CI run is not a phone test or a Google Play release. Every entry below is intended to be marked **Pre-release** in GitHub. Each linked note includes the exact target commit, intended tag, title, and Android version code. Tags and release entries are not created by this documentation.
 
@@ -38,6 +38,6 @@ This is a record of source versions and test builds, not a list of published rel
 | [1.0.0-beta4](v1.0.0-beta4.md) | 49 | [`8e24d88`](https://github.com/purdygeorgeedward-dev/Audio-Equalizer-Pro/commit/8e24d88) | Now Playing spectrum gradient, full-screen playlist editing, and audio fallback improvements. | [CI #9 passed](https://github.com/purdygeorgeedward-dev/Audio-Equalizer-Pro/actions/runs/48221648388) |
 | [1.0.0-beta3](v1.0.0-beta3.md) | 48 | [`878aa31`](https://github.com/purdygeorgeedward-dev/Audio-Equalizer-Pro/commit/878aa31) | Separate playlist-resizing revision. Its feature work was included in Beta 14 rather than released as code 48. | No run found for this source revision |
 | [1.0.0-beta2](v1.0.0-beta2.md) | 47 | [`a5a7bb6`](https://github.com/purdygeorgeedward-dev/Audio-Equalizer-Pro/commit/a5a7bb6) | Improves audio effect binding, the volume knob, and track-list access after phone feedback. | [CI #5 passed](https://github.com/purdygeorgeedward-dev/Audio-Equalizer-Pro/actions/runs/48092726638) |
-| [1.0.0-beta](v1.0.0-beta.md) | 46 | [`12e983f`](https://github.com/purdygeorgeedward-dev/Audio-Equalizer-Pro/commit/12e983f) | First Audio Equalizer Pro test version under the new app name and package ID. | [CI #4 passed](https://github.com/purdygeorgeedward-dev/Audio-Equalizer-Pro/actions/runs/48077083985) |
+| [1.0.0-beta](v1.0.0-beta.md) | 46 | [`12e983f`](https://github.com/purdygeorgeedward-dev/Audio-Equalizer-Pro/commit/12e983f) | First Audio Everything Pro test version under the new app name and package ID. | [CI #4 passed](https://github.com/purdygeorgeedward-dev/Audio-Equalizer-Pro/actions/runs/48077083985) |
 
 See the [changelog](../../CHANGELOG.md) for earlier Kokerqualizer versions and the [release guide](../RELEASING.md) for publishing checks.

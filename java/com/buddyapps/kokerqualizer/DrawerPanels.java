@@ -128,7 +128,8 @@ public class DrawerPanels {
                 cv.put(MediaStore.Downloads.DISPLAY_NAME, fileName);
                 cv.put(MediaStore.Downloads.MIME_TYPE, "application/json");
                 // 2026-12-08 renamed to Audio Equalizer Pro; old: cv.put(MediaStore.Downloads.RELATIVE_PATH, Environment.DIRECTORY_DOWNLOADS + "/Kokerqualizer");
-                cv.put(MediaStore.Downloads.RELATIVE_PATH, Environment.DIRECTORY_DOWNLOADS + "/Audio Equalizer Pro");
+                // 2026-12-14 renamed to Audio Everything Pro; old: cv.put(MediaStore.Downloads.RELATIVE_PATH, Environment.DIRECTORY_DOWNLOADS + "/Audio Equalizer Pro");
+                cv.put(MediaStore.Downloads.RELATIVE_PATH, Environment.DIRECTORY_DOWNLOADS + "/Audio Everything Pro");
                 Uri uri = ctx.getContentResolver().insert(MediaStore.Downloads.EXTERNAL_CONTENT_URI, cv);
                 if (uri != null) {
                     try (OutputStream os = ctx.getContentResolver().openOutputStream(uri)) {

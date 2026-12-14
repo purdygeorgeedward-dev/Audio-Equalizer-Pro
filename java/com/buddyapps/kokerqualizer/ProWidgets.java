@@ -20,7 +20,7 @@ final class ProWidgets {
     private ProWidgets() {}
 
     // =====================================================================================
-    // Header: logo, AUDIO EQUALIZER / PRO, gear and overflow
+    // Header: logo, AUDIO EVERYTHING / PRO, gear and overflow (2026-12-14 rename; was AUDIO EQUALIZER)
     // =====================================================================================
     static class Header extends View {
         interface Listener {
@@ -91,14 +91,17 @@ final class ProWidgets {
             // Logo + title block, centred in the space left of the gear (narrow phones shrink it).
             float logo = 40 * d, gap = 12 * d;
             float baseSize = title.getTextSize();
-            float titleW = title.measureText("AUDIO EQUALIZER");
+            // 2026-12-14 renamed to Audio Everything Pro; old: float titleW = title.measureText("AUDIO EQUALIZER");
+            float titleW = title.measureText("AUDIO EVERYTHING");
             float avail = gearX() - 26 * d - 12 * d;
             float scale = Math.min(1f, (avail - logo - gap) / Math.max(1f, titleW));
-            if (scale < 1f) { title.setTextSize(baseSize * scale); titleW = title.measureText("AUDIO EQUALIZER"); }
+            // 2026-12-14 renamed to Audio Everything Pro; old: if (scale < 1f) { title.setTextSize(baseSize * scale); titleW = title.measureText("AUDIO EQUALIZER"); }
+            if (scale < 1f) { title.setTextSize(baseSize * scale); titleW = title.measureText("AUDIO EVERYTHING"); }
             float block = logo + gap + titleW;
             float x0 = Math.max(12 * d, Math.min(cx - block / 2f, gearX() - 26 * d - block));
             float tx = x0 + logo + gap + titleW / 2f;
-            c.drawText("AUDIO EQUALIZER", tx, y - 1 * d, title);
+            // 2026-12-14 renamed to Audio Everything Pro; old: c.drawText("AUDIO EQUALIZER", tx, y - 1 * d, title);
+            c.drawText("AUDIO EVERYTHING", tx, y - 1 * d, title);
             c.drawText("PRO", tx, y + 18 * d, sub);
             float half = titleW / 2f;
             float subHalf = sub.measureText("PRO") / 2f + 12 * d;
@@ -117,12 +120,13 @@ final class ProWidgets {
             if (status != null) c.drawText(status, cx, y + 40 * d, statusPaint);
         }
 
-        /** 2026-12-08: logo and "AUDIO EQUALIZER PRO" on one line, gear and menu at the right. */
+        /** 2026-12-08: logo and "AUDIO EVERYTHING PRO" on one line, gear and menu at the right. */
         private void drawCompact(Canvas c) {
             float y = rowY();
             float logo = 30 * d;
             float baseSize = title.getTextSize();
-            String t = "AUDIO EQUALIZER PRO";
+            // 2026-12-14 renamed to Audio Everything Pro; old: String t = "AUDIO EQUALIZER PRO";
+            String t = "AUDIO EVERYTHING PRO";
             title.setTextSize(baseSize * 0.92f);
             float avail = gearX() - 26 * d - 16 * d - logo - 10 * d;
             float tw = title.measureText(t);
@@ -160,7 +164,8 @@ final class ProWidgets {
         @Override
         public void onInitializeAccessibilityNodeInfo(AccessibilityNodeInfo info) {
             super.onInitializeAccessibilityNodeInfo(info);
-            info.setText("Audio Equalizer Pro" + (status != null ? ". " + status : ""));
+            // 2026-12-14 renamed to Audio Everything Pro; old: info.setText("Audio Equalizer Pro" + (status != null ? ". " + status : ""));
+            info.setText("Audio Everything Pro" + (status != null ? ". " + status : ""));
         }
     }
 

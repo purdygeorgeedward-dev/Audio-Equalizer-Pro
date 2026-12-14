@@ -50,7 +50,8 @@ class MainBackupController {
                 share.setType("text/plain");
                 share.putExtra(Intent.EXTRA_TEXT, store.exportAllJson());
                 // 2026-12-08 renamed to Audio Equalizer Pro; old: activity.startActivity(Intent.createChooser(share, "Export Kokerqualizer Backup"));
-                activity.startActivity(Intent.createChooser(share, "Export Audio Equalizer Pro Backup"));
+                // 2026-12-14 renamed to Audio Everything Pro; old: activity.startActivity(Intent.createChooser(share, "Export Audio Equalizer Pro Backup"));
+                activity.startActivity(Intent.createChooser(share, "Export Audio Everything Pro Backup"));
             } catch (Throwable t2) {
                 KokerStatus.show(activity, R.string.status_backup_no_app);
             }

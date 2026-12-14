@@ -20,7 +20,8 @@ import java.util.List;
  */
 public final class KokerLog {
     // 2026-12-08 renamed; old: private static final String TAG = "Kokerqualizer";
-    private static final String TAG = "AudioEqualizerPro";
+    // 2026-12-14 renamed to Audio Everything Pro; old: private static final String TAG = "AudioEqualizerPro";
+    private static final String TAG = "AudioEverythingPro";
     private static final int CAPACITY = 40;
 
     /** A single recorded failure, kept small on purpose: it lives in memory for one session. */

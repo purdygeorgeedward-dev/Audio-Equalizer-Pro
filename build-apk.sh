@@ -1,6 +1,6 @@
 #!/usr/bin/env bash
 #
-# Audio Equalizer Pro build script (renamed 2026-12-08; was "Kokerqualizer build script") — no Gradle, no wrapper, no network.
+# Audio Everything Pro build script (renamed 2026-12-14 from Audio Equalizer Pro; 2026-12-08 from "Kokerqualizer build script") — no Gradle, no wrapper, no network.
 #
 # Pipeline: aapt2 compile -> aapt2 link -> javac -> d8 -> zip -> zipalign -> apksigner
 #
@@ -94,12 +94,12 @@ GEN="$OUT/gen"
 CLASSES="$OUT/classes"
 DEX="$OUT/dex"
 # 2026-12-08 renamed; old: DIST="$OUT/kokerqualizer-$VERSION_NAME.apk"
-DIST="$OUT/audio-equalizer-pro-$VERSION_NAME.apk"
+DIST="$OUT/audio-everything-pro-$VERSION_NAME.apk"
 
 rm -rf "$OUT"
 mkdir -p "$GEN" "$CLASSES" "$DEX"
 
-echo "==> Audio Equalizer Pro $VERSION_NAME ($VERSION_CODE)  minSdk=$MIN_SDK targetSdk=$TARGET_SDK compileSdk=$COMPILE_SDK"
+echo "==> Audio Everything Pro $VERSION_NAME ($VERSION_CODE)  minSdk=$MIN_SDK targetSdk=$TARGET_SDK compileSdk=$COMPILE_SDK"
 echo "==> SDK $SDK"
 echo "==> build-tools $BUILD_TOOLS"
 
