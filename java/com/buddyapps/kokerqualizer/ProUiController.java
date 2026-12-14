@@ -462,7 +462,9 @@ class ProUiController {
         // 2026-12-11: the two buttons touch ("No space. Just stick rows of buttons together."). Old:
         // miniPlay = new ProPlayerViews.IconButton(act, "play_arrow", 38, 22, act.getString(R.string.player_play));
         // miniNext = new ProPlayerViews.IconButton(act, "skip_next", 38, 20, act.getString(R.string.player_next));
-        miniPlay = new ProPlayerViews.IconButton(act, "play_arrow", 38, 22, act.getString(R.string.player_play)).flush();
+        // 2026-12-14: one play/pause symbol (owner: "Make that play button a play/pause." "(symbol)"). Old:
+        // miniPlay = new ProPlayerViews.IconButton(act, "play_arrow", 38, 22, act.getString(R.string.player_play)).flush();
+        miniPlay = new ProPlayerViews.IconButton(act, "play_pause", 38, 22, act.getString(R.string.player_play)).flush();
         miniNext = new ProPlayerViews.IconButton(act, "skip_next", 38, 20, act.getString(R.string.player_next)).flush();
         miniPlay.setOnClickListener(v -> PlayerEngine.get(act).togglePlay());
         miniNext.setOnClickListener(v -> PlayerEngine.get(act).next());
@@ -507,8 +509,10 @@ class ProUiController {
         // miniText.setAccent(accent);
         miniText.setText(who == null || who.isEmpty() ? title : title + "  —  " + who);
         boolean playing = pe.isPlaying() || pe.state() == PlayerEngine.PREPARING;
-        miniPlay.setIcon(playing ? "pause" : "play_arrow",
-                act.getString(playing ? R.string.player_pause : R.string.player_play));
+        // 2026-12-14: the symbol stays play/pause; only the spoken label changes. Old:
+        // miniPlay.setIcon(playing ? "pause" : "play_arrow",
+        //         act.getString(playing ? R.string.player_pause : R.string.player_play));
+        miniPlay.setIcon("play_pause", act.getString(playing ? R.string.player_pause : R.string.player_play));
         miniPlay.setAccent(accent);
         miniPlay.setLit(playing);
         miniNext.setAccent(accent);

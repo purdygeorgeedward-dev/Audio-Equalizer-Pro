@@ -20,6 +20,7 @@ All notable changes to **Audio Equalizer Pro** (formerly **Kokerqualizer**, rena
 - Mini player strip (Volume, EQ, Presets): the title is white text in a dark sunken window (scrolls when long) instead of the LED dot display.
 - Player (big view): the title, artist and format sit in a dark sunken window under the cover.
 - Podcasts: the playing episode line sits in a dark sunken window beside its cover.
+- Mini player strip: the round play button shows one play/pause symbol and stays that way while playing or paused.
 
 ## [1.0.0-beta.30] - 2026-12-13
 
