@@ -5,7 +5,7 @@ item below is a link to the finding that justifies it — nothing here is invent
 
 | | |
 |---|---|
-| Current release | 1.0.0-beta.30 (`versionCode` 77), built 2026-12-13 from `12551d0` |
+| Current release | 1.0.0-beta.31 (`versionCode` 78), built 2026-12-14 from `12f8cb9` |
 <!-- 2026-12-13 old: | Current release | 1.0.0-beta.27 (`versionCode` 74), built 2026-12-13 from `09c65dd` | -->
 <!-- 2026-12-13 old: | Current release | 1.0.0-beta.26 (`versionCode` 73), built 2026-12-13 from `e758eab` | -->
 <!-- 2026-12-13 old: | Current release | 1.0.0-beta.22 (`versionCode` 69), built 2026-12-12; main is at `39203f5` with unbuilt playlist editor changes (2026-12-13) | -->

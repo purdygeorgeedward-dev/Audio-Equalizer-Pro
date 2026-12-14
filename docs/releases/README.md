@@ -2,12 +2,13 @@
 
 This is a record of source versions and test builds, not a list of published releases. GitHub Actions artifacts are temporary. A passing CI run is not a phone test or a Google Play release. Every entry below is intended to be marked **Pre-release** in GitHub. Each linked note includes the exact target commit, intended tag, title, and Android version code. Tags and release entries are not created by this documentation.
 
-**Latest successful build:** beta.30 (code 77), December 13 at 2:02 p.m. MST. Later subscription work is unbuilt. Public GitHub releases are source-only; see the [release procedure](../RELEASING.md).
+**Latest successful build:** beta.31 (code 78), December 14 at 4:29 a.m. MST. Public GitHub releases are source-only; see the [release procedure](../RELEASING.md).
 
 **GitHub release gaps checked December 13 MST:** beta.14 and beta.18–beta.29 have documented passing builds but no public release entries. Earlier undotted `betaN` versions are historical test records. Keep any backfill source-only and distinguish original build dates from publication dates.
 
 | Version as recorded | Android code | Source | What changed | Build evidence |
 |---|---:|---|---|---|
+| [1.0.0-beta.31](v1.0.0-beta.31.md) | 78 | [`12f8cb9`](https://github.com/purdygeorgeedward-dev/Audio-Everything-Pro/commit/12f8cb9) | Renamed Audio Everything Pro; subscription ($1.99 monthly, $19.99 yearly, all or nothing); owner-tuned Gothic preset; song titles in dark windows; more glow; folder playback order. | [CI #45 passed](https://github.com/purdygeorgeedward-dev/Audio-Everything-Pro/actions/runs/49275663524), APK and `.aab` |
 | [1.0.0-beta.30](v1.0.0-beta.30.md) | 77 | [`12551d0`](https://github.com/purdygeorgeedward-dev/Audio-Everything-Pro/commit/12551d0) | Faint glow on every button at rest; Web mode tab in the Player for another app's playback. | [CI #43 passed](https://github.com/purdygeorgeedward-dev/Audio-Everything-Pro/actions/runs/49163355296), APK and `.aab` |
 | [1.0.0-beta.29](v1.0.0-beta.29.md) | 76 | [`ab83e1a`](https://github.com/purdygeorgeedward-dev/Audio-Everything-Pro/commit/ab83e1a) | Player strip with separate pause and play; no glow at rest, stronger glow when lit; button gaps; Full screen up arrows; Folders play on tap and sort by Filename or Artist. | [CI #42 passed](https://github.com/purdygeorgeedward-dev/Audio-Everything-Pro/actions/runs/49151253452), APK and `.aab` |
 | [1.0.0-beta.28](v1.0.0-beta.28.md) | 75 | [`15a1565`](https://github.com/purdygeorgeedward-dev/Audio-Everything-Pro/commit/15a1565) | Preset glow from behind with a light bleed; slimmer preset cards; every preset's icon, ring and curve lit; smaller Link button. | [CI #41 passed](https://github.com/purdygeorgeedward-dev/Audio-Everything-Pro/actions/runs/49144390755), APK and `.aab` |

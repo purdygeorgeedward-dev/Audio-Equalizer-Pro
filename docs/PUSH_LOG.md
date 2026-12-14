@@ -1056,3 +1056,7 @@ Asked for ("Build it."). Version 1.0.0-beta.31, versionCode 78 in app.properties
 2. Repo renamed to purdygeorgeedward-dev/Audio-Everything-Pro: links in README, CHANGELOG, docs and release notes, and the MusicBrainz user-agent contact URL in `OnlineCoverArt.java` (old line commented). "podcast player" added to the one-line description.
 3. Release notes docs/releases/v1.0.0-beta.31.md added (build record filled after CI).
 Checked before push: libs.py tried on a sample .aar/.jar pair (the .aar's classes kept, the duplicate .jar skipped, a plain .jar kept); app compile and unit harness unchanged. Commit marked [skip ci].
+
+## 2026-12-14 4:35 AM MT: beta.31 build record (branch main)
+
+CI #45 (run 49275663524) passed at 12f8cb9 on release-1.0.0-beta.31: APK artifact 16743648972, AAB 16745490884, kept to Dec 28. Updated release notes build record, docs/releases/README.md, RELEASING.md (latest build, code 78 used, next 79), ROADMAP, DEVELOPER_HANDOFF (main and docs branch). Docs only. [skip ci].
