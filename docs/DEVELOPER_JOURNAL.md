@@ -1,5 +1,9 @@
 # Audio Equalizer Pro developer journal
 
+## 2026-12-13 · Release documentation
+
+Beta.30 (code 77) last built at 2:02 p.m. MST in CI #43 at `12551d0`. Reused the existing release notes, verified the release target, and reconciled publishing docs with the owner’s source-only GitHub policy. The later billing changes were not part of the build. No binaries, tags, or release entries were published.
+
 ## 2026-12-11 · Visualizer Test series
 
 | Checkpoint | Changes and evidence |
