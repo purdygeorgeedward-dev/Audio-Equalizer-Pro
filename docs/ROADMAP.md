@@ -5,7 +5,7 @@ item below is a link to the finding that justifies it — nothing here is invent
 
 | | |
 |---|---|
-| Current release | 1.0.0-beta.33 (`versionCode` 80), built 2026-12-14 from `fcd4ec0` |
+| Current release | 1.0.0-beta.34 (`versionCode` 81), built 2026-12-14 from `2a7b3d6` |
 <!-- 2026-12-14 old: | Current release | 1.0.0-beta.31 (`versionCode` 78), built 2026-12-14 from `12f8cb9` | -->
 <!-- 2026-12-13 old: | Current release | 1.0.0-beta.27 (`versionCode` 74), built 2026-12-13 from `09c65dd` | -->
 <!-- 2026-12-13 old: | Current release | 1.0.0-beta.26 (`versionCode` 73), built 2026-12-13 from `e758eab` | -->

@@ -3,11 +3,12 @@
 The full handoff and the developer journal live on the docs branch
 [`docs/developer-handoff-2026-12-11`](https://github.com/purdygeorgeedward-dev/Audio-Everything-Pro/blob/docs/developer-handoff-2026-12-11/docs/DEVELOPER_HANDOFF.md). Read that first.
 
-Current build (2026-12-14): **1.0.0-beta.33**, versionCode **80**, source `fcd4ec0`, target branch
-`release-1.0.0-beta.33`, [CI #47](https://github.com/purdygeorgeedward-dev/Audio-Everything-Pro/actions/runs/49352036071)
-(APK and signed `.aab`, 388 assertions). The Play Console foreground service demo video is still to be recorded on beta.32
-(owner: "When we do the demo video it needs to be the next build."; steps in [PLAY_FGS_DECLARATION.md](PLAY_FGS_DECLARATION.md)). Next build takes versionCode **81**. Build steps: [RELEASING.md § Every build](RELEASING.md#every-build).
-Release notes for beta.33 cover everything since beta.32. Tags `v1.0.0-beta.32`/`v1.0.0-beta.33` and the GitHub releases are the owner's.
+Current build (2026-12-14): **1.0.0-beta.34**, versionCode **81**, source `2a7b3d6`, target branch
+`release-1.0.0-beta.34`, [CI #48](https://github.com/purdygeorgeedward-dev/Audio-Everything-Pro/actions/runs/49358345334)
+(APK and signed `.aab`, 388 assertions). The Play Console foreground service demo video is still to be recorded
+(owner: "When we do the demo video it needs to be the next build."; steps in [PLAY_FGS_DECLARATION.md](PLAY_FGS_DECLARATION.md)). Next build takes versionCode **82**. Build steps: [RELEASING.md § Every build](RELEASING.md#every-build).
+Release notes for beta.34 cover everything since beta.33. Tags `v1.0.0-beta.32`/`.33`/`.34` and the GitHub releases are the owner's.
+<!-- 2026-12-14 old: beta.33, code 80, fcd4ec0, CI #47 run 49352036071 -->
 <!-- 2026-12-14 old: beta.32, code 79, cbdc4c6, CI #46 run 49328655774 -->
 <!-- 2026-12-14 old: beta.31, code 78, 12f8cb9, CI #45 run 49275663524 -->
 
@@ -24,7 +25,10 @@ Subscriptions (code pushed 2026-12-13/14, first built in beta.31). Owner: "Look 
 - Licenses: billing and Play services under the Android SDK License (no commercial-use bar); DataTransport, AndroidX, listenablefuture Apache 2.0. NOTICE and `res/raw/notice.txt` updated.
 - Krimble's KrimblePaywall.java (GPL-3.0) used as a design model only; no code copied.
 
-Pushed since beta.33 (not built):
+Pushed since beta.34 (not built):
+- (none)
+
+Built in beta.34 (were "Pushed since beta.33"):
 - Web = Switch players (owner, Dec 14: "The web button is supposed to be the switch player button."): `onModeButton` opens Android's notification access screen when Web is tapped and `KokerMediaListenerService.hasMediaAccess` is false, as the removed `playbackSourceButton` did.
 - Web never shows the built-in track (owner, Dec 14: "The web button is the switch player button. YOU SHOULD NOT SEE A RADIO STATION WHEN YOU PUSH IT"): `syncNow` sets `showExternal = external != null || web`, so `syncExternalPlayback(null)` shows "Start playback in another app" with the controls off when nothing else plays; `selectSub` calls `syncNow`. 6890283's Web box access button, its strings and `PlayerEngine`'s 20 s prepare timeout were reversed (commented) on his order ("Reverse all that shit that doesn't work.").
 - Station logo lookup (owner, Dec 14: "I'm not getting station logos." / "Yes" / "Every time the user selects a station and it doesn't have a logo, GET THE LOGO!!!!!!!!!!!"): `RadioStarterDial` stations and Favorites saved before beta.32 have no `favicon`. `RadioDirectory.logoAddress(ctx, t)` (own favicon, else remembered lookup; null = not looked up) and `findLogoAddress(ctx, t, onSelect)`: `/json/stations/search?name=` with the full name, then its first word; takes the favicon of the listing whose `url`/`url_resolved` matches the stream (scheme, query, trailing slash ignored), else one with the same stream host and the name word. Results in prefs `radio_logo_lookup` (uri → favicon, `at|uri` time; a miss retried after 7 days; network failures not stored). Rows call `requestLogoLookup`; `PlayerEngine.loadArtAndFormat` calls it with `onSelect` true, which retries a remembered miss and clears a failed logo load. Not checked against the live API (Radio Browser unreachable from the Claude session).
