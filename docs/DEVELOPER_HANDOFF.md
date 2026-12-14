@@ -23,6 +23,9 @@ Subscriptions (code pushed 2026-12-13/14, first built in beta.31). Owner: "Look 
 - Licenses: billing and Play services under the Android SDK License (no commercial-use bar); DataTransport, AndroidX, listenablefuture Apache 2.0. NOTICE and `res/raw/notice.txt` updated.
 - Krimble's KrimblePaywall.java (GPL-3.0) used as a design model only; no code copied.
 
+Pushed since beta.32 (not built):
+- Mode buttons on every player screen (owner, Dec 14: "Those goddamned mode buttons should be on EVERY SCREEN IN THE PLAYER AND ALWAYS IN THE SAME PLACE."): `ProPlayerPage.build()` puts `subTabs` in a strip above a `modes` FrameLayout that holds `listMode` and `bigMode` (old `listMode.addView(subTabs)` and `root.addView` lines commented). `applySub` and `setExpandedListOpen` no longer hide it. `onModeButton(i)` closes the full-screen list and Now Playing, opens Podcasts or returns from it (`previousMusicTab`, `c.openTab`), then `selectSub`. `SubTabBar` now reports a tap on the lit mode too. Previews: previews/mode-buttons-list-2026-12-14.png, mode-buttons-now-playing-2026-12-14.png.
+
 Built in beta.32 (were "Pushed since beta.31"):
 - docs/PLAY_FGS_DECLARATION.md: Play Console foreground service declaration text (specialUse EqService, mediaPlayback PlayerService) and the demo video steps, to record on beta.32.
 - Shared Now Playing: `PodcastsPage.setOnOpenNowPlaying` (cover and episode line) sets `ps.bigView` and `applyMode()` from `ProPlayerPage`; `closePodcastPage` already returns Back to Podcasts. `ProPlayerPage.applyPodcastControls(NowViews, pod)` runs in `syncNow` (`engine.onPodcast()`) and with false in `syncExternalPlayback`: prev/next show `IconButton.setGlyph` "−15s"/"+30s" (engine.previous/next already skip on an episode), shuffle/repeat hidden, `NowViews.speed` (boxed 112x40, glyph like "1.5×") cycles `PlayerEngine.PODCAST_SPEEDS`. Preview: previews/now-playing-podcast-2026-12-14.png.
