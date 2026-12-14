@@ -3,10 +3,12 @@
 The full handoff and the developer journal live on the docs branch
 [`docs/developer-handoff-2026-12-11`](https://github.com/purdygeorgeedward-dev/Audio-Everything-Pro/blob/docs/developer-handoff-2026-12-11/docs/DEVELOPER_HANDOFF.md). Read that first.
 
-Current build (2026-12-14): **1.0.0-beta.31**, versionCode **78**, source `12f8cb9`, target branch
-`release-1.0.0-beta.31`, [CI #45](https://github.com/purdygeorgeedward-dev/Audio-Everything-Pro/actions/runs/49275663524)
-(APK and signed `.aab`, 388 assertions). First build with Play Billing. Next build takes versionCode **79**. Build steps: [RELEASING.md § Every build](RELEASING.md#every-build).
-Release notes for beta.31 cover everything since beta.30.
+Current build (2026-12-14): **1.0.0-beta.32**, versionCode **79**, source `cbdc4c6`, target branch
+`release-1.0.0-beta.32`, [CI #46](https://github.com/purdygeorgeedward-dev/Audio-Everything-Pro/actions/runs/49328655774)
+(APK and signed `.aab`, 388 assertions). The owner records the Play Console foreground service demo video on this build
+(steps in [PLAY_FGS_DECLARATION.md](PLAY_FGS_DECLARATION.md)). Next build takes versionCode **80**. Build steps: [RELEASING.md § Every build](RELEASING.md#every-build).
+Release notes for beta.32 cover everything since beta.31. Tag `v1.0.0-beta.32` and the GitHub release are the owner's.
+<!-- 2026-12-14 old: beta.31, code 78, 12f8cb9, CI #45 run 49275663524 -->
 
 ## Release documentation checkpoint
 
@@ -21,7 +23,7 @@ Subscriptions (code pushed 2026-12-13/14, first built in beta.31). Owner: "Look 
 - Licenses: billing and Play services under the Android SDK License (no commercial-use bar); DataTransport, AndroidX, listenablefuture Apache 2.0. NOTICE and `res/raw/notice.txt` updated.
 - Krimble's KrimblePaywall.java (GPL-3.0) used as a design model only; no code copied.
 
-Pushed since beta.31 (not built):
+Built in beta.32 (were "Pushed since beta.31"):
 - docs/PLAY_FGS_DECLARATION.md: Play Console foreground service declaration text (specialUse EqService, mediaPlayback PlayerService) and the demo video steps, to record on beta.32.
 - Shared Now Playing: `PodcastsPage.setOnOpenNowPlaying` (cover and episode line) sets `ps.bigView` and `applyMode()` from `ProPlayerPage`; `closePodcastPage` already returns Back to Podcasts. `ProPlayerPage.applyPodcastControls(NowViews, pod)` runs in `syncNow` (`engine.onPodcast()`) and with false in `syncExternalPlayback`: prev/next show `IconButton.setGlyph` "−15s"/"+30s" (engine.previous/next already skip on an episode), shuffle/repeat hidden, `NowViews.speed` (boxed 112x40, glyph like "1.5×") cycles `PlayerEngine.PODCAST_SPEEDS`. Preview: previews/now-playing-podcast-2026-12-14.png.
 - First-launch permissions walkthrough (owner, Dec 12; "Do everything except the echo.", Dec 14): `MainPermissionController.runFirstLaunchWalkthrough()` runs from `MainActivity.onResume` once `ProSubscription.hasAccess()`; one dialog (`perm_walk_title`/`perm_walk_body`), then one `requestPermissions` for every missing one (POST_NOTIFICATIONS 33+, RECORD_AUDIO, `PlayerLibrary.audioPermission()`, BLUETOOTH_CONNECT 31+), request code `REQ_WALKTHROUGH`. Pref `walkthrough_done` in `kokerqualizer_permission_prefs`; marks `asked_<perm>` so the just-in-time prompts know. Old `askNotificationPermissionOnStartup()` call commented.

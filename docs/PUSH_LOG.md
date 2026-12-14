@@ -1110,3 +1110,6 @@ Owner, Dec 14 8:24 AM MT: "Do everything except the echo." New docs/PLAY_FGS_DEC
 
 ## 2026-12-14 9:06 AM MT: Version 1.0.0-beta.32, code 79 (branch main)
 Owner, Dec 14 8:24 AM MT: "Do everything except the echo." then build; 8:25 AM: "When we do the demo video it needs to be the next build." app.properties 1.0.0-beta.32 (79), CHANGELOG [1.0.0-beta.32] section, README version row. Target branch release-1.0.0-beta.32 at this commit; CI run dispatched on it. [skip ci].
+
+## 2026-12-14 9:12 AM MT: beta.32 built; release notes and docs (branch main)
+CI #46 run 49328655774 passed at 9:00 AM MST on release-1.0.0-beta.32 (cbdc4c6): APK artifact 16774878355, AAB artifact 16774908159 (expire Dec 28). Notes docs/releases/v1.0.0-beta.32.md; releases README row, RELEASING version codes (next 80), ROADMAP current release, handoff current build. Tag v1.0.0-beta.32 is the owner's. [skip ci].
