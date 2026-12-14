@@ -7,6 +7,8 @@ All notable changes to **Audio Everything Pro** (formerly **Audio Equalizer Pro*
 
 ## [Unreleased]
 
+## [1.0.0-beta.35] - 2026-12-14
+
 - Equalizer: the Link button gets more room at the end of the preset row, the preset button is a little narrower, and there is a thin gap between every button in the row.
 - Web: play and pause always reach the other app (Suno in Chrome); a browser may list them as one Play/Pause action. The buttons control the same app the player shows, also while it is paused or stopped. Skip buttons work when the site offers them.
 

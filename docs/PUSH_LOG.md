@@ -1152,3 +1152,6 @@ CI #48 run 49358345334 passed at 11:19 AM MST on release-1.0.0-beta.34 (2a7b3d6)
 
 ## 2026-12-14 1:58 PM MT: EQ preset row spacing; Web transport reaches Suno (branch main)
 Owner: "The link button needs more horizontal room. The button on the left doesn't need as much width..They all need a tiny sliver of space between them." ProPages: 3 dp left margin on Save, Reset, Link; Link column 48 dp wide. Owner: "Web player does not appear to be able to control playback any more." ProPlayerPage.transport uses getExternalController in Web mode; play/pause sent even when only ACTION_PLAY_PAUSE or nothing is listed (Chrome always shows Play/Pause per developer.chrome.com/blog/media-session); syncExternalPlayback enables play/pause whenever a session is shown. CHANGELOG, handoff. Compile OK, 388/388 unit tests. Preview previews/eq-preset-row-link-2026-12-14.jpg. Not built. [skip ci].
+
+## 2026-12-14 3:30 PM MT: version 1.0.0-beta.35 (code 82) (branch main)
+app.properties 82 / 1.0.0-beta.35 (old values commented); CHANGELOG [1.0.0-beta.35]; README versions. Owner: "Yes" to building beta.35. [skip ci].
