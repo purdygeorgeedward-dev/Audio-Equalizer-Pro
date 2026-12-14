@@ -188,7 +188,12 @@ public class MainActivity extends Activity implements DrawerPanels.Host {
         handlePlayerIntent(getIntent());
         // 2026-12-13: Google Play subscription: connect and ask Play for this account's subscription.
         ProSubscription.get(this).start();
+        // 2026-12-13: all or nothing (owner): the whole app needs the subscription.
+        paywall = ProPaywall.attach(this);
     }
+
+    /** 2026-12-13: covers the app while there's no subscription; see ProPaywall. */
+    private ProPaywall paywall;
 
     // 2026-12-07: the player's notification brings the app forward on the PLAYER tab.
     @Override
@@ -434,6 +439,7 @@ public class MainActivity extends Activity implements DrawerPanels.Host {
         refreshAllUi(false);
         // 2026-12-13: catch subscriptions bought or renewed while the app was away (Play's advice).
         ProSubscription.get(this).refresh();
+        if (paywall != null) paywall.check();
     }
 
     @Override
@@ -465,6 +471,7 @@ public class MainActivity extends Activity implements DrawerPanels.Host {
 
     @Override
     protected void onDestroy() {
+        if (paywall != null) paywall.detach();
         stateRefreshHandler.removeCallbacks(stateRefreshTask);
         stateRefreshHandler.removeCallbacks(playAudioCheckTask);
         stateRefreshPending = false;

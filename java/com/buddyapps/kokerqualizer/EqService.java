@@ -486,6 +486,14 @@ public class EqService extends Service {
     @Override
     public int onStartCommand(Intent intent, int flags, int startId) {
         boolean fgOk = ensureForeground();
+        // 2026-12-13: all or nothing (owner): without the subscription the equalizer doesn't run,
+        // whatever started it (widget, tile, Bluetooth or boot). hasAccess() fails open; see ProSubscription.
+        if (!ProSubscription.get(this).hasAccess()) {
+            EqEngine.get(this).stopVisualizer();
+            EqEngine.get(this).releaseDsp();
+            stopSelf(startId);
+            return START_NOT_STICKY;
+        }
         EqStore store = EqStore.get(this);
         String action = intent != null ? intent.getAction() : ACTION_START;
 

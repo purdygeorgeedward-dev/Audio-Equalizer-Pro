@@ -46,8 +46,10 @@ import java.util.concurrent.CopyOnWriteArrayList;
  *   - the subscription only uses each plan's base offer (no trials or discounts unless the owner adds
  *     them and asks for them here).
  *
- * Nothing is locked yet: which features need the subscription is the owner's call (asked 2026-12-13).
- * {@link #hasAccess()} is the one check to use when that's decided. Like Krimble's paywall, it fails
+ * 2026-12-13: all or nothing (owner): {@link ProPaywall} covers the app and EqService won't run
+ * while {@link #hasAccess()} is false.
+ * 2026-12-13 old: Nothing is locked yet: which features need the subscription is the owner's call
+ * (asked 2026-12-13). {@link #hasAccess()} is the one check to use when that's decided. Like Krimble's paywall, it fails
  * open: when Play can't answer (no Play Store, no connection, or the product not set up in the Play
  * Console yet) nothing is locked. The last answer Play gave is kept, so an offline start keeps it.
  */

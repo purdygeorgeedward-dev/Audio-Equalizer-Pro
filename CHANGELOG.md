@@ -22,7 +22,8 @@ All notable changes to **Audio Equalizer Pro** (formerly **Kokerqualizer**, rena
 - Player (big view): the title, artist and format sit in a dark sunken window under the cover.
 - Podcasts: the playing episode line sits in a dark sunken window beside its cover.
 - Mini player strip: the round play button shows one play/pause symbol and stays that way while playing or paused.
-- Subscriptions: ⋮ › Subscription shows the monthly ($1.99) and yearly ($19.99) Google Play plans with Play's own price, Subscribe, Restore purchases and Manage subscription. Nothing is locked yet. Builds now fetch the Google Play Billing Library first (`tools/fetch-libs.sh`).
+- Subscriptions: ⋮ › Subscription shows the monthly ($1.99) and yearly ($19.99) Google Play plans with Play's own price, Subscribe, Restore purchases and Manage subscription. Builds now fetch the Google Play Billing Library first (`tools/fetch-libs.sh`).
+- Subscription is all or nothing: without it, the app opens on the subscription screen (Close app or Back leaves), and the equalizer doesn't start from the widget, tile, Bluetooth or boot. If Google Play can't answer, nothing is locked.
 
 ## [1.0.0-beta.30] - 2026-12-13
 

@@ -142,8 +142,9 @@ The dependency rule is one-way: **entry points → controllers → state → eng
 | File | Responsibility |
 |---|---|
 | `Features.java` | Compile-time switches: `FLOATING_ORB` and `CAR_GPS_SPEED` are off for the Play build (their permissions are commented out in the manifest) |
-| `ProSubscription.java` | (2026-12-13) Google Play Billing client, one per process: connects in `MainActivity.onCreate`, re-checks in `onResume`, queries product `audio_eq_pro` (base plans `monthly`, `yearly`, base offer only), launches the purchase, acknowledges new purchases, restores, opens Play's manage page. `hasAccess()` fails open (true while Play can't answer, so nothing locks by mistake); nothing calls it yet |
-| `SubscriptionDialog.java` | (2026-12-13) ⋮ › Subscription: status, both plans with Play's localized price and Subscribe, renewal note, Restore purchases, Manage subscription |
+| `ProSubscription.java` | (2026-12-13) Google Play Billing client, one per process: connects in `MainActivity.onCreate`, re-checks in `onResume`, queries product `audio_eq_pro` (base plans `monthly`, `yearly`, base offer only), launches the purchase, acknowledges new purchases, restores, opens Play's manage page. `hasAccess()` fails open (true while Play can't answer, so nothing locks by mistake); checked by `ProPaywall` and `EqService.onStartCommand` |
+| `ProPaywall.java` | (2026-12-13) All-or-nothing gate in `MainActivity` (attach in `onCreate`, `check()` in `onResume` and on every subscription change, detach in `onDestroy`): no access → stops the player and `EqService`, covers the screen with the locked `SubscriptionDialog`; access → removes it. `CarModeActivity.onResume` sends to the main screen when there's no access |
+| `SubscriptionDialog.java` | (2026-12-13) ⋮ › Subscription: status, both plans with Play's localized price and Subscribe, renewal note, Restore purchases, Manage subscription. `showLocked` form for `ProPaywall`: own title and line, no Close, Close app / Back finish the activity |
 | `LicensesDialog.java` | Licenses and credits screen: `res/raw/notice.txt` and `res/raw/license_apache.txt` (CI checks they match `NOTICE` and `LICENSE`) |
 
 ### Custom views

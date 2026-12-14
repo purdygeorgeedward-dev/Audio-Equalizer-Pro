@@ -302,6 +302,10 @@
     <string name="pro_menu_subscription">Subscription</string>
     <string name="sub_title">Audio Equalizer Pro subscription</string>
     <string name="sub_close">Close</string>
+    <!-- 2026-12-13: locked form (all or nothing). -->
+    <string name="sub_locked_title">Subscribe to Audio Equalizer Pro</string>
+    <string name="sub_locked_note">One subscription unlocks the whole app: equalizer, presets, player, radio and podcasts.</string>
+    <string name="sub_close_app">Close app</string>
     <string name="sub_status_checking">Checking with Google Play…</string>
     <string name="sub_status_active">You\'re subscribed. Thank you.</string>
     <string name="sub_status_pending">Your payment is pending. The subscription starts when Google Play confirms it.</string>

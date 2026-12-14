@@ -154,6 +154,13 @@ public class CarModeActivity extends Activity {
         buildUi();
         uiHandler.removeCallbacks(nowPlayingPoller);
         uiHandler.postDelayed(nowPlayingPoller, 400);
+        // 2026-12-13: all or nothing (owner): no subscription, so go to the main screen, which shows
+        // the subscription screen (ProPaywall).
+        if (!ProSubscription.get(this).hasAccess()) {
+            startActivity(new Intent(this, MainActivity.class)
+                    .addFlags(Intent.FLAG_ACTIVITY_NEW_TASK | Intent.FLAG_ACTIVITY_CLEAR_TOP));
+            finish();
+        }
     }
 
     @Override

@@ -17,22 +17,40 @@ import android.widget.TextView;
  * each, Restore purchases, and Manage subscription (Play's own page, where it can be cancelled;
  * Play asks apps to link it from settings). The renewal note under the plans is the disclosure Play
  * expects next to a subscribe button. See {@link ProSubscription}.
+ *
+ * 2026-12-13: locked form ({@link #showLocked}) for the all-or-nothing gate in {@link ProPaywall}:
+ * own title and line, can't be closed; Close app or Back leaves the app.
  */
 final class SubscriptionDialog implements ProSubscription.Listener {
     private final Activity act;
     private final ProSubscription sub;
     private final int accent;
     private final AlertDialog dialog;
+    private final boolean locked;
     private final TextView status, error, monthlyPrice, yearlyPrice;
     private final TextView monthlyBuy, yearlyBuy, restore, manage;
 
     static void show(Activity act) {
         if (act == null || act.isFinishing()) return;
-        new SubscriptionDialog(act).open();
+        // 2026-12-13 old: new SubscriptionDialog(act).open();
+        new SubscriptionDialog(act, false).open();
     }
 
-    private SubscriptionDialog(Activity act) {
+    /** Locked form: covers the app until Play reports a subscription (2026-12-13). */
+    static SubscriptionDialog showLocked(Activity act) {
+        SubscriptionDialog d = new SubscriptionDialog(act, true);
+        d.open();
+        return d;
+    }
+
+    boolean isShowing() { return dialog.isShowing(); }
+
+    void dismiss() { if (dialog.isShowing()) dialog.dismiss(); }
+
+    // 2026-12-13 old: private SubscriptionDialog(Activity act) {
+    private SubscriptionDialog(Activity act, boolean locked) {
         this.act = act;
+        this.locked = locked;
         this.sub = ProSubscription.get(act);
         this.accent = ProTheme.accent(act);
         int pad = ProTheme.dpi(act, 18);
@@ -41,11 +59,18 @@ final class SubscriptionDialog implements ProSubscription.Listener {
         col.setOrientation(LinearLayout.VERTICAL);
         col.setPadding(pad, pad / 2, pad, pad);
 
+        if (locked) {
+            TextView intro = ProPages.label(act, act.getString(R.string.sub_locked_note), 14f, ProTheme.TEXT, 0);
+            intro.setSingleLine(false);
+            col.addView(intro, ProPages.fullWidth(act, 0));
+        }
+
         status = ProPages.label(act, "", 15f, ProTheme.TEXT, 0);
         status.setSingleLine(false);
         status.setTypeface(ProTheme.FACE_MEDIUM);
         status.setAccessibilityLiveRegion(View.ACCESSIBILITY_LIVE_REGION_POLITE);
-        col.addView(status, ProPages.fullWidth(act, 0));
+        // 2026-12-13 old: col.addView(status, ProPages.fullWidth(act, 0));
+        col.addView(status, ProPages.fullWidth(act, locked ? 10 : 0));
 
         monthlyPrice = planLabel();
         monthlyBuy = ProWidgets.metalButton(act, null, act.getString(R.string.sub_subscribe), accent, 12, 8);
@@ -83,11 +108,31 @@ final class SubscriptionDialog implements ProSubscription.Listener {
         sv.addView(col, new ScrollView.LayoutParams(
                 ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT));
 
-        dialog = new AlertDialog.Builder(act, android.R.style.Theme_DeviceDefault_Dialog_Alert)
-                .setTitle(R.string.sub_title)
-                .setView(sv)
-                .setPositiveButton(R.string.sub_close, null)
-                .create();
+        // 2026-12-13 old (no locked form):
+        // dialog = new AlertDialog.Builder(act, android.R.style.Theme_DeviceDefault_Dialog_Alert)
+        //         .setTitle(R.string.sub_title)
+        //         .setView(sv)
+        //         .setPositiveButton(R.string.sub_close, null)
+        //         .create();
+        AlertDialog.Builder b = new AlertDialog.Builder(act, android.R.style.Theme_DeviceDefault_Dialog_Alert)
+                .setTitle(locked ? R.string.sub_locked_title : R.string.sub_title)
+                .setView(sv);
+        if (locked) {
+            b.setNegativeButton(R.string.sub_close_app, (d, w) -> act.finish());
+            b.setCancelable(false);
+            b.setOnKeyListener((d, keyCode, ev) -> {
+                if (keyCode == android.view.KeyEvent.KEYCODE_BACK
+                        && ev.getAction() == android.view.KeyEvent.ACTION_UP) {
+                    act.finish();
+                    return true;
+                }
+                return false;
+            });
+        } else {
+            b.setPositiveButton(R.string.sub_close, null);
+        }
+        dialog = b.create();
+        if (locked) dialog.setCanceledOnTouchOutside(false);
         dialog.setOnDismissListener(d -> sub.removeListener(this));
     }
 

@@ -139,7 +139,7 @@ storage.
 ## Subscriptions
 
 <!-- 2026-12-13: added with the Google Play Billing Library. -->
-Paid features are sold as a Google Play subscription (product `audio_eq_pro`, monthly or yearly).
+The app is sold as a Google Play subscription (all or nothing, 2026-12-13) (product `audio_eq_pro`, monthly or yearly).
 The purchase happens in Google Play's own screen; the app never sees your card, name or email.
 The app links Google's [Play Billing Library](https://developer.android.com/google/play/billing),
 which talks to the Play Store app on your device to list the plans, start a purchase, and check
