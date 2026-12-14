@@ -94,6 +94,7 @@ Full detail: [push log](https://github.com/purdygeorgeedward-dev/Audio-Equalizer
 | `da8a217` | Dec 13 | Owner: hand off. Subscription job research and open free/paid question written into the handoff. Docs only |
 | `f4f8f31` | Dec 13 | Owner: Gothic genre preset uses his own exported tuning. Not built |
 | `f02dcc1` | Dec 13 | Owner: subscriptions $1.99/month, $19.99/year. Play Billing 9.2.1, ⋮ › Subscription screen, product `audio_eq_pro` with base plans `monthly` and `yearly`, library fetch step for builds and CI. Nothing locked yet (free/paid split is his call). Not built |
+| `1c269e1` | Dec 13 | Owner: "I think it's all or nothing." Whole app locked behind the subscription: `ProPaywall` covers the main screen, EqService won't run, Car Mode goes to the main screen. Fails open when Play can't answer. Not built |
 
 Decisions recorded in these days: radio station logos and the old genre curves stay deleted (the
 owner's call, Dec 11); MusicBrainz at $0 until the app makes money (Dec 11); Suno video dropped over
