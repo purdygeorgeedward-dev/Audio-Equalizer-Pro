@@ -1023,3 +1023,7 @@ Asked for ("$1.99 per month, $19.99 per year." / "Look into how to set up subscr
 - NOTICE and `res/raw/notice.txt`: Play Billing and its dependencies with their licenses.
 - Checked: new classes compile against stubs; `libs.py` against sample AARs. The library can't be downloaded in this session, so the next CI build is the first full test of the fetch step.
 - Docs: BUILDING, ARCHITECTURE, PRIVACY, README, CHANGELOG [Unreleased], DEVELOPER_HANDOFF (main and docs branch), this log. [skip ci], no build.
+
+## 2026-12-13 7:35 PM MST — b694333, 38b2f5c, 541280e (main)
+
+Release documentation only: reuse the existing beta.30 notes, verify CI #43 and the exact target, put the newest release note first, and document source-only GitHub releases. No build, tag, or binaries published.
