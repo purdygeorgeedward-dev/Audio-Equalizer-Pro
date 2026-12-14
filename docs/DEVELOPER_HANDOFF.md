@@ -22,7 +22,8 @@ Subscriptions (code pushed 2026-12-13/14, first built in beta.31). Owner: "Look 
 - Krimble's KrimblePaywall.java (GPL-3.0) used as a design model only; no code copied.
 
 Pushed since beta.31 (not built):
-- (none yet)
+- Scroll boxes on the Player page (Settings, Web, big cover) use `ProWidgets.ClipScrollView`, which clips its own top and bottom. Parents are unclipped for button halos, so a plain ScrollView drew its scrolled content over the transport, volume and sub-tab rows.
+- Halos never paint on another button: `MetalPanelDrawable.clipOutOtherButtons` cuts every visible clickable view near the host (siblings of the view and of up to three parents, stopping at lists and scroll views) out of the canvas before the halo draws. Used by MetalPanelDrawable halos and the round SteelButtonDrawable halo. Switch: `MetalPanelDrawable.HALO_OFF_OTHER_BUTTONS`.
 
 In beta.31 (since beta.30):
 - `6f92dcd` Version 1.0.0-beta.31 (code 78) (owner: "Build it."); `12f8cb9` d8 duplicate-class fix in `tools/libs.py`, repo rename in docs links, beta.31 notes.
