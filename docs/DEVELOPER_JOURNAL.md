@@ -112,6 +112,7 @@ Full detail: [push log](https://github.com/purdygeorgeedward-dev/Audio-Equalizer
 | `595001f` | Dec 14 | Station logo lookup in Radio Browser for stations with no logo; retried on every station pick. |
 | `6890283` | Dec 14 | Web: notification access button when access is off; stuck station gives up after 20 s so Suno shows |
 | `fa41562` | Dec 14 | Web tap opens notification access when off, like the old Switch players button |
+| `a9d2f6d` | Dec 14 | Web never shows the built-in station; 6890283 reversed |
 
 Decisions recorded in these days: radio station logos and the old genre curves stay deleted (the
 owner's call, Dec 11); MusicBrainz at $0 until the app makes money (Dec 11); Suno video dropped over
