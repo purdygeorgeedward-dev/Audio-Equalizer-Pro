@@ -1098,9 +1098,12 @@ Owner, Dec 14 8:24 AM MT: "Do everything except the echo."
 7. docs/releases/v1.0.0-beta.31.md logo link -> audio-everything-pro.jpg.
 Checked before push: compiles, unit harness 388/388 pass. [skip ci].
 
-## 2026-12-14 9:10 AM MT: One Now Playing for music, radio and podcasts (branch main)
+## 2026-12-14 8:58 AM MT: One Now Playing for music, radio and podcasts (branch main)
 Owner, Dec 14 8:24 AM MT: "Do everything except the echo." (pending item: one shared Now Playing).
 1. `PodcastsPage.setOnOpenNowPlaying`: tap the playing cover or episode line to open the big Now Playing view.
 2. `ProPlayerPage.applyPodcastControls`: on an episode, -15s/+30s on prev/next, speed button in place of shuffle/repeat; music and other apps unchanged.
 3. `ProPlayerViews.IconButton.setGlyph`: text in place of the icon.
 Checked before push: compiles, unit harness 388/388 pass, render previews/now-playing-podcast-2026-12-14.png. [skip ci].
+
+## 2026-12-14 9:02 AM MT: Play Console foreground service declaration text (branch main)
+Owner, Dec 14 8:24 AM MT: "Do everything except the echo." New docs/PLAY_FGS_DECLARATION.md: description, user impact, use case and video steps for each type, from Google's form as checked 2026-12-14. Docs only. [skip ci].
