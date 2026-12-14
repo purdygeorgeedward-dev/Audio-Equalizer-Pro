@@ -1125,3 +1125,6 @@ Reverted 35bf7a4's top strip. Mode buttons stay in their old place under the lis
 
 ## 2026-12-14 10:50 AM MT: radio LIVE only while playing (branch main)
 ProPlayerPage.setTimeText: LIVE only when engine.isPlaying(). CHANGELOG, handoff. Compile OK, 388/388 unit tests. Not built. [skip ci].
+
+## 2026-12-14 10:49 AM MT: version 1.0.0-beta.33 (code 80) (branch main)
+app.properties 80 / 1.0.0-beta.33 (old values commented); CHANGELOG [1.0.0-beta.33]; README versions. Owner: "Yes" to building beta.33. [skip ci].
