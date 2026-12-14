@@ -94,6 +94,8 @@ Full detail: [push log](https://github.com/purdygeorgeedward-dev/Audio-Equalizer
 | `da8a217` | Dec 13 | Owner: hand off. Subscription job research and open free/paid question written into the handoff. Docs only |
 | `f4f8f31` | Dec 13 | Owner: Gothic genre preset uses his own exported tuning. Not built |
 | `caf9760` | Dec 14 | Owner: rename to Audio Everything Pro everywhere the name shows; app ID unchanged. Not built |
+| `6f92dcd` | Dec 14 | Owner ("Build it."): version 1.0.0-beta.31, code 78. CI #44 failed at d8 (duplicate library classes) |
+| `12f8cb9` | Dec 14 | `tools/libs.py` skips a .jar that duplicates an .aar; repo rename in doc links. CI #45 passed: beta.31 built, first with Play Billing |
 | `f02dcc1` | Dec 13 | Owner: subscriptions $1.99/month, $19.99/year. Play Billing 9.2.1, ⋮ › Subscription screen, product `audio_eq_pro` with base plans `monthly` and `yearly`, library fetch step for builds and CI. Nothing locked yet (free/paid split is his call). Not built |
 | `1c269e1` | Dec 13 | Owner: "I think it's all or nothing." Whole app locked behind the subscription: `ProPaywall` covers the main screen, EqService won't run, Car Mode goes to the main screen. Fails open when Play can't answer. Not built |
 
