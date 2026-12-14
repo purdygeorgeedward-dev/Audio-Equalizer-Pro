@@ -17,7 +17,7 @@ in the [audit's additions section](AUDIT-2026-12-04.md#post-audit-additions), th
 | reporting a vulnerability | [SECURITY](../SECURITY.md) |
 | reviewing a PR | [PR template](../.github/PULL_REQUEST_TEMPLATE.md) → [Testing](TESTING.md#manual-test-matrix) |
 | preparing a release | [Release guide § Every build](RELEASING.md#every-build) → [Building § Release](BUILDING.md#release-build) → [CHANGELOG](../CHANGELOG.md) |
-| picking up the work (new session, new developer, another AI) | [Developer handoff](https://github.com/purdygeorgeedward-dev/Audio-Equalizer-Pro/blob/docs/developer-handoff-2026-12-11/docs/DEVELOPER_HANDOFF.md) (docs branch) → [Push log](PUSH_LOG.md) → [Release guide](RELEASING.md) |
+| picking up the work (new session, new developer, another AI) | [Developer handoff](https://github.com/purdygeorgeedward-dev/Audio-Everything-Pro/blob/docs/developer-handoff-2026-12-11/docs/DEVELOPER_HANDOFF.md) (docs branch) → [Push log](PUSH_LOG.md) → [Release guide](RELEASING.md) |
 
 ## Documents
 
@@ -31,7 +31,7 @@ in the [audit's additions section](AUDIT-2026-12-04.md#post-audit-additions), th
 | [RELEASE-2.0.3.md](RELEASE-2.0.3.md) | Historical notes for upstream version 2.0.3 |
 | [PUSH_LOG.md](PUSH_LOG.md) | Dated record of every push: the owner's ask, what changed, the commit |
 | [releases/README.md](releases/README.md) | Every beta: Android code, source commit, CI run, link to its release notes |
-| [Developer handoff](https://github.com/purdygeorgeedward-dev/Audio-Equalizer-Pro/blob/docs/developer-handoff-2026-12-11/docs/DEVELOPER_HANDOFF.md) | Purpose, current state, how to work here, open tasks. Kept on the `docs/developer-handoff-2026-12-11` branch |
+| [Developer handoff](https://github.com/purdygeorgeedward-dev/Audio-Everything-Pro/blob/docs/developer-handoff-2026-12-11/docs/DEVELOPER_HANDOFF.md) | Purpose, current state, how to work here, open tasks. Kept on the `docs/developer-handoff-2026-12-11` branch |
 | [TESTING.md](TESTING.md) | What is tested, what is not, how do I run and extend it? |
 | [PRIVACY.md](PRIVACY.md) | What does the app collect, store, and send? |
 | [ROADMAP.md](ROADMAP.md) | What shipped in each milestone, and what is planned beyond the audit? |

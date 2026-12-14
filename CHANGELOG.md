@@ -143,7 +143,7 @@ All notable changes to **Audio Everything Pro** (formerly **Audio Equalizer Pro*
 
 ## [1.0.0-beta.18] - 2026-12-11
 
-- Build 65. CI #30 passed ([run 48931019012](https://github.com/purdygeorgeedward-dev/Audio-Equalizer-Pro/actions/runs/48931019012)).
+- Build 65. CI #30 passed ([run 48931019012](https://github.com/purdygeorgeedward-dev/Audio-Everything-Pro/actions/runs/48931019012)).
 <!-- 2026-12-13 old: - Build 65 (CI and device verification pending). -->
 - Download or stream podcast episodes, manage saved downloads, and play saved episodes offline. Playback includes a seek timeline, elapsed and remaining time, cover art, and speed control.
 - Podcast cover and episode-image grids support resizing; images are cached for offline access.
@@ -152,7 +152,7 @@ All notable changes to **Audio Everything Pro** (formerly **Audio Equalizer Pro*
 
 ## [1.0.0-beta.17] - 2026-12-11
 
-- Build 64, following 1.0.0-beta.16 (build 63). Version bump only: the first build with the Podcast Index keys set, so Podcasts search and the popular list work. CI #29 passed ([run 48842578987](https://github.com/purdygeorgeedward-dev/Audio-Equalizer-Pro/actions/runs/48842578987)).
+- Build 64, following 1.0.0-beta.16 (build 63). Version bump only: the first build with the Podcast Index keys set, so Podcasts search and the popular list work. CI #29 passed ([run 48842578987](https://github.com/purdygeorgeedward-dev/Audio-Everything-Pro/actions/runs/48842578987)).
 
 ## [1.0.0-beta.16] - 2026-12-11
 

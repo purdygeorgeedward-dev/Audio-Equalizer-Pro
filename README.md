@@ -60,9 +60,9 @@ Use large preset controls in Car Mode, assign profiles to Bluetooth devices, and
 
 ## Download
 
-[GitHub Releases](https://github.com/purdygeorgeedward-dev/Audio-Equalizer-Pro/releases) provides published versions and source archives. See [release records](docs/releases/) and the [changelog](CHANGELOG.md).
+[GitHub Releases](https://github.com/purdygeorgeedward-dev/Audio-Everything-Pro/releases) provides published versions and source archives. See [release records](docs/releases/) and the [changelog](CHANGELOG.md).
 
-Get the latest successful APK build from [GitHub Actions](https://github.com/purdygeorgeedward-dev/Audio-Equalizer-Pro/actions). Download the `audio-everything-pro-apk` artifact, extract it and install the APK. CI builds are signed with the project's release key; the `audio-everything-pro-aab` artifact is the signed bundle for Google Play. Artifacts are kept for 14 days.
+Get the latest successful APK build from [GitHub Actions](https://github.com/purdygeorgeedward-dev/Audio-Everything-Pro/actions). Download the `audio-everything-pro-apk` artifact, extract it and install the APK. CI builds are signed with the project's release key; the `audio-everything-pro-aab` artifact is the signed bundle for Google Play. Artifacts are kept for 14 days.
 <!-- 2026-12-13 old: Test builds may be debug-signed. -->
 
 <!-- versions:start -->

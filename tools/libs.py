@@ -77,6 +77,12 @@ def prepare(maven_dir, libs_dir):
         src = os.path.join(maven_dir, name)
         stem = name.rsplit(".", 1)[0]
         if name.endswith(".jar"):
+            # 2026-12-14: the Gradle 'jar' view also hands back each AAR's classes as a .jar, so the
+            # same classes reached d8 twice ("defined multiple times", CI #44). Skip a .jar that has
+            # an .aar of the same name; that library's classes come from the AAR's classes.jar.
+            if stem + ".aar" in names:
+                libraries.pop()
+                continue
             dst = os.path.join(libs_dir, "jars", name)
             os.makedirs(os.path.dirname(dst), exist_ok=True)
             shutil.copyfile(src, dst)

@@ -26,8 +26,9 @@ final class OnlineCoverArt {
     private static final String COVER = "https://coverartarchive.org/release-group/";
     // 2026-12-12: the app's real version goes in the User-Agent (MusicBrainz asks for name/version
     // and a contact URL; read Dec 12, 2026). Old:
-    // private static final String AGENT = "AudioEverythingPro/1.0 (https://github.com/purdygeorgeedward-dev/Audio-Equalizer-Pro)";
-    private static final String CONTACT = " ( https://github.com/purdygeorgeedward-dev/Audio-Equalizer-Pro )";
+    // private static final String AGENT = "AudioEverythingPro/1.0 (https://github.com/purdygeorgeedward-dev/Audio-Everything-Pro)";
+    // 2026-12-14 repo renamed; old: private static final String CONTACT = " ( https://github.com/purdygeorgeedward-dev/Audio-Equalizer-Pro )";
+    private static final String CONTACT = " ( https://github.com/purdygeorgeedward-dev/Audio-Everything-Pro )";
     // 2026-12-14 renamed to Audio Everything Pro; old: private static volatile String agent = "AudioEqualizerPro/1.0" + CONTACT;
     private static volatile String agent = "AudioEverythingPro/1.0" + CONTACT;
 

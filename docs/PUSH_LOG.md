@@ -1045,3 +1045,14 @@ Docs only: DEVELOPER_HANDOFF on main gets the "Release documentation checkpoint"
 
 Asked for ("Also, were changing the name to Audio Everything Pro." then "Everything needs to be updated."). Every "Audio Equalizer Pro", "AUDIO EQUALIZER PRO" and "AudioEqualizerPro" became Audio Everything Pro across 70 files: app strings (launcher, notification channel, quick tile, widgets, permission and settings messages, subscription and licenses screens), the header ("AUDIO EVERYTHING" over "PRO"), notifications, share and export text, backup JSON app name, the Downloads export folder, network user agents, log tag, NOTICE and notice.txt, README (now also says podcast player), all docs, issue templates and all release notes files. APK/AAB file names and CI artifact names are now audio-everything-pro-*. Java lines keep the old line as a dated comment. Left as is: app ID com.purdydesign.audioequalizerpro (installs update in place), Java package, repo URLs, the logo image file (its artwork still shows the old name), older rename history comments, and this log's past entries. Backups from the old name still import (import never checked the name). Compiles (billing stubs locally); 388 unit assertions pass. [skip ci], no build.
 
+
+## 2026-12-14 4:30 AM MT: commit 6f92dcd (branches main and release-1.0.0-beta.31)
+
+Asked for ("Build it."). Version 1.0.0-beta.31, versionCode 78 in app.properties (old line commented), README version table, CHANGELOG [1.0.0-beta.31] section. CI #44 started at 6f92dcd. [skip ci].
+
+## 2026-12-14 4:40 AM MT: build fix and repo rename in docs (branches main and release-1.0.0-beta.31)
+
+1. CI #44 (beta.31) failed at d8: "Type androidx.activity.Cancellable is defined multiple times". tools/fetch-libs.sh's Gradle step copies each AAR library twice (as .aar and as a .jar of the same classes). `tools/libs.py` now skips a .jar that has an .aar of the same name, so each library's classes reach javac and d8 once. Old code unchanged otherwise.
+2. Repo renamed to purdygeorgeedward-dev/Audio-Everything-Pro: links in README, CHANGELOG, docs and release notes, and the MusicBrainz user-agent contact URL in `OnlineCoverArt.java` (old line commented). "podcast player" added to the one-line description.
+3. Release notes docs/releases/v1.0.0-beta.31.md added (build record filled after CI).
+Checked before push: libs.py tried on a sample .aar/.jar pair (the .aar's classes kept, the duplicate .jar skipped, a plain .jar kept); app compile and unit harness unchanged. Commit marked [skip ci].
