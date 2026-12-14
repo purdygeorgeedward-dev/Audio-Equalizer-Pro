@@ -7,8 +7,9 @@ All notable changes to **Audio Everything Pro** (formerly **Audio Equalizer Pro*
 
 ## [Unreleased]
 
-- Radio: stations with no logo address (the built-in starter stations and Favorites saved before beta.32) are looked up in Radio Browser by name, and the logo of the listing that plays the same stream is used. Each time a station is picked to play without a logo, the app tries again.
+## [1.0.0-beta.34] - 2026-12-14
 
+- Radio: stations with no logo address (the built-in starter stations and Favorites saved before beta.32) are looked up in Radio Browser by name, and the logo of the listing that plays the same stream is used. Each time a station is picked to play without a logo, the app tries again.
 - Web: tapping Web works like the old Switch players button. The player shows the other app (Suno in the browser) and never the built-in station or song; with nothing playing there it says to start playback in another app. When the app can't see other players yet, tapping Web opens Android's notification access screen.
 
 ## [1.0.0-beta.33] - 2026-12-14
