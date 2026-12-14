@@ -116,6 +116,7 @@ Full detail: [push log](https://github.com/purdygeorgeedward-dev/Audio-Equalizer
 | `2a7b3d6` | Dec 14 | Version 1.0.0-beta.34 (code 81); CI #48 run 49358345334 passed |
 | `35b1b19` | Dec 14 | EQ preset row: wider Link, 3 dp gaps; Web play/pause always sent to the shown app |
 | `d230eec` | Dec 14 | Version 1.0.0-beta.35 (code 82); CI #49 run 49409215218 passed |
+| `42dceae` | Dec 14 | Paused built-in player releases its session while another app is shown, so EQ and spectrum follow it |
 
 Decisions recorded in these days: radio station logos and the old genre curves stay deleted (the
 owner's call, Dec 11); MusicBrainz at $0 until the app makes money (Dec 11); Suno video dropped over
