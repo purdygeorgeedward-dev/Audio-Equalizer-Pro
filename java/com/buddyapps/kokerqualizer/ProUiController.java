@@ -155,7 +155,10 @@ class ProUiController {
             ScrollView sv = new ScrollView(act);
             sv.setVerticalScrollBarEnabled(false);
             sv.setFillViewport(true);
-            sv.setOverScrollMode(View.OVER_SCROLL_IF_CONTENT_SCROLLS);
+            // sv.setOverScrollMode(View.OVER_SCROLL_IF_CONTENT_SCROLLS);
+            // 2026-12-14: no end-of-page stretch (owner: the EQ profiles page "briefly blinks out when you
+            // thumbscroll it up"). The page stops at its end.
+            sv.setOverScrollMode(View.OVER_SCROLL_NEVER);
             sv.addView(pageViews[i]);
             pageScrolls[i] = sv;
             pages.addView(sv, new FrameLayout.LayoutParams(
@@ -725,30 +728,87 @@ class ProUiController {
         hueHead.addView(hueLabel);
         grid.addView(hueHead);
 
+        // 2026-12-14: hue, saturation and brightness sliders (owner said yes to "saturation and brightness
+        // sliders"). The three share one color; moving one redraws the other two bars. The accent is saved
+        // when the finger lifts. Old hue-only slider:
+        // final HueSliderView hue = new HueSliderView(act);
+        // hue.setHue(HueSliderView.hueOf(cur));
+        // hueLabel.setText(act.getString(R.string.pro_accent_hue, Math.round(hue.getHue())));
+        // hue.setListener(new HueSliderView.Listener() {
+        //     @Override public void onHueChanging(float h, int color) {
+        //         hueDotBg.setColor(color);
+        //         hueLabel.setText(act.getString(R.string.pro_accent_hue, Math.round(h)));
+        //     }
+        //     @Override public void onHueChosen(float h, int color) {
+        //         onHueChanging(h, color);
+        //         UiStyle.hapticTick(hue, act);
+        //         store.updateSettings(st -> st.uiAccent = color);
+        //         host.refreshAllUi(false);
+        //         // The white ring moves off the old swatch (on to one only if the hue lands on it exactly).
+        //         for (int i = 0; i < rings.length; i++) {
+        //             boolean on = ProTheme.ACCENTS[i] == color;
+        //             rings[i].setStroke(ProTheme.dpi(act, on ? 3 : 1), on ? 0xFFFFFFFF : 0x55FFFFFF);
+        //         }
+        //     }
+        // });
+        // LinearLayout.LayoutParams hlp = new LinearLayout.LayoutParams(
+        //         ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT);
+        // hlp.topMargin = ProTheme.dpi(act, 4);
+        // grid.addView(hue, hlp);
+        final float[] hsv = new float[3];
+        android.graphics.Color.colorToHSV(cur, hsv);
+        hsv[1] = Math.max(HueSliderView.MIN_SAT, hsv[1]);
+        hsv[2] = Math.max(HueSliderView.MIN_VAL, hsv[2]);
         final HueSliderView hue = new HueSliderView(act);
-        hue.setHue(HueSliderView.hueOf(cur));
-        hueLabel.setText(act.getString(R.string.pro_accent_hue, Math.round(hue.getHue())));
-        hue.setListener(new HueSliderView.Listener() {
-            @Override public void onHueChanging(float h, int color) {
-                hueDotBg.setColor(color);
-                hueLabel.setText(act.getString(R.string.pro_accent_hue, Math.round(h)));
-            }
-            @Override public void onHueChosen(float h, int color) {
-                onHueChanging(h, color);
-                UiStyle.hapticTick(hue, act);
-                store.updateSettings(st -> st.uiAccent = color);
-                host.refreshAllUi(false);
-                // The white ring moves off the old swatch (on to one only if the hue lands on it exactly).
-                for (int i = 0; i < rings.length; i++) {
-                    boolean on = ProTheme.ACCENTS[i] == color;
-                    rings[i].setStroke(ProTheme.dpi(act, on ? 3 : 1), on ? 0xFFFFFFFF : 0x55FFFFFF);
+        final HueSliderView satSlider = new HueSliderView(act).mode(HueSliderView.MODE_SAT);
+        final HueSliderView valSlider = new HueSliderView(act).mode(HueSliderView.MODE_VAL);
+        final HueSliderView[] all = {hue, satSlider, valSlider};
+        final TextView satLabel = new TextView(act);
+        final TextView valLabel = new TextView(act);
+        final Runnable relabel = () -> {
+            hueLabel.setText(act.getString(R.string.pro_accent_hue, Math.round(hsv[0])));
+            satLabel.setText(act.getString(R.string.pro_accent_saturation, Math.round(hsv[1] * 100)));
+            valLabel.setText(act.getString(R.string.pro_accent_brightness, Math.round(hsv[2] * 100)));
+        };
+        for (HueSliderView v : all) v.setColorParts(hsv[0], hsv[1], hsv[2]);
+        relabel.run();
+        for (int k = 0; k < all.length; k++) {
+            final int part = k;
+            final HueSliderView me = all[k];
+            me.setListener(new HueSliderView.Listener() {
+                @Override public void onHueChanging(float value, int color) {
+                    hsv[part] = value;
+                    for (HueSliderView other : all) if (other != me) other.setColorParts(hsv[0], hsv[1], hsv[2]);
+                    hueDotBg.setColor(color);
+                    relabel.run();
                 }
-            }
-        });
+                @Override public void onHueChosen(float value, int color) {
+                    onHueChanging(value, color);
+                    UiStyle.hapticTick(me, act);
+                    store.updateSettings(st -> st.uiAccent = color);
+                    host.refreshAllUi(false);
+                    // The white ring moves off the old swatch (on to one only if the color matches exactly).
+                    for (int i = 0; i < rings.length; i++) {
+                        boolean on = ProTheme.ACCENTS[i] == color;
+                        rings[i].setStroke(ProTheme.dpi(act, on ? 3 : 1), on ? 0xFFFFFFFF : 0x55FFFFFF);
+                    }
+                }
+            });
+        }
+        // Swatch taps close the dialog, so they need no slider update.
         LinearLayout.LayoutParams hlp = new LinearLayout.LayoutParams(
                 ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT);
         hlp.topMargin = ProTheme.dpi(act, 4);
         grid.addView(hue, hlp);
+        for (TextView l : new TextView[]{satLabel, valLabel}) {
+            l.setTextSize(15f);
+            l.setTextColor(0xFFE0E0E0);
+            l.setPadding(ProTheme.dpi(act, 7), ProTheme.dpi(act, 8), ProTheme.dpi(act, 7), 0);
+        }
+        grid.addView(satLabel);
+        grid.addView(satSlider, new LinearLayout.LayoutParams(hlp));
+        grid.addView(valLabel);
+        grid.addView(valSlider, new LinearLayout.LayoutParams(hlp));
 
         dlg[0] = new AlertDialog.Builder(act)
                 .setTitle(R.string.pro_menu_accent)

@@ -22,6 +22,8 @@ class MainPermissionController {
     static final int REQ_AUDIO_PERM = 101;
     static final int REQ_BT_PERM = 102;
     static final int REQ_NOTIF_PERM = 103;
+    /** 2026-12-14: first-launch walkthrough asks for every permission in one pass. */
+    static final int REQ_WALKTHROUGH = 105;
 
     private static final String PREFS_PERMISSION = "kokerqualizer_permission_prefs";
 
@@ -42,6 +44,50 @@ class MainPermissionController {
             activity.requestPermissions(
                     new String[]{Manifest.permission.POST_NOTIFICATIONS}, REQ_NOTIF_PERM);
         }
+    }
+
+    /**
+     * 2026-12-14 (owner, Dec 12: app launch should go through all the permissions): on the first
+     * launch that isn't behind the subscription cover, one screen lists what each permission is for,
+     * then Android asks for each missing one in turn (notifications, microphone, music files,
+     * Bluetooth). Runs once; anything turned down is asked again later at the moment it's needed.
+     */
+    void runFirstLaunchWalkthrough() {
+        android.content.SharedPreferences p =
+                activity.getSharedPreferences(PREFS_PERMISSION, Context.MODE_PRIVATE);
+        if (p.getBoolean("walkthrough_done", false) || walkthroughShowing) return;
+        final java.util.List<String> missing = new java.util.ArrayList<>();
+        if (Build.VERSION.SDK_INT >= 33) addIfMissing(missing, Manifest.permission.POST_NOTIFICATIONS);
+        addIfMissing(missing, Manifest.permission.RECORD_AUDIO);
+        addIfMissing(missing, PlayerLibrary.audioPermission());
+        if (Build.VERSION.SDK_INT >= 31) addIfMissing(missing, Manifest.permission.BLUETOOTH_CONNECT);
+        if (missing.isEmpty()) {
+            p.edit().putBoolean("walkthrough_done", true).apply();
+            return;
+        }
+        walkthroughShowing = true;
+        new AlertDialog.Builder(activity)
+                .setTitle(R.string.perm_walk_title)
+                .setMessage(R.string.perm_walk_body)
+                .setCancelable(false)
+                .setPositiveButton(R.string.perm_continue, (d, w) -> {
+                    walkthroughShowing = false;
+                    android.content.SharedPreferences.Editor e = p.edit().putBoolean("walkthrough_done", true);
+                    for (String perm : missing) e.putBoolean("asked_" + perm, true);
+                    e.apply();
+                    activity.requestPermissions(missing.toArray(new String[0]), REQ_WALKTHROUGH);
+                })
+                .setNegativeButton(R.string.perm_not_now, (d, w) -> {
+                    walkthroughShowing = false;
+                    p.edit().putBoolean("walkthrough_done", true).apply();
+                })
+                .show();
+    }
+
+    private boolean walkthroughShowing;
+
+    private void addIfMissing(java.util.List<String> out, String perm) {
+        if (activity.checkSelfPermission(perm) != PackageManager.PERMISSION_GRANTED) out.add(perm);
     }
 
     void requestAudio() {

@@ -36,6 +36,13 @@ class HueSliderView extends View {
     private final RectF bar = new RectF();
     private float hue;
     private Listener listener;
+    // 2026-12-14: the same slider can also set saturation or brightness (owner said yes to "saturation
+    // and brightness sliders"). MODE_HUE keeps the old behavior; the others move 0..1 within a floor.
+    static final int MODE_HUE = 0, MODE_SAT = 1, MODE_VAL = 2;
+    static final float MIN_SAT = 0.15f, MIN_VAL = 0.35f;
+    private int mode = MODE_HUE;
+    private float baseHue, sat = SAT, val = VAL;  // the color the other two sliders are showing
+    private float amount = 1f;                     // MODE_SAT / MODE_VAL position, 0..1
     private int shaderW = -1;
 
     HueSliderView(Context ctx) {
@@ -68,6 +75,29 @@ class HueSliderView extends View {
 
     void setListener(Listener l) { listener = l; }
 
+    /** 2026-12-14: makes this a saturation or brightness slider. */
+    HueSliderView mode(int m) { mode = m; shaderW = -1; updateDescription(); return this; }
+
+    /** 2026-12-14: the color all three sliders share; redraws this slider's bar to match. */
+    void setColorParts(float h, float s, float v) {
+        baseHue = wrap(h); sat = s; val = v;
+        if (mode == MODE_SAT) amount = s; else if (mode == MODE_VAL) amount = v; else hue = Math.max(0f, Math.min(359.9f, h));
+        shaderW = -1;
+        updateDescription();
+        invalidate();
+    }
+
+    /** 2026-12-14: hue for MODE_HUE, otherwise the 0..1 saturation or brightness. */
+    float value() { return mode == MODE_HUE ? hue : amount; }
+
+    private int colorNow() {
+        if (mode == MODE_SAT) return Color.HSVToColor(new float[]{baseHue, amount, val});
+        if (mode == MODE_VAL) return Color.HSVToColor(new float[]{baseHue, sat, amount});
+        return Color.HSVToColor(new float[]{wrap(hue), sat, val});
+    }
+
+    private float floor() { return mode == MODE_SAT ? MIN_SAT : mode == MODE_VAL ? MIN_VAL : 0f; }
+
     void setHue(float h) {
         hue = Math.max(0f, Math.min(359.9f, h));
         updateDescription();
@@ -93,17 +123,40 @@ class HueSliderView extends View {
         if (shaderW != getWidth()) {
             int n = 13;
             int[] cols = new int[n];
-            for (int i = 0; i < n; i++) cols[i] = colorForHue(i * 360f / (n - 1));
+            // for (int i = 0; i < n; i++) cols[i] = colorForHue(i * 360f / (n - 1));
+            // 2026-12-14: the bar shows the shared color's saturation and brightness.
+            for (int i = 0; i < n; i++) {
+                float t = i / (float) (n - 1);
+                if (mode == MODE_SAT) cols[i] = Color.HSVToColor(new float[]{baseHue, MIN_SAT + t * (1f - MIN_SAT), val});
+                else if (mode == MODE_VAL) cols[i] = Color.HSVToColor(new float[]{baseHue, sat, MIN_VAL + t * (1f - MIN_VAL)});
+                else cols[i] = Color.HSVToColor(new float[]{t * 360f, sat, val});
+            }
             barPaint.setShader(new LinearGradient(bar.left, 0, bar.right, 0, cols, null, Shader.TileMode.CLAMP));
             shaderW = getWidth();
         }
         c.drawRoundRect(bar, barH / 2f, barH / 2f, barPaint);
-        float x = bar.left + bar.width() * (hue / 360f);
+        // float x = bar.left + bar.width() * (hue / 360f);
+        float x = bar.left + bar.width() * position();  // 2026-12-14
         float cy = h / 2f;
-        thumbFill.setColor(colorForHue(hue));
+        // thumbFill.setColor(colorForHue(hue));
+        thumbFill.setColor(colorNow());
         c.drawCircle(x, cy, r, thumbShadow);
         c.drawCircle(x, cy, r - thumbRing.getStrokeWidth() / 2f, thumbFill);
         c.drawCircle(x, cy, r - thumbRing.getStrokeWidth() / 2f, thumbRing);
+    }
+
+    /** 2026-12-14: thumb position 0..1 along the bar. */
+    private float position() {
+        if (mode == MODE_HUE) return hue / 360f;
+        float f = floor();
+        return Math.max(0f, Math.min(1f, (amount - f) / (1f - f)));
+    }
+
+    /** 2026-12-14: moves this slider to a 0..1 bar position. */
+    private void moveTo(float t) {
+        t = Math.max(0f, Math.min(1f, t));
+        if (mode == MODE_HUE) setHue(t * 359.9f);
+        else { float f = floor(); amount = f + t * (1f - f); updateDescription(); invalidate(); }
     }
 
     private float hueAt(float x) {
@@ -119,13 +172,17 @@ class HueSliderView extends View {
                 if (getParent() != null) getParent().requestDisallowInterceptTouchEvent(true);
                 // fall through
             case MotionEvent.ACTION_MOVE:
-                setHue(hueAt(e.getX()));
-                if (listener != null) listener.onHueChanging(hue, colorForHue(hue));
+                // setHue(hueAt(e.getX()));
+                // if (listener != null) listener.onHueChanging(hue, colorForHue(hue));
+                moveTo(hueAt(e.getX()) / 359.9f);  // 2026-12-14: any mode
+                if (listener != null) listener.onHueChanging(value(), colorNow());
                 return true;
             case MotionEvent.ACTION_UP:
-                setHue(hueAt(e.getX()));
+                // setHue(hueAt(e.getX()));
+                moveTo(hueAt(e.getX()) / 359.9f);
                 performClick();
-                if (listener != null) listener.onHueChosen(hue, colorForHue(hue));
+                // if (listener != null) listener.onHueChosen(hue, colorForHue(hue));
+                if (listener != null) listener.onHueChosen(value(), colorNow());
                 return true;
             case MotionEvent.ACTION_CANCEL:
                 return true;
@@ -145,12 +202,17 @@ class HueSliderView extends View {
         if (keyCode == KeyEvent.KEYCODE_DPAD_LEFT) step = -5f;
         if (keyCode == KeyEvent.KEYCODE_DPAD_RIGHT) step = 5f;
         if (step == 0f) return super.onKeyDown(keyCode, event);
-        setHue(hue + step);
-        if (listener != null) listener.onHueChosen(hue, colorForHue(hue));
+        // setHue(hue + step);
+        // if (listener != null) listener.onHueChosen(hue, colorForHue(hue));
+        moveTo(position() + step / 100f);  // 2026-12-14: 5% of the bar per key
+        if (listener != null) listener.onHueChosen(value(), colorNow());
         return true;
     }
 
     private void updateDescription() {
-        setContentDescription("Accent hue " + Math.round(hue) + " degrees");
+        // setContentDescription("Accent hue " + Math.round(hue) + " degrees");
+        if (mode == MODE_SAT) setContentDescription("Accent saturation " + Math.round(amount * 100) + " percent");
+        else if (mode == MODE_VAL) setContentDescription("Accent brightness " + Math.round(amount * 100) + " percent");
+        else setContentDescription("Accent hue " + Math.round(hue) + " degrees");
     }
 }

@@ -37,11 +37,21 @@ class MainBackupController {
         this.host = host;
     }
 
+    /**
+     * 2026-12-14: export file name with the app's name and the date, e.g.
+     * "Audio Everything Pro presets 2026-12-14.json" (was "kokerqualizer_backup.json").
+     */
+    static String exportFileName() {
+        return "Audio Everything Pro presets "
+                + new java.text.SimpleDateFormat("yyyy-MM-dd", java.util.Locale.US).format(new java.util.Date()) + ".json";
+    }
+
     void requestExport() {
         Intent i = new Intent(Intent.ACTION_CREATE_DOCUMENT);
         i.addCategory(Intent.CATEGORY_OPENABLE);
         i.setType("application/json");
-        i.putExtra(Intent.EXTRA_TITLE, "kokerqualizer_backup.json");
+        // i.putExtra(Intent.EXTRA_TITLE, "kokerqualizer_backup.json");
+        i.putExtra(Intent.EXTRA_TITLE, exportFileName());  // 2026-12-14
         try {
             activity.startActivityForResult(i, REQ_EXPORT_JSON);
         } catch (Throwable t) {

@@ -434,7 +434,11 @@ public class EqStore {
         public boolean reactiveGlow = true;
         public boolean highwayBoost = false;
         public boolean carVizBackdrop = true;
-        public boolean wiredAutoSwitch = true;
+        // public boolean wiredAutoSwitch = true;
+        // 2026-12-14: off for new installs, so plugging in wired headphones doesn't change the preset the
+        // user picked (owner Dec 13: "If the user has it set to Rock ... don't switch to the default.").
+        // Saved settings keep their value.
+        public boolean wiredAutoSwitch = false;
         public String wiredPresetId = "headphones";
         public int visualizerMode = VIZ_BARS;
         public int hookMode = HOOK_DUAL;
@@ -634,7 +638,8 @@ public class EqStore {
             s.reactiveGlow = o.optBoolean("reactiveGlow", true);
             s.highwayBoost = o.optBoolean("highwayBoost", false);
             s.carVizBackdrop = o.optBoolean("carVizBackdrop", true);
-            s.wiredAutoSwitch = o.optBoolean("wiredAutoSwitch", true);
+            // s.wiredAutoSwitch = o.optBoolean("wiredAutoSwitch", true);
+            s.wiredAutoSwitch = o.optBoolean("wiredAutoSwitch", false);  // 2026-12-14
             s.wiredPresetId = optStr(o, "wiredPresetId", "headphones");
             s.visualizerMode = Math.max(0, Math.min(3, o.optInt("visualizerMode", VIZ_BARS)));
             s.hookMode = Math.max(0, Math.min(2, o.optInt("hookMode", HOOK_DUAL)));

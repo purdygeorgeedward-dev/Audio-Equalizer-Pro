@@ -122,7 +122,8 @@ public class DrawerPanels {
         try {
             // Privacy-safe local backup (presets, app rules & settings; excludes raw Bluetooth MAC addresses)
             String json = store.exportAllJson(false);
-            String fileName = "kokerqualizer_backup.json";
+            // String fileName = "kokerqualizer_backup.json";
+            String fileName = MainBackupController.exportFileName();  // 2026-12-14
             if (Build.VERSION.SDK_INT >= 29) {
                 ContentValues cv = new ContentValues();
                 cv.put(MediaStore.Downloads.DISPLAY_NAME, fileName);

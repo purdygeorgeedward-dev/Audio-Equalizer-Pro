@@ -7,6 +7,14 @@ All notable changes to **Audio Everything Pro** (formerly **Audio Equalizer Pro*
 
 ## [Unreleased]
 
+- First launch: one screen explains each permission, then Android asks for notifications, microphone, music files and nearby devices (Bluetooth) in turn. Each is optional and is asked again later when needed.
+- Volume, Equalizer and Presets pages: no stretch at the top or bottom of the page, which made the preset list blink on a quick scroll.
+- Accent color picker: saturation and brightness sliders under the hue slider.
+- Wired headphones: plugging them in no longer switches presets unless that option is turned on (new installs; saved settings keep their value).
+- Player: the Next button is two triangles and a bar.
+- Export: the default file name is "Audio Everything Pro presets YYYY-MM-DD.json".
+- beta.31 release notes: logo link fixed (audio-everything-pro.jpg).
+
 - Radio: station logos are back, from each station's logo as listed in Radio Browser, in the station rows and on Now Playing. Logos are kept in memory only. A station with no logo shows an empty square, not a radio icon.
 
 - Player: the Settings and Web boxes (and the big-cover view) no longer draw over the play buttons, volume row and button row when scrolled. Each scroll box now clips its own window.

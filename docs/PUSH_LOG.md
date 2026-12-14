@@ -1086,3 +1086,14 @@ Owner's order: "Use the radio station logos from that free source." / "Radio Bro
 5. `PlayerEngine`: Now Playing art for a station is its logo.
 6. docs/PRIVACY.md station-logo item back; ARCHITECTURE note updated. No "Clear station logos" button (cache is memory only).
 Checked before push: compiles, unit harness 388/388 pass. [skip ci].
+
+## 2026-12-14 8:55 AM MT: First-launch permissions, no page stretch, accent sliders, wired default off, Next icon, export name (branch main)
+Owner, Dec 14 8:24 AM MT: "Do everything except the echo."
+1. `MainPermissionController.runFirstLaunchWalkthrough()`: one explanation dialog, then Android asks for each missing permission (notifications, mic, music files, Bluetooth). Runs once, after the paywall lets the app in. Old startup notification ask commented.
+2. `ProUiController`: page ScrollViews `OVER_SCROLL_NEVER`.
+3. Accent picker: saturation and brightness sliders (`HueSliderView` modes).
+4. `EqStore.wiredAutoSwitch` default false; saved settings unchanged.
+5. `ProIcons.skip_next`: two triangles and a bar.
+6. Export default name "Audio Everything Pro presets YYYY-MM-DD.json" (`MainBackupController.exportFileName()`).
+7. docs/releases/v1.0.0-beta.31.md logo link -> audio-everything-pro.jpg.
+Checked before push: compiles, unit harness 388/388 pass. [skip ci].

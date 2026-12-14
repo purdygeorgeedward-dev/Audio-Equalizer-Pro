@@ -26,6 +26,9 @@
     <string name="perm_loc_why">Car Mode shows a GPS speed pill and can raise the highway boost above 50 km/h. Location is read only while Car Mode is open and is never stored or sent anywhere.</string>
     <string name="perm_loc_without">The speed pill and automatic highway boost stay off. Car Mode keeps working.</string>
     <string name="perm_continue">Continue</string>
+    <!-- 2026-12-14: first-launch permissions walkthrough -->
+    <string name="perm_walk_title">Permissions</string>
+    <string name="perm_walk_body">Android will ask for these next. Each one is optional, and you can change them later in your phone\'s settings.\n\nNotifications: the controls that stay on screen while the equalizer or player runs.\n\nMicrophone: the live spectrum and the speaker measurement. Nothing is recorded or sent.\n\nMusic and audio: your music library in the player.\n\nNearby devices: the name of the connected car or speaker, so its preset switches on by itself.</string>
     <string name="perm_not_now">Not now</string>
     <string name="perm_open_settings">Open settings</string>
     <!-- 2026-12-08 renamed; old: <string name="perm_denied_message">This permission was turned off. You can enable it in Settings, Apps, Kokerqualizer, Permissions.</string> -->
@@ -331,6 +334,9 @@
     <string name="pro_dialog_set">Set</string>
     <string name="pro_dialog_done">Done</string>
     <string name="pro_accent_hue">Custom hue %1$d°</string>
+    <!-- 2026-12-14: accent picker saturation and brightness sliders -->
+    <string name="pro_accent_saturation">Saturation %1$d%%</string>
+    <string name="pro_accent_brightness">Brightness %1$d%%</string>
     <string name="pro_volume_boost">VOLUME BOOST</string>
     <string name="pro_boost_on_note">Boost on. The limiter stays engaged to stop clipping.</string>
     <string name="pro_volume_refused">Android blocked the volume change (Do Not Disturb?)</string>

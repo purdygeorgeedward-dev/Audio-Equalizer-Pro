@@ -165,7 +165,8 @@ public class MainActivity extends Activity implements DrawerPanels.Host {
         UiStyle.applyEdgeToEdgeInsets(rootFrame, headerCtrl.getView(), UiStyle.dp(this, 10), bottomBarCtrl.getBar(), UiStyle.dp(this, 10));
         navCtrl.applyInsets();
 
-        permCtrl.askNotificationPermissionOnStartup();
+        // 2026-12-14: replaced by the first-launch walkthrough, run from onResume once unlocked.
+        // permCtrl.askNotificationPermissionOnStartup();
 
         if (Build.VERSION.SDK_INT >= 33) {
             backCallback = this::handleBackAction;
@@ -440,6 +441,8 @@ public class MainActivity extends Activity implements DrawerPanels.Host {
         // 2026-12-13: catch subscriptions bought or renewed while the app was away (Play's advice).
         ProSubscription.get(this).refresh();
         if (paywall != null) paywall.check();
+        // 2026-12-14: first-launch permissions walkthrough, once the app isn't behind the paywall.
+        if (ProSubscription.get(this).hasAccess()) permCtrl.runFirstLaunchWalkthrough();
     }
 
     @Override
@@ -844,6 +847,14 @@ public class MainActivity extends Activity implements DrawerPanels.Host {
         if (requestCode == MainPermissionController.REQ_AUDIO_PERM
                 && grantResults.length > 0 && grantResults[0] == PackageManager.PERMISSION_GRANTED) {
             engine.startVisualizerIfPermitted();
+        }
+        // 2026-12-14: first-launch walkthrough asked for several at once.
+        if (requestCode == MainPermissionController.REQ_WALKTHROUGH) {
+            for (int k = 0; k < permissions.length && k < grantResults.length; k++) {
+                boolean ok = grantResults[k] == PackageManager.PERMISSION_GRANTED;
+                if (Manifest.permission.RECORD_AUDIO.equals(permissions[k]) && ok) engine.startVisualizerIfPermitted();
+                if (PlayerLibrary.audioPermission().equals(permissions[k]) && ok) proCtrl.onMusicPermission(true);
+            }
         }
         // 2026-12-07: music library access for the player tab
         if (requestCode == REQ_MUSIC_PERM) {
