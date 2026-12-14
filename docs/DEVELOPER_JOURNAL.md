@@ -88,6 +88,7 @@ Full detail: [push log](https://github.com/purdygeorgeedward-dev/Audio-Equalizer
 | `1f0171e` | Dec 13 | Owner: mini strip round play button shows the play/pause symbol. Not built |
 | `9bf78c5` | Dec 13 | Owner: logo banner and screenshots at the top of every release notes file. Docs only |
 | `da8a217` | Dec 13 | Owner: hand off. Subscription job research and open free/paid question written into the handoff. Docs only |
+| `f4f8f31` | Dec 13 | Owner: Gothic genre preset uses his own exported tuning. Not built |
 
 Decisions recorded in these days: radio station logos and the old genre curves stay deleted (the
 owner's call, Dec 11); MusicBrainz at $0 until the app makes money (Dec 11); Suno video dropped over
