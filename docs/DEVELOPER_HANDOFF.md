@@ -3,11 +3,12 @@
 The full handoff and the developer journal live on the docs branch
 [`docs/developer-handoff-2026-12-11`](https://github.com/purdygeorgeedward-dev/Audio-Everything-Pro/blob/docs/developer-handoff-2026-12-11/docs/DEVELOPER_HANDOFF.md). Read that first.
 
-Current build (2026-12-14): **1.0.0-beta.34**, versionCode **81**, source `2a7b3d6`, target branch
-`release-1.0.0-beta.34`, [CI #48](https://github.com/purdygeorgeedward-dev/Audio-Everything-Pro/actions/runs/49358345334)
+Current build (2026-12-14): **1.0.0-beta.35**, versionCode **82**, source `d230eec`, target branch
+`release-1.0.0-beta.35`, [CI #49](https://github.com/purdygeorgeedward-dev/Audio-Everything-Pro/actions/runs/49409215218)
 (APK and signed `.aab`, 388 assertions). The Play Console foreground service demo video is still to be recorded
-(owner: "When we do the demo video it needs to be the next build."; steps in [PLAY_FGS_DECLARATION.md](PLAY_FGS_DECLARATION.md)). Next build takes versionCode **82**. Build steps: [RELEASING.md § Every build](RELEASING.md#every-build).
-Release notes for beta.34 cover everything since beta.33. Tags `v1.0.0-beta.32`/`.33`/`.34` and the GitHub releases are the owner's.
+(owner: "When we do the demo video it needs to be the next build."; steps in [PLAY_FGS_DECLARATION.md](PLAY_FGS_DECLARATION.md)). Next build takes versionCode **83**. Build steps: [RELEASING.md § Every build](RELEASING.md#every-build).
+Release notes for beta.35 cover everything since beta.34. Tags `v1.0.0-beta.32` to `.35` and the GitHub releases are the owner's.
+<!-- 2026-12-14 old: beta.34, code 81, 2a7b3d6, CI #48 run 49358345334 -->
 <!-- 2026-12-14 old: beta.33, code 80, fcd4ec0, CI #47 run 49352036071 -->
 <!-- 2026-12-14 old: beta.32, code 79, cbdc4c6, CI #46 run 49328655774 -->
 <!-- 2026-12-14 old: beta.31, code 78, 12f8cb9, CI #45 run 49275663524 -->
@@ -25,7 +26,10 @@ Subscriptions (code pushed 2026-12-13/14, first built in beta.31). Owner: "Look 
 - Licenses: billing and Play services under the Android SDK License (no commercial-use bar); DataTransport, AndroidX, listenablefuture Apache 2.0. NOTICE and `res/raw/notice.txt` updated.
 - Krimble's KrimblePaywall.java (GPL-3.0) used as a design model only; no code copied.
 
-Pushed since beta.34 (not built):
+Pushed since beta.35 (not built):
+- (none)
+
+Built in beta.35 (were "Pushed since beta.34"):
 - EQ preset row (owner, Dec 14: "The link button needs more horizontal room...They all need a tiny sliver of space between them."): `ProPages` 3 dp `sliver` left margin on Save, Reset and the Link column; Link column fixed 48 dp, so the weighted preset button is narrower.
 - Web transport (owner, Dec 14: "Web player does not appear to be able to control playback any more."): `transport()` uses `getExternalController` in Web mode (the session the panel shows, any state) and always sends play/pause (Chrome lists Play/Pause as always available; prev/next only when the site sets handlers). `syncExternalPlayback` enables play/pause whenever a controller is shown.
 
