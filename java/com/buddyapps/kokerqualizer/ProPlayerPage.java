@@ -135,6 +135,7 @@ final class ProPlayerPage implements PlayerEngine.Listener {
     // 2026-12-13: Web mode panel.
     private View webBox;
     private TextView webStatus;
+    private TextView webAccess;  // 2026-12-14
     private MetalPanelDrawable webPanel;
 
     private final Adapter adapter = new Adapter();
@@ -2407,11 +2408,28 @@ final class ProPlayerPage implements PlayerEngine.Listener {
         col.addView(new ProWidgets.SectionTitle(ctx, up(R.string.player_sub_web), null, 12f, true), ProPages.fullWidth(ctx, 0));
         webStatus = ProPages.label(ctx, s(R.string.player_web_none), 15f, ProTheme.TEXT, 0f);
         col.addView(webStatus, ProPages.fullWidth(ctx, 8));
+        // 2026-12-14: seeing another app's playback (Suno in the browser) needs Android's notification
+        // access for this app. Since the Switch players button went (Dec 12), nothing asked for it, so a
+        // phone where it is off saw no other app (owner: "PUT BACK WEB SUPPORT. MAKE SUNO WORK LIKE IT
+        // DID BEFORE."). This button opens that setting and shows only while access is off.
+        webAccess = ProWidgets.metalButton(ctx, null, s(R.string.player_web_access_button), accent, 14f, 12);
+        webAccess.setMinHeight(ProTheme.dpi(ctx, 44));
+        webAccess.setOnClickListener(v -> openMediaAccessSettings());
+        col.addView(webAccess, ProPages.fullWidth(ctx, 8));
         // 2026-12-14: clips its own window (see ProWidgets.ClipScrollView). Old: ScrollView sv = new ScrollView(ctx);
         ScrollView sv = new ProWidgets.ClipScrollView(ctx);
         sv.setVerticalScrollBarEnabled(false);
         sv.addView(col);
         return sv;
+    }
+
+    /** 2026-12-14: Android's notification access screen, where this app is allowed to see other players. */
+    private void openMediaAccessSettings() {
+        try {
+            c.act.startActivity(new Intent(Settings.ACTION_NOTIFICATION_LISTENER_SETTINGS));
+        } catch (RuntimeException e) {
+            KokerLog.w("Player", "Notification access settings unavailable", e);
+        }
     }
 
     private String appLabel(String pkg) {
@@ -2670,6 +2688,7 @@ final class ProPlayerPage implements PlayerEngine.Listener {
         }
         setPanel.setAccent(accent);
         webPanel.setAccent(accent);  // 2026-12-13
+        ProWidgets.tintButton(webAccess, accent, 0.4f);  // 2026-12-14
         setResume.setAccent(accent);
         setUnplug.setAccent(accent);
         setOnlineCover.setAccent(accent);
@@ -2729,7 +2748,13 @@ final class ProPlayerPage implements PlayerEngine.Listener {
         MediaController external = web ? KokerMediaListenerService.getExternalController(ctx)
                 : localActive ? null : KokerMediaListenerService.getActiveController(ctx, true);
         if (web) {
-            String status = external == null ? s(R.string.player_web_none)
+            // String status = external == null ? s(R.string.player_web_none)
+            //         : ctx.getString(R.string.player_web_playing, appLabel(external.getPackageName()));
+            // 2026-12-14: says when notification access is off, with the button to turn it on.
+            boolean access = KokerMediaListenerService.hasMediaAccess(ctx);
+            webAccess.setVisibility(access ? View.GONE : View.VISIBLE);
+            String status = !access ? s(R.string.player_web_no_access)
+                    : external == null ? s(R.string.player_web_none)
                     : ctx.getString(R.string.player_web_playing, appLabel(external.getPackageName()));
             if (!status.contentEquals(webStatus.getText())) webStatus.setText(status);
         }

@@ -1134,3 +1134,6 @@ CI #47 run 49352036071 passed at 10:48 AM MST on release-1.0.0-beta.33 (fcd4ec0)
 
 ## 2026-12-14 11:08 AM MT: station logo lookup for stations with no logo (branch main)
 RadioDirectory.logoAddress/findLogoAddress; ProPlayerPage.requestLogoLookup; PlayerEngine retries on every station pick. CHANGELOG, handoff. Compile OK, 388/388 unit tests. Not built. [skip ci].
+
+## 2026-12-14 11:10 AM MT: Web mode: notification access button; stuck stations give up after 20 s (branch main)
+Owner: "PUT BACK WEB SUPPORT. MAKE SUNO WORK LIKE IT DID BEFORE." ProPlayerPage Web box: webAccess button opens ACTION_NOTIFICATION_LISTENER_SETTINGS, status reads player_web_no_access when KokerMediaListenerService.hasMediaAccess is false. PlayerEngine.open: PREPARE_TIMEOUT_MS 20000 fails a stream still PREPARING (a stuck station kept localActive true and hid external playback). CHANGELOG, handoff. Compile OK, 388/388 unit tests. Not built. [skip ci].

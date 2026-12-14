@@ -426,6 +426,9 @@
     <!-- 2026-12-13: Web mode tab and its status lines. -->
     <string name="player_sub_web">Web</string>
     <string name="player_web_playing">Showing %1$s</string>
+    <!-- 2026-12-14: notification access, needed to see other apps' playback -->
+    <string name="player_web_no_access">Other apps can\'t be seen yet.</string>
+    <string name="player_web_access_button">Turn on notification access</string>
     <string name="player_web_none">No other app is playing. Start it there, and it shows here.</string>
     <!-- 2026-12-11: was <string name="player_control_external">Control browser / other app</string> -->
     <string name="player_control_external">Switch players</string>
