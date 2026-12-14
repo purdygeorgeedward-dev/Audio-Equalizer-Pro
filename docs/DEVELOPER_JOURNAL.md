@@ -106,6 +106,7 @@ Full detail: [push log](https://github.com/purdygeorgeedward-dev/Audio-Equalizer
 | `f02dcc1` | Dec 13 | Owner: subscriptions $1.99/month, $19.99/year. Play Billing 9.2.1, ⋮ › Subscription screen, product `audio_eq_pro` with base plans `monthly` and `yearly`, library fetch step for builds and CI. Nothing locked yet (free/paid split is his call). Not built |
 | `1c269e1` | Dec 13 | Owner: "I think it's all or nothing." Whole app locked behind the subscription: `ProPaywall` covers the main screen, EqService won't run, Car Mode goes to the main screen. Fails open when Play can't answer. Not built |
 | `35bf7a4` | Dec 14 | Player mode buttons pinned at the top of every player screen; any of them leaves Now Playing. |
+| `01e48aa` | Dec 14 | Mode buttons back under the player controls; Now Playing shows them under its pinned controls (top strip reverted). |
 
 Decisions recorded in these days: radio station logos and the old genre curves stay deleted (the
 owner's call, Dec 11); MusicBrainz at $0 until the app makes money (Dec 11); Suno video dropped over
