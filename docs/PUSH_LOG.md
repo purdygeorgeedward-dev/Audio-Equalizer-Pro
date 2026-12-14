@@ -1155,3 +1155,6 @@ Owner: "The link button needs more horizontal room. The button on the left doesn
 
 ## 2026-12-14 3:30 PM MT: version 1.0.0-beta.35 (code 82) (branch main)
 app.properties 82 / 1.0.0-beta.35 (old values commented); CHANGELOG [1.0.0-beta.35]; README versions. Owner: "Yes" to building beta.35. [skip ci].
+
+## 2026-12-14 3:33 PM MT: beta.35 built; release notes and docs (branch main)
+CI #49 run 49409215218 passed at 3:31 PM MST on release-1.0.0-beta.35 (d230eec): APK artifact 16815934457, AAB artifact 16817875540 (expire Dec 28). Notes docs/releases/v1.0.0-beta.35.md; releases README row, RELEASING version codes (next 83), ROADMAP current release, handoff current build. Tag v1.0.0-beta.35 is the owner's. [skip ci].
