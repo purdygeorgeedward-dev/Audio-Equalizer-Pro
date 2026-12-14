@@ -256,7 +256,8 @@ final class ProPlayerPage implements PlayerEngine.Listener {
         root.addView(listMode, match());
 
         // ---- Big now-playing mode ---------------------------------------------------------------
-        bigScroll = new ScrollView(ctx);
+        // 2026-12-14: clips its own window (see ProWidgets.ClipScrollView). Old: bigScroll = new ScrollView(ctx);
+        bigScroll = new ProWidgets.ClipScrollView(ctx);
         bigScroll.setVerticalScrollBarEnabled(false);
         bigScroll.setFillViewport(true);
         bigCol = ProPages.column(ctx);
@@ -2252,7 +2253,8 @@ final class ProPlayerPage implements PlayerEngine.Listener {
         col.addView(new ProWidgets.SectionTitle(ctx, up(R.string.player_sub_web), null, 12f, true), ProPages.fullWidth(ctx, 0));
         webStatus = ProPages.label(ctx, s(R.string.player_web_none), 15f, ProTheme.TEXT, 0f);
         col.addView(webStatus, ProPages.fullWidth(ctx, 8));
-        ScrollView sv = new ScrollView(ctx);
+        // 2026-12-14: clips its own window (see ProWidgets.ClipScrollView). Old: ScrollView sv = new ScrollView(ctx);
+        ScrollView sv = new ProWidgets.ClipScrollView(ctx);
         sv.setVerticalScrollBarEnabled(false);
         sv.addView(col);
         return sv;
@@ -2268,7 +2270,8 @@ final class ProPlayerPage implements PlayerEngine.Listener {
     }
 
     private View buildSettingsBox() {
-        ScrollView sv = new ScrollView(ctx);
+        // 2026-12-14: clips its own window (see ProWidgets.ClipScrollView). Old: ScrollView sv = new ScrollView(ctx);
+        ScrollView sv = new ProWidgets.ClipScrollView(ctx);
         sv.setVerticalScrollBarEnabled(false);
         LinearLayout col = new LinearLayout(ctx);
         col.setOrientation(LinearLayout.VERTICAL);

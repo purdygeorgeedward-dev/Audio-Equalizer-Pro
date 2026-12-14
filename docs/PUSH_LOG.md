@@ -1060,3 +1060,10 @@ Checked before push: libs.py tried on a sample .aar/.jar pair (the .aar's classe
 ## 2026-12-14 4:35 AM MT: beta.31 build record (branch main)
 
 CI #45 (run 49275663524) passed at 12f8cb9 on release-1.0.0-beta.31: APK artifact 16743648972, AAB 16745490884, kept to Dec 28. Updated release notes build record, docs/releases/README.md, RELEASING.md (latest build, code 78 used, next 79), ROADMAP, DEVELOPER_HANDOFF (main and docs branch). Docs only. [skip ci].
+
+## 2026-12-14 5:42 AM MT: Player scroll boxes clipped, glow kept off other buttons (branch main)
+
+Owner reports: "Settings panel sticks in front of player." and "there is way too much overlap of button glow onto other buttons." Approved fixes:
+1. `ProWidgets.ClipScrollView` (new): a ScrollView that clips top and bottom to its own window. `ProPlayerPage` uses it for the Settings box, the Web box and bigScroll (old `new ScrollView(ctx)` lines commented).
+2. `MetalPanelDrawable.clipOutOtherButtons` (new): before a halo draws, every visible clickable view near the host is clipped out, so glow shows only in open space. Used in MetalPanelDrawable's halo-only path and SteelButtonDrawable's circle halo. Glow strength unchanged; preset spill (drawHalo) unchanged.
+Checked before push: compiles, unit harness 388/388 pass, Robolectric render of Player > Settings scrolled 500 px shows the box clipped below the button row. [skip ci].

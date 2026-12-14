@@ -920,6 +920,24 @@ final class ProWidgets {
     }
 
     /**
+     * 2026-12-14: a ScrollView that never draws outside its own window. Its parents are unclipped so
+     * button halos can spread, and a plain ScrollView then drew the part scrolled off its top over
+     * the controls above it (owner: "Settings panel sticks in front of player."). Clipped top and
+     * bottom only, so halos at the sides still show.
+     */
+    static class ClipScrollView extends android.widget.ScrollView {
+        ClipScrollView(android.content.Context ctx) { super(ctx); }
+
+        @Override public void draw(Canvas c) {
+            int save = c.save();
+            int w = getWidth();
+            c.clipRect(getScrollX() - w, getScrollY(), getScrollX() + 2 * w, getScrollY() + getHeight());
+            super.draw(c);
+            c.restoreToCount(save);
+        }
+    }
+
+    /**
      * 2026-12-13: lets a button's soft halo draw past its edges. Up to three parents stop clipping
      * their children; a scrolling list or scroll view is never changed, so it still clips its own area.
      */
@@ -1104,6 +1122,8 @@ final class ProWidgets {
             float r = Math.min(b.width(), b.height()) / 2f - dpUnit;
             if (r <= 0f) return;
             if (glow > 0f) {
+                int haloSave = c.save();  // 2026-12-14: halo kept off other buttons
+                MetalPanelDrawable.clipOutOtherButtons(c, this);
                 halo.setStyle(Paint.Style.FILL);
                 // halo.setColor(ProTheme.alpha(accent, (int) (235 * glow)));
                 // 2026-12-13: more glow on Link (owner: "The link button needs more glow."): full alpha,
@@ -1125,6 +1145,7 @@ final class ProWidgets {
                     c.drawCircle(cx, cy, r, halo);
                 }
                 halo.setMaskFilter(null);
+                c.restoreToCount(haloSave);  // 2026-12-14
             }
             ProTheme.drawSteel(c, ctx, cx, cy, r, false);
             rim.setStrokeWidth(dpUnit * 1.2f);

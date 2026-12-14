@@ -7,6 +7,9 @@ All notable changes to **Audio Everything Pro** (formerly **Audio Equalizer Pro*
 
 ## [Unreleased]
 
+- Player: the Settings and Web boxes (and the big-cover view) no longer draw over the play buttons, volume row and button row when scrolled. Each scroll box now clips its own window.
+- Button glow no longer spills onto other buttons. Halos still draw at full strength, but only in open space and around the edges of a row.
+
 ## [1.0.0-beta.31] - 2026-12-14
 
 - The app is renamed Audio Everything Pro everywhere its name shows: launcher, header, notifications, quick tile, widgets, permission and settings messages, subscription and licenses screens, backups, export folder and the APK file name. The app ID is unchanged, so installs update in place.

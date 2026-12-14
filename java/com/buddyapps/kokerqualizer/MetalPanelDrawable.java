@@ -115,6 +115,10 @@ class MetalPanelDrawable extends Drawable {
         // bounds (the button's parents are unclipped, see ProWidgets.unclipParents), so a round
         // button's halo stays round instead of being cut into a box.
         if (glow > 0f && haloOnly) {
+            // 2026-12-14: the halo stays off every other button (owner: "there is way too much overlap
+            // of button glow onto other buttons."); it shows in open space only. Restored below.
+            int haloSave = c.save();
+            clipOutOtherButtons(c, this);
             haloPaint.setStyle(Paint.Style.FILL);
             // 2026-12-13: wide soft glow plus a brighter tight glow at the edge, so a big halo still
             // reads as light. Old: one pass, alpha 235, HALO_DP for every panel.
@@ -135,6 +139,7 @@ class MetalPanelDrawable extends Drawable {
                 c.drawRoundRect(r, radius, radius, haloPaint);
             }
             haloPaint.setMaskFilter(null);
+            c.restoreToCount(haloSave);  // 2026-12-14
         } else
         // Accent halo behind the panel
         if (glow > 0f && outerPad > 0f) {
@@ -202,6 +207,61 @@ class MetalPanelDrawable extends Drawable {
             ProTheme.screw(c, r.right - off, r.top + off, sr);
             ProTheme.screw(c, r.left + off, r.bottom - off, sr);
             ProTheme.screw(c, r.right - off, r.bottom - off, sr);
+        }
+    }
+
+    /**
+     * 2026-12-14: clips {@code c} so a halo drawn next does not paint over any other button. The
+     * drawable's view is found through its callback; every visible clickable view near it (its
+     * siblings and the siblings of up to three parents, and what those hold) is cut out of the
+     * canvas. Scrolling lists and scroll views are left alone. Owner: "there is way too much overlap
+     * of button glow onto other buttons." Set false to let halos cover neighbors again.
+     */
+    static final boolean HALO_OFF_OTHER_BUTTONS = true;
+
+    static void clipOutOtherButtons(Canvas c, Drawable d) {
+        if (!HALO_OFF_OTHER_BUTTONS) return;
+        Object cb = d.getCallback();
+        if (!(cb instanceof android.view.View)) return;
+        android.view.View self = (android.view.View) cb;
+        android.view.View child = self;
+        // Where self's (0, 0) sits in the current parent's coordinates.
+        float ox = self.getLeft() + self.getTranslationX();
+        float oy = self.getTop() + self.getTranslationY();
+        android.view.ViewParent p = self.getParent();
+        for (int n = 0; n < 3 && p instanceof android.view.ViewGroup; n++) {
+            android.view.ViewGroup g = (android.view.ViewGroup) p;
+            if (isScroller(g)) break;
+            for (int i = 0; i < g.getChildCount(); i++) {
+                android.view.View s = g.getChildAt(i);
+                if (s == child) continue;
+                clipOutButtons(c, s, s.getLeft() + s.getTranslationX() - ox, s.getTop() + s.getTranslationY() - oy, 0);
+            }
+            ox += g.getLeft() + g.getTranslationX() - g.getScrollX();
+            oy += g.getTop() + g.getTranslationY() - g.getScrollY();
+            child = g;
+            p = g.getParent();
+        }
+    }
+
+    private static boolean isScroller(android.view.View v) {
+        return v instanceof android.widget.AbsListView || v instanceof android.widget.ScrollView
+                || v instanceof android.widget.HorizontalScrollView || v.getClass().getName().contains("RecyclerView");
+    }
+
+    /** {@code x}, {@code y}: where {@code v}'s (0, 0) sits on the canvas. */
+    private static void clipOutButtons(Canvas c, android.view.View v, float x, float y, int depth) {
+        if (v.getVisibility() != android.view.View.VISIBLE || v.getWidth() <= 0 || v.getHeight() <= 0) return;
+        if (v.isClickable()) {
+            c.clipOutRect(x, y, x + v.getWidth(), y + v.getHeight());
+            return;
+        }
+        if (depth >= 3 || !(v instanceof android.view.ViewGroup) || isScroller(v)) return;
+        android.view.ViewGroup g = (android.view.ViewGroup) v;
+        for (int i = 0; i < g.getChildCount(); i++) {
+            android.view.View k = g.getChildAt(i);
+            clipOutButtons(c, k, x + k.getLeft() + k.getTranslationX() - g.getScrollX(),
+                    y + k.getTop() + k.getTranslationY() - g.getScrollY(), depth + 1);
         }
     }
 
