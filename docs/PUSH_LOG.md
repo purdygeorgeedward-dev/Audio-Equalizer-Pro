@@ -1122,3 +1122,6 @@ Player mode buttons pinned at the top of every player screen (list, Now Playing,
 
 ## 2026-12-14 10:47 AM MT: mode buttons back under the controls; Now Playing gets them too (branch main)
 Reverted 35bf7a4's top strip. Mode buttons stay in their old place under the list view's controls; Now Playing shows them under its pinned controls (ProPlayerPage.placeModeButtons). CHANGELOG, handoff. Compile OK, 388/388 unit tests. Not built. [skip ci].
+
+## 2026-12-14 10:50 AM MT: radio LIVE only while playing (branch main)
+ProPlayerPage.setTimeText: LIVE only when engine.isPlaying(). CHANGELOG, handoff. Compile OK, 388/388 unit tests. Not built. [skip ci].

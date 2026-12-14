@@ -7,6 +7,7 @@ All notable changes to **Audio Everything Pro** (formerly **Audio Equalizer Pro*
 
 ## [Unreleased]
 
+- Radio: LIVE shows only while the station is actually playing. A loaded station that is stopped or paused no longer reads LIVE.
 - Player: the mode buttons (Playlist, Folders, Radio, Web, Settings, Podcasts) stay in their place right under the player controls, and Now Playing now shows them under its controls too, so it can always be left. They also show in the full-screen list and Podcasts. Tapping the lit one goes back to its list.
 
 ## [1.0.0-beta.32] - 2026-12-14

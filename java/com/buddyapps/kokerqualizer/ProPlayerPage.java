@@ -2969,8 +2969,13 @@ final class ProPlayerPage implements PlayerEngine.Listener {
         PlayerQueue.Track t = engine.current();
         if (t == null) { n.time.setText(""); n.timeEnd.setText(""); return; }
         if (dur < 0) {
-            n.time.setText(PlayerQueue.time(pos) + (n.isBig ? "" : "  •  " + s(R.string.player_live)));
-            n.timeEnd.setText(s(R.string.player_live));
+            // n.time.setText(PlayerQueue.time(pos) + (n.isBig ? "" : "  •  " + s(R.string.player_live)));
+            // n.timeEnd.setText(s(R.string.player_live));
+            // 2026-12-14: LIVE only while the stream is actually playing ("it said the radio was LIVE.
+            // IT WAS NOT ON."). A loaded station that is stopped or paused shows no LIVE.
+            boolean live = engine.isPlaying();
+            n.time.setText(PlayerQueue.time(pos) + (n.isBig || !live ? "" : "  •  " + s(R.string.player_live)));
+            n.timeEnd.setText(live ? s(R.string.player_live) : "");
             return;
         }
         if (n.isBig) {
