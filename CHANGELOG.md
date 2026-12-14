@@ -7,6 +7,7 @@ All notable changes to **Audio Everything Pro** (formerly **Audio Equalizer Pro*
 
 ## [Unreleased]
 
+- Podcasts: one Now Playing for music, radio and podcasts. Tapping the playing episode's cover or title opens the same Now Playing view as music; while an episode plays its buttons read -15s and +30s, and a speed button takes the place of shuffle and repeat. Back returns to Podcasts.
 - First launch: one screen explains each permission, then Android asks for notifications, microphone, music files and nearby devices (Bluetooth) in turn. Each is optional and is asked again later when needed.
 - Volume, Equalizer and Presets pages: no stretch at the top or bottom of the page, which made the preset list blink on a quick scroll.
 - Accent color picker: saturation and brightness sliders under the hue slider.

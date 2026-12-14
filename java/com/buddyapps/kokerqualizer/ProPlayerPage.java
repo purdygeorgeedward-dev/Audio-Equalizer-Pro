@@ -244,6 +244,14 @@ final class ProPlayerPage implements PlayerEngine.Listener {
             engine.playEpisode(episode);
         });
         content.addView(podcasts.view(), match());
+        // 2026-12-14: one Now Playing for music, radio and podcasts: tapping the playing episode's
+        // cover or title opens the same Now Playing view (Back returns to Podcasts).
+        podcasts.setOnOpenNowPlaying(() -> {
+            if (!engine.onPodcast()) return;
+            ps.bigView = true;
+            ps.saveSettings();
+            applyMode();
+        });
         content.addView(tableBox, match());
         content.addView(settingsBox, match());
         webBox = buildWebBox();  // 2026-12-13
@@ -614,6 +622,8 @@ final class ProPlayerPage implements PlayerEngine.Listener {
         final ProPlayerViews.IconButton volBtn;
         final ProPlayerViews.SteelSlider volume;
         final ProPlayerViews.IconButton shuffle, repeat;
+        /** 2026-12-14: podcast speed, shown in place of shuffle and repeat while an episode plays. */
+        final ProPlayerViews.IconButton speed;
         final LinearLayout vuRow;
         final MetalPanelDrawable vuPanel;
         final AnalogVuView vuL, vuR;
@@ -899,7 +909,46 @@ final class ProPlayerPage implements PlayerEngine.Listener {
                     ViewGroup.LayoutParams.WRAP_CONTENT);
             // rlp.leftMargin = ProTheme.dpi(ctx, 8);
             volumeRow.addView(repeat, rlp);
+            // 2026-12-14: one Now Playing for music, radio and podcasts. While an episode plays,
+            // prev/next show -15s/+30s (the engine already skips that way) and a speed button
+            // takes the place of shuffle and repeat.
+            speed = new ProPlayerViews.IconButton(ctx, "graphic_eq", 42, 24, s(R.string.podcasts_speed_default))
+                    .flush().boxed(112, 40);
+            speed.setOnClickListener(v -> {
+                float now = engine.podcastSpeed();
+                float[] steps = PlayerEngine.PODCAST_SPEEDS;
+                int i = 0;
+                while (i < steps.length && steps[i] != now) i++;
+                engine.setPodcastSpeed(steps[(i + 1) % steps.length]);
+                syncNow();
+            });
+            speed.setVisibility(View.GONE);
+            volumeRow.addView(speed, new LinearLayout.LayoutParams(ViewGroup.LayoutParams.WRAP_CONTENT,
+                    ViewGroup.LayoutParams.WRAP_CONTENT));
         }
+    }
+
+    /** 2026-12-14: podcast controls on a Now Playing panel (see NowViews.speed). */
+    private void applyPodcastControls(NowViews n, boolean pod) {
+        n.prev.setGlyph(pod ? s(R.string.podcasts_back_short) : null);
+        n.next.setGlyph(pod ? s(R.string.podcasts_forward_short) : null);
+        n.prev.setContentDescription(s(pod ? R.string.podcasts_back : R.string.player_prev));
+        n.next.setContentDescription(s(pod ? R.string.podcasts_forward : R.string.player_next));
+        n.shuffle.setVisibility(pod ? View.GONE : View.VISIBLE);
+        n.repeat.setVisibility(pod ? View.GONE : View.VISIBLE);
+        n.speed.setVisibility(pod ? View.VISIBLE : View.GONE);
+        if (pod) {
+            String label = speedLabel(engine.podcastSpeed());
+            n.speed.setGlyph(label);
+            n.speed.setContentDescription(ctx.getString(R.string.podcasts_speed_label, label));
+            n.speed.setAccent(accent);
+        }
+    }
+
+    private static String speedLabel(float v) {
+        // Same label as the Podcasts page speed button.
+        return (v == Math.round(v) ? String.valueOf(Math.round(v))
+                : new java.math.BigDecimal(Float.toString(v)).stripTrailingZeros().toPlainString()) + "\u00d7";
     }
 
     private static int repeatLabel(int r) {
@@ -2656,6 +2705,7 @@ final class ProPlayerPage implements PlayerEngine.Listener {
                     n.volume, n.volBtn}) control.setEnabled(true);
             n.play.setLit(st == PlayerEngine.PLAYING || st == PlayerEngine.PREPARING);
             n.pause.setLit(st == PlayerEngine.PAUSED);
+            applyPodcastControls(n, engine.onPodcast());  // 2026-12-14
             n.shuffle.setLit(engine.queue().shuffle());
             int r = engine.queue().repeat();
             n.repeat.setIcon(r == PlayerQueue.REPEAT_ONE ? "repeat_one" : "repeat", s(repeatLabel(r)));
@@ -2742,6 +2792,7 @@ final class ProPlayerPage implements PlayerEngine.Listener {
                 n.panelBg.setAccent(accent);
                 n.art.setAccent(accent);
                 n.art.setArt(art, false);
+                applyPodcastControls(n, false);  // 2026-12-14: another app's controls are music-style
                 if (n == big && coverShown == COVER_MUSIC) refreshCoverView();  // 2026-12-12
                 n.title.setText(title == null ? s(R.string.player_external_waiting) : title);
                 // 2026-12-13: white song title. Old: n.title.setTextColor(ProTheme.lighten(accent, 0.15f));

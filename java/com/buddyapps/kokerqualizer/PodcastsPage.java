@@ -371,6 +371,7 @@ final class PodcastsPage {
         LinearLayout.LayoutParams pcp = new LinearLayout.LayoutParams(coverEdge, coverEdge);
         pcp.rightMargin = ProTheme.dpi(ctx, 8);
         nowRow.addView(playingCover, pcp);
+        nowRowView = nowRow;  // 2026-12-14
         // 2026-12-13: the episode line sits in a dark sunken window, not on the metal (owner: "All the
         // title listings."). Old:
         // nowRow.addView(position, new LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.WRAP_CONTENT, 1f));
@@ -444,6 +445,21 @@ final class PodcastsPage {
     }
 
     View view() { return root; }
+
+    private View nowRowView;
+
+    /** 2026-12-14: tapping the playing episode's cover or line opens the shared Now Playing view. */
+    void setOnOpenNowPlaying(Runnable open) {
+        View.OnClickListener l = v -> { if (engine.onPodcast()) open.run(); };
+        playingCover.setOnClickListener(l);
+        if (nowRowView != null) {
+            nowRowView.setOnClickListener(l);
+            for (int i = 0; i < ((ViewGroup) nowRowView).getChildCount(); i++) {
+                View child = ((ViewGroup) nowRowView).getChildAt(i);
+                if (child != playingCover) child.setOnClickListener(l);
+            }
+        }
+    }
 
     /**
      * 2026-12-13: image cache size: two screens of ARGB_8888 pixels, capped at half of 20% of the

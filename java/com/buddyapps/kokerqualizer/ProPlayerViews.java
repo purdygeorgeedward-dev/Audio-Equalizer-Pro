@@ -434,8 +434,35 @@ final class ProPlayerViews {
             else col = accentIcon ? accent : color;
             // 2026-12-13: icon halo only while lit or pressed. Old:
             // if (accentIcon && isEnabled()) drawIconHalo(c, getWidth() / 2f, getHeight() / 2f, iconDp * d, col);
+            // 2026-12-14: a short text in place of the icon (podcast -15s / +30s / speed on Now Playing).
+            if (glyph != null) {
+                if (glyphPaint == null) {
+                    glyphPaint = new android.text.TextPaint(ProTheme.textPaint(getContext(), 15f, col, ProTheme.FACE_MEDIUM, 0f));
+                    glyphPaint.setFakeBoldText(true);
+                    glyphPaint.setTextAlign(Paint.Align.CENTER);
+                }
+                glyphPaint.setColor(col);
+                float gs = ProTheme.dp(getContext(), 15f);
+                glyphPaint.setTextSize(gs);
+                float maxW = getWidth() - 8 * d;
+                float w = glyphPaint.measureText(glyph);
+                if (w > maxW && w > 0) glyphPaint.setTextSize(gs * maxW / w);
+                Paint.FontMetrics fm = glyphPaint.getFontMetrics();
+                c.drawText(glyph, getWidth() / 2f, getHeight() / 2f - (fm.ascent + fm.descent) / 2f, glyphPaint);
+                return;
+            }
             if (accentIcon && isEnabled() && (lit || isPressed())) drawIconHalo(c, getWidth() / 2f, getHeight() / 2f, iconDp * d, col);
             ProIcons.draw(c, icon, getWidth() / 2f, getHeight() / 2f, iconDp * d, col);
+        }
+
+        private String glyph;
+        private android.text.TextPaint glyphPaint;
+
+        /** 2026-12-14: show this text instead of the icon; null goes back to the icon. */
+        void setGlyph(String text) {
+            if (text == null ? glyph == null : text.equals(glyph)) return;
+            glyph = text;
+            invalidate();
         }
 
         @Override
