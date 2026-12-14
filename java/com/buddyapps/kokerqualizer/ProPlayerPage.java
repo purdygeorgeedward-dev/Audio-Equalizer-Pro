@@ -67,8 +67,11 @@ final class ProPlayerPage implements PlayerEngine.Listener {
     private NowViews big;
 
     private ProPlayerViews.SubTabBar subTabs;
-    /** 2026-12-14: holds the list view and Now Playing under the pinned mode buttons. */
-    private FrameLayout modes;
+    // /** 2026-12-14: holds the list view and Now Playing under the pinned mode buttons. */
+    // private FrameLayout modes;
+    /** 2026-12-14: Now Playing's pinned controls, and where the mode buttons sit in the list view. */
+    private LinearLayout bigBottom;
+    private int subTabsListIndex;
     private LinearLayout expandedListBar;
     private LinearLayout playlistEditorActions;
     private TextView expandedListToggle;
@@ -235,6 +238,10 @@ final class ProPlayerPage implements PlayerEngine.Listener {
         // listMode.addView(subTabs, ProPages.fullWidth(ctx, 8));
         // listMode.addView(subTabs, ProPages.fullWidth(ctx, 0));
         // 2026-12-14: pinned above both views (see the end of build()).
+        // 2026-12-14 10:45 AM: back in their old place under the controls ("They should go in the same
+        // place as before."); Now Playing shows them under its controls too (see placeModeButtons()).
+        listMode.addView(subTabs, ProPages.fullWidth(ctx, 0));
+        subTabsListIndex = listMode.indexOfChild(subTabs);
         buildExpandedListBar();
 
         content = new FrameLayout(ctx);
@@ -268,18 +275,19 @@ final class ProPlayerPage implements PlayerEngine.Listener {
         buttons.setOrientation(LinearLayout.HORIZONTAL);
         // Old: listMode.addView(buttons, ProPages.fullWidth(ctx, 8));
         listMode.addView(buttons, ProPages.fullWidth(ctx, 6));
-        // root.addView(listMode, match());
+        root.addView(listMode, match());
         // 2026-12-14: the mode buttons sit in a strip above both views; the views share the space below.
-        LinearLayout shell = new LinearLayout(ctx);
-        shell.setOrientation(LinearLayout.VERTICAL);
-        LinearLayout.LayoutParams tlp = new LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT,
-                ViewGroup.LayoutParams.WRAP_CONTENT);
-        tlp.bottomMargin = ProTheme.dpi(ctx, 4);
-        shell.addView(subTabs, tlp);
-        modes = new FrameLayout(ctx);
-        shell.addView(modes, new LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, 0, 1f));
-        root.addView(shell, match());
-        modes.addView(listMode, match());
+        // 2026-12-14 10:45 AM: reverted ("Why I did NOT SAY AT THE TOP!!!!"). Old:
+        // LinearLayout shell = new LinearLayout(ctx);
+        // shell.setOrientation(LinearLayout.VERTICAL);
+        // LinearLayout.LayoutParams tlp = new LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT,
+        //         ViewGroup.LayoutParams.WRAP_CONTENT);
+        // tlp.bottomMargin = ProTheme.dpi(ctx, 4);
+        // shell.addView(subTabs, tlp);
+        // modes = new FrameLayout(ctx);
+        // shell.addView(modes, new LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, 0, 1f));
+        // root.addView(shell, match());
+        // modes.addView(listMode, match());
 
         // ---- Big now-playing mode ---------------------------------------------------------------
         // 2026-12-14: clips its own window (see ProWidgets.ClipScrollView). Old: bigScroll = new ScrollView(ctx);
@@ -309,7 +317,8 @@ final class ProPlayerPage implements PlayerEngine.Listener {
         bigMode = new LinearLayout(ctx);
         bigMode.setOrientation(LinearLayout.VERTICAL);
         bigMode.addView(bigScroll, new LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, 0, 1f));
-        LinearLayout bigBottom = ProPages.column(ctx);
+        // LinearLayout bigBottom = ProPages.column(ctx);
+        bigBottom = ProPages.column(ctx);  // 2026-12-14: a field, so the mode buttons can move here
         bigBottom.addView(big.seekBlock, ProPages.fullWidth(ctx, 6));
         bigBottom.addView(big.transport, ProPages.fullWidth(ctx, 6));
         // bigBottom.addView(big.volumeRow, ProPages.fullWidth(ctx, 6));
@@ -317,8 +326,8 @@ final class ProPlayerPage implements PlayerEngine.Listener {
         bigMode.addView(bigBottom, new LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT,
                 ViewGroup.LayoutParams.WRAP_CONTENT));
         bigScroll.addOnLayoutChangeListener((v, l, t, r, b, ol, ot, or, ob) -> bigScroll.post(this::fitBigArt));
-        // root.addView(bigMode, match());
-        modes.addView(bigMode, match());  // 2026-12-14
+        root.addView(bigMode, match());
+        // modes.addView(bigMode, match());  // 2026-12-14, reverted 10:45 AM
         buildCoverView();
         root.addOnLayoutChangeListener((v, l, t, r, b, ol, ot, or, ob) -> {
             if (coverShown != COVER_NONE && (r - l != or - ol || b - t != ob - ot)) root.post(() -> showCoverView(coverShown));
@@ -2575,11 +2584,25 @@ final class ProPlayerPage implements PlayerEngine.Listener {
         fitCoverWidth(clp.width, clp.height);
     }
 
+    /**
+     * 2026-12-14: the mode buttons sit right under the player controls in both views: the list view
+     * (their old place) and Now Playing (under its pinned controls), so Now Playing can always be left.
+     */
+    private void placeModeButtons() {
+        ViewGroup want = ps.bigView ? bigBottom : listMode;
+        if (subTabs.getParent() == want) return;
+        if (subTabs.getParent() != null) ((ViewGroup) subTabs.getParent()).removeView(subTabs);
+        if (want == listMode) listMode.addView(subTabs, Math.min(subTabsListIndex, listMode.getChildCount()),
+                ProPages.fullWidth(ctx, 0));
+        else bigBottom.addView(subTabs, ProPages.fullWidth(ctx, 0));
+    }
+
     private void applyMode() {
         hideCoverView();  // 2026-12-12
         listMode.setVisibility(ps.bigView ? View.GONE : View.VISIBLE);
         // bigScroll.setVisibility(ps.bigView ? View.VISIBLE : View.GONE);
         bigMode.setVisibility(ps.bigView ? View.VISIBLE : View.GONE);
+        placeModeButtons();  // 2026-12-14
         if (ps.bigView) hideKeyboard();
         syncNow();
     }

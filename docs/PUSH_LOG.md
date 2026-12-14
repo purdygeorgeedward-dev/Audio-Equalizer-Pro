@@ -1119,3 +1119,6 @@ docs/ARCHITECTURE.md Lifecycle: first-launch permissions walkthrough and shared 
 
 ## 2026-12-14 10:44 AM MT: mode buttons on every player screen (branch main)
 Player mode buttons pinned at the top of every player screen (list, Now Playing, full-screen list, Podcasts); any of them leaves Now Playing. ProPlayerPage, ProPlayerViews.SubTabBar; CHANGELOG, handoff. Compile OK, 388/388 unit tests. Not built. [skip ci].
+
+## 2026-12-14 10:47 AM MT: mode buttons back under the controls; Now Playing gets them too (branch main)
+Reverted 35bf7a4's top strip. Mode buttons stay in their old place under the list view's controls; Now Playing shows them under its pinned controls (ProPlayerPage.placeModeButtons). CHANGELOG, handoff. Compile OK, 388/388 unit tests. Not built. [skip ci].
