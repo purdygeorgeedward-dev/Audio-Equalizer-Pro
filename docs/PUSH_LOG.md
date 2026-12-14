@@ -1015,4 +1015,11 @@ Asked for ("Okay. Hand off."). DEVELOPER_HANDOFF gains "Next job: subscriptions"
 ## 2026-12-13 5:55 PM MT: Gothic preset = owner's own tuning (branch main)
 
 Asked for ("Yes", to making his exported Gothic the built-in one). EqStore.gothicPreset now builds his curve from the backup he sent: bands10 and bands15 exact, bass boost 28 (tight), punch 20, preamp +1 dB, limiter 65 but off, virtualizer 35, bass/treble tilt +3 dB, #Genre tag. Old curve commented out. Gothic isn't in any built install yet, so nobody has the old one saved. Compiles; 388 unit assertions pass. [skip ci], no build.
+## 2026-12-13 5:52 PM MT: commit f02dcc1 (branch main)
 
+Asked for ("$1.99 per month, $19.99 per year." / "Look into how to set up subscriptions. Set it up in the app." / "Very important.").
+- Google Play Billing Library 9.2.1. New `ProSubscription` (product `audio_eq_pro`, base plans `monthly` and `yearly`; purchase, acknowledge, restore, manage link; access check fails open) and `SubscriptionDialog` (⋮ › Subscription). Nothing locked yet: what is free and what is paid is still the owner's call.
+- Build: `tools/fetch-libs.sh` fetches the library and its dependencies (Gradle 9.6.0 sha256-pinned, AGP 9.5.3, `tools/billing-deps/`), `tools/libs.py` unpacks them and merges manifests; `build-apk.sh` and `tools/build-aab.sh` link, compile (`--release 11`) and dex them; CI runs the fetch before building. Old lines commented out.
+- NOTICE and `res/raw/notice.txt`: Play Billing and its dependencies with their licenses.
+- Checked: new classes compile against stubs; `libs.py` against sample AARs. The library can't be downloaded in this session, so the next CI build is the first full test of the fetch step.
+- Docs: BUILDING, ARCHITECTURE, PRIVACY, README, CHANGELOG [Unreleased], DEVELOPER_HANDOFF (main and docs branch), this log. [skip ci], no build.
