@@ -36,6 +36,7 @@ final class PlayerQueue {
         boolean radio;
         String podcastId = "";
         String stationUuid = "";
+        String favicon = "";  // 2026-12-14: radio station logos back, from each station's listing in Radio Browser (owner: "Use the radio station logos from that free source.")
         String genre = "";
         String location = "";
         int bitrate;
@@ -48,7 +49,8 @@ final class PlayerQueue {
             t.uri = uri; t.title = title; t.artist = artist; t.album = album;
             t.durationMs = durationMs; t.folder = folder; t.fileName = fileName; t.mime = mime; t.albumId = albumId;
             t.podcastId = podcastId;
-            t.radio = radio; t.stationUuid = stationUuid; t.genre = genre;
+            // t.radio = radio; t.stationUuid = stationUuid; t.genre = genre;
+            t.radio = radio; t.stationUuid = stationUuid; t.favicon = favicon; t.genre = genre;  // 2026-12-14
             t.location = location; t.bitrate = bitrate; t.codec = codec;
             t.art = art;
             return t;

@@ -1133,6 +1133,7 @@ final class ProPlayerViews {
         int markCol = -1;
         int mark;           // 0 none, 2 star off, 3 star on, 4 folder icon
         int logoCol = -1;
+        Bitmap logo;  // 2026-12-14: station logo, or null (nothing drawn)
         boolean playing;
         boolean selected;
         int titleCol = 1;
@@ -1313,7 +1314,20 @@ final class ProPlayerViews {
         private void drawLogo(Canvas c, float x, float w, float h, float cx) {
             float s = Math.min(w, h) - 8 * d;
             r.set(cx - s / 2f, h / 2f - s / 2f, cx + s / 2f, h / 2f + s / 2f);
-            ProIcons.draw(c, "radio", cx, h / 2f, s * 0.8f, playing ? 0xFFFFFFFF : ProTheme.TEXT_DIM);
+            // ProIcons.draw(c, "radio", cx, h / 2f, s * 0.8f, playing ? 0xFFFFFFFF : ProTheme.TEXT_DIM);
+            // 2026-12-14: the station's logo; no radio icon when there is none (Dec 13 owner order).
+            if (logo == null || logo.isRecycled()) return;
+            c.save();
+            Path p = new Path();
+            p.addRoundRect(r, 5 * d, 5 * d, Path.Direction.CW);
+            c.clipPath(p);
+            bg.setColor(0xFF1A1815);
+            c.drawRect(r, bg);
+            float sc = Math.min(r.width() / logo.getWidth(), r.height() / logo.getHeight());
+            float lw = logo.getWidth() * sc, lh = logo.getHeight() * sc;
+            c.drawBitmap(logo, null, new RectF(r.centerX() - lw / 2f, r.centerY() - lh / 2f,
+                    r.centerX() + lw / 2f, r.centerY() + lh / 2f), bg);
+            c.restore();
         }
 
         /** The earlier row look, kept for reference (2026-12-08). */

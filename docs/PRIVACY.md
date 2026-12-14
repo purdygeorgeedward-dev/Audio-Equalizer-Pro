@@ -129,7 +129,9 @@ When you open Radio, search, or tap a station, the app makes these requests:
    words (or nothing, for the popular list) and a plain user agent (`AudioEverythingPro/<version>
    (Android)`). When you play a station it calls the directory's `/json/url/<station>` endpoint,
    which the directory uses to count plays. No account, ID or device data is sent.
-2. **The stream itself:** from the station's own server. Many stations only stream over plain
+2. **Station logos** (added back 2026-12-14): each station's own logo address, as listed in the
+   directory. Kept in memory only; cleared when the app closes.
+3. **The stream itself:** from the station's own server. Many stations only stream over plain
    `http`, so the app allows cleartext connections (`res/xml/network_security_config.xml`).
 
 Any of these servers sees your IP address, as with any web request. The player only plays: it never

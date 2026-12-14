@@ -7,6 +7,8 @@ All notable changes to **Audio Everything Pro** (formerly **Audio Equalizer Pro*
 
 ## [Unreleased]
 
+- Radio: station logos are back, from each station's logo as listed in Radio Browser, in the station rows and on Now Playing. Logos are kept in memory only. A station with no logo shows an empty square, not a radio icon.
+
 - Player: the Settings and Web boxes (and the big-cover view) no longer draw over the play buttons, volume row and button row when scrolled. Each scroll box now clips its own window.
 - Podcasts: the cover grid and show lists no longer draw over the buttons above them when scrolled.
 - Podcasts: Featured opens with the whole list, not the first 6 (See All Featured button gone).

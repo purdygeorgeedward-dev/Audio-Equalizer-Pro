@@ -1075,3 +1075,14 @@ Owner reports: "Recommended podcasts map over buttons on scroll.", "Long press o
 2. `allFeatured` starts true, so Featured shows the whole list; See All Featured stays hidden. Old field line commented.
 3. Long press on a show cover or row opens Follow/Unfollow and Open (`showMenu`, new; string `podcasts_open_show`). Unfollow on My Shows refreshes the list.
 Checked before push: compiles, unit harness 388/388 pass. [skip ci].
+
+## 2026-12-14 8:24 AM MT: radio station logos back (branch main)
+
+Owner's order: "Use the radio station logos from that free source." / "Radio Browser's docs say the API is free for paid apps. Do that." Reverses the beta.15 (902a47b) logo removal, from that commit's deleted code:
+1. `RadioDirectory`: `favicon` read from each station; `loadLogo`, `cachedLogo`, `logoFailed` (4 MB memory LRU, bad URLs remembered).
+2. `PlayerQueue.Track.favicon`, saved as "fav" in `PlayerStore` (favorites keep their logo).
+3. `ProPlayerPage`: COLS_RADIO logo column 44 dp again, `requestLogo` loads off the main thread and redraws the table in batches. Old lines commented.
+4. `ProPlayerViews.TableRow.logo`: drawn in a rounded square; nothing when absent (no radio icon, per Dec 13).
+5. `PlayerEngine`: Now Playing art for a station is its logo.
+6. docs/PRIVACY.md station-logo item back; ARCHITECTURE note updated. No "Clear station logos" button (cache is memory only).
+Checked before push: compiles, unit harness 388/388 pass. [skip ci].

@@ -1191,8 +1191,31 @@ final class ProPlayerPage implements PlayerEngine.Listener {
     // names."); its column is 0 wide, so the station name starts after the star. Old:
     // private static final ProPlayerViews.Columns COLS_RADIO = new ProPlayerViews.Columns(
     //         new float[]{30, 44, 0, 0}, new float[]{0, 0, 0.56f, 0.44f}).grid(1, 3);
+    // private static final ProPlayerViews.Columns COLS_RADIO = new ProPlayerViews.Columns(
+    //         new float[]{30, 0, 0, 0}, new float[]{0, 0, 0.56f, 0.44f}).grid(1, 3);
+    // 2026-12-14: the column is back for station logos (owner: "Use the radio station logos from that
+    // free source."). A station with no logo shows an empty square, not a radio icon.
     private static final ProPlayerViews.Columns COLS_RADIO = new ProPlayerViews.Columns(
-            new float[]{30, 0, 0, 0}, new float[]{0, 0, 0.56f, 0.44f}).grid(1, 3);
+            new float[]{30, 44, 0, 0}, new float[]{0, 0, 0.56f, 0.44f}).grid(1, 3);
+
+    // 2026-12-14: station logos load off the main thread; the table redraws once a batch arrives.
+    private final java.util.Set<String> logoPending = new java.util.HashSet<>();
+    private boolean logoRefreshQueued;
+
+    private void requestLogo(final String url) {
+        if (RadioDirectory.logoFailed(url) || logoPending.contains(url)) return;
+        logoPending.add(url);
+        final int px = ProTheme.dpi(ctx, 64);
+        io.execute(() -> {
+            RadioDirectory.loadLogo(ctx, url, px);
+            main.post(() -> {
+                logoPending.remove(url);
+                if (logoRefreshQueued) return;
+                logoRefreshQueued = true;
+                main.postDelayed(() -> { logoRefreshQueued = false; adapter.notifyDataSetChanged(); }, 250);
+            });
+        });
+    }
 
     /** 2026-12-11: puts back the column widths saved by the resize-done listener. */
     private void restoreColumnWidths() {
@@ -1330,6 +1353,7 @@ final class ProPlayerPage implements PlayerEngine.Listener {
             for (int k = 0; k < row.sub.length; k++) row.sub[k] = null;
             boolean two = ps.subTab == PlayerStore.SUB_RADIO;
             if (row.twoLine != two) { row.twoLine = two; row.requestLayout(); }
+            row.logo = null;  // 2026-12-14
             row.selected = i == selected;
             switch (ps.subTab) {
                 case PlayerStore.SUB_PLAYLIST: {
@@ -1394,7 +1418,10 @@ final class ProPlayerPage implements PlayerEngine.Listener {
                     row.markCol = 0;
                     row.mark = isSaved(t) ? 3 : 2;
                     // row.logoCol = 1;
-                    row.logoCol = -1; // 2026-12-13: no radio icon
+                    // row.logoCol = -1; // 2026-12-13: no radio icon
+                    row.logoCol = 1;  // 2026-12-14: station logo
+                    row.logo = RadioDirectory.cachedLogo(t.favicon);
+                    if (row.logo == null) requestLogo(t.favicon);
                     PlayerQueue.Track cur = engine.current();
                     row.playing = engine.onRadio() && cur != null && cur.key().equals(t.key());
                     row.cells[2] = t.title;

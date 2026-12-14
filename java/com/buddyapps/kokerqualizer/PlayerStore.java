@@ -246,6 +246,7 @@ final class PlayerStore {
                 if (t.radio) {
                     o.put("r", true);
                     o.put("su", t.stationUuid);
+                    o.put("fav", t.favicon);  // 2026-12-14: station logo address
                     o.put("g", t.genre);
                     o.put("loc", t.location);
                     o.put("br", t.bitrate);
@@ -277,6 +278,7 @@ final class PlayerStore {
                 t.albumId = o.optLong("ai", 0L);
                 t.radio = o.optBoolean("r", false);
                 t.stationUuid = o.optString("su", "");
+                t.favicon = o.optString("fav", "");  // 2026-12-14
                 t.genre = o.optString("g", "");
                 t.location = o.optString("loc", "");
                 t.bitrate = o.optInt("br", 0);
