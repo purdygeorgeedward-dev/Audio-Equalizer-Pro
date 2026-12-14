@@ -1149,3 +1149,6 @@ app.properties 81 / 1.0.0-beta.34 (old values commented); CHANGELOG [1.0.0-beta.
 
 ## 2026-12-14 11:22 AM MT: beta.34 built; release notes and docs (branch main)
 CI #48 run 49358345334 passed at 11:19 AM MST on release-1.0.0-beta.34 (2a7b3d6): APK artifact 16793346797, AAB artifact 16793167341 (expire Dec 28). Notes docs/releases/v1.0.0-beta.34.md; releases README row, RELEASING version codes (next 82), ROADMAP current release, handoff current build. Tag v1.0.0-beta.34 is the owner's. [skip ci].
+
+## 2026-12-14 1:58 PM MT: EQ preset row spacing; Web transport reaches Suno (branch main)
+Owner: "The link button needs more horizontal room. The button on the left doesn't need as much width..They all need a tiny sliver of space between them." ProPages: 3 dp left margin on Save, Reset, Link; Link column 48 dp wide. Owner: "Web player does not appear to be able to control playback any more." ProPlayerPage.transport uses getExternalController in Web mode; play/pause sent even when only ACTION_PLAY_PAUSE or nothing is listed (Chrome always shows Play/Pause per developer.chrome.com/blog/media-session); syncExternalPlayback enables play/pause whenever a session is shown. CHANGELOG, handoff. Compile OK, 388/388 unit tests. Preview previews/eq-preset-row-link-2026-12-14.jpg. Not built. [skip ci].

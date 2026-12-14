@@ -439,6 +439,9 @@ final class ProPages {
             presetBtn.setCompoundDrawables(null, null, arrow, null);
             presetBtn.setOnClickListener(this::showPresetMenu);
             LinearLayout.LayoutParams plp = new LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.WRAP_CONTENT, 1f);
+            // 2026-12-14: a sliver between every button in the row ("They all need a tiny sliver of space
+            // between them."); the preset button gives up width to the Link button.
+            int sliver = ProTheme.dpi(ctx, 3);
             // 2026-12-12: the gap was there to clear the "Preset" label, now gone. Old:
             // plp.leftMargin = ProTheme.dpi(ctx, 8);
             top.addView(presetBtn, plp);
@@ -451,6 +454,7 @@ final class ProPages {
                     ViewGroup.LayoutParams.WRAP_CONTENT, ViewGroup.LayoutParams.WRAP_CONTENT);
             // 2026-12-11: buttons in a row touch ("No space. Just stick rows of buttons together."). Old:
             // slp.leftMargin = ProTheme.dpi(ctx, 8);
+            slp.leftMargin = sliver;  // 2026-12-14
             top.addView(saveBtn, slp);
             resetBtn = compact(ProWidgets.metalButton(ctx, "restart_alt", ctx.getString(R.string.pro_reset), EqStore.DEFAULT_UI_ACCENT, 11.5f, 10));
             resetBtn.setOnClickListener(v -> {
@@ -461,6 +465,7 @@ final class ProPages {
             LinearLayout.LayoutParams rlp = new LinearLayout.LayoutParams(
                     ViewGroup.LayoutParams.WRAP_CONTENT, ViewGroup.LayoutParams.WRAP_CONTENT);
             // rlp.leftMargin = ProTheme.dpi(ctx, 8);
+            rlp.leftMargin = sliver;  // 2026-12-14
             top.addView(resetBtn, rlp);
             // 2026-12-12: Linked Bands is a "Link" button at the right end of the preset row ("Just remove the
             // word preset from the left and add a button on the right marked link"). Own row removed:
@@ -539,8 +544,14 @@ final class ProPages {
             // linkCol.addView(linkBtn, new LinearLayout.LayoutParams(
             //         ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT));
             linkCol.addView(linkBtn, new LinearLayout.LayoutParams(linkSize, linkSize));
-            top.addView(linkCol, new LinearLayout.LayoutParams(
-                    ViewGroup.LayoutParams.WRAP_CONTENT, ViewGroup.LayoutParams.WRAP_CONTENT));
+            // top.addView(linkCol, new LinearLayout.LayoutParams(
+            //         ViewGroup.LayoutParams.WRAP_CONTENT, ViewGroup.LayoutParams.WRAP_CONTENT));
+            // 2026-12-14: more width for Link ("The link button needs more horizontal room. The button on
+            // the left doesn't need as much width.").
+            LinearLayout.LayoutParams llp = new LinearLayout.LayoutParams(
+                    ProTheme.dpi(ctx, 48), ViewGroup.LayoutParams.WRAP_CONTENT);
+            llp.leftMargin = sliver;
+            top.addView(linkCol, llp);
             col.addView(top, fullWidth(ctx, 6));
 
             // Curve graph

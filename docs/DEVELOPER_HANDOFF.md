@@ -26,7 +26,8 @@ Subscriptions (code pushed 2026-12-13/14, first built in beta.31). Owner: "Look 
 - Krimble's KrimblePaywall.java (GPL-3.0) used as a design model only; no code copied.
 
 Pushed since beta.34 (not built):
-- (none)
+- EQ preset row (owner, Dec 14: "The link button needs more horizontal room...They all need a tiny sliver of space between them."): `ProPages` 3 dp `sliver` left margin on Save, Reset and the Link column; Link column fixed 48 dp, so the weighted preset button is narrower.
+- Web transport (owner, Dec 14: "Web player does not appear to be able to control playback any more."): `transport()` uses `getExternalController` in Web mode (the session the panel shows, any state) and always sends play/pause (Chrome lists Play/Pause as always available; prev/next only when the site sets handlers). `syncExternalPlayback` enables play/pause whenever a controller is shown.
 
 Built in beta.34 (were "Pushed since beta.33"):
 - Web = Switch players (owner, Dec 14: "The web button is supposed to be the switch player button."): `onModeButton` opens Android's notification access screen when Web is tapped and `KokerMediaListenerService.hasMediaAccess` is false, as the removed `playbackSourceButton` did.

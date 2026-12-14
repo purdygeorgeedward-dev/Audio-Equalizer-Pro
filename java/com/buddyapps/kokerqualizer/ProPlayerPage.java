@@ -2859,7 +2859,12 @@ final class ProPlayerPage implements PlayerEngine.Listener {
             local.run();
             return;
         }
-        MediaController controller = KokerMediaListenerService.getActiveController(ctx, true);
+        // MediaController controller = KokerMediaListenerService.getActiveController(ctx, true);
+        // 2026-12-14: the same session the panel shows; in Web mode that may be paused or stopped
+        // ("Web player does not appear to be able to control playback any more.").
+        MediaController controller = ps.subTab == PlayerStore.SUB_WEB
+                ? KokerMediaListenerService.getExternalController(ctx)
+                : KokerMediaListenerService.getActiveController(ctx, true);
         try {
             // Stop must also silence any local player left running behind this panel.
             if (action == PlaybackState.ACTION_STOP) local.run();
@@ -2874,7 +2879,11 @@ final class ProPlayerPage implements PlayerEngine.Listener {
                 controller.getTransportControls().pause();
                 return;
             }
-            if ((available & action) == 0) return;
+            // if ((available & action) == 0) return;
+            // 2026-12-14: a browser (Chrome for Suno) may list only Play/Pause as one action, or list
+            // none; play and pause are always sent. Skips still need the site to offer them.
+            boolean playPause = action == PlaybackState.ACTION_PLAY || action == PlaybackState.ACTION_PAUSE;
+            if (!playPause && (available & action) == 0) return;
             MediaController.TransportControls controls = controller.getTransportControls();
             if (action == PlaybackState.ACTION_PLAY) controls.play();
             else if (action == PlaybackState.ACTION_PAUSE) controls.pause();
@@ -2948,8 +2957,11 @@ final class ProPlayerPage implements PlayerEngine.Listener {
                 }
                 n.prev.setEnabled((actions & PlaybackState.ACTION_SKIP_TO_PREVIOUS) != 0);
                 n.next.setEnabled((actions & PlaybackState.ACTION_SKIP_TO_NEXT) != 0);
-                n.play.setEnabled((actions & PlaybackState.ACTION_PLAY) != 0);
-                n.pause.setEnabled((actions & PlaybackState.ACTION_PAUSE) != 0);
+                // n.play.setEnabled((actions & PlaybackState.ACTION_PLAY) != 0);
+                // n.pause.setEnabled((actions & PlaybackState.ACTION_PAUSE) != 0);
+                // 2026-12-14: play and pause work whenever another app is shown (see transport()).
+                n.play.setEnabled(controller != null);
+                n.pause.setEnabled(controller != null);
                 boolean externalCanPause = state != null
                         && (state.getState() == PlaybackState.STATE_PLAYING
                             || state.getState() == PlaybackState.STATE_BUFFERING)
