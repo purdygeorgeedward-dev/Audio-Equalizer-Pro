@@ -19,6 +19,7 @@ import java.nio.charset.StandardCharsets;
  *
  * Shows the app's NOTICE (credits: Kokerqualizer by StallionNz, Material Symbols, Radio Browser,
  * Butterchurn (MIT, added to NOTICE 2026-12-11),
+ * Google Play Billing Library and its dependencies (added to NOTICE 2026-12-13),
  * preset provenance) followed by the full Apache License 2.0, as section 4 of that licence asks
  * for redistributed copies. The texts are res/raw copies of the repository's NOTICE and LICENSE;
  * CI checks that the copies match.

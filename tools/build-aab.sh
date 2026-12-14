@@ -36,6 +36,14 @@ mkdir -p "$AAB_DIR/module/manifest" "$AAB_DIR/module/dex"
 
 PI_OVERLAY=()
 [ -f "$OUT/pi-res.zip" ] && PI_OVERLAY=(-R "$OUT/pi-res.zip")
+
+# 2026-12-13: Play Billing Library. build-apk.sh leaves the merged manifest, the compiled library
+# resources (in link order) and the library package list; the bundle uses the same ones.
+LIBS_DIR="${LIBS_DIR:-$ROOT/.deps/libs}"
+[ -f "$OUT/AndroidManifest.merged.xml" ] && [ -f "$OUT/lib-res.txt" ] || { echo "error: run ./build-apk.sh first" >&2; exit 1; }
+LIB_RES_ARGS=()
+while IFS= read -r z; do [ -n "$z" ] && LIB_RES_ARGS+=(-R "$z"); done < "$OUT/lib-res.txt"
+EXTRA_PACKAGES="$(paste -sd: "$LIBS_DIR/packages.txt")"
 RENAME_ARGS=()
 if [ -n "$APPLICATION_ID" ]; then
     MANIFEST_PKG="$(sed -n 's/.*package="\([^"]*\)".*/\1/p' AndroidManifest.xml | head -n 1)"
@@ -47,10 +55,12 @@ echo "==> aapt2 link (proto format) $VERSION_NAME ($VERSION_CODE)"
     -A assets \
     -o "$AAB_DIR/base-proto.zip" \
     -I "$ANDROID_JAR" \
-    --manifest AndroidManifest.xml \
+    --manifest "$OUT/AndroidManifest.merged.xml" \
+    ${LIB_RES_ARGS[@]+"${LIB_RES_ARGS[@]}"} \
     -R "$OUT/res.zip" \
     ${PI_OVERLAY[@]+"${PI_OVERLAY[@]}"} \
     --java "$AAB_DIR/gen" \
+    --extra-packages "$EXTRA_PACKAGES" \
     --min-sdk-version "$MIN_SDK" \
     --target-sdk-version "$TARGET_SDK" \
     --version-code "$VERSION_CODE" \
@@ -61,7 +71,9 @@ echo "==> aapt2 link (proto format) $VERSION_NAME ($VERSION_CODE)"
 echo "==> module layout"
 ( cd "$AAB_DIR/module" && unzip -q "$AAB_DIR/base-proto.zip" )
 mv "$AAB_DIR/module/AndroidManifest.xml" "$AAB_DIR/module/manifest/AndroidManifest.xml"
-cp "$OUT/dex/classes.dex" "$AAB_DIR/module/dex/classes.dex"
+# old: cp "$OUT/dex/classes.dex" "$AAB_DIR/module/dex/classes.dex"
+# 2026-12-13: every dex file (the libraries can make more than one).
+cp "$OUT"/dex/classes*.dex "$AAB_DIR/module/dex/"
 ( cd "$AAB_DIR/module" && zip -q -r -D "$AAB_DIR/base.zip" . )
 
 DIST="$OUT/audio-equalizer-pro-$VERSION_NAME.aab"

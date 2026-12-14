@@ -12,11 +12,12 @@ Related: [Security policy](../SECURITY.md) · [Architecture](ARCHITECTURE.md) ·
 | | |
 |---|---|
 | Server operated by the project | **None** |
-| Telemetry, analytics, crash reporting | **None** — no SDKs of any kind are linked |
+<!-- 2026-12-13 old: | Telemetry, analytics, crash reporting | **None** — no SDKs of any kind are linked | -->
+| Telemetry, analytics, crash reporting | **None** from the project. The only SDK linked is Google Play Billing (subscriptions, 2026-12-13); see [Subscriptions](#subscriptions) |
 | Data sold or shared | **Nothing.** Searches and media requests go directly to the services described below. |
 | Data leaving the device | **None of yours.** The Player sends the search words you type to the radio and podcast directories, and fetches feeds, artwork and streams you choose (see [Network](#network)) |
 | Data stored | Presets, settings, automation rules — in private app storage, excluded from backup |
-| Account required | No |
+| Account required | No (a subscription is bought with your Google Play account, through Google Play) |
 | Ads | No |
 
 <!-- 2026-12-07 (later), superseded by the row below: | Data leaving the device | **None** — the app has no network permission (2026-12-07: the in-app YouTube player and playlist sync were removed) | -->
@@ -134,6 +135,19 @@ When you open Radio, search, or tap a station, the app makes these requests:
 Any of these servers sees your IP address, as with any web request. The player only plays: it never
 records, downloads or saves a stream. Favorites and stations you add are stored in private app
 storage.
+
+## Subscriptions
+
+<!-- 2026-12-13: added with the Google Play Billing Library. -->
+Paid features are sold as a Google Play subscription (product `audio_eq_pro`, monthly or yearly).
+The purchase happens in Google Play's own screen; the app never sees your card, name or email.
+The app links Google's [Play Billing Library](https://developer.android.com/google/play/billing),
+which talks to the Play Store app on your device to list the plans, start a purchase, and check
+whether you are subscribed. Google's privacy policy covers what Google Play records about the
+purchase. The app stores only two values in private storage (`pro_subscription`): whether the last
+check found an active subscription, and when that check ran, so the app still knows on a start with
+no connection. The library adds the `com.android.vending.BILLING` permission. Cancel or change a
+plan any time in Google Play (the app's ⋮ › Subscription › Manage subscription opens that page).
 
 ## Music library
 

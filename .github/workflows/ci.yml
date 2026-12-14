@@ -48,6 +48,12 @@ jobs:
           COMPILE_SDK="$(sed -n 's/^compileSdk=//p' app.properties | tail -n1)"
           sdkmanager --install "platforms;android-${COMPILE_SDK}" "build-tools;36.0.0" | tail -n 5
 
+      # 2026-12-13: Google Play Billing Library 9.2.1 (subscriptions) and the libraries it needs.
+      # tools/fetch-libs.sh downloads Gradle 9.6.0 (SHA-256 checked) and runs the resolver-only
+      # project in tools/billing-deps/, then unpacks everything into .deps/libs/ for build-apk.sh.
+      - name: Fetch Play Billing Library (writes .deps/libs)
+        run: ./tools/fetch-libs.sh
+
       - name: Cache debug keystore (keeps the artifact signature stable across runs)
         uses: actions/cache@0057852bfaa89a56745cba8c7296529d2fc39830 # v4
         with:
@@ -114,8 +120,12 @@ jobs:
         run: |
           SDK_ROOT="${ANDROID_HOME:-${ANDROID_SDK_ROOT:-$HOME/android-sdk}}"
           COMPILE_SDK="$(sed -n 's/^compileSdk=//p' app.properties | tail -n1)"
-          javac --release 8 -Xlint:all -Xlint:-options -encoding UTF-8 \
-            -classpath "$SDK_ROOT/platforms/android-$COMPILE_SDK/android.jar" \
+          # 2026-12-13: library jars on the class path and --release 11, as in build-apk.sh. Old:
+          # javac --release 8 -Xlint:all -Xlint:-options -encoding UTF-8 \
+          #   -classpath "$SDK_ROOT/platforms/android-$COMPILE_SDK/android.jar" \
+          LIB_CP="$(paste -sd: .deps/libs/jars.txt)"
+          javac --release 11 -Xlint:all -Xlint:-options -encoding UTF-8 \
+            -classpath "$SDK_ROOT/platforms/android-$COMPILE_SDK/android.jar:$LIB_CP" \
             -d build/lint $(find java build/gen -name '*.java' | sort)
 
       - name: Verify README support matrix

@@ -186,6 +186,8 @@ public class MainActivity extends Activity implements DrawerPanels.Host {
         // 2026-12-07: in-app YouTube player removed (YouTube developer policies; equalizer only).
         // ytCtrl.initializePlaybackAndBridge();
         handlePlayerIntent(getIntent());
+        // 2026-12-13: Google Play subscription: connect and ask Play for this account's subscription.
+        ProSubscription.get(this).start();
     }
 
     // 2026-12-07: the player's notification brings the app forward on the PLAYER tab.
@@ -430,6 +432,8 @@ public class MainActivity extends Activity implements DrawerPanels.Host {
         registerPlayAudioWatcher();
         vizCtrl.attach();
         refreshAllUi(false);
+        // 2026-12-13: catch subscriptions bought or renewed while the app was away (Play's advice).
+        ProSubscription.get(this).refresh();
     }
 
     @Override

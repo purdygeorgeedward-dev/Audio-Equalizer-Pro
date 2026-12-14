@@ -32,3 +32,6 @@ team/
 # OS
 .DS_Store
 Thumbs.db
+
+# 2026-12-13: Play Billing Library and Gradle download (tools/fetch-libs.sh)
+.deps/

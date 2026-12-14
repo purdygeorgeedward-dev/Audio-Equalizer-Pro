@@ -78,7 +78,8 @@ Android 9 or newer. Audio effects depend on device support.
 
 ## Privacy and source code
 
-No ads, trackers or third-party SDKs. See [privacy documentation](docs/PRIVACY.md). Built with Java and native Android APIs without Gradle. See [build instructions](docs/BUILDING.md) and the [documentation index](docs/README.md).
+<!-- 2026-12-13 old: No ads, trackers or third-party SDKs. ... Built with Java and native Android APIs without Gradle. -->
+No ads or trackers. The one SDK is Google Play Billing, for the subscription. See [privacy documentation](docs/PRIVACY.md). Built with Java and native Android APIs without Gradle (a small Gradle step only fetches the billing library). See [build instructions](docs/BUILDING.md) and the [documentation index](docs/README.md).
 
 ## License and credits
 

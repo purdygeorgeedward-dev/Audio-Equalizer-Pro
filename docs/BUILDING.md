@@ -21,7 +21,24 @@ Related: [Architecture](ARCHITECTURE.md) · [Testing](TESTING.md) · [Releasing]
 | Android build-tools | recent (30+) | `aapt2`, `d8`, `zipalign`, `apksigner` |
 | `bash` | any | the pipeline |
 
-Nothing else. No Gradle wrapper, no Maven, no network access is required once the SDK is present.
+<!-- 2026-12-13 old: Nothing else. No Gradle wrapper, no Maven, no network access is required once the SDK is present. -->
+Plus `python3` and, once, a network connection: since 2026-12-13 the app links the Google Play
+Billing Library (`com.android.billingclient:billing:9.2.1`), which only ships as an AAR on Google's
+Maven repository. Fetch it before the first build:
+
+```bash
+./tools/fetch-libs.sh     # downloads Gradle 9.6.0 (sha256-checked) into .deps/, resolves billing
+                          # and its dependencies with AGP 9.5.3, unpacks them into .deps/libs
+```
+
+`tools/billing-deps/` is a throwaway Gradle library project used only to resolve versions; the app
+itself still builds without Gradle. `tools/libs.py prepare` unpacks each AAR/JAR and writes
+`.deps/libs/{jars,res,packages,manifests,libraries}.txt`. `build-apk.sh` then compiles each
+library's resources, links them with `--extra-packages` (so their `R` classes exist), merges the
+library manifests into the app's (`tools/libs.py merge-manifest` → `build/AndroidManifest.merged.xml`,
+billing permission, Play Store `queries`, `ProxyBillingActivity`, AndroidX startup provider),
+compiles Java with `--release 11` against the library jars, and dexes the jars with the app.
+`.deps/` is in `.gitignore`. CI runs `fetch-libs.sh` before the build.
 
 Set two variables once:
 
@@ -248,6 +265,8 @@ The key alias in use is `audioeq`.
 | `INSTALL_PARSE_FAILED_NO_CERTIFICATES` | `zipalign` ran *after* signing; order is align → sign |
 | App installs but DSP does nothing | expected on a device without the effect HAL; see the fallback chain in [Architecture](ARCHITECTURE.md#core) |
 | `javac` warnings fail the build rule | real warnings; fix them, do not pass `-nowarn` |
+| `run ./tools/fetch-libs.sh first` | `.deps/libs` missing; run it once with network access (2026-12-13) |
+| `fetch-libs.sh` fails in Gradle | Google Maven unreachable, or `ANDROID_HOME` lacks platform 36 / build-tools 36.0.0 that AGP 9.5.3 asks for |
 
 ## See also
 

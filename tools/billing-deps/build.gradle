@@ -1,0 +1,49 @@
+// 2026-12-13: resolves com.android.billingclient:billing and its dependencies the way an Android app
+// build would (Android Gradle plugin 9.5.3 needs Gradle 9.6.0 and JDK 17, per
+// developer.android.com/build/releases/gradle-plugin, read 2026-12-13), then copies each AAR and JAR
+// into the folder given by -PdepsOut, named group__artifact__version.aar|jar. Nothing here is
+// compiled; tools/libs.py unpacks the files and build-apk.sh builds with them.
+plugins {
+    id 'com.android.library' version '9.5.3'
+}
+
+android {
+    namespace = 'com.purdydesign.billingdeps'
+    compileSdk = 36
+    defaultConfig {
+        minSdk = 28
+    }
+}
+
+dependencies {
+    // Google Play Billing Library 9.2.1 (2026-12-08, developer.android.com/google/play/billing/release-notes).
+    implementation 'com.android.billingclient:billing:9.2.1'
+}
+
+tasks.register('copyDeps') {
+    doLast {
+        def out = file(project.findProperty('depsOut') ?: "${rootDir}/../../.deps/maven")
+        if (out.exists()) out.deleteDir()
+        out.mkdirs()
+        def artifactType = Attribute.of('artifactType', String)
+        def conf = configurations.getByName('releaseRuntimeClasspath')
+        def seen = [] as Set
+        ['aar', 'jar'].each { type ->
+            def view = conf.incoming.artifactView {
+                attributes { attribute(artifactType, type) }
+                lenient = true
+            }
+            view.artifacts.each { a ->
+                def id = a.id.componentIdentifier
+                if (!(id instanceof org.gradle.api.artifacts.component.ModuleComponentIdentifier)) return
+                def name = "${id.group}__${id.module}__${id.version}.${type}"
+                if (!seen.add(name)) return
+                java.nio.file.Files.copy(a.file.toPath(), new File(out, name).toPath(),
+                        java.nio.file.StandardCopyOption.REPLACE_EXISTING)
+                println "dep ${id.group}:${id.module}:${id.version} (${type})"
+            }
+        }
+        if (seen.isEmpty()) throw new GradleException('no dependencies were resolved')
+        println "copied ${seen.size()} files to ${out}"
+    }
+}

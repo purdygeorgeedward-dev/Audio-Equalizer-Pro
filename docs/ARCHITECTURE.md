@@ -142,6 +142,8 @@ The dependency rule is one-way: **entry points → controllers → state → eng
 | File | Responsibility |
 |---|---|
 | `Features.java` | Compile-time switches: `FLOATING_ORB` and `CAR_GPS_SPEED` are off for the Play build (their permissions are commented out in the manifest) |
+| `ProSubscription.java` | (2026-12-13) Google Play Billing client, one per process: connects in `MainActivity.onCreate`, re-checks in `onResume`, queries product `audio_eq_pro` (base plans `monthly`, `yearly`, base offer only), launches the purchase, acknowledges new purchases, restores, opens Play's manage page. `hasAccess()` fails open (true while Play can't answer, so nothing locks by mistake); nothing calls it yet |
+| `SubscriptionDialog.java` | (2026-12-13) ⋮ › Subscription: status, both plans with Play's localized price and Subscribe, renewal note, Restore purchases, Manage subscription |
 | `LicensesDialog.java` | Licenses and credits screen: `res/raw/notice.txt` and `res/raw/license_apache.txt` (CI checks they match `NOTICE` and `LICENSE`) |
 
 ### Custom views
@@ -261,6 +263,7 @@ These private preference files, all `MODE_PRIVATE`, all excluded from backup
 | `kokerqualizer_sleep_prefs` | sleep deadline and end-of-track mode | `SleepTimerManager` |
 | `kokerqualizer_permission_prefs` | flags recording that a permission rationale was already shown | `MainPermissionController`, `CarModeActivity` |
 | `kokerqualizer_measure_prefs` | `history_json` (last five applied measurements) | `MeasurementHistory` |
+| `pro_subscription` | `active` (last check found an active subscription), `checked_at` (2026-12-13) | `ProSubscription` |
 
 Values are JSON blobs, not individual preference keys — one blob per concept, so a preset and its
 metadata are written atomically together. The trade-off is that every save re-serialises the whole

@@ -105,3 +105,18 @@ AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
 LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
 OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
 SOFTWARE.
+
+Google Play Billing Library (subscriptions, added Dec 13, 2026)
+---------------------------------------------------------------
+Subscriptions are sold through Google Play with the Google Play Billing Library
+9.2.1 (com.android.billingclient:billing) and the libraries it depends on:
+Google Play services client libraries (com.google.android.gms), Google
+DataTransport (com.google.android.datatransport), Android Jetpack/AndroidX,
+the Kotlin standard library and Guava's listenablefuture. The exact list is
+printed by tools/fetch-libs.sh at build time.
+
+The Play Billing Library and the Google Play services libraries are used under
+the Android Software Development Kit License Agreement
+(https://developer.android.com/studio/terms). DataTransport, AndroidX, the
+Kotlin standard library and listenablefuture are used under the Apache License
+2.0, printed in full below.
