@@ -2795,6 +2795,8 @@ final class ProPlayerPage implements PlayerEngine.Listener {
             bigPlaybackSource.setText(label);
         }
         if (showExternal) {
+            // 2026-12-14: free the built-in player's session so the EQ and spectrum follow the other app.
+            if (external != null) engine.releaseForExternal();
             syncExternalPlayback(external);
             return;
         }

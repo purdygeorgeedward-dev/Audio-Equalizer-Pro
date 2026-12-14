@@ -1158,3 +1158,6 @@ app.properties 82 / 1.0.0-beta.35 (old values commented); CHANGELOG [1.0.0-beta.
 
 ## 2026-12-14 3:33 PM MT: beta.35 built; release notes and docs (branch main)
 CI #49 run 49409215218 passed at 3:31 PM MST on release-1.0.0-beta.35 (d230eec): APK artifact 16815934457, AAB artifact 16817875540 (expire Dec 28). Notes docs/releases/v1.0.0-beta.35.md; releases README row, RELEASING version codes (next 83), ROADMAP current release, handoff current build. Tag v1.0.0-beta.35 is the owner's. [skip ci].
+
+## 2026-12-14 3:52 PM MT: EQ and spectrum follow the other app in Web (branch main)
+Owner: "Spectrum analyzer does nothing." "With web." Cause: a paused/stopped built-in MediaPlayer kept its audio session open, so EqEngine (dual mode, lastOpenedMediaSession) and its Visualizer stayed on that silent session instead of session 0. PlayerEngine.releaseForExternal() releases it (keeps track and position via pendingSeekMs); ProPlayerPage.syncNow calls it when another app is shown. CHANGELOG, handoff. Compile OK, 388/388 unit tests. Not built. [skip ci].

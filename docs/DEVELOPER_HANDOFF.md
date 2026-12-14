@@ -27,7 +27,7 @@ Subscriptions (code pushed 2026-12-13/14, first built in beta.31). Owner: "Look 
 - Krimble's KrimblePaywall.java (GPL-3.0) used as a design model only; no code copied.
 
 Pushed since beta.35 (not built):
-- (none)
+- EQ and spectrum follow the other app (owner, Dec 14: "Spectrum analyzer does nothing." "With web."): a paused or stopped built-in `MediaPlayer` kept its audio session, so `EqEngine` (dual mode binds `lastOpenedMediaSession`) and its `Visualizer` stayed on that silent session. `PlayerEngine.releaseForExternal()` releases it while another app is shown (called from `syncNow`), keeping the track and its position (`pendingSeekMs`); `onExternalSessionClosed` rebuilds the EQ on session 0 and restarts the visualizer.
 
 Built in beta.35 (were "Pushed since beta.34"):
 - EQ preset row (owner, Dec 14: "The link button needs more horizontal room...They all need a tiny sliver of space between them."): `ProPages` 3 dp `sliver` left margin on Save, Reset and the Link column; Link column fixed 48 dp, so the weighted preset button is narrower.

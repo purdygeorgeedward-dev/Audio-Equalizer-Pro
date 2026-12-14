@@ -469,6 +469,26 @@ final class PlayerEngine {
         }
     }
 
+    /**
+     * 2026-12-14: while another app is shown (Web), a paused or stopped built-in player lets go of its
+     * audio session. Until then the equalizer and the spectrum stayed tied to that silent session, so
+     * neither reached the other app ("Spectrum analyzer does nothing." "With web."). The track and its
+     * place are kept; Play opens it again where it was.
+     */
+    void releaseForExternal() {
+        if (mp == null || state == PLAYING || state == PREPARING) return;
+        PlayerQueue.Track t = current();
+        long pos = positionMs();
+        if (episode != null) savePosition();
+        release();
+        state = IDLE;
+        if (t != null && !t.radio && pos > 0) {
+            pendingSeekMs = pos;
+            store.lastPositionMs = pos;
+        }
+        changed();
+    }
+
     void onExternalPlaybackStarted() {
         externalHandoff = true;
         boolean playing = state == PLAYING || (state == PREPARING && playWhenReady);
