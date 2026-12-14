@@ -3,11 +3,12 @@
 The full handoff and the developer journal live on the docs branch
 [`docs/developer-handoff-2026-12-11`](https://github.com/purdygeorgeedward-dev/Audio-Everything-Pro/blob/docs/developer-handoff-2026-12-11/docs/DEVELOPER_HANDOFF.md). Read that first.
 
-Current build (2026-12-14): **1.0.0-beta.35**, versionCode **82**, source `d230eec`, target branch
-`release-1.0.0-beta.35`, [CI #49](https://github.com/purdygeorgeedward-dev/Audio-Everything-Pro/actions/runs/49409215218)
+Current build (2026-12-14): **1.0.0-beta.36**, versionCode **83**, source `a72a380`, target branch
+`release-1.0.0-beta.36`, [CI #50](https://github.com/purdygeorgeedward-dev/Audio-Everything-Pro/actions/runs/49412721174)
 (APK and signed `.aab`, 388 assertions). The Play Console foreground service demo video is still to be recorded
-(owner: "When we do the demo video it needs to be the next build."; steps in [PLAY_FGS_DECLARATION.md](PLAY_FGS_DECLARATION.md)). Next build takes versionCode **83**. Build steps: [RELEASING.md § Every build](RELEASING.md#every-build).
-Release notes for beta.35 cover everything since beta.34. Tags `v1.0.0-beta.32` to `.35` and the GitHub releases are the owner's.
+(owner: "When we do the demo video it needs to be the next build."; steps in [PLAY_FGS_DECLARATION.md](PLAY_FGS_DECLARATION.md)). Next build takes versionCode **84**. Build steps: [RELEASING.md § Every build](RELEASING.md#every-build).
+Release notes for beta.36 cover everything since beta.35. Tags `v1.0.0-beta.32` to `.36` and the GitHub releases are the owner's.
+<!-- 2026-12-14 old: beta.35, code 82, d230eec, CI #49 run 49409215218 -->
 <!-- 2026-12-14 old: beta.34, code 81, 2a7b3d6, CI #48 run 49358345334 -->
 <!-- 2026-12-14 old: beta.33, code 80, fcd4ec0, CI #47 run 49352036071 -->
 <!-- 2026-12-14 old: beta.32, code 79, cbdc4c6, CI #46 run 49328655774 -->
@@ -26,7 +27,10 @@ Subscriptions (code pushed 2026-12-13/14, first built in beta.31). Owner: "Look 
 - Licenses: billing and Play services under the Android SDK License (no commercial-use bar); DataTransport, AndroidX, listenablefuture Apache 2.0. NOTICE and `res/raw/notice.txt` updated.
 - Krimble's KrimblePaywall.java (GPL-3.0) used as a design model only; no code copied.
 
-Pushed since beta.35 (not built):
+Pushed since beta.36 (not built):
+- (none)
+
+Built in beta.36 (were "Pushed since beta.35"):
 - EQ and spectrum follow the other app (owner, Dec 14: "Spectrum analyzer does nothing." "With web."): a paused or stopped built-in `MediaPlayer` kept its audio session, so `EqEngine` (dual mode binds `lastOpenedMediaSession`) and its `Visualizer` stayed on that silent session. `PlayerEngine.releaseForExternal()` releases it while another app is shown (called from `syncNow`), keeping the track and its position (`pendingSeekMs`); `onExternalSessionClosed` rebuilds the EQ on session 0 and restarts the visualizer.
 
 Built in beta.35 (were "Pushed since beta.34"):
