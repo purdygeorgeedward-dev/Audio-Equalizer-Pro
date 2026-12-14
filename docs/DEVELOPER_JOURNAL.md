@@ -114,6 +114,7 @@ Full detail: [push log](https://github.com/purdygeorgeedward-dev/Audio-Equalizer
 | `fa41562` | Dec 14 | Web tap opens notification access when off, like the old Switch players button |
 | `a9d2f6d` | Dec 14 | Web never shows the built-in station; 6890283 reversed |
 | `2a7b3d6` | Dec 14 | Version 1.0.0-beta.34 (code 81); CI #48 run 49358345334 passed |
+| `35b1b19` | Dec 14 | EQ preset row: wider Link, 3 dp gaps; Web play/pause always sent to the shown app |
 
 Decisions recorded in these days: radio station logos and the old genre curves stay deleted (the
 owner's call, Dec 11); MusicBrainz at $0 until the app makes money (Dec 11); Suno video dropped over
