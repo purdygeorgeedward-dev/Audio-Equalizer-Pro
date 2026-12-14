@@ -24,6 +24,7 @@ Subscriptions (code pushed 2026-12-13/14, first built in beta.31). Owner: "Look 
 - Krimble's KrimblePaywall.java (GPL-3.0) used as a design model only; no code copied.
 
 Pushed since beta.32 (not built):
+- Radio LIVE (owner, Dec 14: "it said the radio was LIVE. IT WAS NOT ON."; "Yes"): `ProPlayerPage.setTimeText` shows LIVE (list time line and Now Playing end time) only when `engine.isPlaying()`; the ticker's `syncNow` refreshes it on stop/pause.
 - Mode buttons on every player screen (owner, Dec 14: "Those goddamned mode buttons should be on EVERY SCREEN IN THE PLAYER AND ALWAYS IN THE SAME PLACE."; then "They should go in the same place as before."): `subTabs` stays in `listMode` under the volume row (index `subTabsListIndex`); `placeModeButtons()` (from `applyMode`) moves it to the end of `bigBottom`, under Now Playing's pinned controls, and back. 35bf7a4's strip at the top was reverted (commented). `applySub` and `setExpandedListOpen` no longer hide it. `onModeButton(i)` closes the full-screen list and Now Playing, opens Podcasts or returns from it (`previousMusicTab`, `c.openTab`), then `selectSub`. `SubTabBar` now reports a tap on the lit mode too. Previews: previews/mode-buttons-list-2026-12-14.png, mode-buttons-now-playing-2026-12-14.png.
 
 Built in beta.32 (were "Pushed since beta.31"):

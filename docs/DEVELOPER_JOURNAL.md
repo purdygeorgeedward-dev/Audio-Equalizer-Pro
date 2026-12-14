@@ -107,6 +107,7 @@ Full detail: [push log](https://github.com/purdygeorgeedward-dev/Audio-Equalizer
 | `1c269e1` | Dec 13 | Owner: "I think it's all or nothing." Whole app locked behind the subscription: `ProPaywall` covers the main screen, EqService won't run, Car Mode goes to the main screen. Fails open when Play can't answer. Not built |
 | `35bf7a4` | Dec 14 | Player mode buttons pinned at the top of every player screen; any of them leaves Now Playing. |
 | `01e48aa` | Dec 14 | Mode buttons back under the player controls; Now Playing shows them under its pinned controls (top strip reverted). |
+| `42b7943` | Dec 14 | Radio LIVE shows only while the stream is playing. |
 
 Decisions recorded in these days: radio station logos and the old genre curves stay deleted (the
 owner's call, Dec 11); MusicBrainz at $0 until the app makes money (Dec 11); Suno video dropped over
