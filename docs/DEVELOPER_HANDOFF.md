@@ -31,6 +31,7 @@ Pushed since beta.30 (not built):
 - `7a79fba` Title text in dark windows everywhere (owner: "We should have done that instead of the LEDs." / "Yes. Plenary change." / "All the title listings."): `ProUiController` mini strip `miniText` is now a white marquee `TextView` in a `MetalPanelDrawable.SUNKEN` window (LedMarqueeView no longer used, file kept); `ProPlayerPage.NowViews` big view puts title/artist/format in a SUNKEN window; `PodcastsPage` playing episode line (`position`) is white in a SUNKEN window beside its cover. Previews `mini-strip-text-window.png`, `big-view-text-window.png`.
 - `1f0171e` Mini strip play/pause symbol (owner: "Make that play button a play/pause." / "(symbol)" / "The little round one."): `ProUiController.miniPlay` built with and kept on `play_pause` (ProIcons); `syncMiniStrip` only swaps the content description. Preview `mini-strip-play-pause.png`.
 - `9bf78c5` Release notes images (owner: "is it possible to put the logo graphic jpg at the top of each release?" / "Can you paste those in with some image previews?"): every `docs/releases/v*.md` starts its paste text with the logo banner and the Volume, Equalizer and Presets screenshots via raw.githubusercontent.com links to main; `RELEASING.md` step 5 requires it for new notes. Docs only.
+- Gothic preset replaced by the owner's own tuning (EqStore.gothicPreset; limiter off, tilts +3 dB).
 
 In beta.30 (since beta.29):
 - `12551d0` Version 1.0.0-beta.30 (code 77) (owner: "I think we're pretty good. Build it.").

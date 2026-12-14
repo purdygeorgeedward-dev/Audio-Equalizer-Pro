@@ -1826,7 +1826,9 @@ public class EqStore {
      * <li>Podcast: low shelf -6 @100 Hz, bell -1 @300 Hz (1.5 oct), bell +3 @2.5 kHz (2.5 oct), high shelf -3 @10 kHz</li>
      * <li>Cinema: low shelf +5 @70 Hz, bell +2.5 @2 kHz (2 oct), high shelf +2 @9 kHz</li>
      * <li>Bass Boost: low shelf +8 @120 Hz</li>
-     * <li>Gothic (2026-12-13): low shelf +2.5 @100 Hz (tom-heavy drums), bell +2.5 @220 Hz (2 oct; deep
+     * <li>Gothic (2026-12-13, later the same day replaced by the owner's own tuning from his exported
+     * backup: bands +5.4/+8.5/+8.4/+4.9/+3.0/+4.1/+7.9/+11.6/+11.8/+9.9 dB, bass boost 28, punch 20,
+     * preamp +1 dB, virtualizer 35, bass and treble tilt +3 dB, limiter off). Original: low shelf +2.5 @100 Hz (tom-heavy drums), bell +2.5 @220 Hz (2 oct; deep
      * baritone vocals and the melodic bass line), bell +1 @900 Hz (1.5 oct; bass melody definition),
      * bell -1.5 @3 kHz (2 oct; darker, less edge), high shelf +2.5 @10 kHz (reverb and effects-laden
      * guitar shimmer). Traits from the Wikipedia "Gothic rock" article and MasterClass's gothic rock
@@ -1853,7 +1855,17 @@ public class EqStore {
     }
 
     private static EqPreset gothicPreset() {
-        return genre(GOTHIC_ID, "Gothic", new float[]{2.5f, 2f, 2.5f, 3f, 1.5f, 1f, -1f, -1f, .5f, 2f});
+        // 2026-12-13: replaced by the owner's own Gothic tuning (his exported backup, "Yes").
+        // return genre(GOTHIC_ID, "Gothic", new float[]{2.5f, 2f, 2.5f, 3f, 1.5f, 1f, -1f, -1f, .5f, 2f});
+        EqPreset p = make(GOTHIC_ID, "Gothic", DEFAULT_ACCENT, true, false, false,
+                new float[]{5.360047f, 8.5f, 8.360847f, 4.900337f, 3f, 4.1276f, 7.943196f, 11.625196f, 11.771326f, 9.880337f},
+                28f, BASS_TIGHT, 20f, 1f, 65f, 35f, false);
+        p.bands15 = new float[]{5.4f, 7.4f, 8.5f, 8.4f, 6.4f, 4.5f, 3.3f, 3.6f, 4.7f, 7.1f, 9.5f, 11.6f, 11.7f, 11.1f, 9.9f};
+        p.bassTiltDb = 3f;
+        p.trebleTiltDb = 3f;
+        p.limiterOn = false;
+        p.tags = "#Genre";
+        return p;
     }
 
     private static EqPreset popPreset() {

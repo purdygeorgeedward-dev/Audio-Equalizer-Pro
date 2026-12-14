@@ -7,6 +7,7 @@ All notable changes to **Audio Equalizer Pro** (formerly **Kokerqualizer**, rena
 
 ## [Unreleased]
 
+- Gothic genre preset now uses the owner's own tuning: bands +5.4 to +11.8 dB, bass boost 28, punch 20, preamp +1 dB, virtualizer 35, bass and treble tilt +3 dB, limiter off.
 - Presets: new Gothic genre card (moon icon): fuller low end and low mids for toms, deep vocals and melodic bass, a slightly darker upper mid, and extra air for reverb.
 - EQ: the Link button glows much more while it's on.
 - Volume: much more glow on the Boost panel and the balance slider; a little more on the knob's arc and pointer. The knob's tick marks don't glow.

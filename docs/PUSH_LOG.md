@@ -1011,3 +1011,8 @@ Asked for ("is it possible to put the logo graphic jpg at the top of each releas
 ## 2026-12-13 5:42 PM MT: docs handoff for the subscription job (branch main)
 
 Asked for ("Okay. Hand off."). DEVELOPER_HANDOFF gains "Next job: subscriptions" with the billing research, sources, build blocker and the open free/paid question. Docs only. [skip ci], no build.
+
+## 2026-12-13 5:55 PM MT: Gothic preset = owner's own tuning (branch main)
+
+Asked for ("Yes", to making his exported Gothic the built-in one). EqStore.gothicPreset now builds his curve from the backup he sent: bands10 and bands15 exact, bass boost 28 (tight), punch 20, preamp +1 dB, limiter 65 but off, virtualizer 35, bass/treble tilt +3 dB, #Genre tag. Old curve commented out. Gothic isn't in any built install yet, so nobody has the old one saved. Compiles; 388 unit assertions pass. [skip ci], no build.
+
