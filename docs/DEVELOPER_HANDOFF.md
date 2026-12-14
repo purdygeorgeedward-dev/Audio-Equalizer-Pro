@@ -3,11 +3,12 @@
 The full handoff and the developer journal live on the docs branch
 [`docs/developer-handoff-2026-12-11`](https://github.com/purdygeorgeedward-dev/Audio-Everything-Pro/blob/docs/developer-handoff-2026-12-11/docs/DEVELOPER_HANDOFF.md). Read that first.
 
-Current build (2026-12-14): **1.0.0-beta.32**, versionCode **79**, source `cbdc4c6`, target branch
-`release-1.0.0-beta.32`, [CI #46](https://github.com/purdygeorgeedward-dev/Audio-Everything-Pro/actions/runs/49328655774)
-(APK and signed `.aab`, 388 assertions). The owner records the Play Console foreground service demo video on this build
-(steps in [PLAY_FGS_DECLARATION.md](PLAY_FGS_DECLARATION.md)). Next build takes versionCode **80**. Build steps: [RELEASING.md § Every build](RELEASING.md#every-build).
-Release notes for beta.32 cover everything since beta.31. Tag `v1.0.0-beta.32` and the GitHub release are the owner's.
+Current build (2026-12-14): **1.0.0-beta.33**, versionCode **80**, source `fcd4ec0`, target branch
+`release-1.0.0-beta.33`, [CI #47](https://github.com/purdygeorgeedward-dev/Audio-Everything-Pro/actions/runs/49352036071)
+(APK and signed `.aab`, 388 assertions). The Play Console foreground service demo video is still to be recorded on beta.32
+(owner: "When we do the demo video it needs to be the next build."; steps in [PLAY_FGS_DECLARATION.md](PLAY_FGS_DECLARATION.md)). Next build takes versionCode **81**. Build steps: [RELEASING.md § Every build](RELEASING.md#every-build).
+Release notes for beta.33 cover everything since beta.32. Tags `v1.0.0-beta.32`/`v1.0.0-beta.33` and the GitHub releases are the owner's.
+<!-- 2026-12-14 old: beta.32, code 79, cbdc4c6, CI #46 run 49328655774 -->
 <!-- 2026-12-14 old: beta.31, code 78, 12f8cb9, CI #45 run 49275663524 -->
 
 ## Release documentation checkpoint
@@ -23,7 +24,10 @@ Subscriptions (code pushed 2026-12-13/14, first built in beta.31). Owner: "Look 
 - Licenses: billing and Play services under the Android SDK License (no commercial-use bar); DataTransport, AndroidX, listenablefuture Apache 2.0. NOTICE and `res/raw/notice.txt` updated.
 - Krimble's KrimblePaywall.java (GPL-3.0) used as a design model only; no code copied.
 
-Pushed since beta.32 (not built):
+Pushed since beta.33 (not built):
+- (none)
+
+Built in beta.33 (were "Pushed since beta.32"):
 - Radio LIVE (owner, Dec 14: "it said the radio was LIVE. IT WAS NOT ON."; "Yes"): `ProPlayerPage.setTimeText` shows LIVE (list time line and Now Playing end time) only when `engine.isPlaying()`; the ticker's `syncNow` refreshes it on stop/pause.
 - Mode buttons on every player screen (owner, Dec 14: "Those goddamned mode buttons should be on EVERY SCREEN IN THE PLAYER AND ALWAYS IN THE SAME PLACE."; then "They should go in the same place as before."): `subTabs` stays in `listMode` under the volume row (index `subTabsListIndex`); `placeModeButtons()` (from `applyMode`) moves it to the end of `bigBottom`, under Now Playing's pinned controls, and back. 35bf7a4's strip at the top was reverted (commented). `applySub` and `setExpandedListOpen` no longer hide it. `onModeButton(i)` closes the full-screen list and Now Playing, opens Podcasts or returns from it (`previousMusicTab`, `c.openTab`), then `selectSub`. `SubTabBar` now reports a tap on the lit mode too. Previews: previews/mode-buttons-list-2026-12-14.png, mode-buttons-now-playing-2026-12-14.png.
 

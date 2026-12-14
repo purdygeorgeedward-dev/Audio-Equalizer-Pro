@@ -2,12 +2,13 @@
 
 This is a record of source versions and test builds, not a list of published releases. GitHub Actions artifacts are temporary. A passing CI run is not a phone test or a Google Play release. Every entry below is intended to be marked **Pre-release** in GitHub. Each linked note includes the exact target commit, intended tag, title, and Android version code. Tags and release entries are not created by this documentation.
 
-**Latest successful build:** beta.32 (code 79), December 14 at 9:00 a.m. MST. Public GitHub releases are source-only; see the [release procedure](../RELEASING.md).
+**Latest successful build:** beta.33 (code 80), December 14 at 10:48 a.m. MST. Public GitHub releases are source-only; see the [release procedure](../RELEASING.md).
 
 **GitHub release gaps checked December 13 MST:** beta.14 and beta.18–beta.29 have documented passing builds but no public release entries. Earlier undotted `betaN` versions are historical test records. Keep any backfill source-only and distinguish original build dates from publication dates.
 
 | Version as recorded | Android code | Source | What changed | Build evidence |
 |---|---:|---|---|---|
+| [1.0.0-beta.33](v1.0.0-beta.33.md) | 80 | [`fcd4ec0`](https://github.com/purdygeorgeedward-dev/Audio-Everything-Pro/commit/fcd4ec0) | Mode buttons under the controls on Now Playing too; radio LIVE only while playing. | [CI #47 passed](https://github.com/purdygeorgeedward-dev/Audio-Everything-Pro/actions/runs/49352036071), APK and `.aab` |
 | [1.0.0-beta.32](v1.0.0-beta.32.md) | 79 | [`cbdc4c6`](https://github.com/purdygeorgeedward-dev/Audio-Everything-Pro/commit/cbdc4c6) | First-launch permissions walkthrough; one Now Playing for music, radio and podcasts; station logos back; scroll and glow overlap fixes; accent saturation and brightness; demo video build. | [CI #46 passed](https://github.com/purdygeorgeedward-dev/Audio-Everything-Pro/actions/runs/49328655774), APK and `.aab` |
 | [1.0.0-beta.31](v1.0.0-beta.31.md) | 78 | [`12f8cb9`](https://github.com/purdygeorgeedward-dev/Audio-Everything-Pro/commit/12f8cb9) | Renamed Audio Everything Pro; subscription ($1.99 monthly, $19.99 yearly, all or nothing); owner-tuned Gothic preset; song titles in dark windows; more glow; folder playback order. | [CI #45 passed](https://github.com/purdygeorgeedward-dev/Audio-Everything-Pro/actions/runs/49275663524), APK and `.aab` |
 | [1.0.0-beta.30](v1.0.0-beta.30.md) | 77 | [`12551d0`](https://github.com/purdygeorgeedward-dev/Audio-Everything-Pro/commit/12551d0) | Faint glow on every button at rest; Web mode tab in the Player for another app's playback. | [CI #43 passed](https://github.com/purdygeorgeedward-dev/Audio-Everything-Pro/actions/runs/49163355296), APK and `.aab` |

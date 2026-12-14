@@ -1128,3 +1128,6 @@ ProPlayerPage.setTimeText: LIVE only when engine.isPlaying(). CHANGELOG, handoff
 
 ## 2026-12-14 10:49 AM MT: version 1.0.0-beta.33 (code 80) (branch main)
 app.properties 80 / 1.0.0-beta.33 (old values commented); CHANGELOG [1.0.0-beta.33]; README versions. Owner: "Yes" to building beta.33. [skip ci].
+
+## 2026-12-14 10:52 AM MT: beta.33 built; release notes and docs (branch main)
+CI #47 run 49352036071 passed at 10:48 AM MST on release-1.0.0-beta.33 (fcd4ec0): APK artifact 16789792139, AAB artifact 16790651688 (expire Dec 28). Notes docs/releases/v1.0.0-beta.33.md; releases README row, RELEASING version codes (next 81), ROADMAP current release, handoff current build. Tag v1.0.0-beta.33 is the owner's. [skip ci].
