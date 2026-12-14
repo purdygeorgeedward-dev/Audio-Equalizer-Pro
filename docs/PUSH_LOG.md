@@ -1161,3 +1161,6 @@ CI #49 run 49409215218 passed at 3:31 PM MST on release-1.0.0-beta.35 (d230eec):
 
 ## 2026-12-14 3:52 PM MT: EQ and spectrum follow the other app in Web (branch main)
 Owner: "Spectrum analyzer does nothing." "With web." Cause: a paused/stopped built-in MediaPlayer kept its audio session open, so EqEngine (dual mode, lastOpenedMediaSession) and its Visualizer stayed on that silent session instead of session 0. PlayerEngine.releaseForExternal() releases it (keeps track and position via pendingSeekMs); ProPlayerPage.syncNow calls it when another app is shown. CHANGELOG, handoff. Compile OK, 388/388 unit tests. Not built. [skip ci].
+
+## 2026-12-14 3:50 PM MT: version 1.0.0-beta.36 (code 83) (branch main)
+app.properties 83 / 1.0.0-beta.36 (old values commented); CHANGELOG [1.0.0-beta.36]; README versions. Owner: "Yes" to building beta.36. [skip ci].

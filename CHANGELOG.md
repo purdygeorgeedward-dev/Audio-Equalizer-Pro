@@ -7,6 +7,8 @@ All notable changes to **Audio Everything Pro** (formerly **Audio Equalizer Pro*
 
 ## [Unreleased]
 
+## [1.0.0-beta.36] - 2026-12-14
+
 - Web: while another app is shown, a paused or stopped built-in song or station lets go of its audio, so the equalizer and the spectrum follow the other app (Suno in the browser). The song keeps its place; Play picks it up again.
 
 ## [1.0.0-beta.35] - 2026-12-14
