@@ -993,3 +993,10 @@ Asked for ("We should have done that instead of the LEDs." / "Yes. Plenary chang
 - Podcasts: playing episode line in a dark sunken window.
 - Old lines commented out. Checked: whole app compiles; renders `mini-strip-text-window.png`, `big-view-text-window.png`.
 - Docs: CHANGELOG [Unreleased], DEVELOPER_HANDOFF (main and docs branch), this log. [skip ci], no build.
+
+## 2026-12-13 5:30 PM MT: commit 1f0171e (branch main)
+
+Asked for ("Make that play button a play/pause." / "(symbol)" / "The little round one.").
+- Mini player strip: round play button always shows the play/pause symbol. Old lines commented out.
+- Checked: whole app compiles; render `mini-strip-play-pause.png`.
+- Docs: CHANGELOG [Unreleased], DEVELOPER_HANDOFF (main and docs branch), this log. [skip ci], no build.
