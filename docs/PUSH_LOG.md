@@ -1027,3 +1027,12 @@ Asked for ("$1.99 per month, $19.99 per year." / "Look into how to set up subscr
 ## 2026-12-13 7:35 PM MST — b694333, 38b2f5c, 541280e (main)
 
 Release documentation only: reuse the existing beta.30 notes, verify CI #43 and the exact target, put the newest release note first, and document source-only GitHub releases. No build, tag, or binaries published.
+
+## 2026-12-13 10:34 PM MT: commit 1c269e1 (branch main)
+
+Asked for ("I think it's all or nothing. $1.99 per month (which is cheap) or $19.99 per year. That includes a lot of stuff all in one app.").
+- New `ProPaywall`: with no subscription, the main screen is covered by the subscription screen in a locked form (no Close; Close app or Back leaves), and the player and equalizer service stop. It goes away when Play reports a subscription.
+- `EqService` won't run without the subscription (widget, tile, Bluetooth, boot). `CarModeActivity` sends to the main screen.
+- Access still fails open when Google Play can't answer. Old lines commented out.
+- Checked: new and changed subscription classes compile against stubs.
+- Docs: CHANGELOG [Unreleased], ARCHITECTURE, PRIVACY, DEVELOPER_HANDOFF (main and docs branch), this log. [skip ci], no build.
