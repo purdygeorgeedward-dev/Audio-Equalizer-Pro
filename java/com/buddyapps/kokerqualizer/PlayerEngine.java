@@ -684,15 +684,16 @@ final class PlayerEngine {
             // 2026-12-14: a stream that never answers left the player stuck "starting", and a stuck
             // start hid another app's playback (Suno) behind a station that wasn't on (owner: "RIGHT NOW
             // IT THINKS IT HAS A RADIO STATION LOADED AND IM LISTENING TO SUNO"). Give up after 20 s.
-            main.postDelayed(() -> {
-                if (gen == loadGen && mp == p && !prepared && state == PREPARING) fail(null);
-            }, PREPARE_TIMEOUT_MS);
+            // 2026-12-14 reversed ("Reverse all that shit that doesn't work."):
+            // main.postDelayed(() -> {
+            //     if (gen == loadGen && mp == p && !prepared && state == PREPARING) fail(null);
+            // }, PREPARE_TIMEOUT_MS);
         } catch (Throwable e) {
             fail(e);
         }
     }
 
-    private static final long PREPARE_TIMEOUT_MS = 20000L;  // 2026-12-14
+    // private static final long PREPARE_TIMEOUT_MS = 20000L;  // 2026-12-14, reversed
 
     private void fail(Throwable t) {
         PlayerQueue.Track cur = current();

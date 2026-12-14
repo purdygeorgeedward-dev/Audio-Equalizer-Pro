@@ -135,7 +135,7 @@ final class ProPlayerPage implements PlayerEngine.Listener {
     // 2026-12-13: Web mode panel.
     private View webBox;
     private TextView webStatus;
-    private TextView webAccess;  // 2026-12-14
+    // private TextView webAccess;  // 2026-12-14, reversed
     private MetalPanelDrawable webPanel;
 
     private final Adapter adapter = new Adapter();
@@ -1598,6 +1598,7 @@ final class ProPlayerPage implements PlayerEngine.Listener {
         ps.saveSettings();
         selected = -1;
         applySub();
+        syncNow();  // 2026-12-14: Web switches the player at once, not on the next tick
     }
 
     private void applySub() {
@@ -2416,10 +2417,11 @@ final class ProPlayerPage implements PlayerEngine.Listener {
         // access for this app. Since the Switch players button went (Dec 12), nothing asked for it, so a
         // phone where it is off saw no other app (owner: "PUT BACK WEB SUPPORT. MAKE SUNO WORK LIKE IT
         // DID BEFORE."). This button opens that setting and shows only while access is off.
-        webAccess = ProWidgets.metalButton(ctx, null, s(R.string.player_web_access_button), accent, 14f, 12);
-        webAccess.setMinHeight(ProTheme.dpi(ctx, 44));
-        webAccess.setOnClickListener(v -> openMediaAccessSettings());
-        col.addView(webAccess, ProPages.fullWidth(ctx, 8));
+        // 2026-12-14 reversed ("Reverse all that shit that doesn't work."): tapping Web opens the setting instead.
+        // webAccess = ProWidgets.metalButton(ctx, null, s(R.string.player_web_access_button), accent, 14f, 12);
+        // webAccess.setMinHeight(ProTheme.dpi(ctx, 44));
+        // webAccess.setOnClickListener(v -> openMediaAccessSettings());
+        // col.addView(webAccess, ProPages.fullWidth(ctx, 8));
         // 2026-12-14: clips its own window (see ProWidgets.ClipScrollView). Old: ScrollView sv = new ScrollView(ctx);
         ScrollView sv = new ProWidgets.ClipScrollView(ctx);
         sv.setVerticalScrollBarEnabled(false);
@@ -2692,7 +2694,7 @@ final class ProPlayerPage implements PlayerEngine.Listener {
         }
         setPanel.setAccent(accent);
         webPanel.setAccent(accent);  // 2026-12-13
-        ProWidgets.tintButton(webAccess, accent, 0.4f);  // 2026-12-14
+        // ProWidgets.tintButton(webAccess, accent, 0.4f);  // 2026-12-14, reversed
         setResume.setAccent(accent);
         setUnplug.setAccent(accent);
         setOnlineCover.setAccent(accent);
@@ -2755,10 +2757,13 @@ final class ProPlayerPage implements PlayerEngine.Listener {
             // String status = external == null ? s(R.string.player_web_none)
             //         : ctx.getString(R.string.player_web_playing, appLabel(external.getPackageName()));
             // 2026-12-14: says when notification access is off, with the button to turn it on.
-            boolean access = KokerMediaListenerService.hasMediaAccess(ctx);
-            webAccess.setVisibility(access ? View.GONE : View.VISIBLE);
-            String status = !access ? s(R.string.player_web_no_access)
-                    : external == null ? s(R.string.player_web_none)
+            // boolean access = KokerMediaListenerService.hasMediaAccess(ctx);
+            // webAccess.setVisibility(access ? View.GONE : View.VISIBLE);
+            // String status = !access ? s(R.string.player_web_no_access)
+            //         : external == null ? s(R.string.player_web_none)
+            //         : ctx.getString(R.string.player_web_playing, appLabel(external.getPackageName()));
+            // 2026-12-14: reversed to the Dec 13 status line.
+            String status = external == null ? s(R.string.player_web_none)
                     : ctx.getString(R.string.player_web_playing, appLabel(external.getPackageName()));
             if (!status.contentEquals(webStatus.getText())) webStatus.setText(status);
         }
@@ -2779,7 +2784,10 @@ final class ProPlayerPage implements PlayerEngine.Listener {
             }
         }
         // boolean showExternal = externalPlayback || external != null;
-        boolean showExternal = external != null;
+        // boolean showExternal = external != null;
+        // 2026-12-14: in Web mode the player never shows the built-in track ("I have the web button on and
+        // it still says BBC World News."). With no other app to show, it says so.
+        boolean showExternal = external != null || web;
         if (showingExternalPlayback != showExternal) {
             showingExternalPlayback = showExternal;
             int label = showExternal ? R.string.player_control_local : R.string.player_control_external;

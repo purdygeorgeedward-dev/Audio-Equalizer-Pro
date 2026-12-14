@@ -1140,3 +1140,6 @@ Owner: "PUT BACK WEB SUPPORT. MAKE SUNO WORK LIKE IT DID BEFORE." ProPlayerPage 
 
 ## 2026-12-14 11:13 AM MT: Web button opens notification access like the old Switch players button (branch main)
 Owner: "The web button is supposed to be the switch player button. WHAT HAPPENED????????" Cause: f1ffef6 (Dec 12) removed Switch players, the only thing that opened notification access; 8e34555 (Dec 13) added the Web tab without it. ProPlayerPage.onModeButton: Web with no access calls openMediaAccessSettings(). CHANGELOG, handoff. Compile OK, 388/388 unit tests. Not built. [skip ci].
+
+## 2026-12-14 11:16 AM MT: Web never shows the built-in station; 6890283 reversed (branch main)
+Owner: "Reverse all that shit that doesn't work. The web button is the switch player button. YOU SHOULD NOT SEE A RADIO STATION WHEN YOU PUSH IT" ProPlayerPage.syncNow: showExternal = external != null || web, so Web always shows the other app's session (or "Start playback in another app"); selectSub calls syncNow so the switch is immediate. Reversed (commented) 6890283: Web box access button and message, strings, PlayerEngine 20 s prepare timeout. Kept fa41562 (tapping Web opens notification access when off). CHANGELOG, handoff. Compile OK, 388/388 unit tests. Not built. [skip ci].
