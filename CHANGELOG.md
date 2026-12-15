@@ -7,6 +7,7 @@ All notable changes to **Audio Everything Pro** (formerly **Audio Equalizer Pro*
 
 ## [Unreleased]
 
+- Now Playing (owner's mockup): cover about three quarters of the screen width; title, artist and status on a dark fade over the bottom of the cover; VU meters removed; spectrum right under the cover (tap it for the full-screen visualizer, whose button is gone); shorter playback buttons (38 dp); the empty strip above the timeline cut.
 - Player, Web: the spectrum beside the cover is four times taller (30 to 120 dp). Other views keep the thin strip.
 
 ## [1.0.0-beta.36] - 2026-12-14

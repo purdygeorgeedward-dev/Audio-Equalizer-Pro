@@ -1170,3 +1170,6 @@ CI #50 run 49412721174 passed at 3:50 PM MST on release-1.0.0-beta.36 (a72a380):
 
 ## 2026-12-14 8:55 PM MT: taller spectrum in Web (branch main)
 Owner: "In the web view the spectrum analyzer is way too small." "Just make the one at the top a lot bigger." ProPlayerPage.applySub sets the list-view spectrum (small.spectrum) to 120 dp in Web, 30 dp elsewhere. CHANGELOG, handoff. Compile OK; harness render previews/web-spectrum-120dp-2026-12-14.jpg. Not built. [skip ci].
+
+## 2026-12-14 9:12 PM MT: Now Playing per the owner's mockup (branch main)
+Owner approved the mockup ("Yes"): bigger cover (0.76 x width), title info overlaid on the cover, VU meters out, spectrum under the cover in the panel, shorter playback buttons (38 dp), empty area above the timeline cut. Visualizer button left out so the cover keeps its height; tapping the spectrum opens the visualizer. Cover tap kept pending his Lanczos question. CHANGELOG, handoff. Compile OK; harness render previews/now-playing-built-2026-12-14.jpg. Not built. [skip ci].

@@ -302,12 +302,19 @@ final class ProPlayerPage implements PlayerEngine.Listener {
         // ("It should just switch automagically.").
         // bigCol.addView(bigPlaybackSource, ProPages.fullWidth(ctx, 2));
         bigCol.addView(big.panel, ProPages.fullWidth(ctx, 0));
-        bigCol.addView(big.vuRow, ProPages.fullWidth(ctx, 12));
-        bigCol.addView(big.spectrum, ProPages.fullWidth(ctx, 12));
+        // 2026-12-14 (owner's Now Playing mockup, "Yes"): no VU meters ("get rid of those old fashioned
+        // meters"); the spectrum moved into the Now Playing panel, right under the cover. Old:
+        // bigCol.addView(big.vuRow, ProPages.fullWidth(ctx, 12));
+        // bigCol.addView(big.spectrum, ProPages.fullWidth(ctx, 12));
         TextView viz = ProWidgets.metalButton(ctx, null, s(R.string.viz_open), accent, 13f, 9);
         viz.setMinHeight(ProTheme.dpi(ctx, 44));
         viz.setOnClickListener(v -> openButterchurn());
-        bigCol.addView(viz, ProPages.fullWidth(ctx, 6));
+        // 2026-12-14 (mockup): no visualizer button under the panel, so the cover keeps its height; a tap on
+        // the spectrum opens the visualizer instead. Old: bigCol.addView(viz, ProPages.fullWidth(ctx, 6));
+        big.spectrum.setOnClickListener(v -> {
+            if (!c.hasAudioPermission()) c.host.requestAudioPermission();
+            else openButterchurn();
+        });
         // 2026-12-11: the seek bar, transport and volume stay pinned at the bottom of Now Playing;
         // only the part above them scrolls, and the cover shrinks so that part fits when it can.
         // bigCol.addView(big.seekBlock, ProPages.fullWidth(ctx, 8));
@@ -320,7 +327,12 @@ final class ProPlayerPage implements PlayerEngine.Listener {
         bigMode.addView(bigScroll, new LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, 0, 1f));
         // LinearLayout bigBottom = ProPages.column(ctx);
         bigBottom = ProPages.column(ctx);  // 2026-12-14: a field, so the mode buttons can move here
-        bigBottom.addView(big.seekBlock, ProPages.fullWidth(ctx, 6));
+        // 2026-12-14 (mockup): the empty strip above the timeline is cut; the seek bar sits level with
+        // the top rivets ("cut off the area above the timeline"). Old:
+        // bigBottom.addView(big.seekBlock, ProPages.fullWidth(ctx, 6));
+        bigBottom.setPadding(bigBottom.getPaddingLeft(), ProTheme.dpi(ctx, 2), bigBottom.getPaddingRight(),
+                bigBottom.getPaddingBottom());
+        bigBottom.addView(big.seekBlock, ProPages.fullWidth(ctx, 0));
         bigBottom.addView(big.transport, ProPages.fullWidth(ctx, 6));
         // bigBottom.addView(big.volumeRow, ProPages.fullWidth(ctx, 6));
         bigBottom.addView(big.volumeRow, ProPages.fullWidth(ctx, 0));
@@ -733,8 +745,11 @@ final class ProPlayerPage implements PlayerEngine.Listener {
                 panel.addView(top, ProPages.fullWidth(ctx, 0));
                 // Big, but small enough that the VU meters show without scrolling on a phone.
                 android.util.DisplayMetrics dm = ctx.getResources().getDisplayMetrics();
-                int side = Math.min(Math.min(ProTheme.dpi(ctx, 300), dm.widthPixels - ProTheme.dpi(ctx, 110)),
-                        (int) (dm.heightPixels * 0.27f));
+                // 2026-12-14 (mockup): bigger, about three quarters of the screen width ("Bigger than this,
+                // but not as big as the full width"); fitBigArt still shrinks it on short screens. Old:
+                // int side = Math.min(Math.min(ProTheme.dpi(ctx, 300), dm.widthPixels - ProTheme.dpi(ctx, 110)),
+                //         (int) (dm.heightPixels * 0.27f));
+                int side = (int) (dm.widthPixels * 0.76f);
                 artMaxSide = side;
                 LinearLayout.LayoutParams alp = new LinearLayout.LayoutParams(side, side);
                 alp.gravity = Gravity.CENTER_HORIZONTAL;
@@ -756,12 +771,35 @@ final class ProPlayerPage implements PlayerEngine.Listener {
                 // panel.addView(format, ProPages.fullWidth(ctx, 4));
                 LinearLayout bigWindow = new LinearLayout(ctx);
                 bigWindow.setOrientation(LinearLayout.VERTICAL);
-                bigWindow.setBackground(new MetalPanelDrawable(ctx, MetalPanelDrawable.SUNKEN, 10, accent));
-                bigWindow.setPadding(ProTheme.dpi(ctx, 12), ProTheme.dpi(ctx, 8), ProTheme.dpi(ctx, 12), ProTheme.dpi(ctx, 8));
+                // 2026-12-14 (mockup): the title, artist and status lie over the bottom of the cover on a
+                // dark fade, so they take no height ("overlay the title info onto the image so it doesn't
+                // waste height"). Old:
+                // bigWindow.setBackground(new MetalPanelDrawable(ctx, MetalPanelDrawable.SUNKEN, 10, accent));
+                // bigWindow.setPadding(ProTheme.dpi(ctx, 12), ProTheme.dpi(ctx, 8), ProTheme.dpi(ctx, 12), ProTheme.dpi(ctx, 8));
+                android.graphics.drawable.GradientDrawable fade = new android.graphics.drawable.GradientDrawable(
+                        android.graphics.drawable.GradientDrawable.Orientation.TOP_BOTTOM,
+                        new int[]{0x00000000, 0xA0000000, 0xE6000000});
+                float fr = ProTheme.dp(ctx, 13);
+                fade.setCornerRadii(new float[]{0, 0, 0, 0, fr, fr, fr, fr});
+                bigWindow.setBackground(fade);
+                bigWindow.setPadding(ProTheme.dpi(ctx, 12), ProTheme.dpi(ctx, 40), ProTheme.dpi(ctx, 12), ProTheme.dpi(ctx, 12));
+                for (TextView tv : new TextView[]{title, artist, format}) {
+                    tv.setShadowLayer(ProTheme.dp(ctx, 3), 0, ProTheme.dp(ctx, 1), 0xCC000000);
+                }
                 bigWindow.addView(title, ProPages.fullWidth(ctx, 0));
                 bigWindow.addView(artist, ProPages.fullWidth(ctx, 2));
                 bigWindow.addView(format, ProPages.fullWidth(ctx, 4));
-                panel.addView(bigWindow, ProPages.fullWidth(ctx, 14));
+                // panel.addView(bigWindow, ProPages.fullWidth(ctx, 14));
+                int wi = ProTheme.dpi(ctx, 5);  // ArtView's inset
+                FrameLayout.LayoutParams wlp = new FrameLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT,
+                        ViewGroup.LayoutParams.WRAP_CONTENT, Gravity.BOTTOM);
+                wlp.setMargins(wi, 0, wi, wi);
+                artBox.addView(bigWindow, wlp);
+                // 2026-12-14 (mockup): the spectrum right under the cover, inside this panel.
+                LinearLayout.LayoutParams bsp = new LinearLayout.LayoutParams(side, ProTheme.dpi(ctx, 56));
+                bsp.gravity = Gravity.CENTER_HORIZONTAL;
+                bsp.topMargin = ProTheme.dpi(ctx, 10);
+                panel.addView(spectrum, bsp);
 
                 vuRow = new LinearLayout(ctx);
                 vuRow.setOrientation(LinearLayout.HORIZONTAL);
@@ -780,7 +818,12 @@ final class ProPlayerPage implements PlayerEngine.Listener {
 
                 seekBlock = new LinearLayout(ctx);
                 seekBlock.setOrientation(LinearLayout.VERTICAL);
-                seekBlock.addView(seek, ProPages.fullWidth(ctx, 0));
+                // 2026-12-14 (mockup): the seek bar sits between the top rivets. Old:
+                // seekBlock.addView(seek, ProPages.fullWidth(ctx, 0));
+                LinearLayout.LayoutParams skp = ProPages.fullWidth(ctx, 0);
+                skp.leftMargin = ProTheme.dpi(ctx, 14);
+                skp.rightMargin = ProTheme.dpi(ctx, 14);
+                seekBlock.addView(seek, skp);
                 LinearLayout times = new LinearLayout(ctx);
                 times.setOrientation(LinearLayout.HORIZONTAL);
                 times.setPadding(ProTheme.dpi(ctx, 6), 0, ProTheme.dpi(ctx, 6), 0);
@@ -888,7 +931,9 @@ final class ProPlayerPage implements PlayerEngine.Listener {
             //             ViewGroup.LayoutParams.WRAP_CONTENT, Gravity.CENTER));
             //     transport.addView(cell, lp);
             // }
-            int th = isBig ? 54 : 42;
+            // 2026-12-14 (mockup): shorter Now Playing buttons ("Reduce the height of the playback buttons"). Old:
+            // int th = isBig ? 54 : 42;
+            int th = isBig ? 38 : 42;
             for (ProPlayerViews.IconButton b : new ProPlayerViews.IconButton[]{prev, pause, play, next, stop}) {
                 // 2026-12-11: buttons and stacked button rows touch ("No space. Just stick rows of buttons together.").
                 b.flush().boxed(60, th);
@@ -2536,6 +2581,9 @@ final class ProPlayerPage implements PlayerEngine.Listener {
             lp.width = want;
             lp.height = want;
             big.artBox.setLayoutParams(lp);
+            // 2026-12-14 (mockup): the spectrum under the cover keeps the cover's width.
+            ViewGroup.LayoutParams sp = big.spectrum.getLayoutParams();
+            if (sp != null) { sp.width = want; big.spectrum.setLayoutParams(sp); }
         }
     }
 

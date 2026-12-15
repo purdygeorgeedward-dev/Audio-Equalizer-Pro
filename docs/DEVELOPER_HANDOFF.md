@@ -28,6 +28,7 @@ Subscriptions (code pushed 2026-12-13/14, first built in beta.31). Owner: "Look 
 - Krimble's KrimblePaywall.java (GPL-3.0) used as a design model only; no code copied.
 
 Pushed since beta.36 (not built):
+- Now Playing per the owner's mockup (previews/now-playing-mockup-2026-12-14.jpg): cover 0.76 x screen width (fitBigArt still shrinks it, and the spectrum follows its width); title window overlaid on the cover with a gradient; VU row and visualizer button no longer added (spectrum tap opens Butterchurn); spectrum 56 dp inside the panel; transport 38 dp in big view; bigBottom top padding 2 dp, seek bar inset 14 dp between the rivets. Cover tap to full width kept for now (owner asked about Lanczos).
 - Web view: the list-view spectrum beside the cover is 120 dp tall instead of 30 dp (ProPlayerPage.applySub). Owner: "Just make the one at the top a lot bigger."
 
 Built in beta.36 (were "Pushed since beta.35"):
