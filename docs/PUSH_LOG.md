@@ -1191,3 +1191,6 @@ Owner: "Fix it and build it." Version commit 51ee082; target branch release-1.0.
 
 ## 2026-12-15 8:28 AM MT: crash logger (branch main)
 Owner reported a crash on load after installing over an older version ("clearing the cache is not a fix"); cause not found in code checks or test launches, so a crash logger was proposed. Owner: "Yes. Definitely a must." New AepApplication (manifest android:name) installs CrashLog first; a crash is saved to files/last-crash.txt (not the cache) and CrashReportActivity shows it on the next launch with Copy and Open app; MainActivity.onCreate opens the report first and its onDestroy skips teardown in that case. Strings crash_report_*. Compiles; report screen rendered at his phone size. Not built. [skip ci].
+
+## 2026-12-15 8:36 AM MT: crash report Copy button shows "Copied" itself (branch main)
+CI #53 for beta.39 failed one unit test: only KokerStatus may call Toast.makeText. The crash report's Copy button now changes its own text to "Copied" instead of a toast, so the screen still uses no app classes. Pushed to main and release-1.0.0-beta.39. [skip ci].

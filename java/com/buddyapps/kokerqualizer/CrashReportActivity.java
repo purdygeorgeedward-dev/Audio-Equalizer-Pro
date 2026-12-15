@@ -14,7 +14,6 @@ import android.widget.Button;
 import android.widget.LinearLayout;
 import android.widget.ScrollView;
 import android.widget.TextView;
-import android.widget.Toast;
 
 /**
  * 2026-12-15: shows the error saved by {@link CrashLog} on the launch after a crash. Built from plain
@@ -76,7 +75,8 @@ public class CrashReportActivity extends Activity {
         copy.setOnClickListener(v -> {
             ClipboardManager cm = (ClipboardManager) getSystemService(CLIPBOARD_SERVICE);
             if (cm != null) cm.setPrimaryClip(ClipData.newPlainText("Audio Everything Pro crash", text));
-            Toast.makeText(this, R.string.crash_report_copied, Toast.LENGTH_SHORT).show();
+            // The app's tests allow toasts only through KokerStatus; this screen uses no app classes, so the button says it.
+            copy.setText(R.string.crash_report_copied);
         });
         Button open = button(getString(R.string.crash_report_open), d);
         open.setOnClickListener(v -> { CrashLog.clear(this); openApp(); });
