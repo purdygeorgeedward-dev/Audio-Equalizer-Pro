@@ -7,6 +7,8 @@ All notable changes to **Audio Everything Pro** (formerly **Audio Equalizer Pro*
 
 ## [Unreleased]
 
+## [1.0.0-beta.37] - 2026-12-15
+
 - Player: one scrolling page of two full screens. The top screen is Now Playing with the seek bar, playback buttons, volume and mode buttons; the next screen down is the current mode's selector (playlist, folders, stations, settings or podcast episodes). Swipe up or tap a mode button to go down to it; swipe down or press Back to go up. A list scrolls inside its screen first. Web stays on Now Playing. The list-view button on the cover is gone.
 - Now Playing (owner's mockup): one metal frame instead of two; no NOW PLAYING title row; the cover is clean, with the title, artist and format line in white centred over a taller spectrum analyzer (104 dp). Tapping the analyzer still opens the full-screen visualizer.
 - Now Playing: tapping the cover blows it up to the panel width with Lanczos resampling, so a small cover stays clean instead of soft.
