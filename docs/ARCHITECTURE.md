@@ -117,6 +117,9 @@ The dependency rule is one-way: **entry points → controllers → state → eng
 | `TwoScreenPager.java` | (2026-12-15) The player page: two children, each one screen tall, scrolled to 0 or one screen. Screen 0 is Now Playing with the controls and mode buttons (`bigMode`), screen 1 the mode's selector (`listMode`). Takes a vertical drag only when no view under the finger can still scroll that way; snaps by fling or halfway; `Listener.onScreenChanged` keeps `PlayerStore.bigView` in step |
 | `TempoDetector.java` · `FileTempo.java` · `LiveTempo.java` | (2026-12-15) Own BPM code (the free libraries checked are GPL-3). `TempoDetector`: onset envelope (spectral flux in `Flux` for files), autocorrelation, 4-beat comb, half-beat check for 3:2, octave pick near 120 BPM, confidence. `FileTempo`: decodes 90 s of an own file with `MediaExtractor`/`MediaCodec` on a worker thread and caches the result in `file_tempo` (0 = no steady beat). `LiveTempo`: fed by `EqEngine.processWave` RMS, 16 s window, reports only above confidence 1.6 |
 | `CoverResample.java` | (2026-12-15) Separable Lanczos (a = 3) for the full-width cover; run on `ProPlayerPage`'s `io` executor |
+| `AepApplication.java` | (2026-12-15) Application class; installs `CrashLog` in `attachBaseContext` |
+| `CrashLog.java` | (2026-12-15) Default uncaught-exception handler; saves the error to `files/last-crash.txt`, then hands on to Android's handler |
+| `CrashReportActivity.java` | (2026-12-15) Plain-views screen that shows the saved crash on the next launch; `MainActivity.onCreate` opens it first when a report exists |
 | `OnlineCoverArt.java` · `AlbumArtMatch.java` | Optional cover lookup for tracks with no embedded art: MusicBrainz then Cover Art Archive, at most one request per 1.1 s, memory cache only. Off by default (Player › Settings). The owner chose MusicBrainz's $0 tier until the app earns money; a public release needs a paid MetaBrainz plan |
 
 <a id="podcasts"></a>

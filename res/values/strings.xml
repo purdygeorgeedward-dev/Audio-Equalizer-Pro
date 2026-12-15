@@ -615,4 +615,10 @@
     <string name="cover_service_error">The cover service did not return usable artwork.</string>
     <string name="cover_retry">Retry cover lookup</string>
     <string name="player_online_cover_notice">When enabled, the app sends artist and album name (or single title) to MusicBrainz if a local track has no embedded cover. It loads art from the Cover Art Archive. No audio or file paths are sent.</string>
+    <!-- 2026-12-15: crash report shown on the launch after a crash -->
+    <string name="crash_report_title">The app crashed</string>
+    <string name="crash_report_note">This is the error from the last crash. Copy it or take a screenshot and send it to the developer.</string>
+    <string name="crash_report_copy">Copy</string>
+    <string name="crash_report_copied">Copied</string>
+    <string name="crash_report_open">Open app</string>
 </resources>

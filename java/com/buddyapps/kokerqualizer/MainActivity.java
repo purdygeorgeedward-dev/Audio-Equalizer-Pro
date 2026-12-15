@@ -146,6 +146,13 @@ public class MainActivity extends Activity implements DrawerPanels.Host {
     @Override
     protected void onCreate(Bundle savedInstanceState) {
         super.onCreate(savedInstanceState);
+        // 2026-12-15: after a crash, show the saved error first (owner: "Yes. Definitely a must.").
+        if (CrashLog.has(this)) {
+            crashReportShown = true;
+            startActivity(new Intent(this, CrashReportActivity.class));
+            finish();
+            return;
+        }
         store = EqStore.get(this);
         ProTheme.applyAccentTheme(this); // 2026-12-08: dialogs and menus follow the app accent
         // 2026-12-07: in-app YouTube player removed (YouTube developer policies; equalizer only).
@@ -195,6 +202,9 @@ public class MainActivity extends Activity implements DrawerPanels.Host {
 
     /** 2026-12-13: covers the app while there's no subscription; see ProPaywall. */
     private ProPaywall paywall;
+
+    /** 2026-12-15: true when onCreate handed over to {@link CrashReportActivity} and finished at once. */
+    private boolean crashReportShown;
 
     // 2026-12-07: the player's notification brings the app forward on the PLAYER tab.
     @Override
@@ -474,6 +484,8 @@ public class MainActivity extends Activity implements DrawerPanels.Host {
 
     @Override
     protected void onDestroy() {
+        // 2026-12-15: onCreate stopped early to show the crash report; nothing else was set up.
+        if (crashReportShown) { super.onDestroy(); return; }
         if (paywall != null) paywall.detach();
         stateRefreshHandler.removeCallbacks(stateRefreshTask);
         stateRefreshHandler.removeCallbacks(playAudioCheckTask);

@@ -35,7 +35,9 @@
     <uses-permission android:name="android.permission.ACCESS_FINE_LOCATION" />
     -->
 
+    <!-- 2026-12-15: AepApplication installs the crash logger before anything else runs. -->
     <application
+        android:name=".AepApplication"
         android:label="@string/app_name"
         android:icon="@mipmap/ic_launcher"
         android:roundIcon="@mipmap/ic_launcher_round"
@@ -60,6 +62,11 @@
             </intent-filter>
         </activity>
 
+        <!-- 2026-12-15: shows the error saved by the crash logger on the launch after a crash. -->
+        <activity
+            android:name=".CrashReportActivity"
+            android:exported="false"
+            android:configChanges="orientation|screenSize|keyboardHidden" />
         <activity
             android:name=".CarModeActivity"
             android:exported="false"

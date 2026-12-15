@@ -1188,3 +1188,6 @@ Owner after beta.37: "When player is selected it has to start with the player UI
 
 ## 2026-12-15 6:50 AM MT: build 1.0.0-beta.38, code 85 (branch main)
 Owner: "Fix it and build it." Version commit 51ee082; target branch release-1.0.0-beta.38 at 51ee082; CI #52 (run 49554716220) passed, 388 assertions, APK artifact 16887120601 and AAB 16886950717 (expire Dec 29). Release notes docs/releases/v1.0.0-beta.38.md; releases README, RELEASING (next code 86), ROADMAP, handoff. Tag v1.0.0-beta.38 is the owner's. [skip ci].
+
+## 2026-12-15 8:28 AM MT: crash logger (branch main)
+Owner reported a crash on load after installing over an older version ("clearing the cache is not a fix"); cause not found in code checks or test launches, so a crash logger was proposed. Owner: "Yes. Definitely a must." New AepApplication (manifest android:name) installs CrashLog first; a crash is saved to files/last-crash.txt (not the cache) and CrashReportActivity shows it on the next launch with Copy and Open app; MainActivity.onCreate opens the report first and its onDestroy skips teardown in that case. Strings crash_report_*. Compiles; report screen rendered at his phone size. Not built. [skip ci].

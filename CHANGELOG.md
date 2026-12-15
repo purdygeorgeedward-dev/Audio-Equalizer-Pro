@@ -7,6 +7,8 @@ All notable changes to **Audio Everything Pro** (formerly **Audio Equalizer Pro*
 
 ## [Unreleased]
 
+- Crash logger: when the app crashes, the error is saved on the phone and shown on the next launch, with Copy and Open app buttons. Android's own crash dialog shows no error text, so this is how crashes after an update can be traced.
+
 ## [1.0.0-beta.38] - 2026-12-15
 
 - Player: tapping Player always opens Now Playing, never the track or episode list (beta.37 could open on the list, with no playback or mode buttons in view).
