@@ -593,7 +593,7 @@
     <string name="player_folder_songs_here">Songs in this folder</string>
     <string name="player_open_folders_list">Full-screen folders</string>
     <string name="viz_open">Full-screen Visualizer</string>
-    <string name="viz_local_only">Play a local track to try the full-screen visualizer.</string>
+    <string name="viz_local_only">Play a local track or podcast to try the full-screen visualizer.</string>
     <string name="viz_aurora">Aurora Tunnel</string>
     <string name="viz_ember">Ember Current</string>
     <string name="viz_orbit">Indigo Orbit</string>

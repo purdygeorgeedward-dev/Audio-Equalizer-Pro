@@ -3399,7 +3399,8 @@ final class ProPlayerPage implements PlayerEngine.Listener {
 
     private void openButterchurn() {
         if (butterchurn != null) return;
-        if (externalPlayback || !engine.isPlaying() || engine.onPodcast() || engine.onRadio()) {
+        // Podcasts use the same in-app audio session as local tracks.
+        if (externalPlayback || !engine.isPlaying() || engine.onRadio()) {
             hint(R.string.viz_local_only);
             return;
         }
