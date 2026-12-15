@@ -106,11 +106,40 @@ public class EqService extends Service {
         }
     }
 
+    // 2026-12-15: crash on update (ForegroundServiceDidNotStartInTimeException). Android crashes the app
+    // when the service is stopped after startForegroundService() but before onStartCommand() has called
+    // startForeground(). The paywall did exactly that on launch. Starts are counted here, and a stop that
+    // arrives while one is pending waits until the service has gone foreground (see stopSafely).
+    private static final java.util.concurrent.atomic.AtomicInteger pendingFgStarts =
+            new java.util.concurrent.atomic.AtomicInteger();
+    private static volatile boolean stopWhenStarted = false;
+
+    /** Starts the service in the foreground and counts the start; use instead of startForegroundService. */
+    static void startForegroundCounted(Context ctx, Intent i) {
+        pendingFgStarts.incrementAndGet();
+        try {
+            ctx.startForegroundService(i);
+        } catch (Throwable t) {
+            pendingFgStarts.updateAndGet(v -> Math.max(0, v - 1));
+            throw t;
+        }
+    }
+
+    /** Stops the service without tripping Android's foreground-start timeout. */
+    public static void stopSafely(Context ctx) {
+        if (pendingFgStarts.get() > 0) {
+            stopWhenStarted = true;
+            return;
+        }
+        try { ctx.stopService(new Intent(ctx, EqService.class)); } catch (Throwable ignored) {}
+    }
+
     public static void startOrRefresh(Context ctx) {
         Intent i = new Intent(ctx, EqService.class);
         i.setAction(ACTION_REFRESH);
         try {
-            ctx.startForegroundService(i);
+            // 2026-12-15: counted start. Old: ctx.startForegroundService(i);
+            startForegroundCounted(ctx, i);
         } catch (Throwable t) {
             Log.w(TAG, "startForegroundService blocked: " + t.getMessage());
             EqEngine.get(ctx).applyCurrent();
@@ -146,7 +175,8 @@ public class EqService extends Service {
         KokerWidgetProvider.updateAll(app);
         KokerMiniWidgetProvider.updateAll(app);
         EqTileService.requestRefresh(app);
-        try { app.stopService(new Intent(app, EqService.class)); } catch (Throwable ignored) {}
+        // 2026-12-15: Old: try { app.stopService(new Intent(app, EqService.class)); } catch (Throwable ignored) {}
+        stopSafely(app);
     }
 
     public static void applyBtRuleDirect(Context ctx, EqStore.BtDeviceRule rule, boolean launchCar) {
@@ -486,6 +516,17 @@ public class EqService extends Service {
     @Override
     public int onStartCommand(Intent intent, int flags, int startId) {
         boolean fgOk = ensureForeground();
+        // 2026-12-15: this start is answered; if a stop came in while it was pending, do it now.
+        int stillPending = pendingFgStarts.updateAndGet(v -> Math.max(0, v - 1));
+        if (stopWhenStarted) {
+            if (stillPending == 0) {
+                stopWhenStarted = false;
+                EqEngine.get(this).stopVisualizer();
+                EqEngine.get(this).releaseDsp();
+                stopSelf();
+            }
+            return START_NOT_STICKY;
+        }
         // 2026-12-13: all or nothing (owner): without the subscription the equalizer doesn't run,
         // whatever started it (widget, tile, Bluetooth or boot). hasAccess() fails open; see ProSubscription.
         if (!ProSubscription.get(this).hasAccess()) {

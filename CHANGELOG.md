@@ -7,6 +7,8 @@ All notable changes to **Audio Everything Pro** (formerly **Audio Equalizer Pro*
 
 ## [Unreleased]
 
+- Fixed the crash on launch after updating over an older version (ForegroundServiceDidNotStartInTimeException). The paywall stopped the equalizer service before it had finished starting; a stop now waits until the service is running in the foreground.
+
 ## [1.0.0-beta.39] - 2026-12-15
 
 - Crash logger: when the app crashes, the error is saved on the phone and shown on the next launch, with Copy and Open app buttons. Android's own crash dialog shows no error text, so this is how crashes after an update can be traced.

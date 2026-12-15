@@ -60,6 +60,8 @@ final class ProPaywall implements ProSubscription.Listener {
     private void stopEverything() {
         PlayerEngine player = PlayerEngine.peek();
         if (player != null) player.shutdown();
-        try { act.stopService(new Intent(act, EqService.class)); } catch (Throwable ignored) {}
+        // 2026-12-15: stopping before the service went foreground crashed the app on update.
+        // Old: try { act.stopService(new Intent(act, EqService.class)); } catch (Throwable ignored) {}
+        EqService.stopSafely(act);
     }
 }

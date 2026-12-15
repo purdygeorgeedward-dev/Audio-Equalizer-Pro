@@ -148,7 +148,8 @@ public class BluetoothAndBootReceiver extends BroadcastReceiver {
         if (name != null) svc.putExtra(EqService.EXTRA_BT_NAME, name);
 
         try {
-            context.startForegroundService(svc);
+            // 2026-12-15: counted start (see EqService.stopSafely). Old: context.startForegroundService(svc);
+            EqService.startForegroundCounted(context, svc);
         } catch (Throwable t) {
             // Android 14+ background FGS restriction fallback: apply rule directly without crashing
             if (EqService.ACTION_BT_CONNECTED.equals(serviceAction)) {
