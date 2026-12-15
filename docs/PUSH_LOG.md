@@ -1185,3 +1185,6 @@ Owner: "Put it all together, then push it all and build it." "And aab". Version 
 
 ## 2026-12-15 6:05 AM MT: player opens on Now Playing, full-size cover, smooth scrolling, no text outline (branch main)
 Owner after beta.37: "When player is selected it has to start with the player UI", "Keep the top until the user decides to fold it away, but the UI should scroll down smoothly as needed.", "Fix it and build it." TwoScreenPager free scrolling (snapping version commented out), fitBigArt off, showNowPlaying on entering Player, bigView starts true, no text shadow. Renders at his phone size checked; crash walk passed. [skip ci].
+
+## 2026-12-15 6:50 AM MT: build 1.0.0-beta.38, code 85 (branch main)
+Owner: "Fix it and build it." Version commit 51ee082; target branch release-1.0.0-beta.38 at 51ee082; CI #52 (run 49554716220) passed, 388 assertions, APK artifact 16887120601 and AAB 16886950717 (expire Dec 29). Release notes docs/releases/v1.0.0-beta.38.md; releases README, RELEASING (next code 86), ROADMAP, handoff. Tag v1.0.0-beta.38 is the owner's. [skip ci].

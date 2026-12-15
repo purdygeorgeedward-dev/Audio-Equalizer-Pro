@@ -3,11 +3,12 @@
 The full handoff and the developer journal live on the docs branch
 [`docs/developer-handoff-2026-12-11`](https://github.com/purdygeorgeedward-dev/Audio-Everything-Pro/blob/docs/developer-handoff-2026-12-11/docs/DEVELOPER_HANDOFF.md). Read that first.
 
-Current build (2026-12-15): **1.0.0-beta.37**, versionCode **84**, source `84932e9`, target branch
-`release-1.0.0-beta.37`, [CI #51](https://github.com/purdygeorgeedward-dev/Audio-Everything-Pro/actions/runs/49536018584)
+Current build (2026-12-15): **1.0.0-beta.38**, versionCode **85**, source `51ee082`, target branch
+`release-1.0.0-beta.38`, [CI #52](https://github.com/purdygeorgeedward-dev/Audio-Everything-Pro/actions/runs/49554716220)
 (APK and signed `.aab`, 388 assertions). The Play Console foreground service demo video is still to be recorded
-(owner: "When we do the demo video it needs to be the next build."; steps in [PLAY_FGS_DECLARATION.md](PLAY_FGS_DECLARATION.md)). Next build takes versionCode **85**. Build steps: [RELEASING.md § Every build](RELEASING.md#every-build).
-Release notes for beta.37 cover everything since beta.36. Tags `v1.0.0-beta.32` to `.37` and the GitHub releases are the owner's.
+(owner: "When we do the demo video it needs to be the next build."; steps in [PLAY_FGS_DECLARATION.md](PLAY_FGS_DECLARATION.md)). Next build takes versionCode **86**. Build steps: [RELEASING.md § Every build](RELEASING.md#every-build).
+Release notes for beta.38 cover everything since beta.37. Tags `v1.0.0-beta.32` to `.38` and the GitHub releases are the owner's.
+<!-- 2026-12-15 old: beta.37, code 84, 84932e9, CI #51 run 49536018584 -->
 <!-- 2026-12-15 old: beta.36, code 83, a72a380, CI #50 run 49412721174 -->
 <!-- 2026-12-14 old: beta.35, code 82, d230eec, CI #49 run 49409215218 -->
 <!-- 2026-12-14 old: beta.34, code 81, 2a7b3d6, CI #48 run 49358345334 -->
@@ -28,7 +29,10 @@ Subscriptions (code pushed 2026-12-13/14, first built in beta.31). Owner: "Look 
 - Licenses: billing and Play services under the Android SDK License (no commercial-use bar); DataTransport, AndroidX, listenablefuture Apache 2.0. NOTICE and `res/raw/notice.txt` updated.
 - Krimble's KrimblePaywall.java (GPL-3.0) used as a design model only; no code copied.
 
-Pushed since beta.37 (not built):
+Pushed since beta.38 (not built):
+- (none)
+
+Built in beta.38 (were "Pushed since beta.37"):
 - 2026-12-15 after beta.37 on the owner's phone ("The new build is shit."): it opened on the selector (saved `bigView` false) and `fitBigArt` shrank the cover to about 40% because the header and controls left little room; the harness missed it (one layout pass, other screen size). Owner: "When player is selected it has to start with the player UI, not the selection of tracks or episodes." and "The top doesnt have to be folded away. Keep the top until the user decides to fold it away, but the UI should scroll down smoothly as needed." Changes: `PlayerStore.bigView` always starts true; `ProUiController.selectTab` calls `ProPlayerPage.showNowPlaying()` when Player is reached from another tab; `TwoScreenPager` scrolls freely (Now Playing at its natural height, at least one screen; selector one screen; fling, no snap; `settle()` reports the screen); `fitBigArt` returns at once. Title/artist/format shadow removed (owner on the no-outline mockup: "Better."). Harness now renders at the owner's phone size (411 x 797 dp, 420 dpi) with several layout passes (PhonePlayerTest, outside the repo).
 
 Built in beta.37 (were "Pushed since beta.36"):
