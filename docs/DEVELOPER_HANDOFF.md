@@ -3,11 +3,12 @@
 The full handoff and the developer journal live on the docs branch
 [`docs/developer-handoff-2026-12-11`](https://github.com/purdygeorgeedward-dev/Audio-Everything-Pro/blob/docs/developer-handoff-2026-12-11/docs/DEVELOPER_HANDOFF.md). Read that first.
 
-Current build (2026-12-14): **1.0.0-beta.36**, versionCode **83**, source `a72a380`, target branch
-`release-1.0.0-beta.36`, [CI #50](https://github.com/purdygeorgeedward-dev/Audio-Everything-Pro/actions/runs/49412721174)
+Current build (2026-12-15): **1.0.0-beta.37**, versionCode **84**, source `84932e9`, target branch
+`release-1.0.0-beta.37`, [CI #51](https://github.com/purdygeorgeedward-dev/Audio-Everything-Pro/actions/runs/49536018584)
 (APK and signed `.aab`, 388 assertions). The Play Console foreground service demo video is still to be recorded
-(owner: "When we do the demo video it needs to be the next build."; steps in [PLAY_FGS_DECLARATION.md](PLAY_FGS_DECLARATION.md)). Next build takes versionCode **84**. Build steps: [RELEASING.md § Every build](RELEASING.md#every-build).
-Release notes for beta.36 cover everything since beta.35. Tags `v1.0.0-beta.32` to `.36` and the GitHub releases are the owner's.
+(owner: "When we do the demo video it needs to be the next build."; steps in [PLAY_FGS_DECLARATION.md](PLAY_FGS_DECLARATION.md)). Next build takes versionCode **85**. Build steps: [RELEASING.md § Every build](RELEASING.md#every-build).
+Release notes for beta.37 cover everything since beta.36. Tags `v1.0.0-beta.32` to `.37` and the GitHub releases are the owner's.
+<!-- 2026-12-15 old: beta.36, code 83, a72a380, CI #50 run 49412721174 -->
 <!-- 2026-12-14 old: beta.35, code 82, d230eec, CI #49 run 49409215218 -->
 <!-- 2026-12-14 old: beta.34, code 81, 2a7b3d6, CI #48 run 49358345334 -->
 <!-- 2026-12-14 old: beta.33, code 80, fcd4ec0, CI #47 run 49352036071 -->
@@ -27,7 +28,10 @@ Subscriptions (code pushed 2026-12-13/14, first built in beta.31). Owner: "Look 
 - Licenses: billing and Play services under the Android SDK License (no commercial-use bar); DataTransport, AndroidX, listenablefuture Apache 2.0. NOTICE and `res/raw/notice.txt` updated.
 - Krimble's KrimblePaywall.java (GPL-3.0) used as a design model only; no code copied.
 
-Pushed since beta.36 (not built):
+Pushed since beta.37 (not built):
+- (none)
+
+Built in beta.37 (were "Pushed since beta.36"):
 - 2026-12-15 one scrolling page (owner: "How about scroll down for selection?" ... "All one scrolling screen." ... "Below the mode buttons and all." ... "Make it work."; mockup previews/now-playing-scroll-podcasts-mockup-2026-12-15g.jpg): new `TwoScreenPager` (vertical two-screen pager; children measured to its size; drags past touch slop and 1.5x more vertical than horizontal move the page unless a view under the finger can still scroll that way; snaps by fling or halfway). `ProPlayerPage.build()` puts `bigMode` (screen 0) and `listMode` (screen 1) in it; `ps.bigView` now means screen 0 and is synced by the pager listener; `applyMode` calls `pager.setScreen`. Mode buttons always in `bigBottom`. `listMode` no longer shows the small Now Playing panel, transport, volume or compact strip (`syncCompactPlayerVisibility`). Mode buttons slide down to the selector, Web stays on screen 0. Back: selector → Now Playing (`backWithinPlayer`, `closePodcastPage` after podcast lists); `closeOpenFolder` only on screen 1. `PlayerStore.bigView` defaults true. `onAudioFrame` always feeds the big spectrum.
 - 2026-12-15 Now Playing per mockup f (owner: "That screenshot above is perfect."): big panel has no frame of its own (one frame, `bigCol`'s); no NOW PLAYING title row or list-view button; `specBox` FrameLayout holds the big `SpectrumBarsView` (104 dp) with title, artist and format centred over it in white with black shadows; `fitBigArt` sizes `specBox`.
 - 2026-12-15 cover tap resamples: `CoverResample.lanczos` (a = 3, separable, own code) on the `io` executor when the cover is narrower than the panel; `resampleCover`/`coverSource` in `ProPlayerPage`.

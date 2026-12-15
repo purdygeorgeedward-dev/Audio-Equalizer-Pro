@@ -2,12 +2,14 @@
 
 This is a record of source versions and test builds, not a list of published releases. GitHub Actions artifacts are temporary. A passing CI run is not a phone test or a Google Play release. Every entry below is intended to be marked **Pre-release** in GitHub. Each linked note includes the exact target commit, intended tag, title, and Android version code. Tags and release entries are not created by this documentation.
 
-**Latest successful build:** beta.36 (code 83), December 14 at 3:50 p.m. MST. Public GitHub releases are source-only; see the [release procedure](../RELEASING.md).
+<!-- 2026-12-15 old: **Latest successful build:** beta.36 (code 83), December 14 at 3:50 p.m. MST. -->
+**Latest successful build:** beta.37 (code 84), December 15 at 5:07 a.m. MST. Public GitHub releases are source-only; see the [release procedure](../RELEASING.md).
 
 **GitHub release gaps checked December 13 MST:** beta.14 and beta.18–beta.29 have documented passing builds but no public release entries. Earlier undotted `betaN` versions are historical test records. Keep any backfill source-only and distinguish original build dates from publication dates.
 
 | Version as recorded | Android code | Source | What changed | Build evidence |
 |---|---:|---|---|---|
+| [1.0.0-beta.37](v1.0.0-beta.37.md) | 84 | [`84932e9`](https://github.com/purdygeorgeedward-dev/Audio-Everything-Pro/commit/84932e9) | One scrolling player page (Now Playing, then the selector); one Now Playing for everything with the title over a taller analyzer; Lanczos full-width cover; BPM. | [CI #51 passed](https://github.com/purdygeorgeedward-dev/Audio-Everything-Pro/actions/runs/49536018584), APK and `.aab` |
 | [1.0.0-beta.36](v1.0.0-beta.36.md) | 83 | [`a72a380`](https://github.com/purdygeorgeedward-dev/Audio-Everything-Pro/commit/a72a380) | EQ and spectrum follow the other app in Web (paused built-in player releases its session). | [CI #50 passed](https://github.com/purdygeorgeedward-dev/Audio-Everything-Pro/actions/runs/49412721174), APK and `.aab` |
 | [1.0.0-beta.35](v1.0.0-beta.35.md) | 82 | [`d230eec`](https://github.com/purdygeorgeedward-dev/Audio-Everything-Pro/commit/d230eec) | Web play/pause always reach the shown app; wider Link button with thin gaps in the EQ preset row. | [CI #49 passed](https://github.com/purdygeorgeedward-dev/Audio-Everything-Pro/actions/runs/49409215218), APK and `.aab` |
 | [1.0.0-beta.34](v1.0.0-beta.34.md) | 81 | [`2a7b3d6`](https://github.com/purdygeorgeedward-dev/Audio-Everything-Pro/commit/2a7b3d6) | Web is the player switch and never shows the built-in station; logos looked up for stations with none. | [CI #48 passed](https://github.com/purdygeorgeedward-dev/Audio-Everything-Pro/actions/runs/49358345334), APK and `.aab` |

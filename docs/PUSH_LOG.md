@@ -1179,3 +1179,6 @@ Owner: "That third line is info no one needs." "Yes". Big view no longer adds th
 
 ## 2026-12-15 5:12 AM MT: one scrolling player page, Now Playing per mockup f, Lanczos cover, BPM (branch main)
 Owner: "Implement as needed." (BPM and mockup f), "Make it work." (one scrolling page: Now Playing screen, selector screen below the mode buttons), "Put it all together, then push it all and build it." New TwoScreenPager, TempoDetector, FileTempo, LiveTempo, CoverResample; ProPlayerPage, EqEngine (feeds LiveTempo), PlayerStore (bigView default true). Old code commented out with dates. CHANGELOG, handoff. Compile OK; harness renders of both screens checked; player crash walk (every mode, both screens, every tab) passed. [skip ci].
+
+## 2026-12-15 5:12 AM MT: build 1.0.0-beta.37, code 84 (branch main)
+Owner: "Put it all together, then push it all and build it." "And aab". Version commit 84932e9; target branch release-1.0.0-beta.37 at 84932e9; CI #51 (run 49536018584) passed, 388 assertions, APK artifact 16876899583 and AAB 16877119531 (expire Dec 29). Release notes docs/releases/v1.0.0-beta.37.md; releases README, RELEASING (next code 85), ROADMAP, ARCHITECTURE (TwoScreenPager, TempoDetector, FileTempo, LiveTempo, CoverResample), handoff. Tag v1.0.0-beta.37 is the owner's. [skip ci].
