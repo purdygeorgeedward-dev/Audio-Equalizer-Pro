@@ -788,7 +788,9 @@ final class ProPlayerPage implements PlayerEngine.Listener {
                 }
                 bigWindow.addView(title, ProPages.fullWidth(ctx, 0));
                 bigWindow.addView(artist, ProPages.fullWidth(ctx, 2));
-                bigWindow.addView(format, ProPages.fullWidth(ctx, 4));
+                // 2026-12-14: no third line (format or "External playback controls") on the cover (owner:
+                // "That third line is info no one needs." "Yes"). Old:
+                // bigWindow.addView(format, ProPages.fullWidth(ctx, 4));
                 // panel.addView(bigWindow, ProPages.fullWidth(ctx, 14));
                 int wi = ProTheme.dpi(ctx, 5);  // ArtView's inset
                 FrameLayout.LayoutParams wlp = new FrameLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT,

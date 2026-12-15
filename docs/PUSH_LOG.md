@@ -1173,3 +1173,6 @@ Owner: "In the web view the spectrum analyzer is way too small." "Just make the 
 
 ## 2026-12-14 9:12 PM MT: Now Playing per the owner's mockup (branch main)
 Owner approved the mockup ("Yes"): bigger cover (0.76 x width), title info overlaid on the cover, VU meters out, spectrum under the cover in the panel, shorter playback buttons (38 dp), empty area above the timeline cut. Visualizer button left out so the cover keeps its height; tapping the spectrum opens the visualizer. Cover tap kept pending his Lanczos question. CHANGELOG, handoff. Compile OK; harness render previews/now-playing-built-2026-12-14.jpg. Not built. [skip ci].
+
+## 2026-12-14 9:20 PM MT: no third line on the Now Playing cover (branch main)
+Owner: "That third line is info no one needs." "Yes". Big view no longer adds the format line to the overlay. CHANGELOG, handoff. Compile OK; harness render checked. Not built. [skip ci].
