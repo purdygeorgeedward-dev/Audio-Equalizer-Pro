@@ -127,6 +127,7 @@ Full detail: [push log](https://github.com/purdygeorgeedward-dev/Audio-Equalizer
 | `51ee082` | Dec 15 | Version 1.0.0-beta.38 (code 85); CI #52 run 49554716220 passed |
 | `9f001a7` | Dec 15 | Crash logger: error saved on a crash and shown on the next launch (to trace the crash after installing over an older version) |
 | `0db05da` | Dec 15 | Version 1.0.0-beta.39 (code 86) with the crash logger; CI #54 run 49577252623 passed (CI #53 failed the toast rule, fixed) |
+| `c198212` | Dec 15 | Crash on update fixed: EqService stop waits for startForeground (paywall stopped it too early). Not built. |
 
 Decisions recorded in these days: radio station logos and the old genre curves stay deleted (the
 owner's call, Dec 11); MusicBrainz at $0 until the app makes money (Dec 11); Suno video dropped over
