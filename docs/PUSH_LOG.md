@@ -1204,3 +1204,9 @@ Commit c198212. Crash logger output from beta.39 (SM-S266V, Android 16): Foregro
 2. `EqService.stopSafely()`: if a start is pending, the stop waits; `onStartCommand()` calls startForeground() first, then stops itself once the last pending start is answered. Otherwise it stops at once.
 3. `ProPaywall.stopEverything()` and `EqService.shutdownAppAndMusic()` use `stopSafely()`. Old stopService lines commented out.
 Checked: compiles; Robolectric test (start, stop, onStartCommand) shows the stop waits until after startForeground and a plain start keeps running; KokerUnitTests 388/0.
+
+## 2026-12-15 11:30 AM MT: Subscription check saves the real access result (branch main)
+Commit a06785e. `ProSubscription` saved KEY_ACTIVE as "subscribed" only, so with no Play product set up (app open) every later launch read "locked" while Play was still answering. That briefly locked the app at launch and set off the crash fixed in c198212.
+1. New `saveAccess()` stores `hasAccess()` after Play's purchase answer and after product details arrive.
+2. Key renamed "active" to "access_ok" so the wrong value saved by older builds is ignored (old line commented out).
+Checked: compiles; KokerUnitTests 388/0; service stop test passes.
