@@ -1197,3 +1197,10 @@ CI #53 for beta.39 failed one unit test: only KokerStatus may call Toast.makeTex
 
 ## 2026-12-15 8:38 AM MT: build 1.0.0-beta.39, code 86 (branch main)
 Owner: "Yes" to building beta.39 with the crash logger. Version commit a110dde; CI #53 failed one unit test (toast rule), fixed in 0db05da; target branch release-1.0.0-beta.39 at 0db05da; CI #54 (run 49577252623) passed, 388 assertions, APK artifact 16898257928 and AAB 16898207646 (expire Dec 29). Release notes docs/releases/v1.0.0-beta.39.md; releases README, RELEASING (next code 87), ROADMAP, handoff. Tag v1.0.0-beta.39 is the owner's. [skip ci].
+
+## 2026-12-15 11:31 AM MT: Fix crash on launch after update (branch main)
+Commit c198212. Crash logger output from beta.39 (SM-S266V, Android 16): ForegroundServiceDidNotStartInTimeException on EqService. Cause: MainActivity starts EqService with startForegroundService(), then ProPaywall.attach() called stopService() when access read as locked (saved KEY_ACTIVE=false from an older install while the Play check runs), before onStartCommand() had called startForeground(). Android crashes the app when that happens.
+1. `EqService.startForegroundCounted()` counts pending foreground starts; used by `startOrRefresh()` and `BluetoothAndBootReceiver`.
+2. `EqService.stopSafely()`: if a start is pending, the stop waits; `onStartCommand()` calls startForeground() first, then stops itself once the last pending start is answered. Otherwise it stops at once.
+3. `ProPaywall.stopEverything()` and `EqService.shutdownAppAndMusic()` use `stopSafely()`. Old stopService lines commented out.
+Checked: compiles; Robolectric test (start, stop, onStartCommand) shows the stop waits until after startForeground and a plain start keeps running; KokerUnitTests 388/0.
