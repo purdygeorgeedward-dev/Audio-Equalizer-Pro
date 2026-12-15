@@ -308,6 +308,10 @@ public class EqStore {
             if (p.name.isEmpty()) p.name = "Custom";
             p.accentColor = o.optInt("accentColor", DEFAULT_ACCENT);
             p.builtIn = o.optBoolean("builtIn", false);
+            // Existing installs retain presets in preferences; update only this old factory label.
+            if (p.builtIn && "rock_metal".equals(p.id) && "Rock / Metal".equals(p.name)) {
+                p.name = "Metal";
+            }
             p.favorite = o.optBoolean("favorite", false);
             p.pinnedCar = o.optBoolean("pinnedCar", false);
             JSONArray arr10 = o.optJSONArray("bands10");
@@ -1801,7 +1805,7 @@ public class EqStore {
                 new float[]{10f, 9f, 6f, 2f, -1f, 1.5f, 3f, 2.5f, 4f, 4.5f},
                 75f, BASS_BOOMY, 55f, 2f, 80f, 20f, true));
 
-        list.add(make("rock_metal", "Rock / Metal", DEFAULT_ACCENT, true, false, false,
+        list.add(make("rock_metal", "Metal", DEFAULT_ACCENT, true, false, false,
                 new float[]{5f, 4.5f, 2f, -1f, -2.5f, 1f, 4f, 5.5f, 6f, 4.5f},
                 35f, BASS_TIGHT, 40f, 1.5f, 70f, 15f, false));
 
