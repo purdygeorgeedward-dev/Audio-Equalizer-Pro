@@ -96,6 +96,8 @@ final class ProPages {
         View build() {
             LinearLayout col = column(ctx);
             root = col;
+            col.setPadding(col.getPaddingLeft(), ProTheme.dpi(ctx, 6),
+                    col.getPaddingRight(), ProTheme.dpi(ctx, 10));
 
             // VU meters in a framed, screwed panel
             LinearLayout vuRow = new LinearLayout(ctx);
@@ -112,7 +114,7 @@ final class ProPages {
             vr.leftMargin = ProTheme.dpi(ctx, 8);
             vuRow.addView(vuL, vl);
             vuRow.addView(vuR, vr);
-            col.addView(vuRow, fullWidth(ctx, 6));
+            // Keep the meters, but place them below the spectrum so they don't push it off screen.
 
             // Volume knob
             knob = new VolumeKnobView(ctx);
@@ -120,7 +122,7 @@ final class ProPages {
                 @Override public void onKnobChanging(float v) { setSystemVolume(v, false); }
                 @Override public void onKnobChanged(float v) { setSystemVolume(v, true); }
             });
-            col.addView(knob, fullWidth(ctx, 12));
+            col.addView(knob, fullWidth(ctx, 0));
             startVolumeWatch(); // 2026-12-08: follow the volume keys
             col.addView(new ProWidgets.SectionTitle(ctx, ctx.getString(R.string.pro_volume), null, 12f, false),
                     fullWidth(ctx, 0));
@@ -143,7 +145,7 @@ final class ProPages {
                 @Override public void onViewDetachedFromWindow(View v) { }
             });
             int bp = ProTheme.dpi(ctx, 14);
-            boostRow.setPadding(ProTheme.dpi(ctx, 16), ProTheme.dpi(ctx, 10), bp, ProTheme.dpi(ctx, 10));
+            boostRow.setPadding(ProTheme.dpi(ctx, 16), ProTheme.dpi(ctx, 6), bp, ProTheme.dpi(ctx, 6));
             bolt = new IconView(ctx, "bolt", 26);
             boostRow.addView(bolt, new LinearLayout.LayoutParams(ProTheme.dpi(ctx, 30), ProTheme.dpi(ctx, 30)));
             boostSub = label(ctx, ctx.getString(R.string.pro_volume_boost), 14f, ProTheme.TEXT, 0.14f);
@@ -163,14 +165,15 @@ final class ProPages {
             boostDb.setTypeface(ProTheme.FACE);
             boostDb.setPadding(ProTheme.dpi(ctx, 12), 0, 0, 0);
             boostRow.addView(boostDb);
-            col.addView(boostRow, fullWidth(ctx, 16));
+            col.addView(boostRow, fullWidth(ctx, 5));
 
             // Spectrum
             spectrum = new SpectrumBarsView(ctx);
             spectrum.setOnClickListener(v -> {
                 if (!c.hasAudioPermission()) c.host.requestAudioPermission();
             });
-            col.addView(spectrum, fullWidth(ctx, 14));
+            col.addView(spectrum, fullWidth(ctx, 5));
+            col.addView(vuRow, fullWidth(ctx, 8));
 
             // Balance
             balanceTitle = new ProWidgets.SectionTitle(ctx, ctx.getString(R.string.pro_balance), null, 15f, false);
