@@ -73,7 +73,10 @@ final class ProSubscription implements PurchasesUpdatedListener {
 
     private static final String TAG = "Subscription";
     private static final String PREFS = "pro_subscription";
-    private static final String KEY_ACTIVE = "active";
+    // 2026-12-15: renamed so a "locked" value saved by older builds is ignored (it was saved as
+    // "subscribed" only, even when the app was open because Play had no product).
+    // Old: private static final String KEY_ACTIVE = "active";
+    private static final String KEY_ACTIVE = "access_ok";
     private static final String KEY_CHECKED_AT = "checked_at";
 
     private static ProSubscription sInstance;
@@ -294,6 +297,7 @@ final class ProSubscription implements PurchasesUpdatedListener {
                 KokerLog.w(TAG, "product details " + result.getResponseCode() + " " + result.getDebugMessage());
             }
             details = found;
+            saveAccess(); // 2026-12-15: product details change whether the app is open
             notifyChanged();
         }));
     }
@@ -330,9 +334,19 @@ final class ProSubscription implements PurchasesUpdatedListener {
         }
         activePurchase = active;
         int s = active != null ? STATE_SUBSCRIBED : pending ? STATE_PENDING : STATE_NOT_SUBSCRIBED;
-        prefs.edit().putBoolean(KEY_ACTIVE, s == STATE_SUBSCRIBED)
-                .putLong(KEY_CHECKED_AT, System.currentTimeMillis()).apply();
+        // 2026-12-15: save the real access result, not just "subscribed".
+        // Old: prefs.edit().putBoolean(KEY_ACTIVE, s == STATE_SUBSCRIBED)
+        // Old:         .putLong(KEY_CHECKED_AT, System.currentTimeMillis()).apply();
+        prefs.edit().putLong(KEY_CHECKED_AT, System.currentTimeMillis()).apply();
         setState(s);
+        saveAccess();
+    }
+
+    /** Saves whether the app was open after Play's answer, for the next launch's check period. */
+    private void saveAccess() {
+        if (state == STATE_SUBSCRIBED || state == STATE_NOT_SUBSCRIBED || state == STATE_PENDING) {
+            prefs.edit().putBoolean(KEY_ACTIVE, hasAccess()).apply();
+        }
     }
 
     private static boolean isOurs(Purchase p) {

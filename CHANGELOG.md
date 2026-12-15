@@ -7,6 +7,7 @@ All notable changes to **Audio Everything Pro** (formerly **Audio Equalizer Pro*
 
 ## [Unreleased]
 
+- The subscription check saves whether the app was actually open, not only whether a subscription was found, so a launch no longer starts out locked while Google Play is still answering. A locked result saved by older builds is ignored.
 - Fixed the crash on launch after updating over an older version (ForegroundServiceDidNotStartInTimeException). The paywall stopped the equalizer service before it had finished starting; a stop now waits until the service is running in the foreground.
 
 ## [1.0.0-beta.39] - 2026-12-15

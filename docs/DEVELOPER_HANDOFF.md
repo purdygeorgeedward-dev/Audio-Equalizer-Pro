@@ -32,6 +32,7 @@ Subscriptions (code pushed 2026-12-13/14, first built in beta.31). Owner: "Look 
 
 Pushed since beta.39 (not built):
 - Crash on update fixed: EqService.stopSafely waits for startForeground before stopping (ProPaywall, shutdownAppAndMusic); starts counted by EqService.startForegroundCounted (startOrRefresh, BluetoothAndBootReceiver).
+- ProSubscription saves the real access result (hasAccess) under new key "access_ok"; the old "active" key (subscribed only) is ignored, so launches no longer start locked during the Play check.
 
 Built in beta.39 (were "Pushed since beta.38"):
 - Crash logger (Dec 15): `AepApplication` installs `CrashLog` before anything else runs; a crash is written to `files/last-crash.txt` and `CrashReportActivity` shows it on the next launch (Copy, which relabels itself Copied since only KokerStatus may toast; Open app). Added to trace the crash on load after installing over an older version (cause not found yet).
