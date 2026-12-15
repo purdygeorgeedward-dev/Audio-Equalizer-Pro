@@ -339,8 +339,11 @@ class ProUiController {
     /** True when the visible Pro page shows live audio (spectrum or VU meters). */
     boolean wantsVisualizer() {
         int tab = currentTab();
-        return isShown() && tab != EqStore.PRO_TAB_PRESETS && tab != EqStore.PRO_TAB_PODCASTS
-                && (tab != EqStore.PRO_TAB_PLAYER || !playerPage.isExpandedListOpen());
+        if (!isShown() || tab == EqStore.PRO_TAB_PRESETS) return false;
+        if (tab == EqStore.PRO_TAB_PODCASTS) {
+            return playerPage != null && playerPage.isNowPlayingShown();
+        }
+        return tab != EqStore.PRO_TAB_PLAYER || !playerPage.isExpandedListOpen();
     }
 
     // ---------------------------------------------------------------------------------------------
@@ -401,7 +404,9 @@ class ProUiController {
         int tab = currentTab();
         if (tab == EqStore.PRO_TAB_VOLUME) volumePage.onAudioFrame(bars, vuL, vuR);
         else if (tab == EqStore.PRO_TAB_EQ) eqPage.onAudioFrame(bars);
-        else if (tab == EqStore.PRO_TAB_PLAYER) playerPage.onAudioFrame(bars, vuL, vuR);
+        else if (tab == EqStore.PRO_TAB_PLAYER || tab == EqStore.PRO_TAB_PODCASTS) {
+            playerPage.onAudioFrame(bars, vuL, vuR);
+        }
     }
 
     // ---------------------------------------------------------------------------------------------

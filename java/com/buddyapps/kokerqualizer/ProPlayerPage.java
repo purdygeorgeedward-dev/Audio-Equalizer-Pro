@@ -61,6 +61,7 @@ final class ProPlayerPage implements PlayerEngine.Listener {
     private LinearLayout listMode;
     /** 2026-12-15: Now Playing (screen 0) above the selector (screen 1), one scrolling page. */
     private TwoScreenPager pager;
+    private volatile boolean nowPlayingShown = true;
     private ScrollView bigScroll;
     /** 2026-12-11: Now Playing = scrolling top part plus the pinned seek bar, transport and volume. */
     private LinearLayout bigMode;
@@ -351,6 +352,11 @@ final class ProPlayerPage implements PlayerEngine.Listener {
         pager.addView(listMode);
         pager.setListener(screen -> {
             boolean nowPlaying = screen == 0;
+            if (nowPlayingShown != nowPlaying) {
+                nowPlayingShown = nowPlaying;
+                // Now Playing can also be reached without switching away from the Podcasts tab.
+                if (dedicatedPodcasts && root.isShown()) root.post(() -> c.host.refreshAllUi(false));
+            }
             if (ps.bigView == nowPlaying) return;
             ps.bigView = nowPlaying;
             ps.saveSettings();
@@ -496,6 +502,8 @@ final class ProPlayerPage implements PlayerEngine.Listener {
     }
 
     boolean isExpandedListOpen() { return expandedListOpen; }
+
+    boolean isNowPlayingShown() { return nowPlayingShown; }
 
     void setExpandedListOpen(boolean open) {
         if (open == expandedListOpen) return;
@@ -3399,8 +3407,7 @@ final class ProPlayerPage implements PlayerEngine.Listener {
 
     private void openButterchurn() {
         if (butterchurn != null) return;
-        // Podcasts use the same in-app audio session as local tracks.
-        if (externalPlayback || !engine.isPlaying() || engine.onRadio()) {
+        if (externalPlayback || !engine.isPlaying() || engine.onPodcast() || engine.onRadio()) {
             hint(R.string.viz_local_only);
             return;
         }
