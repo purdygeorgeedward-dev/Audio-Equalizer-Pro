@@ -1210,3 +1210,6 @@ Commit a06785e. `ProSubscription` saved KEY_ACTIVE as "subscribed" only, so with
 1. New `saveAccess()` stores `hasAccess()` after Play's purchase answer and after product details arrive.
 2. Key renamed "active" to "access_ok" so the wrong value saved by older builds is ignored (old line commented out).
 Checked: compiles; KokerUnitTests 388/0; service stop test passes.
+
+## 2026-12-15 11:46 AM MT: Handoff points to the localization branch (branch main)
+`docs/DEVELOPER_HANDOFF.md` gets a "Branch projects" line for `l10n/localization` (commit f548fb4 on that branch: LOCALIZATION.md, hard-coded string inventory, scan script). No code changes.
