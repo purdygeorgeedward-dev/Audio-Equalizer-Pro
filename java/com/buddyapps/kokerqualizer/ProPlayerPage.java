@@ -1616,6 +1616,14 @@ final class ProPlayerPage implements PlayerEngine.Listener {
         tableBox.setVisibility(table ? View.VISIBLE : View.GONE);
         settingsBox.setVisibility(sub == PlayerStore.SUB_SETTINGS ? View.VISIBLE : View.GONE);
         webBox.setVisibility(sub == PlayerStore.SUB_WEB ? View.VISIBLE : View.GONE);  // 2026-12-13
+        // 2026-12-14: the spectrum strip beside the cover is much taller in Web (owner: "Just make the one
+        // at the top a lot bigger."). Other views keep the 30 dp strip.
+        ViewGroup.LayoutParams sslp = small.spectrum.getLayoutParams();
+        int ssh = ProTheme.dpi(ctx, sub == PlayerStore.SUB_WEB ? 120 : 30);
+        if (sslp != null && sslp.height != ssh) {
+            sslp.height = ssh;
+            small.spectrum.setLayoutParams(sslp);
+        }
         radioSearch.setVisibility(sub == PlayerStore.SUB_RADIO && !ps.radioFavoritesOnly ? View.VISIBLE : View.GONE);
         // syncRadioStarterLabel();
         // 2026-12-13: Radio has no Station / Location header bar; the other tables keep theirs.

@@ -1167,3 +1167,6 @@ app.properties 83 / 1.0.0-beta.36 (old values commented); CHANGELOG [1.0.0-beta.
 
 ## 2026-12-14 3:53 PM MT: beta.36 built; release notes and docs (branch main)
 CI #50 run 49412721174 passed at 3:50 PM MST on release-1.0.0-beta.36 (a72a380): APK artifact 16817369777, AAB artifact 16817679419 (expire Dec 28). Notes docs/releases/v1.0.0-beta.36.md; releases README row, RELEASING version codes (next 84), ROADMAP current release, handoff current build. Tag v1.0.0-beta.36 is the owner's. [skip ci].
+
+## 2026-12-14 8:55 PM MT: taller spectrum in Web (branch main)
+Owner: "In the web view the spectrum analyzer is way too small." "Just make the one at the top a lot bigger." ProPlayerPage.applySub sets the list-view spectrum (small.spectrum) to 120 dp in Web, 30 dp elsewhere. CHANGELOG, handoff. Compile OK; harness render previews/web-spectrum-120dp-2026-12-14.jpg. Not built. [skip ci].
