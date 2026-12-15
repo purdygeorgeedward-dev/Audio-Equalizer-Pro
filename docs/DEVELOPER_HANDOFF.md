@@ -30,7 +30,7 @@ Subscriptions (code pushed 2026-12-13/14, first built in beta.31). Owner: "Look 
 - Krimble's KrimblePaywall.java (GPL-3.0) used as a design model only; no code copied.
 
 Pushed since beta.38 (not built):
-- (none)
+- Crash logger (Dec 15): `AepApplication` installs `CrashLog` before anything else runs; a crash is written to `files/last-crash.txt` and `CrashReportActivity` shows it on the next launch (Copy, Open app). Added to trace the crash on load after installing over an older version (cause not found yet).
 
 Built in beta.38 (were "Pushed since beta.37"):
 - 2026-12-15 after beta.37 on the owner's phone ("The new build is shit."): it opened on the selector (saved `bigView` false) and `fitBigArt` shrank the cover to about 40% because the header and controls left little room; the harness missed it (one layout pass, other screen size). Owner: "When player is selected it has to start with the player UI, not the selection of tracks or episodes." and "The top doesnt have to be folded away. Keep the top until the user decides to fold it away, but the UI should scroll down smoothly as needed." Changes: `PlayerStore.bigView` always starts true; `ProUiController.selectTab` calls `ProPlayerPage.showNowPlaying()` when Player is reached from another tab; `TwoScreenPager` scrolls freely (Now Playing at its natural height, at least one screen; selector one screen; fling, no snap; `settle()` reports the screen); `fitBigArt` returns at once. Title/artist/format shadow removed (owner on the no-outline mockup: "Better."). Harness now renders at the owner's phone size (411 x 797 dp, 420 dpi) with several layout passes (PhonePlayerTest, outside the repo).

@@ -125,6 +125,7 @@ Full detail: [push log](https://github.com/purdygeorgeedward-dev/Audio-Equalizer
 | `84932e9` | Dec 15 | Version 1.0.0-beta.37 (code 84); CI #51 run 49536018584 passed |
 | `5f0004e` | Dec 15 | Player opens on Now Playing; full-size cover with free smooth scrolling; no text outline |
 | `51ee082` | Dec 15 | Version 1.0.0-beta.38 (code 85); CI #52 run 49554716220 passed |
+| `9f001a7` | Dec 15 | Crash logger: error saved on a crash and shown on the next launch (to trace the crash after installing over an older version) |
 
 Decisions recorded in these days: radio station logos and the old genre curves stay deleted (the
 owner's call, Dec 11); MusicBrainz at $0 until the app makes money (Dec 11); Suno video dropped over
