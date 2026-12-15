@@ -4,12 +4,13 @@ This is a record of source versions and test builds, not a list of published rel
 
 <!-- 2026-12-15 old: **Latest successful build:** beta.36 (code 83), December 14 at 3:50 p.m. MST. -->
 <!-- 2026-12-15 old: **Latest successful build:** beta.37 (code 84), December 15 at 5:07 a.m. MST. -->
-**Latest successful build:** beta.38 (code 85), December 15 at 6:48 a.m. MST. Public GitHub releases are source-only; see the [release procedure](../RELEASING.md).
+**Latest successful build:** beta.39 (code 86), December 15 at 8:34 a.m. MST. Public GitHub releases are source-only; see the [release procedure](../RELEASING.md).
 
 **GitHub release gaps checked December 13 MST:** beta.14 and beta.18–beta.29 have documented passing builds but no public release entries. Earlier undotted `betaN` versions are historical test records. Keep any backfill source-only and distinguish original build dates from publication dates.
 
 | Version as recorded | Android code | Source | What changed | Build evidence |
 |---|---:|---|---|---|
+| [1.0.0-beta.39](v1.0.0-beta.39.md) | 86 | [`0db05da`](https://github.com/purdygeorgeedward-dev/Audio-Everything-Pro/commit/0db05da) | Crash logger: the error from a crash is shown on the next launch. | [CI #54 passed](https://github.com/purdygeorgeedward-dev/Audio-Everything-Pro/actions/runs/49577252623), APK and `.aab` |
 | [1.0.0-beta.38](v1.0.0-beta.38.md) | 85 | [`51ee082`](https://github.com/purdygeorgeedward-dev/Audio-Everything-Pro/commit/51ee082) | Player opens on Now Playing; full-size cover with smooth scrolling instead of shrinking; no text outline. | [CI #52 passed](https://github.com/purdygeorgeedward-dev/Audio-Everything-Pro/actions/runs/49554716220), APK and `.aab` |
 | [1.0.0-beta.37](v1.0.0-beta.37.md) | 84 | [`84932e9`](https://github.com/purdygeorgeedward-dev/Audio-Everything-Pro/commit/84932e9) | One scrolling player page (Now Playing, then the selector); one Now Playing for everything with the title over a taller analyzer; Lanczos full-width cover; BPM. | [CI #51 passed](https://github.com/purdygeorgeedward-dev/Audio-Everything-Pro/actions/runs/49536018584), APK and `.aab` |
 | [1.0.0-beta.36](v1.0.0-beta.36.md) | 83 | [`a72a380`](https://github.com/purdygeorgeedward-dev/Audio-Everything-Pro/commit/a72a380) | EQ and spectrum follow the other app in Web (paused built-in player releases its session). | [CI #50 passed](https://github.com/purdygeorgeedward-dev/Audio-Everything-Pro/actions/runs/49412721174), APK and `.aab` |

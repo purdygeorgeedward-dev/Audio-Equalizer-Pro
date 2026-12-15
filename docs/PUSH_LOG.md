@@ -1194,3 +1194,6 @@ Owner reported a crash on load after installing over an older version ("clearing
 
 ## 2026-12-15 8:36 AM MT: crash report Copy button shows "Copied" itself (branch main)
 CI #53 for beta.39 failed one unit test: only KokerStatus may call Toast.makeText. The crash report's Copy button now changes its own text to "Copied" instead of a toast, so the screen still uses no app classes. Pushed to main and release-1.0.0-beta.39. [skip ci].
+
+## 2026-12-15 8:38 AM MT: build 1.0.0-beta.39, code 86 (branch main)
+Owner: "Yes" to building beta.39 with the crash logger. Version commit a110dde; CI #53 failed one unit test (toast rule), fixed in 0db05da; target branch release-1.0.0-beta.39 at 0db05da; CI #54 (run 49577252623) passed, 388 assertions, APK artifact 16898257928 and AAB 16898207646 (expire Dec 29). Release notes docs/releases/v1.0.0-beta.39.md; releases README, RELEASING (next code 87), ROADMAP, handoff. Tag v1.0.0-beta.39 is the owner's. [skip ci].
