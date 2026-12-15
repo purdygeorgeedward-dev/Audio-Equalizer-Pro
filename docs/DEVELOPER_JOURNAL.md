@@ -121,6 +121,8 @@ Full detail: [push log](https://github.com/purdygeorgeedward-dev/Audio-Equalizer
 | `a48cd3d` | Dec 14 | Web: spectrum beside the cover 120 dp tall |
 | `ffac12d` | Dec 14 | Now Playing per the owner's mockup: bigger cover, title over the cover, no VU meters |
 | `2b66711` | Dec 14 | Now Playing: title and artist only on the cover |
+| `6af6ed8` | Dec 15 | One scrolling player page (Now Playing, then the selector); Now Playing per mockup f; Lanczos cover; BPM |
+| `84932e9` | Dec 15 | Version 1.0.0-beta.37 (code 84); CI #51 run 49536018584 passed |
 
 Decisions recorded in these days: radio station logos and the old genre curves stay deleted (the
 owner's call, Dec 11); MusicBrainz at $0 until the app makes money (Dec 11); Suno video dropped over
