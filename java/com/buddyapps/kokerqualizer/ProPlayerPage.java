@@ -831,9 +831,11 @@ final class ProPlayerPage implements PlayerEngine.Listener {
                 //     tv.setShadowLayer(ProTheme.dp(ctx, 3), 0, ProTheme.dp(ctx, 1), 0xCC000000);
                 // }
                 bigWindow.setPadding(ProTheme.dpi(ctx, 10), 0, ProTheme.dpi(ctx, 10), 0);
-                for (TextView tv : new TextView[]{title, artist, format}) {
-                    tv.setShadowLayer(ProTheme.dp(ctx, 4), 0, ProTheme.dp(ctx, 1), 0xFF000000);
-                }
+                // 2026-12-15: no black outline around the text (owner saw a mockup without it: "Better."). Old:
+                // for (TextView tv : new TextView[]{title, artist, format}) {
+                //     tv.setShadowLayer(ProTheme.dp(ctx, 4), 0, ProTheme.dp(ctx, 1), 0xFF000000);
+                // }
+                for (TextView tv : new TextView[]{title, artist, format}) tv.setShadowLayer(0, 0, 0, 0);
                 format.setTextColor(0xFFE0E0E0);
                 bigWindow.addView(title, ProPages.fullWidth(ctx, 0));
                 bigWindow.addView(artist, ProPages.fullWidth(ctx, 0));
@@ -2639,6 +2641,10 @@ final class ProPlayerPage implements PlayerEngine.Listener {
 
     /** 2026-12-11: shrink (or grow back) the Now Playing cover so the cover panel fits above the pinned controls. */
     private void fitBigArt() {
+        // 2026-12-15: the cover keeps its full size; the page scrolls instead (owner, after beta.37 shrank it
+        // to about 40% on his phone: "Keep the top until the user decides to fold it away, but the UI should
+        // scroll down smoothly as needed."). The shrinking below no longer runs.
+        if (true) return;
         if (big == null || big.artBox == null || bigScroll.getHeight() <= 0 || bigCol.getHeight() <= 0) return;
         ViewGroup.LayoutParams lp = big.artBox.getLayoutParams();
         int side = lp.width;
@@ -2804,6 +2810,18 @@ final class ProPlayerPage implements PlayerEngine.Listener {
         if (want == listMode) listMode.addView(subTabs, Math.min(subTabsListIndex, listMode.getChildCount()),
                 ProPages.fullWidth(ctx, 0));
         else bigBottom.addView(subTabs, ProPages.fullWidth(ctx, 0));
+    }
+
+    /**
+     * 2026-12-15: tapping Player opens Now Playing, never the selector (owner: "When player is selected it has
+     * to start with the player UI, not the selection of tracks or episodes.").
+     */
+    void showNowPlaying() {
+        if (!ps.bigView) { ps.bigView = true; ps.saveSettings(); }
+        hideCoverView();
+        pager.setScreen(0, false);
+        placeModeButtons();
+        syncNow();
     }
 
     private void applyMode() {

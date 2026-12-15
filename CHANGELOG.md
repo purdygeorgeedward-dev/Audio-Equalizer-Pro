@@ -7,6 +7,10 @@ All notable changes to **Audio Everything Pro** (formerly **Audio Equalizer Pro*
 
 ## [Unreleased]
 
+- Player: tapping Player always opens Now Playing, never the track or episode list (beta.37 could open on the list, with no playback or mode buttons in view).
+- Player: Now Playing keeps a full-size cover; the cover is no longer shrunk to fit one screen (on a phone it came out about 40% of the width). The top stays until you fold it, and the player scrolls smoothly, with a fling and no snapping, from Now Playing through the controls and mode buttons down to the list.
+- Now Playing: no black outline around the title, artist and format line over the analyzer.
+
 ## [1.0.0-beta.37] - 2026-12-15
 
 - Player: one scrolling page of two full screens. The top screen is Now Playing with the seek bar, playback buttons, volume and mode buttons; the next screen down is the current mode's selector (playlist, folders, stations, settings or podcast episodes). Swipe up or tap a mode button to go down to it; swipe down or press Back to go up. A list scrolls inside its screen first. Web stays on Now Playing. The list-view button on the cover is gone.

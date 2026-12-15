@@ -220,6 +220,9 @@ class ProUiController {
         }
         store.updateSettings(s -> s.proTab = index);
         showTab(index);
+        // 2026-12-15: coming to Player from another tab always opens Now Playing (owner: "When player is
+        // selected it has to start with the player UI, not the selection of tracks or episodes.").
+        if (index == EqStore.PRO_TAB_PLAYER && from != index && playerPage != null) playerPage.showNowPlaying();
         host.refreshAllUi(false);
     }
 

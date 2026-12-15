@@ -59,7 +59,8 @@ final class PlayerStore {
         // 2026-12-13: 3 was the deleted EQ sub-tab; a Player last left there opens on Playlist.
         if (subTab == 3) subTab = SUB_PLAYLIST;
         // bigView = prefs.getBoolean("bigView", false);
-        bigView = prefs.getBoolean("bigView", true);  // 2026-12-15: a new player opens on Now Playing
+        // bigView = prefs.getBoolean("bigView", true);  // 2026-12-15: a new player opens on Now Playing
+        bigView = true;  // 2026-12-15: the player always starts on Now Playing, whatever was saved
         shuffle = prefs.getBoolean("shuffle", false);
         repeat = clamp(prefs.getInt("repeat", PlayerQueue.REPEAT_OFF), PlayerQueue.REPEAT_OFF, PlayerQueue.REPEAT_ONE);
         volume = Math.max(0f, Math.min(1f, prefs.getFloat("volume", 1f)));
