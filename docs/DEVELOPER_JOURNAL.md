@@ -129,6 +129,7 @@ Full detail: [push log](https://github.com/purdygeorgeedward-dev/Audio-Equalizer
 | `0db05da` | Dec 15 | Version 1.0.0-beta.39 (code 86) with the crash logger; CI #54 run 49577252623 passed (CI #53 failed the toast rule, fixed) |
 | `c198212` | Dec 15 | Crash on update fixed: EqService stop waits for startForeground (paywall stopped it too early). Not built. |
 | `a06785e` | Dec 15 | Subscription check saves the real access result; launches no longer start locked during the Play check. Not built. |
+| `f548fb4` | Dec 15 | New branch l10n/localization: localization notes (LOCALIZATION.md), inventory of 594 hard-coded labels, scan script. No code. |
 
 Decisions recorded in these days: radio station logos and the old genre curves stay deleted (the
 owner's call, Dec 11); MusicBrainz at $0 until the app makes money (Dec 11); Suno video dropped over

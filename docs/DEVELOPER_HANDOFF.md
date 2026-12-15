@@ -30,6 +30,9 @@ Subscriptions (code pushed 2026-12-13/14, first built in beta.31). Owner: "Look 
 - Licenses: billing and Play services under the Android SDK License (no commercial-use bar); DataTransport, AndroidX, listenablefuture Apache 2.0. NOTICE and `res/raw/notice.txt` updated.
 - Krimble's KrimblePaywall.java (GPL-3.0) used as a design model only; no code copied.
 
+Branch projects (not on main):
+- `l10n/localization` (2026-12-15): language localization, notes only so far. Read [LOCALIZATION.md on that branch](https://github.com/purdygeorgeedward-dev/Audio-Everything-Pro/blob/l10n/localization/docs/LOCALIZATION.md).
+
 Pushed since beta.39 (not built):
 - Crash on update fixed: EqService.stopSafely waits for startForeground before stopping (ProPaywall, shutdownAppAndMusic); starts counted by EqService.startForegroundCounted (startOrRefresh, BluetoothAndBootReceiver).
 - ProSubscription saves the real access result (hasAccess) under new key "access_ok"; the old "active" key (subscribed only) is ignored, so launches no longer start locked during the Play check.
