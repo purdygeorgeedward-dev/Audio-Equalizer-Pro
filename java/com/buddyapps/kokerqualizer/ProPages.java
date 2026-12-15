@@ -546,10 +546,11 @@ final class ProPages {
             linkCol.addView(linkBtn, new LinearLayout.LayoutParams(linkSize, linkSize));
             // top.addView(linkCol, new LinearLayout.LayoutParams(
             //         ViewGroup.LayoutParams.WRAP_CONTENT, ViewGroup.LayoutParams.WRAP_CONTENT));
-            // 2026-12-14: more width for Link ("The link button needs more horizontal room. The button on
-            // the left doesn't need as much width.").
+            // Keep Link compact so the weighted preset selector can show more of its name.
+            // Let the column grow for a wider localized label or font scale.
+            linkCol.setMinimumWidth(ProTheme.dpi(ctx, 36));
             LinearLayout.LayoutParams llp = new LinearLayout.LayoutParams(
-                    ProTheme.dpi(ctx, 48), ViewGroup.LayoutParams.WRAP_CONTENT);
+                    ViewGroup.LayoutParams.WRAP_CONTENT, ViewGroup.LayoutParams.WRAP_CONTENT);
             llp.leftMargin = sliver;
             top.addView(linkCol, llp);
             col.addView(top, fullWidth(ctx, 6));
