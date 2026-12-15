@@ -7,6 +7,10 @@ All notable changes to **Audio Everything Pro** (formerly **Audio Equalizer Pro*
 
 ## [Unreleased]
 
+- Player: one scrolling page of two full screens. The top screen is Now Playing with the seek bar, playback buttons, volume and mode buttons; the next screen down is the current mode's selector (playlist, folders, stations, settings or podcast episodes). Swipe up or tap a mode button to go down to it; swipe down or press Back to go up. A list scrolls inside its screen first. Web stays on Now Playing. The list-view button on the cover is gone.
+- Now Playing (owner's mockup): one metal frame instead of two; no NOW PLAYING title row; the cover is clean, with the title, artist and format line in white centred over a taller spectrum analyzer (104 dp). Tapping the analyzer still opens the full-screen visualizer.
+- Now Playing: tapping the cover blows it up to the panel width with Lanczos resampling, so a small cover stays clean instead of soft.
+- BPM: the format line shows the tempo when a steady beat is found. Your own music files are measured once (90 seconds from the middle of the song, decoded on the phone) and remembered. Radio, podcasts and other apps (Web) get a live estimate from the analyzer, shown only while a steady beat is heard, so talk shows none. Written for this app; the free BPM libraries checked are GPL-3.
 - Now Playing: the third line on the cover (format or "External playback controls") is gone; title and artist only.
 - Now Playing (owner's mockup): cover about three quarters of the screen width; title, artist and status on a dark fade over the bottom of the cover; VU meters removed; spectrum right under the cover (tap it for the full-screen visualizer, whose button is gone); shorter playback buttons (38 dp); the empty strip above the timeline cut.
 - Player, Web: the spectrum beside the cover is four times taller (30 to 120 dp). Other views keep the thin strip.

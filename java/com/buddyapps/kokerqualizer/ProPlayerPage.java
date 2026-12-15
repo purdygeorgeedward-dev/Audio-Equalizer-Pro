@@ -59,6 +59,8 @@ final class ProPlayerPage implements PlayerEngine.Listener {
 
     private FrameLayout root;
     private LinearLayout listMode;
+    /** 2026-12-15: Now Playing (screen 0) above the selector (screen 1), one scrolling page. */
+    private TwoScreenPager pager;
     private ScrollView bigScroll;
     /** 2026-12-11: Now Playing = scrolling top part plus the pinned seek bar, transport and volume. */
     private LinearLayout bigMode;
@@ -184,6 +186,7 @@ final class ProPlayerPage implements PlayerEngine.Listener {
             if (root.hasWindowFocus() && (showingExternalPlayback || !engine.isPlaying()
                     || ps.subTab == PlayerStore.SUB_WEB)) syncNow();
             else updateTime();
+            updateTempoLine();  // 2026-12-15: live BPM shows up as soon as a steady beat is heard
             main.postDelayed(this, 500);
         }
     };
@@ -276,7 +279,10 @@ final class ProPlayerPage implements PlayerEngine.Listener {
         buttons.setOrientation(LinearLayout.HORIZONTAL);
         // Old: listMode.addView(buttons, ProPages.fullWidth(ctx, 8));
         listMode.addView(buttons, ProPages.fullWidth(ctx, 6));
-        root.addView(listMode, match());
+        // root.addView(listMode, match());
+        // 2026-12-15: one scrolling page; Now Playing is screen 0 and this selector screen 1 (added below).
+        pager = new TwoScreenPager(ctx);
+        root.addView(pager, match());
         // 2026-12-14: the mode buttons sit in a strip above both views; the views share the space below.
         // 2026-12-14 10:45 AM: reverted ("Why I did NOT SAY AT THE TOP!!!!"). Old:
         // LinearLayout shell = new LinearLayout(ctx);
@@ -339,7 +345,19 @@ final class ProPlayerPage implements PlayerEngine.Listener {
         bigMode.addView(bigBottom, new LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT,
                 ViewGroup.LayoutParams.WRAP_CONTENT));
         bigScroll.addOnLayoutChangeListener((v, l, t, r, b, ol, ot, or, ob) -> bigScroll.post(this::fitBigArt));
-        root.addView(bigMode, match());
+        // root.addView(bigMode, match());
+        // 2026-12-15: Now Playing on top, the selector one screen down.
+        pager.addView(bigMode);
+        pager.addView(listMode);
+        pager.setListener(screen -> {
+            boolean nowPlaying = screen == 0;
+            if (ps.bigView == nowPlaying) return;
+            ps.bigView = nowPlaying;
+            ps.saveSettings();
+            hideCoverView();
+            if (nowPlaying) hideKeyboard();
+            if (nowPlaying && expandedListOpen) setExpandedListOpen(false);
+        });
         // modes.addView(bigMode, match());  // 2026-12-14, reverted 10:45 AM
         buildCoverView();
         root.addOnLayoutChangeListener((v, l, t, r, b, ol, ot, or, ob) -> {
@@ -435,8 +453,15 @@ final class ProPlayerPage implements PlayerEngine.Listener {
 
     boolean closePodcastPage() {
         if (ps.subTab != PlayerStore.SUB_PODCASTS) return false;
-        if (!ps.bigView) return podcasts.navigateBack();
-        ps.bigView = false;
+        // if (!ps.bigView) return podcasts.navigateBack();
+        // ps.bigView = false;
+        // ps.saveSettings();
+        // applyMode();
+        // return true;
+        // 2026-12-15: Back steps up through the podcast lists, then up to Now Playing; from there it leaves.
+        if (ps.bigView) return false;
+        if (podcasts.navigateBack()) return true;
+        ps.bigView = true;
         ps.saveSettings();
         applyMode();
         return true;
@@ -449,15 +474,22 @@ final class ProPlayerPage implements PlayerEngine.Listener {
      */
     boolean backWithinPlayer() {
         if (dedicatedPodcasts) return false;
-        if (ps.bigView) {
-            ps.bigView = false;
+        // if (ps.bigView) {
+        //     ps.bigView = false;
+        //     ps.saveSettings();
+        //     applyMode();
+        //     return true;
+        // }
+        // if (ps.subTab != PlayerStore.SUB_PLAYLIST) {
+        //     subTabs.setSelected(PlayerStore.SUB_PLAYLIST);
+        //     selectSub(PlayerStore.SUB_PLAYLIST);
+        //     return true;
+        // }
+        // 2026-12-15: one scrolling page; Back on the selector screen goes up to Now Playing.
+        if (!ps.bigView) {
+            ps.bigView = true;
             ps.saveSettings();
             applyMode();
-            return true;
-        }
-        if (ps.subTab != PlayerStore.SUB_PLAYLIST) {
-            subTabs.setSelected(PlayerStore.SUB_PLAYLIST);
-            selectSub(PlayerStore.SUB_PLAYLIST);
             return true;
         }
         return false;
@@ -603,7 +635,10 @@ final class ProPlayerPage implements PlayerEngine.Listener {
         boolean compact = !hide
                 && (ps.subTab == PlayerStore.SUB_PLAYLIST || ps.subTab == PlayerStore.SUB_FOLDERS);
         int visibility = hide || compact ? View.GONE : View.VISIBLE;
-        compactPlaylistStrip.setVisibility(compact ? View.VISIBLE : View.GONE);
+        // compactPlaylistStrip.setVisibility(compact ? View.VISIBLE : View.GONE);
+        // 2026-12-15: the selector screen holds only the selector; the player is one screen up.
+        visibility = View.GONE;
+        compactPlaylistStrip.setVisibility(View.GONE);
         small.panel.setVisibility(visibility);
         small.transport.setVisibility(visibility);
         small.volumeRow.setVisibility(visibility);
@@ -653,6 +688,8 @@ final class ProPlayerPage implements PlayerEngine.Listener {
         final TextView timeEnd;
         final ProPlayerViews.IconButton modeBtn;
         final SpectrumBarsView spectrum;
+        /** 2026-12-15: Now Playing only, the analyzer with the title, artist and format line laid over it. */
+        FrameLayout specBox;
         final ProPlayerViews.SteelSlider seek;
         final LinearLayout seekBlock;
         final LinearLayout transport;
@@ -674,10 +711,14 @@ final class ProPlayerPage implements PlayerEngine.Listener {
             panel = new LinearLayout(ctx);
             panel.setOrientation(LinearLayout.VERTICAL);
             panelBg = new MetalPanelDrawable(ctx, MetalPanelDrawable.FRAME, 14, accent).screws(true);
-            panel.setBackground(panelBg);
+            // panel.setBackground(panelBg);
+            // 2026-12-15: Now Playing has one metal frame, the page's own (owner: "Lose the double layer
+            // metal thing."); the panel inside it has no frame of its own.
+            if (!isBig) panel.setBackground(panelBg);
             int p = ProTheme.dpi(ctx, isBig ? 18 : 14);
             // 2026-12-08: tighter list-view panel. Old: panel.setPadding(p, ProTheme.dpi(ctx, 14), p, ProTheme.dpi(ctx, 12));
-            if (isBig) panel.setPadding(p, ProTheme.dpi(ctx, 14), p, ProTheme.dpi(ctx, 12));
+            // if (isBig) panel.setPadding(p, ProTheme.dpi(ctx, 14), p, ProTheme.dpi(ctx, 12));
+            if (isBig) panel.setPadding(0, ProTheme.dpi(ctx, 6), 0, ProTheme.dpi(ctx, 6));  // 2026-12-15
             else panel.setPadding(ProTheme.dpi(ctx, 12), ProTheme.dpi(ctx, 10), ProTheme.dpi(ctx, 12), ProTheme.dpi(ctx, 2));
 
             art = new ProPlayerViews.ArtView(ctx, isBig ? 18 : 12);
@@ -736,13 +777,15 @@ final class ProPlayerPage implements PlayerEngine.Listener {
 
             if (isBig) {
                 // Title row with the switch at the right, then a big centred cover.
-                FrameLayout top = new FrameLayout(ctx);
-                top.addView(new ProWidgets.SectionTitle(ctx, s(R.string.player_now_playing), null, 13f, true),
-                        new FrameLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT,
-                                Gravity.CENTER_VERTICAL));
-                top.addView(modeBtn, new FrameLayout.LayoutParams(ViewGroup.LayoutParams.WRAP_CONTENT,
-                        ViewGroup.LayoutParams.WRAP_CONTENT, Gravity.END | Gravity.CENTER_VERTICAL));
-                panel.addView(top, ProPages.fullWidth(ctx, 0));
+                // 2026-12-15 (owner's mockup f, "That screenshot above is perfect."): no NOW PLAYING title row,
+                // and no list-view button; the lists are one scroll down ("All one scrolling screen."). Old:
+                // FrameLayout top = new FrameLayout(ctx);
+                // top.addView(new ProWidgets.SectionTitle(ctx, s(R.string.player_now_playing), null, 13f, true),
+                //         new FrameLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT,
+                //                 Gravity.CENTER_VERTICAL));
+                // top.addView(modeBtn, new FrameLayout.LayoutParams(ViewGroup.LayoutParams.WRAP_CONTENT,
+                //         ViewGroup.LayoutParams.WRAP_CONTENT, Gravity.END | Gravity.CENTER_VERTICAL));
+                // panel.addView(top, ProPages.fullWidth(ctx, 0));
                 // Big, but small enough that the VU meters show without scrolling on a phone.
                 android.util.DisplayMetrics dm = ctx.getResources().getDisplayMetrics();
                 // 2026-12-14 (mockup): bigger, about three quarters of the screen width ("Bigger than this,
@@ -781,13 +824,21 @@ final class ProPlayerPage implements PlayerEngine.Listener {
                         new int[]{0x00000000, 0xA0000000, 0xE6000000});
                 float fr = ProTheme.dp(ctx, 13);
                 fade.setCornerRadii(new float[]{0, 0, 0, 0, fr, fr, fr, fr});
-                bigWindow.setBackground(fade);
-                bigWindow.setPadding(ProTheme.dpi(ctx, 12), ProTheme.dpi(ctx, 40), ProTheme.dpi(ctx, 12), ProTheme.dpi(ctx, 12));
+                // 2026-12-15 (mockup f): the text moved off the cover onto the analyzer, with no fade. Old:
+                // bigWindow.setBackground(fade);
+                // bigWindow.setPadding(ProTheme.dpi(ctx, 12), ProTheme.dpi(ctx, 40), ProTheme.dpi(ctx, 12), ProTheme.dpi(ctx, 12));
+                // for (TextView tv : new TextView[]{title, artist, format}) {
+                //     tv.setShadowLayer(ProTheme.dp(ctx, 3), 0, ProTheme.dp(ctx, 1), 0xCC000000);
+                // }
+                bigWindow.setPadding(ProTheme.dpi(ctx, 10), 0, ProTheme.dpi(ctx, 10), 0);
                 for (TextView tv : new TextView[]{title, artist, format}) {
-                    tv.setShadowLayer(ProTheme.dp(ctx, 3), 0, ProTheme.dp(ctx, 1), 0xCC000000);
+                    tv.setShadowLayer(ProTheme.dp(ctx, 4), 0, ProTheme.dp(ctx, 1), 0xFF000000);
                 }
+                format.setTextColor(0xFFE0E0E0);
                 bigWindow.addView(title, ProPages.fullWidth(ctx, 0));
-                bigWindow.addView(artist, ProPages.fullWidth(ctx, 2));
+                bigWindow.addView(artist, ProPages.fullWidth(ctx, 0));
+                // 2026-12-15: the format line is back, now with the BPM ("Then you could even put back the info.").
+                bigWindow.addView(format, ProPages.fullWidth(ctx, 0));
                 // 2026-12-14: no third line (format or "External playback controls") on the cover (owner:
                 // "That third line is info no one needs." "Yes"). Old:
                 // bigWindow.addView(format, ProPages.fullWidth(ctx, 4));
@@ -796,12 +847,23 @@ final class ProPlayerPage implements PlayerEngine.Listener {
                 FrameLayout.LayoutParams wlp = new FrameLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT,
                         ViewGroup.LayoutParams.WRAP_CONTENT, Gravity.BOTTOM);
                 wlp.setMargins(wi, 0, wi, wi);
-                artBox.addView(bigWindow, wlp);
+                // artBox.addView(bigWindow, wlp);
                 // 2026-12-14 (mockup): the spectrum right under the cover, inside this panel.
-                LinearLayout.LayoutParams bsp = new LinearLayout.LayoutParams(side, ProTheme.dpi(ctx, 56));
+                // LinearLayout.LayoutParams bsp = new LinearLayout.LayoutParams(side, ProTheme.dpi(ctx, 56));
+                // bsp.gravity = Gravity.CENTER_HORIZONTAL;
+                // bsp.topMargin = ProTheme.dpi(ctx, 10);
+                // panel.addView(spectrum, bsp);
+                // 2026-12-15 (mockup f): a taller analyzer ("Make the analyzer taller."), the same SpectrumBarsView
+                // as everywhere, with the title in white centred over it ("visualizer with title centered in white").
+                specBox = new FrameLayout(ctx);
+                specBox.addView(spectrum, match());
+                bigWindow.setGravity(Gravity.CENTER);
+                specBox.addView(bigWindow, new FrameLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT,
+                        ViewGroup.LayoutParams.WRAP_CONTENT, Gravity.CENTER));
+                LinearLayout.LayoutParams bsp = new LinearLayout.LayoutParams(side, ProTheme.dpi(ctx, 104));
                 bsp.gravity = Gravity.CENTER_HORIZONTAL;
                 bsp.topMargin = ProTheme.dpi(ctx, 10);
-                panel.addView(spectrum, bsp);
+                panel.addView(specBox, bsp);
 
                 vuRow = new LinearLayout(ctx);
                 vuRow.setOrientation(LinearLayout.HORIZONTAL);
@@ -1629,7 +1691,11 @@ final class ProPlayerPage implements PlayerEngine.Listener {
         }
         boolean leaving = ps.bigView || expandedListOpen;
         if (expandedListOpen) setExpandedListOpen(false);
-        if (ps.bigView) { ps.bigView = false; ps.saveSettings(); applyMode(); }
+        // if (ps.bigView) { ps.bigView = false; ps.saveSettings(); applyMode(); }
+        // 2026-12-15: a mode button slides down to that mode's selector; Web stays on Now Playing, where
+        // the other app's song shows.
+        boolean wantNowPlaying = i == PlayerStore.SUB_WEB;
+        if (ps.bigView != wantNowPlaying) { ps.bigView = wantNowPlaying; ps.saveSettings(); applyMode(); }
         if (i != ps.subTab) selectSub(i);
         else if (!leaving) subTabs.setSelected(i);
         // 2026-12-14: Web is the old Switch players button ("The web button is supposed to be the switch
@@ -2091,6 +2157,7 @@ final class ProPlayerPage implements PlayerEngine.Listener {
     /** 2026-12-13: Up one folder (button and Back): song table to its folder list, then one level up. */
     boolean closeOpenFolder() {
         if (ps.subTab != PlayerStore.SUB_FOLDERS) return false;
+        if (ps.bigView) return false;  // 2026-12-15: only while the folder list is on screen
         String from;
         if (openedFolder != null) {
             // A song table always opens from the list it goes back to.
@@ -2584,8 +2651,11 @@ final class ProPlayerPage implements PlayerEngine.Listener {
             lp.height = want;
             big.artBox.setLayoutParams(lp);
             // 2026-12-14 (mockup): the spectrum under the cover keeps the cover's width.
-            ViewGroup.LayoutParams sp = big.spectrum.getLayoutParams();
-            if (sp != null) { sp.width = want; big.spectrum.setLayoutParams(sp); }
+            // ViewGroup.LayoutParams sp = big.spectrum.getLayoutParams();
+            // if (sp != null) { sp.width = want; big.spectrum.setLayoutParams(sp); }
+            View box = big.specBox != null ? big.specBox : big.spectrum;  // 2026-12-15
+            ViewGroup.LayoutParams sp = box.getLayoutParams();
+            if (sp != null) { sp.width = want; box.setLayoutParams(sp); }
         }
     }
 
@@ -2655,10 +2725,38 @@ final class ProPlayerPage implements PlayerEngine.Listener {
         coverView.setLayoutParams(lp);
         coverView.setImageDrawable(d);
         fitCoverWidth(w, h);
+        resampleCover(which, w, h);  // 2026-12-15
         coverView.setVisibility(View.VISIBLE);
         coverView.bringToFront();
         coverView.invalidateOutline();
         coverShown = which;
+    }
+
+    /** 2026-12-15: the cover the full-size view shows, before resampling. */
+    private android.graphics.Bitmap coverSource;
+    private int coverResampleGen;
+
+    /**
+     * 2026-12-15: a small cover is redrawn at the panel's width with Lanczos resampling, so it stays
+     * clean when blown up ("option to resample and blow up clean"). Shown as soon as it is ready.
+     */
+    private void resampleCover(int which, int w, int h) {
+        final android.graphics.Bitmap src = coverBitmap(which);
+        coverSource = src;
+        final int gen = ++coverResampleGen;
+        if (src == null || src.getWidth() <= 0 || src.getWidth() >= w) return;
+        final int th = Math.max(1, Math.round(src.getHeight() * (w / (float) src.getWidth())));
+        io.execute(() -> {
+            android.graphics.Bitmap big2;
+            try { big2 = CoverResample.lanczos(src, w, th); } catch (Throwable t) { big2 = null; }
+            final android.graphics.Bitmap done = big2;
+            main.post(() -> {
+                if (done == null || gen != coverResampleGen || coverShown != which || coverSource != src) return;
+                coverView.setImageDrawable(new android.graphics.drawable.BitmapDrawable(ctx.getResources(), done));
+                ViewGroup.LayoutParams clp = coverView.getLayoutParams();
+                fitCoverWidth(clp.width, clp.height);
+            });
+        });
     }
 
     /** Scale the cover to the view's width and centre it vertically. */
@@ -2675,6 +2773,7 @@ final class ProPlayerPage implements PlayerEngine.Listener {
     private void hideCoverView() {
         if (coverView == null) return;
         coverShown = COVER_NONE;
+        coverSource = null;  // 2026-12-15
         coverView.setVisibility(View.GONE);
         coverView.setImageDrawable(null);
     }
@@ -2682,13 +2781,15 @@ final class ProPlayerPage implements PlayerEngine.Listener {
     /** Keep the shown cover current when the track or episode changes. */
     private void refreshCoverView() {
         if (coverShown == COVER_NONE) return;
-        if (coverView.getDrawable() instanceof android.graphics.drawable.BitmapDrawable
-                && ((android.graphics.drawable.BitmapDrawable) coverView.getDrawable()).getBitmap() == coverBitmap(coverShown)) return;
+        // if (coverView.getDrawable() instanceof android.graphics.drawable.BitmapDrawable
+        //         && ((android.graphics.drawable.BitmapDrawable) coverView.getDrawable()).getBitmap() == coverBitmap(coverShown)) return;
+        if (coverSource != null && coverSource == coverBitmap(coverShown)) return;  // 2026-12-15: the resampled copy stays
         android.graphics.drawable.Drawable d = coverFor(coverShown);
         if (d == null) { hideCoverView(); return; }
         coverView.setImageDrawable(d);
         ViewGroup.LayoutParams clp = coverView.getLayoutParams();
         fitCoverWidth(clp.width, clp.height);
+        resampleCover(coverShown, clp.width, clp.height);
     }
 
     /**
@@ -2696,7 +2797,8 @@ final class ProPlayerPage implements PlayerEngine.Listener {
      * (their old place) and Now Playing (under its pinned controls), so Now Playing can always be left.
      */
     private void placeModeButtons() {
-        ViewGroup want = ps.bigView ? bigBottom : listMode;
+        // ViewGroup want = ps.bigView ? bigBottom : listMode;
+        ViewGroup want = bigBottom;  // 2026-12-15: always under the controls on the Now Playing screen
         if (subTabs.getParent() == want) return;
         if (subTabs.getParent() != null) ((ViewGroup) subTabs.getParent()).removeView(subTabs);
         if (want == listMode) listMode.addView(subTabs, Math.min(subTabsListIndex, listMode.getChildCount()),
@@ -2706,9 +2808,11 @@ final class ProPlayerPage implements PlayerEngine.Listener {
 
     private void applyMode() {
         hideCoverView();  // 2026-12-12
-        listMode.setVisibility(ps.bigView ? View.GONE : View.VISIBLE);
+        // listMode.setVisibility(ps.bigView ? View.GONE : View.VISIBLE);
         // bigScroll.setVisibility(ps.bigView ? View.VISIBLE : View.GONE);
-        bigMode.setVisibility(ps.bigView ? View.VISIBLE : View.GONE);
+        // bigMode.setVisibility(ps.bigView ? View.VISIBLE : View.GONE);
+        // 2026-12-15: both screens stay on one page; this slides to the one asked for.
+        pager.setScreen(ps.bigView ? 0 : 1, pager.getHeight() > 0 && root.isShown());
         placeModeButtons();  // 2026-12-14
         if (ps.bigView) hideKeyboard();
         syncNow();
@@ -2871,13 +2975,19 @@ final class ProPlayerPage implements PlayerEngine.Listener {
                 n.title.setText(R.string.player_now_nothing);
                 n.artist.setText(engine.queue().size() == 0 ? s(R.string.player_tap_add) : "");
                 n.format.setText("");
+                tempoActive = false;  // 2026-12-15
             } else {
                 n.title.setText(t.title.isEmpty() ? "—" : t.title);
                 String sub = t.radio ? join(t.genre, t.location) : join(t.artist, t.album);
                 n.artist.setText(sub);
                 String f = engine.formatLine();
-                if (st == PlayerEngine.ERROR && engine.error() != null) f = engine.error();
-                else if (st == PlayerEngine.PREPARING) f = s(t.radio ? R.string.player_connecting : R.string.player_loading);
+                // 2026-12-15: the format line also shows the BPM when a steady beat is known.
+                tempoTrack(t.key(), t);
+                tempoBase = f;
+                tempoExternal = false;
+                if (st == PlayerEngine.ERROR && engine.error() != null) { f = engine.error(); tempoTrack = null; }
+                else if (st == PlayerEngine.PREPARING) { f = s(t.radio ? R.string.player_connecting : R.string.player_loading); tempoTrack = null; }
+                else f = withTempo(f);
                 n.format.setText(f);
             }
             // 2026-12-13: white song title (owner: "Just make the song title white."). Old:
@@ -2996,7 +3106,12 @@ final class ProPlayerPage implements PlayerEngine.Listener {
                 // 2026-12-13: white song title. Old: n.title.setTextColor(ProTheme.lighten(accent, 0.15f));
                 n.title.setTextColor(0xFFFFFFFF);
                 n.artist.setText(artist);
-                n.format.setText(R.string.player_external_controls);
+                // n.format.setText(R.string.player_external_controls);
+                // 2026-12-15: the line shows the live BPM while a steady beat is heard.
+                tempoTrack("ext:" + controller_key(controller, title), null);
+                tempoBase = s(R.string.player_external_controls);
+                tempoExternal = true;
+                n.format.setText(withTempo(tempoBase));
                 // n.time.setText("");
                 // n.timeEnd.setText("");
                 // n.seek.setLive(false);
@@ -3043,6 +3158,66 @@ final class ProPlayerPage implements PlayerEngine.Listener {
             KokerLog.w("Player", "External media session unavailable", e);
         } finally {
             KokerMediaListenerService.release(controller);
+        }
+    }
+
+    // ---------------------------------------------------------------------------------------------
+    // 2026-12-15: BPM on the format line (owner: "Could we integrate beat detection? Like it could
+    // list the bpm for any track?" ... "Implement as needed."). Own music files are scanned once and
+    // kept; radio, podcasts and other apps use the live estimate, shown only while a steady beat is
+    // heard, so talk shows none.
+    // ---------------------------------------------------------------------------------------------
+
+    private String tempoKey;
+    /** The own music file being shown, or null when the live estimate applies or nothing does. */
+    private PlayerQueue.Track tempoTrack;
+    private String tempoBase = "";
+    private boolean tempoExternal;
+    private boolean tempoActive;
+
+    private void tempoTrack(String key, PlayerQueue.Track t) {
+        tempoActive = true;
+        tempoTrack = t != null && !t.radio && t.podcastId.isEmpty() ? t : null;
+        if (key == null || key.equals(tempoKey)) return;
+        tempoKey = key;
+        LiveTempo.get().reset();
+    }
+
+    private static String controller_key(MediaController c, CharSequence title) {
+        String pkg = c == null ? "" : c.getPackageName();
+        return pkg + "|" + (title == null ? "" : title);
+    }
+
+    private String withTempo(String base) {
+        float bpm;
+        PlayerQueue.Track t = tempoTrack;
+        if (t != null) {
+            bpm = FileTempo.cached(ctx, t.uri);
+            if (bpm < 0f) {
+                final String uri = t.uri;
+                FileTempo.request(ctx, uri, (u, b) -> main.post(() -> {
+                    if (tempoTrack != null && u.equals(tempoTrack.uri)) updateTempoLine();
+                }));
+            }
+        } else {
+            bpm = LiveTempo.get().bpm();
+        }
+        if (bpm <= 0f) return base;
+        String label = TempoDetector.label(bpm);
+        if (tempoExternal) return label;
+        return join(base, label);
+    }
+
+    private void updateTempoLine() {
+        if (!tempoActive || big == null || small == null) return;
+        int st = engine.state();
+        if (!tempoExternal && (st == PlayerEngine.ERROR || st == PlayerEngine.PREPARING || engine.current() == null)) return;
+        if (!tempoExternal && tempoTrack == null && engine.current() != null) {
+            tempoBase = engine.formatLine();
+        }
+        String f = withTempo(tempoBase);
+        for (NowViews n : new NowViews[]{small, big}) {
+            if (!f.contentEquals(n.format.getText())) n.format.setText(f);
         }
     }
 
@@ -3137,12 +3312,15 @@ final class ProPlayerPage implements PlayerEngine.Listener {
     }
 
     void onAudioFrame(float[] bars, float l, float r) {
-        if (ps.bigView) {
-            big.spectrum.setBars(bars);
-            if (big.vuL != null) { big.vuL.setLevel(l); big.vuR.setLevel(r); }
-        } else {
-            small.spectrum.setBars(bars);
-        }
+        // if (ps.bigView) {
+        //     big.spectrum.setBars(bars);
+        //     if (big.vuL != null) { big.vuL.setLevel(l); big.vuR.setLevel(r); }
+        // } else {
+        //     small.spectrum.setBars(bars);
+        // }
+        // 2026-12-15: the Now Playing analyzer is the only one; it runs while the page slides too.
+        big.spectrum.setBars(bars);
+        if (big.vuL != null) { big.vuL.setLevel(l); big.vuR.setLevel(r); }
     }
 
     /**

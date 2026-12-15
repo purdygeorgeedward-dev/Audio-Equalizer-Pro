@@ -1,0 +1,179 @@
+package com.buddyapps.kokerqualizer;
+
+import android.content.Context;
+import android.graphics.Rect;
+import android.view.MotionEvent;
+import android.view.VelocityTracker;
+import android.view.View;
+import android.view.ViewConfiguration;
+import android.view.ViewGroup;
+import android.widget.OverScroller;
+
+/**
+ * 2026-12-15: the player as one scrolling page of two full screens (owner: "How about scroll down for
+ * selection?" ... "All one scrolling screen." ... "Like up top you get one whole screen of stuff and then
+ * below it you get another whole screen of stuff." ... "Make it work."). Screen 0 is Now Playing with the
+ * controls and mode buttons; screen 1 is the current mode's selector. Each child is exactly one screen
+ * tall. A vertical drag moves between them and settles on one; a list inside a screen scrolls first, and
+ * only a drag past its end moves the page.
+ */
+final class TwoScreenPager extends ViewGroup {
+    interface Listener { void onScreenChanged(int screen); }
+
+    private final OverScroller scroller;
+    private final int touchSlop, minFling;
+    private VelocityTracker velocity;
+    private float downX, downY, lastY;
+    private boolean dragging;
+    private int screen;
+    private Listener listener;
+
+    TwoScreenPager(Context ctx) {
+        super(ctx);
+        scroller = new OverScroller(ctx);
+        ViewConfiguration vc = ViewConfiguration.get(ctx);
+        touchSlop = vc.getScaledTouchSlop();
+        minFling = vc.getScaledMinimumFlingVelocity() * 4;
+        setClipChildren(true);
+    }
+
+    void setListener(Listener l) { listener = l; }
+
+    int screen() { return screen; }
+
+    /** Shows screen 0 (Now Playing) or 1 (the selector), sliding there when {@code animate}. */
+    void setScreen(int which, boolean animate) {
+        which = which <= 0 ? 0 : 1;
+        int target = which * getHeight();
+        boolean changed = which != screen;
+        screen = which;
+        if (!animate || getHeight() <= 0) {
+            scroller.forceFinished(true);
+            scrollTo(0, target);
+        } else {
+            scroller.startScroll(0, getScrollY(), 0, target - getScrollY(), 320);
+            postInvalidateOnAnimation();
+        }
+        if (changed && listener != null) listener.onScreenChanged(screen);
+    }
+
+    @Override protected void onMeasure(int wSpec, int hSpec) {
+        int w = MeasureSpec.getSize(wSpec), h = MeasureSpec.getSize(hSpec);
+        int cw = MeasureSpec.makeMeasureSpec(w, MeasureSpec.EXACTLY), ch = MeasureSpec.makeMeasureSpec(h, MeasureSpec.EXACTLY);
+        for (int i = 0; i < getChildCount(); i++) getChildAt(i).measure(cw, ch);
+        setMeasuredDimension(w, h);
+    }
+
+    @Override protected void onLayout(boolean changed, int l, int t, int r, int b) {
+        int h = b - t, w = r - l;
+        for (int i = 0; i < getChildCount(); i++) getChildAt(i).layout(0, i * h, w, (i + 1) * h);
+        if (scroller.isFinished() && !dragging) scrollTo(0, screen * h);
+    }
+
+    @Override public void computeScroll() {
+        if (scroller.computeScrollOffset()) {
+            scrollTo(0, scroller.getCurrY());
+            postInvalidateOnAnimation();
+        }
+    }
+
+    @Override public boolean onInterceptTouchEvent(MotionEvent e) {
+        switch (e.getActionMasked()) {
+            case MotionEvent.ACTION_DOWN:
+                downX = e.getX();
+                downY = lastY = e.getY();
+                dragging = !scroller.isFinished();
+                if (dragging) scroller.forceFinished(true);
+                trackStart(e);
+                return dragging;
+            case MotionEvent.ACTION_MOVE: {
+                float dx = e.getX() - downX, dy = e.getY() - downY;
+                if (Math.abs(dy) < touchSlop || Math.abs(dy) < Math.abs(dx) * 1.5f) return false;
+                // Screen 0 only moves down to the selector (finger up); screen 1 only moves up (finger down).
+                if (screen == 0 && dy > 0) return false;
+                if (screen == 1 && dy < 0) return false;
+                int dir = dy < 0 ? 1 : -1;  // the scroll direction an inner list would take
+                if (innerCanScroll(this, (int) downX, (int) downY + getScrollY(), dir)) return false;
+                dragging = true;
+                lastY = e.getY();
+                getParent().requestDisallowInterceptTouchEvent(true);
+                velocity.addMovement(e);
+                return true;
+            }
+            case MotionEvent.ACTION_UP:
+            case MotionEvent.ACTION_CANCEL:
+                dragging = false;
+                recycle();
+                return false;
+        }
+        return false;
+    }
+
+    @Override public boolean onTouchEvent(MotionEvent e) {
+        if (velocity == null) trackStart(e);
+        velocity.addMovement(e);
+        switch (e.getActionMasked()) {
+            case MotionEvent.ACTION_DOWN:
+                return true;
+            case MotionEvent.ACTION_MOVE: {
+                if (!dragging) return true;
+                int y = Math.round(getScrollY() - (e.getY() - lastY));
+                y = Math.max(0, Math.min(getHeight(), y));
+                scrollTo(0, y);
+                lastY = e.getY();
+                return true;
+            }
+            case MotionEvent.ACTION_UP:
+            case MotionEvent.ACTION_CANCEL: {
+                if (dragging) {
+                    velocity.computeCurrentVelocity(1000);
+                    float vy = velocity.getYVelocity();
+                    int target;
+                    if (vy < -minFling) target = 1;
+                    else if (vy > minFling) target = 0;
+                    else target = getScrollY() > getHeight() / 2 ? 1 : 0;
+                    dragging = false;
+                    setScreenFrom(screen, target);
+                }
+                recycle();
+                return true;
+            }
+        }
+        return true;
+    }
+
+    private void setScreenFrom(int was, int target) {
+        screen = target;
+        scroller.startScroll(0, getScrollY(), 0, target * getHeight() - getScrollY(), 260);
+        postInvalidateOnAnimation();
+        if (was != target && listener != null) listener.onScreenChanged(target);
+    }
+
+    private void trackStart(MotionEvent e) {
+        if (velocity == null) velocity = VelocityTracker.obtain();
+        else velocity.clear();
+        velocity.addMovement(e);
+    }
+
+    private void recycle() {
+        if (velocity != null) { velocity.recycle(); velocity = null; }
+    }
+
+    /** True when a visible view under (x, y) in {@code group}'s content coordinates can still scroll {@code dir}. */
+    private static boolean innerCanScroll(ViewGroup group, int x, int y, int dir) {
+        Rect r = new Rect();
+        for (int i = group.getChildCount() - 1; i >= 0; i--) {
+            View c = group.getChildAt(i);
+            if (c.getVisibility() != VISIBLE) continue;
+            r.set(c.getLeft(), c.getTop(), c.getRight(), c.getBottom());
+            if (!r.contains(x, y)) continue;
+            if (c.canScrollVertically(dir)) return true;
+            if (c instanceof ViewGroup) {
+                ViewGroup g = (ViewGroup) c;
+                int cx = x - c.getLeft() + g.getScrollX(), cy = y - c.getTop() + g.getScrollY();
+                if (innerCanScroll(g, cx, cy, dir)) return true;
+            }
+        }
+        return false;
+    }
+}

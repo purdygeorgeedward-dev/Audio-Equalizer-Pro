@@ -1176,3 +1176,6 @@ Owner approved the mockup ("Yes"): bigger cover (0.76 x width), title info overl
 
 ## 2026-12-14 9:20 PM MT: no third line on the Now Playing cover (branch main)
 Owner: "That third line is info no one needs." "Yes". Big view no longer adds the format line to the overlay. CHANGELOG, handoff. Compile OK; harness render checked. Not built. [skip ci].
+
+## 2026-12-15 5:12 AM MT: one scrolling player page, Now Playing per mockup f, Lanczos cover, BPM (branch main)
+Owner: "Implement as needed." (BPM and mockup f), "Make it work." (one scrolling page: Now Playing screen, selector screen below the mode buttons), "Put it all together, then push it all and build it." New TwoScreenPager, TempoDetector, FileTempo, LiveTempo, CoverResample; ProPlayerPage, EqEngine (feeds LiveTempo), PlayerStore (bigView default true). Old code commented out with dates. CHANGELOG, handoff. Compile OK; harness renders of both screens checked; player crash walk (every mode, both screens, every tab) passed. [skip ci].

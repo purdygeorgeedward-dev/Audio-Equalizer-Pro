@@ -942,6 +942,7 @@ public class EqEngine {
             if (a > peakMono) peakMono = a;
         }
         float rmsMono = (float) Math.sqrt(sumSqMono / raw.length);
+        LiveTempo.get().feed(System.currentTimeMillis(), rmsMono);  // 2026-12-15: live BPM for radio, podcasts and other apps
         float peakL = peakMono, peakR = peakMono;
         float rmsL = rmsMono, rmsR = rmsMono;
 
