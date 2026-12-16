@@ -235,9 +235,11 @@ On a phone, start a podcast and open Now Playing. Expand the cover; the live spe
 episode title and time must stay visible directly above the seek row. Fold and unfold the top
 bar with the cover both expanded and normal: the picture gets the available space while the
 analyzer stays against the timeline. Repeat in portrait and landscape and with a long title.
-Tap the timeline away from the thumb and swipe vertically over it without seeking; a deliberate
-horizontal drag should preview position and seek on release. Check both the main player and
+A quick tap on the timeline or a vertical swipe should not seek. A brief press (120 ms) then
+release should seek, and a deliberate horizontal drag should preview position before release. Check both the main player and
 podcast browser, plus keyboard/accessibility seeking and normal volume tap behavior.
 Select Web from both Now Playing and Podcasts. It should stay in Now Playing, refuse to scroll
 into a blank second screen, and still show/control an active external media session. Switch back
 to Playlist or Radio and verify their selectors still open.
+In Radio, tap Now Playing from the station list and favorites, both with the list expanded
+and in its regular view. Check that the drag shortcut still works.

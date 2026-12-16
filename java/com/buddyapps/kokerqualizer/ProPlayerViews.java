@@ -66,7 +66,7 @@ final class ProPlayerViews {
 
         void setListener(Listener l) { listener = l; }
 
-        void requireHorizontalDrag() {
+        void guardQuickTouches() {
             seekGesture = new SeekDragGesture(android.view.ViewConfiguration.get(getContext()).getScaledTouchSlop());
         }
 
@@ -128,14 +128,14 @@ final class ProPlayerViews {
             switch (e.getActionMasked()) {
                 case MotionEvent.ACTION_DOWN:
                     if (seekGesture != null) {
-                        seekGesture.down(e.getX(), e.getY());
+                        seekGesture.down(e.getX(), e.getY(), e.getEventTime());
                         return true;
                     }
                     startDrag();
                     // fall through
                 case MotionEvent.ACTION_MOVE:
                     if (!dragging) {
-                        if (seekGesture == null || !seekGesture.move(e.getX(), e.getY())) return true;
+                        if (seekGesture == null || !seekGesture.move(e.getX(), e.getY(), e.getEventTime())) return true;
                         startDrag();
                     }
                     value = valueAt(e.getX());
@@ -143,7 +143,8 @@ final class ProPlayerViews {
                     if (listener != null) listener.onSliding(value);
                     return true;
                 case MotionEvent.ACTION_UP:
-                    if (!dragging) return true;
+                    if (!dragging && (seekGesture == null
+                            || !seekGesture.release(e.getX(), e.getY(), e.getEventTime()))) return true;
                     value = valueAt(e.getX());
                     dragging = false;
                     invalidate();
@@ -210,30 +211,37 @@ final class ProPlayerViews {
                     if (!isEnabled()) return false;
                     downX = event.getX();
                     downY = event.getY();
-                    gesture.down(downX, downY);
+                    gesture.down(downX, downY, event.getEventTime());
                     scrubbing = cancelled = false;
                     return true;
                 case MotionEvent.ACTION_MOVE:
-                    if (!scrubbing && gesture.move(event.getX(), event.getY()) && isEnabled()) {
-                        scrubbing = true;
-                        getParent().requestDisallowInterceptTouchEvent(true);
-                        MotionEvent begin = MotionEvent.obtain(event);
-                        begin.setAction(MotionEvent.ACTION_DOWN);
-                        begin.setLocation(downX, downY);
-                        super.onTouchEvent(begin);
-                        begin.recycle();
-                    }
+                    if (!scrubbing && isEnabled()
+                            && gesture.move(event.getX(), event.getY(), event.getEventTime())) beginScrub(event);
                     if (scrubbing) super.onTouchEvent(event);
                     return true;
                 case MotionEvent.ACTION_UP:
+                    if (!scrubbing && isEnabled()
+                            && gesture.release(event.getX(), event.getY(), event.getEventTime())) beginScrub(event);
+                    if (scrubbing) super.onTouchEvent(event);
+                    scrubbing = false;
+                    return true;
                 case MotionEvent.ACTION_CANCEL:
-                    cancelled = event.getActionMasked() == MotionEvent.ACTION_CANCEL;
+                    cancelled = true;
                     if (scrubbing) super.onTouchEvent(event);
                     scrubbing = false;
                     return true;
                 default:
                     return true;
             }
+        }
+
+        private void beginScrub(MotionEvent event) {
+            scrubbing = true;
+            if (getParent() != null) getParent().requestDisallowInterceptTouchEvent(true);
+            MotionEvent begin = MotionEvent.obtain(event);
+            begin.setAction(MotionEvent.ACTION_DOWN);
+            begin.setLocation(downX, downY);
+            try { super.onTouchEvent(begin); } finally { begin.recycle(); }
         }
     }
 
