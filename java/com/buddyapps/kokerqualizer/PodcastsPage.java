@@ -82,7 +82,7 @@ final class PodcastsPage {
     private final TextView heading, empty, position, discoverButton, showsButton, followButton, options, navBack, searchButton;
     private final ProPlayerViews.IconButton back, play, stop, forward, speed;
     private final LinearLayout playback;
-    private final SeekBar timeline;
+    private final ProPlayerViews.DragSeekBar timeline;
     // 2026-12-11: show cover beside the playing episode, elapsed and remaining time under the timeline.
     private final ImageView playingCover;
     private final TextView elapsedLabel, remainingLabel;
@@ -384,7 +384,7 @@ final class PodcastsPage {
         nowRow.addView(positionWindow, new LinearLayout.LayoutParams(0, coverEdge, 1f));
         playback.addView(nowRow, ProPages.fullWidth(ctx, 2));
 
-        timeline = new SeekBar(ctx);
+        timeline = new ProPlayerViews.DragSeekBar(ctx);
         timeline.setContentDescription(ctx.getString(R.string.podcasts_timeline));
         timeline.setMinimumHeight(ProTheme.dpi(ctx, 40));
         UiStyle.tintSeekBar(timeline, accent);
@@ -400,7 +400,7 @@ final class PodcastsPage {
             @Override public void onStopTrackingTouch(SeekBar bar) {
                 PlayerQueue.Track expected = scrubEpisode;
                 scrubEpisode = null;
-                seekEpisode(expected, bar.getProgress());
+                if (!timeline.wasCancelled()) seekEpisode(expected, bar.getProgress());
                 syncPlayback();
             }
         });

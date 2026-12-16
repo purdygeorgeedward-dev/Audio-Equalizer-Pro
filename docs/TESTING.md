@@ -228,3 +228,16 @@ checklist referenced from the PR template.
 - [Architecture](ARCHITECTURE.md) — why `EqEngine` is hard to test today
 - [Audit](AUDIT-2026-12-04.md#p2-8) — the testability finding
 - [Roadmap](ROADMAP.md) — when coverage work is scheduled
+
+### Player layout and seek regression checks after beta.42
+
+On a phone, start a podcast and open Now Playing. Expand the cover; the live spectrum,
+episode title and time must stay visible directly above the seek row. Fold and unfold the top
+bar with the cover both expanded and normal: the picture gets the available space while the
+analyzer stays against the timeline. Repeat in portrait and landscape and with a long title.
+Tap the timeline away from the thumb and swipe vertically over it without seeking; a deliberate
+horizontal drag should preview position and seek on release. Check both the main player and
+podcast browser, plus keyboard/accessibility seeking and normal volume tap behavior.
+Select Web from both Now Playing and Podcasts. It should stay in Now Playing, refuse to scroll
+into a blank second screen, and still show/control an active external media session. Switch back
+to Playlist or Radio and verify their selectors still open.

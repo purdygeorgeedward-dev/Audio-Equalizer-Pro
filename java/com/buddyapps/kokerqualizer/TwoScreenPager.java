@@ -32,6 +32,7 @@ final class TwoScreenPager extends ViewGroup {
     private float downX, downY, lastY;
     private boolean dragging;
     private int screen;
+    private boolean selectorAvailable = true;
     private boolean pinSelector;  // keep the selector in view across layouts after setScreen(1)
     private Listener listener;
 
@@ -49,12 +50,18 @@ final class TwoScreenPager extends ViewGroup {
 
     int screen() { return screen; }
 
+    void setSelectorAvailable(boolean available) {
+        if (selectorAvailable == available) return;
+        selectorAvailable = available;
+        if (!available) setScreen(0, false);
+    }
+
     /** Top of the selector screen, which is also the furthest the page scrolls. */
-    private int selectorTop() { return getChildCount() > 0 ? getChildAt(0).getMeasuredHeight() : 0; }
+    private int selectorTop() { return selectorAvailable && getChildCount() > 0 ? getChildAt(0).getMeasuredHeight() : 0; }
 
     /** Scrolls to the top of Now Playing (0) or to the selector (1), sliding there when {@code animate}. */
     void setScreen(int which, boolean animate) {
-        which = which <= 0 ? 0 : 1;
+        which = !selectorAvailable || which <= 0 ? 0 : 1;
         pinSelector = which == 1;
         int target = which == 1 ? selectorTop() : 0;
         boolean changed = which != screen;
@@ -72,8 +79,7 @@ final class TwoScreenPager extends ViewGroup {
     @Override protected void onMeasure(int wSpec, int hSpec) {
         int w = MeasureSpec.getSize(wSpec), h = MeasureSpec.getSize(hSpec);
         int cw = MeasureSpec.makeMeasureSpec(w, MeasureSpec.EXACTLY), ch = MeasureSpec.makeMeasureSpec(h, MeasureSpec.EXACTLY);
-        // Now Playing must fit the available viewport: its weighted artwork scrolls,
-        // but its transport, volume and source buttons stay on screen.
+        // Now Playing fits the viewport; its artwork gets the space left by the fixed controls.
         // The outer pager still scrolls freely to the selector (no snapping).
         for (int i = 0; i < getChildCount(); i++) getChildAt(i).measure(cw, ch);
         setMeasuredDimension(w, h);
@@ -103,7 +109,7 @@ final class TwoScreenPager extends ViewGroup {
     /** Works out which screen most of the view shows, once the page has stopped. */
     private void settle() {
         int max = selectorTop();
-        int now = getScrollY() > max - getHeight() / 2 ? 1 : 0;
+        int now = max > 0 && getScrollY() > max - getHeight() / 2 ? 1 : 0;
         pinSelector = getScrollY() >= max - 1;
         if (now != screen) {
             screen = now;
@@ -112,6 +118,7 @@ final class TwoScreenPager extends ViewGroup {
     }
 
     @Override public boolean onInterceptTouchEvent(MotionEvent e) {
+        if (!selectorAvailable) return false;
         switch (e.getActionMasked()) {
             case MotionEvent.ACTION_DOWN:
                 downX = e.getX();
@@ -144,6 +151,7 @@ final class TwoScreenPager extends ViewGroup {
     }
 
     @Override public boolean onTouchEvent(MotionEvent e) {
+        if (!selectorAvailable) return false;
         if (velocity == null) trackStart(e);
         velocity.addMovement(e);
         switch (e.getActionMasked()) {

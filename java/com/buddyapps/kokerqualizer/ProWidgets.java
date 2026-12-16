@@ -233,8 +233,7 @@ final class ProWidgets {
             invalidate();
         }
 
-        // 2026-12-13: when folded, a downward swipe that starts anywhere on the bar opens the top, the same
-        // as tapping the arrow ("could we have it respond to a downstroke as well as the button spot?").
+        // Drag up to fold the top bar or down to reopen it; tapping the arrow still toggles it.
         private float downX, downY;
         private boolean swiped;
 
@@ -247,10 +246,11 @@ final class ProWidgets {
                     swiped = false;
                     break;
                 case android.view.MotionEvent.ACTION_MOVE: {
-                    if (!collapsed || swiped) break;
+                    if (swiped) break;
                     float dy = e.getY() - downY, dx = Math.abs(e.getX() - downX);
+                    float towardToggle = collapsed ? dy : -dy;
                     int slop = android.view.ViewConfiguration.get(getContext()).getScaledTouchSlop();
-                    if (dy > slop && dy > dx * 1.5f) {
+                    if (towardToggle > slop && towardToggle > dx * 1.5f) {
                         swiped = true;
                         android.view.MotionEvent cancel = android.view.MotionEvent.obtain(e);
                         cancel.setAction(android.view.MotionEvent.ACTION_CANCEL);

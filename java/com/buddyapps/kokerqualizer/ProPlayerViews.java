@@ -46,6 +46,8 @@ final class ProPlayerViews {
         private int accent = EqStore.DEFAULT_UI_ACCENT;
         private float value;
         private boolean dragging;
+        private SeekDragGesture seekGesture;
+        private float gestureStartValue;
         private boolean enabledLook = true;
         private Listener listener;
         private final String what;
@@ -63,6 +65,10 @@ final class ProPlayerViews {
         }
 
         void setListener(Listener l) { listener = l; }
+
+        void requireHorizontalDrag() {
+            seekGesture = new SeekDragGesture(android.view.ViewConfiguration.get(getContext()).getScaledTouchSlop());
+        }
 
         void setAccent(int c) { if (accent != c) { accent = c; invalidate(); } }
 
@@ -121,15 +127,23 @@ final class ProPlayerViews {
             if (!isEnabled()) return false;
             switch (e.getActionMasked()) {
                 case MotionEvent.ACTION_DOWN:
-                    if (getParent() != null) getParent().requestDisallowInterceptTouchEvent(true);
-                    dragging = true;
+                    if (seekGesture != null) {
+                        seekGesture.down(e.getX(), e.getY());
+                        return true;
+                    }
+                    startDrag();
                     // fall through
                 case MotionEvent.ACTION_MOVE:
+                    if (!dragging) {
+                        if (seekGesture == null || !seekGesture.move(e.getX(), e.getY())) return true;
+                        startDrag();
+                    }
                     value = valueAt(e.getX());
                     invalidate();
                     if (listener != null) listener.onSliding(value);
                     return true;
                 case MotionEvent.ACTION_UP:
+                    if (!dragging) return true;
                     value = valueAt(e.getX());
                     dragging = false;
                     invalidate();
@@ -137,11 +151,22 @@ final class ProPlayerViews {
                     if (listener != null) listener.onSlid(value);
                     return true;
                 case MotionEvent.ACTION_CANCEL:
+                    if (dragging && seekGesture != null) {
+                        value = gestureStartValue;
+                        invalidate();
+                        if (listener != null) listener.onSliding(value);
+                    }
                     dragging = false;
                     return true;
                 default:
                     return super.onTouchEvent(e);
             }
+        }
+
+        private void startDrag() {
+            gestureStartValue = value;
+            if (getParent() != null) getParent().requestDisallowInterceptTouchEvent(true);
+            dragging = true;
         }
 
         @Override
@@ -163,6 +188,52 @@ final class ProPlayerViews {
         public void onInitializeAccessibilityNodeInfo(AccessibilityNodeInfo info) {
             super.onInitializeAccessibilityNodeInfo(info);
             info.setText(what + " " + Math.round(value * 100) + "%");
+        }
+    }
+
+    /** Native podcast-browser seek bar: keep its keyboard and accessibility behavior unchanged. */
+    static final class DragSeekBar extends android.widget.SeekBar {
+        private final SeekDragGesture gesture;
+        private float downX, downY;
+        private boolean scrubbing, cancelled;
+
+        DragSeekBar(Context ctx) {
+            super(ctx);
+            gesture = new SeekDragGesture(android.view.ViewConfiguration.get(ctx).getScaledTouchSlop());
+        }
+
+        boolean wasCancelled() { return cancelled; }
+
+        @Override public boolean onTouchEvent(MotionEvent event) {
+            switch (event.getActionMasked()) {
+                case MotionEvent.ACTION_DOWN:
+                    if (!isEnabled()) return false;
+                    downX = event.getX();
+                    downY = event.getY();
+                    gesture.down(downX, downY);
+                    scrubbing = cancelled = false;
+                    return true;
+                case MotionEvent.ACTION_MOVE:
+                    if (!scrubbing && gesture.move(event.getX(), event.getY()) && isEnabled()) {
+                        scrubbing = true;
+                        getParent().requestDisallowInterceptTouchEvent(true);
+                        MotionEvent begin = MotionEvent.obtain(event);
+                        begin.setAction(MotionEvent.ACTION_DOWN);
+                        begin.setLocation(downX, downY);
+                        super.onTouchEvent(begin);
+                        begin.recycle();
+                    }
+                    if (scrubbing) super.onTouchEvent(event);
+                    return true;
+                case MotionEvent.ACTION_UP:
+                case MotionEvent.ACTION_CANCEL:
+                    cancelled = event.getActionMasked() == MotionEvent.ACTION_CANCEL;
+                    if (scrubbing) super.onTouchEvent(event);
+                    scrubbing = false;
+                    return true;
+                default:
+                    return true;
+            }
         }
     }
 

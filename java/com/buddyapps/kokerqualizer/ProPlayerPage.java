@@ -62,7 +62,6 @@ final class ProPlayerPage implements PlayerEngine.Listener {
     /** 2026-12-15: Now Playing (screen 0) above the selector (screen 1), one scrolling page. */
     private TwoScreenPager pager;
     private volatile boolean nowPlayingShown = true;
-    private ScrollView bigScroll;
     /** 2026-12-11: Now Playing = scrolling top part plus the pinned seek bar, transport and volume. */
     private LinearLayout bigMode;
     private LinearLayout bigCol;
@@ -139,10 +138,7 @@ final class ProPlayerPage implements PlayerEngine.Listener {
     private TextView setRescan;
     private MetalPanelDrawable setPanel;
     // 2026-12-13: Web mode panel.
-    private View webBox;
-    private TextView webStatus;
     // private TextView webAccess;  // 2026-12-14, reversed
-    private MetalPanelDrawable webPanel;
 
     private final Adapter adapter = new Adapter();
     private int selected = -1;
@@ -276,8 +272,6 @@ final class ProPlayerPage implements PlayerEngine.Listener {
         });
         content.addView(tableBox, match());
         content.addView(settingsBox, match());
-        webBox = buildWebBox();  // 2026-12-13
-        content.addView(webBox, match());
 
         buttons = new LinearLayout(ctx);
         buttons.setOrientation(LinearLayout.HORIZONTAL);
@@ -301,17 +295,12 @@ final class ProPlayerPage implements PlayerEngine.Listener {
         // modes.addView(listMode, match());
 
         // ---- Big now-playing mode ---------------------------------------------------------------
-        // 2026-12-14: clips its own window (see ProWidgets.ClipScrollView). Old: bigScroll = new ScrollView(ctx);
-        bigScroll = new ProWidgets.ClipScrollView(ctx);
-        bigScroll.setVerticalScrollBarEnabled(false);
-        bigScroll.setFillViewport(true);
         bigCol = ProPages.column(ctx);
+        bigCol.setPadding(bigCol.getPaddingLeft(), bigCol.getPaddingTop(), bigCol.getPaddingRight(), 0);
         big = new NowViews(true);
         bigPlaybackSource = playbackSourceButton();
-        // 2026-12-12: no Switch players button; the player follows whichever app is playing
-        // ("It should just switch automagically.").
-        // bigCol.addView(bigPlaybackSource, ProPages.fullWidth(ctx, 2));
-        bigCol.addView(big.panel, ProPages.fullWidth(ctx, 0));
+        bigCol.addView(big.panel, new LinearLayout.LayoutParams(
+                ViewGroup.LayoutParams.MATCH_PARENT, 0, 1f));
         // 2026-12-14 (owner's Now Playing mockup, "Yes"): no VU meters ("get rid of those old fashioned
         // meters"); the spectrum moved into the Now Playing panel, right under the cover. Old:
         // bigCol.addView(big.vuRow, ProPages.fullWidth(ctx, 12));
@@ -325,16 +314,10 @@ final class ProPlayerPage implements PlayerEngine.Listener {
             if (!c.hasAudioPermission()) c.host.requestAudioPermission();
             else openButterchurn();
         });
-        // 2026-12-11: the seek bar, transport and volume stay pinned at the bottom of Now Playing;
-        // only the part above them scrolls, and the cover shrinks so that part fits when it can.
-        // bigCol.addView(big.seekBlock, ProPages.fullWidth(ctx, 8));
-        // bigCol.addView(big.transport, ProPages.fullWidth(ctx, 8));
-        // bigCol.addView(big.volumeRow, ProPages.fullWidth(ctx, 10));
-        bigScroll.addView(bigCol);
-        // root.addView(bigScroll, match());
+        // The artwork gets whatever height is left above the fixed analyzer and controls.
         bigMode = new LinearLayout(ctx);
         bigMode.setOrientation(LinearLayout.VERTICAL);
-        bigMode.addView(bigScroll, new LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, 0, 1f));
+        bigMode.addView(bigCol, new LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, 0, 1f));
         // LinearLayout bigBottom = ProPages.column(ctx);
         bigBottom = ProPages.column(ctx);  // 2026-12-14: a field, so the mode buttons can move here
         // 2026-12-14 (mockup): the empty strip above the timeline is cut; the seek bar sits level with
@@ -348,9 +331,6 @@ final class ProPlayerPage implements PlayerEngine.Listener {
         bigBottom.addView(big.volumeRow, ProPages.fullWidth(ctx, 0));
         bigMode.addView(bigBottom, new LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT,
                 ViewGroup.LayoutParams.WRAP_CONTENT));
-        bigScroll.addOnLayoutChangeListener((v, l, t, r, b, ol, ot, or, ob) -> {
-            if (r - l != or - ol || b - t != ob - ot) bigScroll.post(this::fitBigArt);
-        });
         // root.addView(bigMode, match());
         // 2026-12-15: Now Playing on top, the selector one screen down.
         pager.addView(bigMode);
@@ -371,8 +351,11 @@ final class ProPlayerPage implements PlayerEngine.Listener {
         });
         // modes.addView(bigMode, match());  // 2026-12-14, reverted 10:45 AM
         buildCoverView();
-        root.addOnLayoutChangeListener((v, l, t, r, b, ol, ot, or, ob) -> {
-            if (coverShown != COVER_NONE && (r - l != or - ol || b - t != ob - ot)) root.post(() -> showCoverView(coverShown));
+        big.artBox.addOnLayoutChangeListener((v, l, t, r, b, ol, ot, or, ob) -> {
+            if (coverShown != COVER_NONE && (r - l != or - ol || b - t != ob - ot)) {
+                updateCoverMatrix();
+                resampleCover(coverShown, r - l);
+            }
         });
 
         subTabs.setSelected(ps.subTab);
@@ -699,8 +682,6 @@ final class ProPlayerPage implements PlayerEngine.Listener {
         final MetalPanelDrawable panelBg;
         final ProPlayerViews.ArtView art;
         final FrameLayout artBox;
-        /** 2026-12-11: the cover's largest size; it shrinks below this to fit the screen. */
-        int artMaxSide;
         final TextView title;
         final TextView artist;
         final TextView format;
@@ -777,6 +758,7 @@ final class ProPlayerPage implements PlayerEngine.Listener {
             spectrum = new SpectrumBarsView(ctx, isBig);
             spectrum.setOnClickListener(v -> { if (!c.hasAudioPermission()) c.host.requestAudioPermission(); });
             seek = new ProPlayerViews.SteelSlider(ctx, s(R.string.player_seek));
+            seek.requireHorizontalDrag();
             seek.setListener(new ProPlayerViews.SteelSlider.Listener() {
                 @Override public void onSliding(float v) {
                     // 2026-12-12: while following another app, the slider shows and seeks its timeline
@@ -799,33 +781,22 @@ final class ProPlayerPage implements PlayerEngine.Listener {
             });
 
             if (isBig) {
-                // Title row with the switch at the right, then a big centred cover.
-                // 2026-12-15 (owner's mockup f, "That screenshot above is perfect."): no NOW PLAYING title row,
-                // and no list-view button; the lists are one scroll down ("All one scrolling screen."). Old:
-                // FrameLayout top = new FrameLayout(ctx);
-                // top.addView(new ProWidgets.SectionTitle(ctx, s(R.string.player_now_playing), null, 13f, true),
-                //         new FrameLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT,
-                //                 Gravity.CENTER_VERTICAL));
-                // top.addView(modeBtn, new FrameLayout.LayoutParams(ViewGroup.LayoutParams.WRAP_CONTENT,
-                //         ViewGroup.LayoutParams.WRAP_CONTENT, Gravity.END | Gravity.CENTER_VERTICAL));
-                // panel.addView(top, ProPages.fullWidth(ctx, 0));
-                // Big, but small enough that the VU meters show without scrolling on a phone.
-                android.util.DisplayMetrics dm = ctx.getResources().getDisplayMetrics();
-                // 2026-12-14 (mockup): bigger, about three quarters of the screen width ("Bigger than this,
-                // but not as big as the full width"); fitBigArt still shrinks it on short screens. Old:
-                // int side = Math.min(Math.min(ProTheme.dpi(ctx, 300), dm.widthPixels - ProTheme.dpi(ctx, 110)),
-                //         (int) (dm.heightPixels * 0.27f));
-                int side = (int) (dm.widthPixels * 0.76f);
-                artMaxSide = side;
-                LinearLayout.LayoutParams alp = new LinearLayout.LayoutParams(side, side);
-                alp.gravity = Gravity.CENTER_HORIZONTAL;
+                // Reserve a viewport for art only. The analyzer is its sibling, not part of the
+                // art preview, and stays pinned against the timeline at every header height.
+                artBox = new FrameLayout(ctx) {
+                    @Override protected void onMeasure(int wSpec, int hSpec) {
+                        super.onMeasure(wSpec, hSpec);
+                        int side = Math.min(getMeasuredWidth(), getMeasuredHeight());
+                        int square = MeasureSpec.makeMeasureSpec(side, MeasureSpec.EXACTLY);
+                        art.measure(square, square);
+                    }
+                };
+                artBox.addView(art, new FrameLayout.LayoutParams(
+                        ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.MATCH_PARENT, Gravity.BOTTOM | Gravity.CENTER_HORIZONTAL));
+                LinearLayout.LayoutParams alp = new LinearLayout.LayoutParams(
+                        ViewGroup.LayoutParams.MATCH_PARENT, 0, 1f);
                 alp.topMargin = ProTheme.dpi(ctx, 4);
-                artBox = new FrameLayout(ctx);
-                artBox.addView(art, match());
                 panel.addView(artBox, alp);
-                // 2026-12-12: tapping the cover fills the whole Now Playing panel with it, over the frame
-                // ("when you tap the now playing image it expands to the full size of the panel",
-                // "No. The whole area. Over the rivets.").
                 art.setOnClickListener(v -> showCoverView(COVER_MUSIC));
                 title.setGravity(Gravity.CENTER);
                 artist.setGravity(Gravity.CENTER);
@@ -1784,6 +1755,9 @@ final class ProPlayerPage implements PlayerEngine.Listener {
         if (dedicatedPodcasts) {
             previousMusicTab = i;
             c.openTab(EqStore.PRO_TAB_PLAYER);
+            if (i == PlayerStore.SUB_WEB && !KokerMediaListenerService.hasMediaAccess(ctx)) {
+                openMediaAccessSettings();
+            }
             return;
         }
         boolean leaving = ps.bigView || expandedListOpen;
@@ -1792,9 +1766,14 @@ final class ProPlayerPage implements PlayerEngine.Listener {
         // 2026-12-15: a mode button slides down to that mode's selector; Web stays on Now Playing, where
         // the other app's song shows.
         boolean wantNowPlaying = i == PlayerStore.SUB_WEB;
-        if (ps.bigView != wantNowPlaying) { ps.bigView = wantNowPlaying; ps.saveSettings(); applyMode(); }
-        if (i != ps.subTab) selectSub(i);
+        boolean sourceChanged = i != ps.subTab;
+        if (sourceChanged) selectSub(i);
         else if (!leaving) subTabs.setSelected(i);
+        if (ps.bigView != wantNowPlaying || sourceChanged) {
+            ps.bigView = wantNowPlaying;
+            ps.saveSettings();
+            applyMode();
+        }
         // 2026-12-14: Web is the old Switch players button ("The web button is supposed to be the switch
         // player button."). Like that button, it opens Android's notification access screen when the app
         // can't see other players yet.
@@ -1825,7 +1804,8 @@ final class ProPlayerPage implements PlayerEngine.Listener {
         if (sub == PlayerStore.SUB_PODCASTS) podcasts.onShown();
         tableBox.setVisibility(table ? View.VISIBLE : View.GONE);
         settingsBox.setVisibility(sub == PlayerStore.SUB_SETTINGS ? View.VISIBLE : View.GONE);
-        webBox.setVisibility(sub == PlayerStore.SUB_WEB ? View.VISIBLE : View.GONE);  // 2026-12-13
+        // Web controls another app; it has no in-app selector to scroll into.
+        pager.setSelectorAvailable(sub != PlayerStore.SUB_WEB);
         // 2026-12-14: the spectrum strip beside the cover is much taller in Web (owner: "Just make the one
         // at the top a lot bigger."). Other views keep the 30 dp strip.
         ViewGroup.LayoutParams sslp = small.spectrum.getLayoutParams();
@@ -2652,48 +2632,12 @@ final class ProPlayerPage implements PlayerEngine.Listener {
     // Settings sub-tab
     // =============================================================================================
 
-    /** 2026-12-13: Web mode: one line naming the other app shown in the player above. */
-    private View buildWebBox() {
-        LinearLayout col = new LinearLayout(ctx);
-        col.setOrientation(LinearLayout.VERTICAL);
-        webPanel = new MetalPanelDrawable(ctx, MetalPanelDrawable.RAISED, 14, accent, 3);
-        col.setBackground(webPanel);
-        int p = ProTheme.dpi(ctx, 14);
-        col.setPadding(p, ProTheme.dpi(ctx, 8), p, p);
-        col.addView(new ProWidgets.SectionTitle(ctx, up(R.string.player_sub_web), null, 12f, true), ProPages.fullWidth(ctx, 0));
-        webStatus = ProPages.label(ctx, s(R.string.player_web_none), 15f, ProTheme.TEXT, 0f);
-        col.addView(webStatus, ProPages.fullWidth(ctx, 8));
-        // 2026-12-14: seeing another app's playback (Suno in the browser) needs Android's notification
-        // access for this app. Since the Switch players button went (Dec 12), nothing asked for it, so a
-        // phone where it is off saw no other app (owner: "PUT BACK WEB SUPPORT. MAKE SUNO WORK LIKE IT
-        // DID BEFORE."). This button opens that setting and shows only while access is off.
-        // 2026-12-14 reversed ("Reverse all that shit that doesn't work."): tapping Web opens the setting instead.
-        // webAccess = ProWidgets.metalButton(ctx, null, s(R.string.player_web_access_button), accent, 14f, 12);
-        // webAccess.setMinHeight(ProTheme.dpi(ctx, 44));
-        // webAccess.setOnClickListener(v -> openMediaAccessSettings());
-        // col.addView(webAccess, ProPages.fullWidth(ctx, 8));
-        // 2026-12-14: clips its own window (see ProWidgets.ClipScrollView). Old: ScrollView sv = new ScrollView(ctx);
-        ScrollView sv = new ProWidgets.ClipScrollView(ctx);
-        sv.setVerticalScrollBarEnabled(false);
-        sv.addView(col);
-        return sv;
-    }
-
     /** 2026-12-14: Android's notification access screen, where this app is allowed to see other players. */
     private void openMediaAccessSettings() {
         try {
             c.act.startActivity(new Intent(Settings.ACTION_NOTIFICATION_LISTENER_SETTINGS));
         } catch (RuntimeException e) {
             KokerLog.w("Player", "Notification access settings unavailable", e);
-        }
-    }
-
-    private String appLabel(String pkg) {
-        try {
-            android.content.pm.PackageManager pm = ctx.getPackageManager();
-            return pm.getApplicationLabel(pm.getApplicationInfo(pkg, 0)).toString();
-        } catch (Throwable t) {
-            return pkg;
         }
     }
 
@@ -2765,40 +2709,7 @@ final class ProPlayerPage implements PlayerEngine.Listener {
     // Sync
     // =============================================================================================
 
-    /** Fit the artwork above the pinned controls, preserving most of its original size.
-     * On unusually short screens the image area can scroll rather than shrinking the buttons.
-     */
-    private void fitBigArt() {
-        if (big == null || big.artBox == null || bigScroll.getHeight() <= 0
-                || big.panel.getMeasuredHeight() <= 0 || bigCol.getWidth() <= 0) return;
-        int contentWidth = bigCol.getWidth() - bigCol.getPaddingLeft() - bigCol.getPaddingRight()
-                - big.panel.getPaddingLeft() - big.panel.getPaddingRight();
-        int max = Math.min(big.artMaxSide, contentWidth);
-        if (max <= 0) return;
-        // Preserve the preferred cover size whenever it fits. Podcast controls and the full
-        // analyzer take priority on short screens; allow the square cover to shrink farther.
-        boolean podcast = engine.onPodcast() && !showingExternalPlayback;
-        int min = Math.max(1, Math.round(max * (podcast ? .60f : .80f)));
-        // Compute from fixed geometry, not a previous pass's measured panel and artwork.
-        // Playback text updates cannot change the cover size.
-        LinearLayout.LayoutParams lp = (LinearLayout.LayoutParams) big.artBox.getLayoutParams();
-        LinearLayout.LayoutParams spec = (LinearLayout.LayoutParams) big.specBox.getLayoutParams();
-        int fixed = lp.topMargin + lp.bottomMargin + spec.height + spec.topMargin + spec.bottomMargin
-                + big.panel.getPaddingTop() + big.panel.getPaddingBottom()
-                + bigCol.getPaddingTop() + bigCol.getPaddingBottom()
-                + bigScroll.getPaddingTop() + bigScroll.getPaddingBottom();
-        int want = Math.max(min, Math.min(max, bigScroll.getHeight() - fixed));
-        if (lp.width != want || lp.height != want) {
-            lp.width = want;
-            lp.height = want;
-            big.artBox.setLayoutParams(lp);
-        }
-    }
-
-    // =============================================================================================
-    // 2026-12-12: full-area cover view. A tap on the Now Playing cover lays it over the whole panel,
-    // frame and rivets included, fitted to the width; a tap closes it.
-    // =============================================================================================
+    // Expanded artwork fills the available art area only, leaving the analyzer and controls live.
     private static final int COVER_NONE = 0, COVER_MUSIC = 1;
     private ImageView coverView;
     private int coverShown = COVER_NONE;
@@ -2820,7 +2731,7 @@ final class ProPlayerPage implements PlayerEngine.Listener {
             }
         });
         coverView.setClipToOutline(true);
-        root.addView(coverView, new FrameLayout.LayoutParams(0, 0));
+        big.artBox.addView(coverView, match());
     }
 
     private android.graphics.Bitmap coverBitmap(int which) {
@@ -2835,37 +2746,23 @@ final class ProPlayerPage implements PlayerEngine.Listener {
 
     private void showCoverView(int which) {
         android.graphics.drawable.Drawable d = coverFor(which);
-        // The whole outer frame from its top edge (rivets included) down to the Now Playing panel's bottom.
-        View area = bigCol;
-        if (which != COVER_MUSIC || d == null || area.getWidth() <= 0 || root.getWidth() <= 0) { hideCoverView(); return; }
-        int[] rp = new int[2], ap = new int[2];
-        root.getLocationInWindow(rp);
-        area.getLocationInWindow(ap);
-        int left = ap[0] - rp[0], top = ap[1] - rp[1];
-        int w = area.getWidth(), h = area.getHeight();
-        {
-            int[] pp2 = new int[2];
-            big.panel.getLocationInWindow(pp2);
-            h = Math.max(0, pp2[1] + big.panel.getHeight() - ap[1]);
-            int[] sp = new int[2];
-            bigScroll.getLocationInWindow(sp);
-            if (ap[1] < sp[1]) {  // scrolled: start at the visible top of the scroll area
-                h -= sp[1] - ap[1];
-                top = sp[1] - rp[1];
-            }
-            coverRadius = ProTheme.dp(ctx, 16);
+        int w = big.artBox.getWidth(), h = big.artBox.getHeight();
+        if (which != COVER_MUSIC || d == null || w <= 0 || h <= 0) {
+            hideCoverView();
+            return;
         }
-        FrameLayout.LayoutParams lp = (FrameLayout.LayoutParams) coverView.getLayoutParams();
-        lp.width = w; lp.height = h; lp.leftMargin = left; lp.topMargin = top;
-        lp.gravity = Gravity.TOP | Gravity.START;
-        coverView.setLayoutParams(lp);
-        coverView.setImageDrawable(d);
-        fitCoverWidth(w, h);
-        resampleCover(which, w, h);  // 2026-12-15
-        coverView.setVisibility(View.VISIBLE);
-        coverView.bringToFront();
-        coverView.invalidateOutline();
+        coverRadius = ProTheme.dp(ctx, 16);
         coverShown = which;
+        big.art.setVisibility(View.INVISIBLE);
+        coverView.setImageDrawable(d);
+        coverView.setVisibility(View.VISIBLE);
+        coverView.invalidateOutline();
+        fitCoverWidth(w, h);
+        resampleCover(which, w);
+    }
+
+    private void updateCoverMatrix() {
+        fitCoverWidth(big.artBox.getWidth(), big.artBox.getHeight());
     }
 
     /** 2026-12-15: the cover the full-size view shows, before resampling. */
@@ -2876,7 +2773,7 @@ final class ProPlayerPage implements PlayerEngine.Listener {
      * 2026-12-15: a small cover is redrawn at the panel's width with Lanczos resampling, so it stays
      * clean when blown up ("option to resample and blow up clean"). Shown as soon as it is ready.
      */
-    private void resampleCover(int which, int w, int h) {
+    private void resampleCover(int which, int w) {
         final android.graphics.Bitmap src = coverBitmap(which);
         coverSource = src;
         final int gen = ++coverResampleGen;
@@ -2889,26 +2786,27 @@ final class ProPlayerPage implements PlayerEngine.Listener {
             main.post(() -> {
                 if (done == null || gen != coverResampleGen || coverShown != which || coverSource != src) return;
                 coverView.setImageDrawable(new android.graphics.drawable.BitmapDrawable(ctx.getResources(), done));
-                ViewGroup.LayoutParams clp = coverView.getLayoutParams();
-                fitCoverWidth(clp.width, clp.height);
+                updateCoverMatrix();
             });
         });
     }
 
-    /** Scale the cover to the view's width and centre it vertically. */
+    /** Fit the art width; crop symmetrically or align with the analyzer when there is headroom. */
     private void fitCoverWidth(int w, int h) {
         android.graphics.drawable.Drawable d = coverView.getDrawable();
         if (d == null || w <= 0 || d.getIntrinsicWidth() <= 0) return;
         float scale = w / (float) d.getIntrinsicWidth();
         android.graphics.Matrix m = new android.graphics.Matrix();
         m.setScale(scale, scale);
-        m.postTranslate(0, (h - d.getIntrinsicHeight() * scale) / 2f);
+        float spare = h - d.getIntrinsicHeight() * scale;
+        m.postTranslate(0, spare > 0 ? spare : spare / 2f);
         coverView.setImageMatrix(m);
     }
 
     private void hideCoverView() {
         if (coverView == null) return;
         coverShown = COVER_NONE;
+        big.art.setVisibility(View.VISIBLE);
         coverSource = null;  // 2026-12-15
         coverView.setVisibility(View.GONE);
         coverView.setImageDrawable(null);
@@ -2923,9 +2821,8 @@ final class ProPlayerPage implements PlayerEngine.Listener {
         android.graphics.drawable.Drawable d = coverFor(coverShown);
         if (d == null) { hideCoverView(); return; }
         coverView.setImageDrawable(d);
-        ViewGroup.LayoutParams clp = coverView.getLayoutParams();
-        fitCoverWidth(clp.width, clp.height);
-        resampleCover(coverShown, clp.width, clp.height);
+        updateCoverMatrix();
+        resampleCover(coverShown, big.artBox.getWidth());
     }
 
     /**
@@ -2957,7 +2854,6 @@ final class ProPlayerPage implements PlayerEngine.Listener {
     private void applyMode() {
         hideCoverView();  // 2026-12-12
         // listMode.setVisibility(ps.bigView ? View.GONE : View.VISIBLE);
-        // bigScroll.setVisibility(ps.bigView ? View.VISIBLE : View.GONE);
         // bigMode.setVisibility(ps.bigView ? View.VISIBLE : View.GONE);
         // 2026-12-15: both screens stay on one page; this slides to the one asked for.
         pager.setScreen(ps.bigView ? 0 : 1, pager.getHeight() > 0 && root.isShown());
@@ -3003,7 +2899,6 @@ final class ProPlayerPage implements PlayerEngine.Listener {
             n.spectrum.setHint(permHint);
         }
         setPanel.setAccent(accent);
-        webPanel.setAccent(accent);  // 2026-12-13
         // ProWidgets.tintButton(webAccess, accent, 0.4f);  // 2026-12-14, reversed
         setResume.setAccent(accent);
         setUnplug.setAccent(accent);
@@ -3063,20 +2958,6 @@ final class ProPlayerPage implements PlayerEngine.Listener {
         boolean web = ps.subTab == PlayerStore.SUB_WEB;
         MediaController external = web ? KokerMediaListenerService.getExternalController(ctx)
                 : localActive ? null : KokerMediaListenerService.getActiveController(ctx, true);
-        if (web) {
-            // String status = external == null ? s(R.string.player_web_none)
-            //         : ctx.getString(R.string.player_web_playing, appLabel(external.getPackageName()));
-            // 2026-12-14: says when notification access is off, with the button to turn it on.
-            // boolean access = KokerMediaListenerService.hasMediaAccess(ctx);
-            // webAccess.setVisibility(access ? View.GONE : View.VISIBLE);
-            // String status = !access ? s(R.string.player_web_no_access)
-            //         : external == null ? s(R.string.player_web_none)
-            //         : ctx.getString(R.string.player_web_playing, appLabel(external.getPackageName()));
-            // 2026-12-14: reversed to the Dec 13 status line.
-            String status = external == null ? s(R.string.player_web_none)
-                    : ctx.getString(R.string.player_web_playing, appLabel(external.getPackageName()));
-            if (!status.contentEquals(webStatus.getText())) webStatus.setText(status);
-        }
         if (external != null && !web) {
             int externalState = PlaybackState.STATE_NONE;
             try {
