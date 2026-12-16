@@ -439,12 +439,12 @@ final class ProPlayerViews {
             float iconSize = iconDp * d;
             if (label != null && !label.isEmpty()) {
                 if (labelPaint == null) {
-                    labelPaint = new TextPaint(ProTheme.textPaint(getContext(), 11f,
+                    labelPaint = new TextPaint(ProTheme.textPaint(getContext(), 12f,
                             ProTheme.TEXT, ProTheme.FACE_MEDIUM, 0f));
                     labelPaint.setTextAlign(Paint.Align.CENTER);
                 }
                 labelPaint.setTextSize(android.util.TypedValue.applyDimension(
-                        android.util.TypedValue.COMPLEX_UNIT_SP, 11f, getResources().getDisplayMetrics()));
+                        android.util.TypedValue.COMPLEX_UNIT_SP, 12f, getResources().getDisplayMetrics()));
                 labelPaint.setColor(isEnabled() ? ProTheme.TEXT : ProTheme.TEXT_MUTED);
                 float maxWidth = Math.max(1f, getWidth() - 8*d);
                 float width = labelPaint.measureText(label);

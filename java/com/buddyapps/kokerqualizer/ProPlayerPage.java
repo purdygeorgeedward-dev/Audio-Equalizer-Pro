@@ -1128,6 +1128,18 @@ final class ProPlayerPage implements PlayerEngine.Listener {
             int state = engine.state();
             boolean status = state == PlayerEngine.ERROR || state == PlayerEngine.PREPARING;
             n.timelineTimes.setVisibility(pod ? View.GONE : View.VISIBLE);
+            // Spend the removed time row and a few pixels of spacing on the labeled transport.
+            // The cover/analyzer blank lines remain intact. Restore the original geometry for music.
+            LinearLayout.LayoutParams oldTimes = (LinearLayout.LayoutParams) n.timelineTimes.getLayoutParams();
+            int reclaimed = Math.max(0, oldTimes.height + oldTimes.topMargin + oldTimes.bottomMargin);
+            int normalHeight = ProTheme.dpi(ctx, 38);
+            int buttonHeight = pod ? normalHeight + reclaimed + ProTheme.dpi(ctx, 8) : normalHeight;
+            setControlHeight(n.seek, ProTheme.dpi(ctx, pod ? 28 : 32));
+            setTopGap(n.artBox, ProTheme.dpi(ctx, pod ? 2 : 4));
+            setTopGap(n.specBox, ProTheme.dpi(ctx, pod ? 2 : 4));
+            for (View b : new View[]{n.prev, n.pause, n.play, n.next, n.stop}) {
+                setControlHeight(b, buttonHeight);
+            }
             n.format.setVisibility(pod && !status ? View.GONE : View.VISIBLE);
             n.podcastTime.setVisibility(pod && !status ? View.VISIBLE : View.GONE);
         }
@@ -1149,6 +1161,22 @@ final class ProPlayerPage implements PlayerEngine.Listener {
             n.speed.setGlyph(label);
             n.speed.setContentDescription(ctx.getString(R.string.podcasts_speed_label, label));
             n.speed.setAccent(accent);
+        }
+    }
+
+    private static void setControlHeight(View view, int height) {
+        ViewGroup.LayoutParams lp = view.getLayoutParams();
+        if (lp.height != height) {
+            lp.height = height;
+            view.setLayoutParams(lp);
+        }
+    }
+
+    private static void setTopGap(View view, int gap) {
+        LinearLayout.LayoutParams lp = (LinearLayout.LayoutParams) view.getLayoutParams();
+        if (lp.topMargin != gap) {
+            lp.topMargin = gap;
+            view.setLayoutParams(lp);
         }
     }
 

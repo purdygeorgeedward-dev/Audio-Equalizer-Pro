@@ -7,6 +7,8 @@ All notable changes to **Audio Everything Pro** (formerly **Audio Equalizer Pro*
 
 ## [Unreleased]
 
+- Podcast Now Playing: reclaimed the removed timing row plus 4 dp of seek-slider height and 4 dp of cover/analyzer gaps for taller labeled playback controls. The compact strip reallocates 8 dp from the seek row and its margin, raising its buttons to 46 dp. Captions are 12 sp; music/navigation and the analyzer’s blank lines remain unchanged.
+
 - Podcast transport: added text beneath the rewind/fast-forward, play/pause and stop icons, and beneath the speed multiplier, in both Now Playing and the compact podcast strip. Navigation buttons remain unchanged.
 
 - Podcast Now Playing: elapsed and total duration appear on the analyzer’s third line instead of beneath the seek slider, reclaiming one row for controls. Music, radio and external playback keep their original layout; loading and error messages retain the analyzer line.

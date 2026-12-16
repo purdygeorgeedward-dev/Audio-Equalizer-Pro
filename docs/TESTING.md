@@ -14,6 +14,8 @@ Verify the A26 5G with header expanded and folded, all transport and source butt
 
 ## Unreleased podcast Now Playing timing check
 
+Verify podcast transport buttons are taller by the removed timing row's effective height plus 8 dp, the seek slider is 28 dp, cover and analyzer gaps are 2 dp, and all captions/controls fit without reducing the artwork or analyzer padding. Switching to music/radio restores 38 dp transport, 32 dp seek and original gaps. Compact strip buttons are 46 dp; the compact seek row is 40 dp with no extra transport margin.
+
 Play a podcast in Now Playing and confirm the analyzer's third line shows elapsed / total duration, the seek slider has no separate timing row, and all transport icons fit better. Seek and watch time updates over hour boundaries; loading/error status remains visible. Switch to music, radio and external playback and verify their original timing row returns. The analyzer retains three fixed rows plus top/bottom blank lines.
 
 ## Unreleased podcast strip check

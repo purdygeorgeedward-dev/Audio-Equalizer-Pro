@@ -386,7 +386,7 @@ final class PodcastsPage {
 
         timeline = new SeekBar(ctx);
         timeline.setContentDescription(ctx.getString(R.string.podcasts_timeline));
-        timeline.setMinimumHeight(ProTheme.dpi(ctx, 44));
+        timeline.setMinimumHeight(ProTheme.dpi(ctx, 40));
         UiStyle.tintSeekBar(timeline, accent);
         timeline.setOnSeekBarChangeListener(new SeekBar.OnSeekBarChangeListener() {
             @Override public void onStartTrackingTouch(SeekBar bar) {
@@ -404,7 +404,8 @@ final class PodcastsPage {
                 syncPlayback();
             }
         });
-        playback.addView(timeline, ProPages.fullWidth(ctx, 0));
+        playback.addView(timeline, new LinearLayout.LayoutParams(
+                ViewGroup.LayoutParams.MATCH_PARENT, ProTheme.dpi(ctx, 40)));
         LinearLayout times = new LinearLayout(ctx);
         elapsedLabel = ProPages.label(ctx, "0:00", 12f, ProTheme.TEXT, 0f);
         remainingLabel = ProPages.label(ctx, "", 12f, ProTheme.TEXT_DIM, 0f);
@@ -441,7 +442,7 @@ final class PodcastsPage {
             syncSpeed();
         });
         syncSpeed();
-        playback.addView(transport, ProPages.fullWidth(ctx, 4));
+        playback.addView(transport, ProPages.fullWidth(ctx, 0));
         root.addView(playback, ProPages.fullWidth(ctx, 0));
 
         showSubscriptions();
@@ -1006,10 +1007,10 @@ final class PodcastsPage {
     private ProPlayerViews.IconButton transportButton(LinearLayout row, String icon, int description,
                                                         View.OnClickListener action) {
         ProPlayerViews.IconButton b = new ProPlayerViews.IconButton(ctx, icon, 42, 28, ctx.getString(description))
-                .flush().boxed(56, 38);
+                .flush().boxed(56, 46);
         b.setAccent(accent);
         b.setOnClickListener(action);
-        row.addView(b, new LinearLayout.LayoutParams(0, ProTheme.dpi(ctx, 38), 1f));
+        row.addView(b, new LinearLayout.LayoutParams(0, ProTheme.dpi(ctx, 46), 1f));
         return b;
     }
 
