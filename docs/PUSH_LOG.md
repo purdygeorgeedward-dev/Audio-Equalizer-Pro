@@ -1243,3 +1243,6 @@ Replaced the compact podcast playback strip's text-only transport controls with 
 
 ## 2026-12-16 04:24 AM MST — commit 80208fd (main)
 Owner prefers the classic tape-deck double-triangle rewind and fast-forward symbols. Replaced the numbered skip artwork in the compact podcast strip and text skip glyphs in full Now Playing with vector shuttle symbols. Existing 15-second rewind and 30-second forward actions and accessibility descriptions retained; music previous/next unchanged. Java syntax and icon-reference checks passed. No CI run started.
+
+## 2026-12-16 04:26 AM MST — commit e2456bb (main)
+Podcast browser: added vector icons beside existing labels on Discover, Shows, Follow, Options, Search, Featured, Popular and More Featured. Follow changes to a check icon when subscribed. Compact row heights retained. Java syntax and icon-reference checks passed; device layout and Android build pending. No version bump or CI run.
