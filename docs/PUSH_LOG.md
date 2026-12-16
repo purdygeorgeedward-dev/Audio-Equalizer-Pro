@@ -1258,3 +1258,6 @@ Reallocated podcast Now Playing's removed time row plus 8 dp (4 dp seek height, 
 
 ## 2026-12-16 04:35 AM MST — commit 1db14ff (main)
 Podcast artwork remains square and preferred size when it fits; its responsive minimum side is now 60% rather than 80% for short viewports, preserving analyzer/control room. Other playback types retain the 80% floor. Java syntax passed; Android render pending. No build or version bump.
+
+## 2026-12-16 04:37 AM MST — commit bea3312 (main and release-1.0.0-beta.42)
+Prepared beta.42, code 89, with labeled podcast transport, analyzer timing, tighter control spacing and adaptive cover. README version matrix and CHANGELOG synchronized. Release target pinned to prepared version commit; manual CI pending.
