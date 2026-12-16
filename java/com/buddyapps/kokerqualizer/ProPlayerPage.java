@@ -838,8 +838,11 @@ final class ProPlayerPage implements PlayerEngine.Listener {
                 // for (TextView tv : new TextView[]{title, artist, format}) {
                 //     tv.setShadowLayer(ProTheme.dp(ctx, 3), 0, ProTheme.dp(ctx, 1), 0xCC000000);
                 // }
-                bigWindow.setPadding(ProTheme.dpi(ctx, 10), ProTheme.dpi(ctx, 2),
-                        ProTheme.dpi(ctx, 10), ProTheme.dpi(ctx, 2));
+                // Leave one artist-sized blank line above and below the three metadata lines.
+                android.graphics.Paint.FontMetricsInt blankMetrics = artist.getPaint().getFontMetricsInt();
+                int blankLine = Math.max(artist.getLineHeight(), blankMetrics.bottom - blankMetrics.top);
+                bigWindow.setPadding(ProTheme.dpi(ctx, 10), blankLine,
+                        ProTheme.dpi(ctx, 10), blankLine);
                 // 2026-12-15: no black outline around the text (owner saw a mockup without it: "Better."). Old:
                 // for (TextView tv : new TextView[]{title, artist, format}) {
                 //     tv.setShadowLayer(ProTheme.dp(ctx, 4), 0, ProTheme.dp(ctx, 1), 0xFF000000);
@@ -871,8 +874,8 @@ final class ProPlayerPage implements PlayerEngine.Listener {
                 bigWindow.setGravity(Gravity.CENTER);
                 specBox.addView(bigWindow, new FrameLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT,
                         ViewGroup.LayoutParams.WRAP_CONTENT, Gravity.CENTER));
-                // The analyzer is exactly as tall as the three text rows need, accounting
-                // for the user's font scale and font padding. No fixed oversized window.
+                // The analyzer fits three text rows and one blank line above and below,
+                // accounting for the user's font scale and font padding.
                 int metadataHeight = bigWindow.getPaddingTop() + bigWindow.getPaddingBottom();
                 for (TextView tv : new TextView[]{title, artist, format}) {
                     android.graphics.Paint.FontMetricsInt fm = tv.getPaint().getFontMetricsInt();
