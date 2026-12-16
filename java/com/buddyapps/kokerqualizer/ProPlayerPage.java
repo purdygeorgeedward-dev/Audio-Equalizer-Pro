@@ -115,6 +115,9 @@ final class ProPlayerPage implements PlayerEngine.Listener {
     // 2026-12-13: the Starter Dial label is gone from Radio ("remove starter dial"). Old:
     // private TextView radioStarterLabel;
     private final List<PlayerQueue.Track> starterStations = RadioStarterDial.stations();
+    private List<PlayerQueue.Track> popularBrowse = starterStations;
+    private boolean popularLoading;
+    private long popularAttemptAt;
     private int radioRequest;
     private String radioPendingQuery = "";
     private ProPlayerViews.TableHeader header;
@@ -337,15 +340,17 @@ final class ProPlayerPage implements PlayerEngine.Listener {
         // 2026-12-14 (mockup): the empty strip above the timeline is cut; the seek bar sits level with
         // the top rivets ("cut off the area above the timeline"). Old:
         // bigBottom.addView(big.seekBlock, ProPages.fullWidth(ctx, 6));
-        bigBottom.setPadding(bigBottom.getPaddingLeft(), ProTheme.dpi(ctx, 4), bigBottom.getPaddingRight(),
+        bigBottom.setPadding(bigBottom.getPaddingLeft(), ProTheme.dpi(ctx, 1), bigBottom.getPaddingRight(),
                 bigBottom.getPaddingBottom());
         bigBottom.addView(big.seekBlock, ProPages.fullWidth(ctx, 0));
-        bigBottom.addView(big.transport, ProPages.fullWidth(ctx, 2));
+        bigBottom.addView(big.transport, ProPages.fullWidth(ctx, 0));
         // bigBottom.addView(big.volumeRow, ProPages.fullWidth(ctx, 6));
         bigBottom.addView(big.volumeRow, ProPages.fullWidth(ctx, 0));
         bigMode.addView(bigBottom, new LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT,
                 ViewGroup.LayoutParams.WRAP_CONTENT));
-        bigScroll.addOnLayoutChangeListener((v, l, t, r, b, ol, ot, or, ob) -> bigScroll.post(this::fitBigArt));
+        bigScroll.addOnLayoutChangeListener((v, l, t, r, b, ol, ot, or, ob) -> {
+            if (r - l != or - ol || b - t != ob - ot) bigScroll.post(this::fitBigArt);
+        });
         // root.addView(bigMode, match());
         // 2026-12-15: Now Playing on top, the selector one screen down.
         pager.addView(bigMode);
@@ -681,6 +686,13 @@ final class ProPlayerPage implements PlayerEngine.Listener {
     // Now-playing block: built twice (list mode and big mode) from the same parts
     // ---------------------------------------------------------------------------------------------
 
+    /** Stable line box, independent of the text currently shown. Includes scaled font padding. */
+    private static int oneLineHeight(TextView tv) {
+        android.graphics.Paint.FontMetricsInt fm = tv.getPaint().getFontMetricsInt();
+        return Math.max(tv.getLineHeight(), fm.bottom - fm.top)
+                + tv.getCompoundPaddingTop() + tv.getCompoundPaddingBottom();
+    }
+
     private final class NowViews {
         final boolean isBig;
         final LinearLayout panel;
@@ -849,10 +861,13 @@ final class ProPlayerPage implements PlayerEngine.Listener {
                 // }
                 for (TextView tv : new TextView[]{title, artist, format}) tv.setShadowLayer(0, 0, 0, 0);
                 format.setTextColor(0xFFE0E0E0);
-                bigWindow.addView(title, ProPages.fullWidth(ctx, 0));
-                bigWindow.addView(artist, ProPages.fullWidth(ctx, 0));
+                bigWindow.addView(title, new LinearLayout.LayoutParams(
+                        ViewGroup.LayoutParams.MATCH_PARENT, oneLineHeight(title)));
+                bigWindow.addView(artist, new LinearLayout.LayoutParams(
+                        ViewGroup.LayoutParams.MATCH_PARENT, oneLineHeight(artist)));
                 // 2026-12-15: the format line is back, now with the BPM ("Then you could even put back the info.").
-                bigWindow.addView(format, ProPages.fullWidth(ctx, 0));
+                bigWindow.addView(format, new LinearLayout.LayoutParams(
+                        ViewGroup.LayoutParams.MATCH_PARENT, oneLineHeight(format)));
                 // 2026-12-14: no third line (format or "External playback controls") on the cover (owner:
                 // "That third line is info no one needs." "Yes"). Old:
                 // bigWindow.addView(format, ProPages.fullWidth(ctx, 4));
@@ -878,9 +893,7 @@ final class ProPlayerPage implements PlayerEngine.Listener {
                 // accounting for the user's font scale and font padding.
                 int metadataHeight = bigWindow.getPaddingTop() + bigWindow.getPaddingBottom();
                 for (TextView tv : new TextView[]{title, artist, format}) {
-                    android.graphics.Paint.FontMetricsInt fm = tv.getPaint().getFontMetricsInt();
-                    metadataHeight += Math.max(tv.getLineHeight(), fm.bottom - fm.top)
-                            + tv.getCompoundPaddingTop() + tv.getCompoundPaddingBottom();
+                    metadataHeight += oneLineHeight(tv);
                 }
                 LinearLayout.LayoutParams bsp = new LinearLayout.LayoutParams(
                         ViewGroup.LayoutParams.MATCH_PARENT, metadataHeight);
@@ -907,16 +920,24 @@ final class ProPlayerPage implements PlayerEngine.Listener {
                 seekBlock.setOrientation(LinearLayout.VERTICAL);
                 // 2026-12-14 (mockup): the seek bar sits between the top rivets. Old:
                 // seekBlock.addView(seek, ProPages.fullWidth(ctx, 0));
-                LinearLayout.LayoutParams skp = ProPages.fullWidth(ctx, 0);
+                LinearLayout.LayoutParams skp = new LinearLayout.LayoutParams(
+                        ViewGroup.LayoutParams.MATCH_PARENT, ProTheme.dpi(ctx, 32));
                 skp.leftMargin = ProTheme.dpi(ctx, 4);
                 skp.rightMargin = ProTheme.dpi(ctx, 4);
                 seekBlock.addView(seek, skp);
                 LinearLayout times = new LinearLayout(ctx);
                 times.setOrientation(LinearLayout.HORIZONTAL);
                 times.setPadding(ProTheme.dpi(ctx, 6), 0, ProTheme.dpi(ctx, 6), 0);
-                times.addView(time, new LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.WRAP_CONTENT, 1f));
-                times.addView(timeEnd, new LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.WRAP_CONTENT, 1f));
-                seekBlock.addView(times, ProPages.fullWidth(ctx, -4));
+                // Reserve the same height for elapsed, duration, LIVE and empty labels.
+                int timeHeight = Math.max(oneLineHeight(time), oneLineHeight(timeEnd));
+                time.setGravity(Gravity.START | Gravity.CENTER_VERTICAL);
+                timeEnd.setGravity(Gravity.END | Gravity.CENTER_VERTICAL);
+                times.addView(time, new LinearLayout.LayoutParams(0, timeHeight, 1f));
+                times.addView(timeEnd, new LinearLayout.LayoutParams(0, timeHeight, 1f));
+                LinearLayout.LayoutParams tlp = new LinearLayout.LayoutParams(
+                        ViewGroup.LayoutParams.MATCH_PARENT, timeHeight);
+                tlp.topMargin = ProTheme.dpi(ctx, -4);
+                seekBlock.addView(times, tlp);
             } else {
                 // Art left; title, artist, format and time right; switch in the corner.
                 LinearLayout row = new LinearLayout(ctx);
@@ -1415,7 +1436,7 @@ final class ProPlayerPage implements PlayerEngine.Listener {
     private void requestLogo(final String url) {
         if (RadioDirectory.logoFailed(url) || logoPending.contains(url)) return;
         logoPending.add(url);
-        final int px = ProTheme.dpi(ctx, 64);
+        final int px = Math.min(256, ProTheme.dpi(ctx, 64));
         io.execute(() -> {
             RadioDirectory.loadLogo(ctx, url, px);
             main.post(() -> {
@@ -1432,7 +1453,7 @@ final class ProPlayerPage implements PlayerEngine.Listener {
 
     private void requestLogoLookup(final PlayerQueue.Track t) {
         if (t == null || t.uri == null || !lookupPending.add(t.uri)) return;
-        final int px = ProTheme.dpi(ctx, 64);
+        final int px = Math.min(256, ProTheme.dpi(ctx, 64));
         io.execute(() -> {
             String fav = RadioDirectory.findLogoAddress(ctx, t);
             if (!fav.isEmpty()) RadioDirectory.loadLogo(ctx, fav, px);
@@ -1805,7 +1826,7 @@ final class ProPlayerPage implements PlayerEngine.Listener {
             //         s(R.string.player_col_location)},
             //         new boolean[]{false, false, false, false});
             // header.setSort(-1, false);
-            if (!radioLoadedOnce && !ps.radioFavoritesOnly) loadRadio();
+            if (!ps.radioFavoritesOnly && (!radioLoadedOnce || ps.radioQuery.isEmpty())) loadRadio();
         }
         syncHeaderScale();
         rebuildButtons();
@@ -2343,7 +2364,7 @@ final class ProPlayerPage implements PlayerEngine.Listener {
     // ---------------------------------------------------------------------------------------------
 
     private List<PlayerQueue.Track> radioRows() {
-        return ps.radioFavoritesOnly ? saved : (ps.radioQuery.isEmpty() ? starterStations : directory);
+        return ps.radioFavoritesOnly ? saved : (ps.radioQuery.isEmpty() ? popularBrowse : directory);
     }
 
     private boolean isSaved(PlayerQueue.Track t) {
@@ -2374,6 +2395,36 @@ final class ProPlayerPage implements PlayerEngine.Listener {
     //             && ps.radioQuery.isEmpty() ? View.VISIBLE : View.GONE);
     // }
 
+    private void showPopular(List<PlayerQueue.Track> rows) {
+        List<PlayerQueue.Track> merged = new ArrayList<>(starterStations);
+        java.util.Set<String> seen = new java.util.HashSet<>();
+        for (PlayerQueue.Track t : starterStations) seen.add(t.uri);
+        for (PlayerQueue.Track t : rows) if (seen.add(t.uri)) merged.add(t);
+        popularBrowse = merged;
+        if (ps.subTab == PlayerStore.SUB_RADIO && !ps.radioFavoritesOnly && ps.radioQuery.isEmpty()) {
+            selected = -1;
+            adapter.notifyDataSetChanged();
+            updateEmpty();
+        }
+    }
+
+    private void loadPopular() {
+        long now = System.currentTimeMillis();
+        if (popularLoading || (popularAttemptAt > 0 && now - popularAttemptAt < 10 * 60_000L)) return;
+        popularLoading = true;
+        popularAttemptAt = now;
+        io.execute(() -> {
+            List<PlayerQueue.Track> cached = RadioDirectory.cachedPopular(ctx);
+            if (!cached.isEmpty()) main.post(() -> showPopular(cached));
+            List<PlayerQueue.Track> fresh = RadioDirectory.refreshPopular(ctx, cached);
+            main.post(() -> {
+                popularLoading = false;
+                if (fresh != cached) showPopular(fresh);
+            });
+            RadioDirectory.prefetchPopular(ctx, fresh);
+        });
+    }
+
     private void loadRadio() {
         if (radioLoading && ps.radioQuery.equals(radioPendingQuery)) return;
         int request = ++radioRequest;
@@ -2384,6 +2435,7 @@ final class ProPlayerPage implements PlayerEngine.Listener {
             selected = -1;
             adapter.notifyDataSetChanged();
             updateEmpty();
+            loadPopular();
             return;
         }
         radioLoading = true;
@@ -2672,10 +2724,15 @@ final class ProPlayerPage implements PlayerEngine.Listener {
         if (max <= 0) return;
         // Preserve at least 80% of the preferred cover width; the upper area scrolls if needed.
         int min = Math.max(1, Math.round(max * .80f));
-        int fixed = big.panel.getMeasuredHeight() - big.artBox.getMeasuredHeight()
-                + bigCol.getPaddingTop() + bigCol.getPaddingBottom();
+        // Compute from fixed geometry, not a previous pass's measured panel and artwork.
+        // Playback text updates cannot change the cover size.
+        LinearLayout.LayoutParams lp = (LinearLayout.LayoutParams) big.artBox.getLayoutParams();
+        LinearLayout.LayoutParams spec = (LinearLayout.LayoutParams) big.specBox.getLayoutParams();
+        int fixed = lp.topMargin + lp.bottomMargin + spec.height + spec.topMargin + spec.bottomMargin
+                + big.panel.getPaddingTop() + big.panel.getPaddingBottom()
+                + bigCol.getPaddingTop() + bigCol.getPaddingBottom()
+                + bigScroll.getPaddingTop() + bigScroll.getPaddingBottom();
         int want = Math.max(min, Math.min(max, bigScroll.getHeight() - fixed));
-        ViewGroup.LayoutParams lp = big.artBox.getLayoutParams();
         if (lp.width != want || lp.height != want) {
             lp.width = want;
             lp.height = want;
@@ -3161,8 +3218,8 @@ final class ProPlayerPage implements PlayerEngine.Listener {
                         n.seek.setValue(pos / (float) dur);
                     }
                 } else {
-                    n.time.setText("");
-                    n.timeEnd.setText("");
+                    setTimeLabel(n.time, "");
+                    setTimeLabel(n.timeEnd, "");
                     n.seek.setEnabled(false);
                     n.seek.setValue(0f);
                 }
@@ -3287,13 +3344,17 @@ final class ProPlayerPage implements PlayerEngine.Listener {
         }
     }
 
+    private static void setTimeLabel(TextView view, String value) {
+        if (!value.contentEquals(view.getText())) view.setText(value);
+    }
+
     /** 2026-12-12: time labels for another app's track. */
     private void setExternalTimeText(NowViews n, long pos, long dur) {
         if (n.isBig) {
-            n.time.setText(PlayerQueue.time(pos));
-            n.timeEnd.setText(PlayerQueue.time(dur));
+            setTimeLabel(n.time, PlayerQueue.time(pos));
+            setTimeLabel(n.timeEnd, PlayerQueue.time(dur));
         } else {
-            n.time.setText(PlayerQueue.time(pos) + " / " + PlayerQueue.time(dur));
+            setTimeLabel(n.time, PlayerQueue.time(pos) + " / " + PlayerQueue.time(dur));
         }
     }
 
@@ -3312,22 +3373,22 @@ final class ProPlayerPage implements PlayerEngine.Listener {
 
     private void setTimeText(NowViews n, long pos, long dur) {
         PlayerQueue.Track t = engine.current();
-        if (t == null) { n.time.setText(""); n.timeEnd.setText(""); return; }
+        if (t == null) { setTimeLabel(n.time, ""); setTimeLabel(n.timeEnd, ""); return; }
         if (dur < 0) {
             // n.time.setText(PlayerQueue.time(pos) + (n.isBig ? "" : "  •  " + s(R.string.player_live)));
             // n.timeEnd.setText(s(R.string.player_live));
             // 2026-12-14: LIVE only while the stream is actually playing ("it said the radio was LIVE.
             // IT WAS NOT ON."). A loaded station that is stopped or paused shows no LIVE.
             boolean live = engine.isPlaying();
-            n.time.setText(PlayerQueue.time(pos) + (n.isBig || !live ? "" : "  •  " + s(R.string.player_live)));
-            n.timeEnd.setText(live ? s(R.string.player_live) : "");
+            setTimeLabel(n.time, PlayerQueue.time(pos) + (n.isBig || !live ? "" : "  •  " + s(R.string.player_live)));
+            setTimeLabel(n.timeEnd, live ? s(R.string.player_live) : "");
             return;
         }
         if (n.isBig) {
-            n.time.setText(PlayerQueue.time(pos));
-            n.timeEnd.setText(dur > 0 ? PlayerQueue.time(dur) : "");
+            setTimeLabel(n.time, PlayerQueue.time(pos));
+            setTimeLabel(n.timeEnd, dur > 0 ? PlayerQueue.time(dur) : "");
         } else {
-            n.time.setText(PlayerQueue.time(pos) + " / " + (dur > 0 ? PlayerQueue.time(dur) : "--:--"));
+            setTimeLabel(n.time, PlayerQueue.time(pos) + " / " + (dur > 0 ? PlayerQueue.time(dur) : "--:--"));
         }
     }
 

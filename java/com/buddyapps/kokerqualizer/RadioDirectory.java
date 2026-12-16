@@ -9,6 +9,15 @@ import org.json.JSONArray;
 import org.json.JSONObject;
 
 import java.io.ByteArrayOutputStream;
+import java.io.File;
+import java.io.FileInputStream;
+import java.io.FileOutputStream;
+import java.util.Arrays;
+import java.util.concurrent.ExecutorService;
+import java.util.concurrent.Executors;
+import java.util.zip.GZIPInputStream;
+import java.util.zip.GZIPOutputStream;
+import android.util.AtomicFile;
 import java.io.InputStream;
 import java.net.HttpURLConnection;
 import java.net.InetAddress;
@@ -40,7 +49,14 @@ final class RadioDirectory {
     private static final int TIMEOUT_MS = 12000;
     // 2026-12-14: radio station logos back, from each station's listing in Radio Browser (owner: "Use the radio station logos from that free source.")
     private static final int MAX_LOGO_BYTES = 512 * 1024;
-    private static final LruCache<String, Bitmap> LOGOS = new LruCache<String, Bitmap>(4 * 1024 * 1024) {
+    private static final int POPULAR_LIMIT = 100;
+    private static final long POPULAR_TTL_MS = 24L * 3600_000L;
+    private static final int MAX_DISK_LOGO_BYTES = 128 * 1024;
+    private static final long MAX_LOGO_CACHE_BYTES = 16L * 1024 * 1024;
+    private static final int MAX_LOGO_SIDE = 512;
+    private static final ExecutorService PREFETCH = Executors.newSingleThreadExecutor();
+    private static long prefetchedAt;
+    private static final LruCache<String, Bitmap> LOGOS = new LruCache<String, Bitmap>(8 * 1024 * 1024) {
         @Override protected int sizeOf(String k, Bitmap b) { return b.getByteCount(); }
     };
     /** Logo URLs that failed, so a dead logo is not fetched again on every scroll. */
@@ -143,6 +159,78 @@ final class RadioDirectory {
             }
         }
         return out;
+    }
+
+    private static AtomicFile popularFile(Context ctx) {
+        return new AtomicFile(new File(ctx.getCacheDir(), "radio-popular.json.gz"));
+    }
+
+    /** Offline snapshot, never includes audio or the listener's Favorites. */
+    static List<PlayerQueue.Track> cachedPopular(Context ctx) {
+        try (FileInputStream file = popularFile(ctx).openRead();
+             GZIPInputStream zip = new GZIPInputStream(file)) {
+            return limitPopular(parse(new String(readAll(zip, 2 * 1024 * 1024), "UTF-8")));
+        } catch (Exception ignored) {
+            return Collections.emptyList();
+        }
+    }
+
+    private static List<PlayerQueue.Track> limitPopular(List<PlayerQueue.Track> rows) {
+        return new ArrayList<>(rows.subList(0, Math.min(rows.size(), POPULAR_LIMIT)));
+    }
+
+    /** Refresh on Radio browse at most once daily; stale results remain usable offline. */
+    static List<PlayerQueue.Track> refreshPopular(Context ctx, List<PlayerQueue.Track> cached) {
+        AtomicFile file = popularFile(ctx);
+        if (!cached.isEmpty() && System.currentTimeMillis() - file.getBaseFile().lastModified() < POPULAR_TTL_MS)
+            return cached;
+        try {
+            String json = get(ctx, "/json/stations/search?hidebroken=true&order=votes&reverse=true&limit=" + POPULAR_LIMIT);
+            List<PlayerQueue.Track> rows = limitPopular(parse(json));
+            if (rows.isEmpty()) return cached;
+            byte[] raw = json.getBytes("UTF-8");
+            if (raw.length > 2 * 1024 * 1024) return rows;
+            // Compress the small directory response, using an atomic replacement for crash safety.
+            ByteArrayOutputStream bytes = new ByteArrayOutputStream();
+            try (GZIPOutputStream zip = new GZIPOutputStream(bytes)) {
+                zip.write(raw);
+            }
+            FileOutputStream out = null;
+            try {
+                out = file.startWrite();
+                out.write(bytes.toByteArray());
+                file.finishWrite(out);
+            } catch (Exception e) {
+                if (out != null) file.failWrite(out);
+            }
+            return rows;
+        } catch (Exception ignored) {
+            return cached;
+        }
+    }
+
+    /** Disk-only prefetch on a separate worker: searches and playback are never queued behind it. */
+    static synchronized void prefetchPopular(Context ctx, List<PlayerQueue.Track> rows) {
+        if (rows.isEmpty() || System.currentTimeMillis() - prefetchedAt < POPULAR_TTL_MS) return;
+        prefetchedAt = System.currentTimeMillis();
+        Context app = ctx.getApplicationContext();
+        List<PlayerQueue.Track> copy = new ArrayList<>(RadioStarterDial.stations());
+        copy.addAll(rows);
+        PREFETCH.execute(() -> {
+            for (PlayerQueue.Track t : copy) {
+                String url = logoAddress(app, t);
+                if (url == null || url.isEmpty()) continue;
+                File existing = logoFile(app, url);
+                if (existing != null && existing.isFile()) continue;
+                if (logoFailed(url)) continue;
+                Bitmap b = downloadLogo(app, url);
+                if (b != null) {
+                    try { saveDiskLogo(app, url, b); }
+                    catch (RuntimeException ignored) {}
+                    finally { b.recycle(); }
+                }
+            }
+        });
     }
 
     static List<PlayerQueue.Track> parse(String json) {
@@ -341,20 +429,95 @@ final class RadioDirectory {
     }
 
     // ---------------------------------------------------------------------------------------------
-    // Station logos (2026-12-14): each station's logo as listed in Radio Browser; memory only.
+    // Station logos (2026-12-14): directory/publisher artwork, compressed on disk and sized in memory.
     // ---------------------------------------------------------------------------------------------
 
+    // Small list thumbnails and the larger Now Playing image have separate memory keys.
+    private static String logoKey(String url, int px) { return (px <= 256 ? "thumb|" : "cover|") + url; }
+
     static Bitmap cachedLogo(String url) {
-        return url == null || url.isEmpty() ? null : LOGOS.get(url);
+        return url == null || url.isEmpty() ? null : LOGOS.get(logoKey(url, 256));
     }
 
     static boolean logoFailed(String url) { return url == null || url.isEmpty() || BAD_LOGOS.contains(url); }
 
-    /** Downloads and scales one logo. Returns null when it can't be read. Call off the main thread. */
-    static Bitmap loadLogo(Context ctx, String url, int px) {
-        if (logoFailed(url)) return null;
-        Bitmap hit = LOGOS.get(url);
-        if (hit != null) return hit;
+    private static File logoFolder(Context ctx) { return new File(ctx.getCacheDir(), "radio-logos"); }
+
+    private static File logoFile(Context ctx, String url) {
+        try {
+            byte[] hash = java.security.MessageDigest.getInstance("SHA-256").digest(url.getBytes("UTF-8"));
+            StringBuilder name = new StringBuilder();
+            for (byte b : hash) name.append(String.format(Locale.ROOT, "%02x", b & 255));
+            return new File(logoFolder(ctx), name + ".img");
+        } catch (Exception e) { return null; }
+    }
+
+    private static synchronized Bitmap diskLogo(Context ctx, String url) {
+        File f = logoFile(ctx, url);
+        if (f == null || !f.isFile()) return null;
+        Bitmap b = BitmapFactory.decodeFile(f.getAbsolutePath());
+        if (b == null) { f.delete(); return null; }
+        f.setLastModified(System.currentTimeMillis());
+        return b;
+    }
+
+    private static Bitmap limitSide(Bitmap b, int side) {
+        int max = Math.max(b.getWidth(), b.getHeight());
+        if (max <= side) return b;
+        Bitmap scaled = Bitmap.createScaledBitmap(b, Math.max(1, Math.round(b.getWidth() * side / (float) max)),
+                Math.max(1, Math.round(b.getHeight() * side / (float) max)), true);
+        return scaled;
+    }
+
+    /** Only compressed raster artwork, hard-capped per entry and for the whole disk directory. */
+    private static synchronized void saveDiskLogo(Context ctx, String url, Bitmap b) {
+        File f = logoFile(ctx, url);
+        if (f == null || (!f.getParentFile().isDirectory() && !f.getParentFile().mkdirs())) return;
+        // Numeric quality values are not equivalent across codecs. Compare real byte counts
+        // at each reasonable quality setting; never use JPEG for an alpha-bearing logo.
+        ByteArrayOutputStream bytes = new ByteArrayOutputStream();
+        byte[] best = null;
+        if (b.compress(Bitmap.CompressFormat.PNG, 100, bytes) && bytes.size() <= MAX_DISK_LOGO_BYTES)
+            best = bytes.toByteArray();
+        Bitmap.CompressFormat[] formats = b.hasAlpha()
+                ? new Bitmap.CompressFormat[]{Bitmap.CompressFormat.WEBP}
+                : new Bitmap.CompressFormat[]{Bitmap.CompressFormat.WEBP, Bitmap.CompressFormat.JPEG};
+        for (int quality : new int[]{86, 72, 56}) {
+            for (Bitmap.CompressFormat format : formats) {
+                bytes.reset();
+                if (b.compress(format, quality, bytes) && bytes.size() <= MAX_DISK_LOGO_BYTES
+                        && (best == null || bytes.size() < best.length))
+                    best = bytes.toByteArray();
+            }
+            if (best != null) break;
+        }
+        if (best == null) return;
+        AtomicFile atomic = new AtomicFile(f);
+        FileOutputStream out = null;
+        try {
+            out = atomic.startWrite();
+            out.write(best);
+            atomic.finishWrite(out);
+        } catch (Exception e) {
+            if (out != null) atomic.failWrite(out);
+            return;
+        }
+        BAD_LOGOS.remove(url);
+        File[] files = logoFolder(ctx).listFiles((dir, name) -> name.endsWith(".img"));
+        if (files == null) return;
+        Arrays.sort(files, (a, z) -> Long.compare(a.lastModified(), z.lastModified()));
+        long total = 0;
+        for (File entry : files) total += entry.length();
+        for (File entry : files) {
+            if (total <= MAX_LOGO_CACHE_BYTES) break;
+            long size = entry.length();
+            if (entry.delete()) total -= size;
+        }
+    }
+
+    /** Downloads one raster (not audio), preserving up to 512 px for Now Playing. */
+    private static Bitmap downloadLogo(Context ctx, String url) {
+        if (url == null || url.isEmpty()) return null;
         String lower = url.toLowerCase(Locale.ROOT);
         if (!lower.startsWith("https://") && !lower.startsWith("http://")) { BAD_LOGOS.add(url); return null; }
         HttpURLConnection c = null;
@@ -370,14 +533,15 @@ final class RadioDirectory {
             BitmapFactory.Options o = new BitmapFactory.Options();
             o.inJustDecodeBounds = true;
             BitmapFactory.decodeByteArray(data, 0, data.length, o);
-            if (o.outWidth <= 0) throw new java.io.IOException();
+            if (o.outWidth <= 0 || o.outHeight <= 0) throw new java.io.IOException();
             int sample = 1;
-            while (Math.max(o.outWidth, o.outHeight) / (sample * 2) >= px) sample *= 2;
+            while (Math.max(o.outWidth, o.outHeight) / (sample * 2L) >= MAX_LOGO_SIDE) sample *= 2;
             BitmapFactory.Options o2 = new BitmapFactory.Options();
             o2.inSampleSize = sample;
-            Bitmap b = BitmapFactory.decodeByteArray(data, 0, data.length, o2);
-            if (b == null) throw new java.io.IOException();
-            LOGOS.put(url, b);
+            Bitmap decoded = BitmapFactory.decodeByteArray(data, 0, data.length, o2);
+            if (decoded == null) throw new java.io.IOException();
+            Bitmap b = limitSide(decoded, MAX_LOGO_SIDE);
+            if (b != decoded) decoded.recycle();
             return b;
         } catch (Throwable e) {
             BAD_LOGOS.add(url);
@@ -385,5 +549,24 @@ final class RadioDirectory {
         } finally {
             if (c != null) c.disconnect();
         }
+    }
+
+    /** Read compressed disk artwork before contacting its host. Call off the main thread. */
+    static Bitmap loadLogo(Context ctx, String url, int px) {
+        if (url == null || url.isEmpty()) return null;
+        String key = logoKey(url, px);
+        Bitmap hit = LOGOS.get(key);
+        if (hit != null) return hit;
+        Bitmap b = diskLogo(ctx, url);
+        if (b == null) {
+            if (logoFailed(url)) return null;
+            b = downloadLogo(ctx, url);
+            if (b == null) return null;
+            try { saveDiskLogo(ctx, url, b); } catch (RuntimeException ignored) {}
+        }
+        Bitmap scaled = limitSide(b, px <= 256 ? 256 : MAX_LOGO_SIDE);
+        if (scaled != b) b.recycle();
+        LOGOS.put(key, scaled);
+        return scaled;
     }
 }

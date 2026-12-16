@@ -12,6 +12,21 @@ Related: [Building](BUILDING.md) · [Architecture](ARCHITECTURE.md) · [Audit](A
 
 Verify the A26 5G with header expanded and folded, all transport and source buttons visible; swipe to selector and back. Confirm three analyzer text lines plus upper/lower blank lines, sharp publisher cover or cached fallback offline, and transparent navigation in gesture and three-button modes. CI #55 passed (388 assertions, 0 failed); device acceptance checks remain open.
 
+## Unreleased player and radio checks
+
+On the A26 5G: watch the artwork and analyzer during playback, across minute/hour boundaries,
+radio LIVE/paused transitions and podcast BPM changes. Cover geometry and timeline row height should
+remain steady, including with the header expanded/folded. Verify the three analyzer lines and two
+blank lines still fit and the seek knob remains usable. Open Radio: the curated dial stays first;
+popular stations load below it, favorites/search remain independent, reopening offline shows cached
+station entries and downloaded logos, and selecting a station still requires a network for streaming.
+Confirm thumbnail loading does not reduce the Now Playing cover resolution; clear app cache and
+verify it is repopulated. Check the disk cache stays within 16 MiB and preserves transparent logos.
+
+Local Java syntax checks and radio cache logic tests with Android API shims passed (compressed
+snapshot, count/TTL, thumbnail/cover separation, codec selection and eviction). Real Android
+rendering, compression and playback still require CI and device checks.
+
 ## The harness
 
 | | |

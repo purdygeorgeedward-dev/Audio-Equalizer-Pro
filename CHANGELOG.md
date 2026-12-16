@@ -7,6 +7,9 @@ All notable changes to **Audio Everything Pro** (formerly **Audio Equalizer Pro*
 
 ## [Unreleased]
 
+- Now Playing: fixed-height timeline and metadata rows and deterministic artwork geometry to prevent playback-related vertical shifts; reduced timeline spacing by 9 dp.
+- Radio: cache the 100 highest-voted working directory entries as a compressed offline snapshot, with a daily refresh and background logo fetching. Retain the curated dial first; artwork uses the smallest suitable PNG, WebP or JPEG encoding, with separate thumbnail and cover sizes and a bounded disk cache.
+
 - Radio: KROQ 106.7 uses its published station artwork, including previously saved Favorites with a missing or stale directory logo.
 
 ## [1.0.0-beta.40] - 2026-12-15

@@ -133,7 +133,12 @@ When you open Radio, search, or tap a station, the app makes these requests:
    which the directory uses to count plays. No account, ID or device data is sent.
 2. **Station logos** (added back 2026-12-14): each station's own logo address, as listed in the
    directory (KROQ 106.7 has an explicit publisher artwork URL on Audacy's Castfire image host).
-   Kept in memory only; cleared when the app closes.
+   When browsing Radio, the app downloads the 100 highest-voted working directory entries and
+   periodically refreshes this compressed local snapshot (once daily when opened). It fetches their
+   available logos in the background, and keeps compressed raster logos in the private cache (up to
+   16 MiB total, 128 KiB per image, 512 px maximum); PNG, WebP or JPEG is selected by encoded size,
+   with JPEG excluded for alpha-bearing artwork. This does not cache audio or send personal data.
+   Clearing the app's cache removes the snapshot and images.
 3. **The stream itself:** from the station's own server. Many stations only stream over plain
    `http`, so the app allows cleartext connections (`res/xml/network_security_config.xml`).
 
