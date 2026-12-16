@@ -1225,3 +1225,6 @@ KROQ 106.7 gets its publisher's raster logo directly for the curated Amperwave d
 
 ## 2026-12-15 06:18 PM MST — commit 681e8db (main)
 Stabilized Now Playing timeline/metadata row heights and cover dimensions from fixed layout parameters; removed 9 dp from seek/control spacing. Radio keeps cached gzip metadata for the top 100 working stations by votes, with curated stations first and daily refresh; independent background artwork prefetch. Adaptive PNG/WebP/JPEG encoding preserves alpha, caps artwork at 512 px and 128 KiB each and the disk cache at 16 MiB; separate list and cover memory keys. Changelog, privacy and testing docs updated. Java syntax checks and radio-cache logic tests with Android shims passed; Android build/device verification pending. No version bump, no CI started.
+
+## 2026-12-15 06:20 PM MST — commit 03b7c99 (main)
+Volume page: margins above Volume Boost and before its spectrum increased from 5 to 9 dp (+8 dp overall), shifting the VU panel and balance down without changing knob or spectrum sizes. Java syntax check passed; actual viewport coverage to verify on the A26 5G. Unreleased changelog updated; no version bump or CI run.
