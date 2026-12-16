@@ -1231,3 +1231,6 @@ Volume page: margins above Volume Boost and before its spectrum increased from 5
 
 ## 2026-12-15 08:43 PM MST — commit b24b2a2 (main)
 Hidden overflow-menu experimental Noise alignment: two-second microphone sample, averaged stable periodic profile (40–500 Hz), inverse waveform preview, adjustable bounded playback, ±1 ms / ±1 sample phase nudges and live uncalibrated residual level. No audio files or network, no direct microphone monitoring output, stops on close/background/focus loss/route change. Changelog, privacy and testing docs updated. Synthetic noise-profile regressions, Java syntax and resource reference checks passed; Android build and acoustic device testing pending. No version bump, no CI started.
+
+## 2026-12-15 08:46 PM MST — commit e0e7e79 (main and release-1.0.0-beta.41)
+Prepared beta.41, version code 88; version and README matrix synchronized; unreleased changes moved into the changelog. Release target points to the version commit. Manual CI dispatch pending; no signed artifact availability claimed.

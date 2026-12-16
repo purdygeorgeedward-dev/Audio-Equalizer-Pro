@@ -12,7 +12,7 @@ Related: [Building](BUILDING.md) · [Architecture](ARCHITECTURE.md) · [Audit](A
 
 Verify the A26 5G with header expanded and folded, all transport and source buttons visible; swipe to selector and back. Confirm three analyzer text lines plus upper/lower blank lines, sharp publisher cover or cached fallback offline, and transparent navigation in gesture and three-button modes. CI #55 passed (388 assertions, 0 failed); device acceptance checks remain open.
 
-## Unreleased player and radio checks
+## Beta.41 player and radio acceptance checks
 
 On the A26 5G: watch the artwork and analyzer during playback, across minute/hour boundaries,
 radio LIVE/paused transitions and podcast BPM changes. Cover geometry and timeline row height should

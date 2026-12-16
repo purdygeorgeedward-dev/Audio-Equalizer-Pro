@@ -27,6 +27,12 @@ controls whatever other app is playing. Car Mode, Bluetooth automation and the m
 hang off the same spine. (The in-app YouTube player was retired on 2026-12-07; the floating orb is
 switched off in `Features.java`.)
 
+## Beta.41 radio, layout and noise experiment
+
+`ProPlayerPage` stabilizes timeline and analyzer row heights and computes artwork geometry from fixed layout parameters. `RadioDirectory` keeps the top 100 working popular station entries as a compressed snapshot, refreshed daily on browse; a separate worker prefetches bounded raster logo files (up to 512 px and 16 MiB total). Thumbnail and cover memory keys are distinct. KROQ has a publisher image override.
+
+`NoiseProfile` analyzes a short recording into a bounded periodic template; `NoiseAlignmentEngine` uses Android AudioRecord and AudioTrack for the foreground-only manual experiment. It never feeds live microphone samples to the speaker. `NoiseAlignmentDialog` provides waveform preview, phase nudges and residual level; leaving the dialog/app stops it. Synthetic tests exercise the DSP; acoustic results need device testing.
+
 ## Beta.40 player layout and artwork
 
 TwoScreenPager measures both pages to the available viewport. Now Playing pins the transport and source controls, while oversized artwork scrolls in the upper region; metadata overlays the spectrum. PodcastCoverStore keeps a separate high-resolution cover key with the existing shared disk limit and retains low-resolution cached fallback. MainActivity requests transparent system navigation while existing insets protect touch controls.
