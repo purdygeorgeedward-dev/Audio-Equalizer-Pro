@@ -7,6 +7,8 @@ All notable changes to **Audio Everything Pro** (formerly **Audio Equalizer Pro*
 
 ## [Unreleased]
 
+- Volume: added 4 dp of margin above and below Volume Boost to lower the VU meters while retaining the knob and spectrum sizes.
+
 - Now Playing: fixed-height timeline and metadata rows and deterministic artwork geometry to prevent playback-related vertical shifts; reduced timeline spacing by 9 dp.
 - Radio: cache the 100 highest-voted working directory entries as a compressed offline snapshot, with a daily refresh and background logo fetching. Retain the curated dial first; artwork uses the smallest suitable PNG, WebP or JPEG encoding, with separate thumbnail and cover sizes and a bounded disk cache.
 

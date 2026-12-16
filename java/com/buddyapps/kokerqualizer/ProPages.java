@@ -165,14 +165,15 @@ final class ProPages {
             boostDb.setTypeface(ProTheme.FACE);
             boostDb.setPadding(ProTheme.dpi(ctx, 12), 0, 0, 0);
             boostRow.addView(boostDb);
-            col.addView(boostRow, fullWidth(ctx, 5));
+            // Slightly more space above and below Boost so the VU meters start lower.
+            col.addView(boostRow, fullWidth(ctx, 9));
 
             // Spectrum
             spectrum = new SpectrumBarsView(ctx);
             spectrum.setOnClickListener(v -> {
                 if (!c.hasAudioPermission()) c.host.requestAudioPermission();
             });
-            col.addView(spectrum, fullWidth(ctx, 5));
+            col.addView(spectrum, fullWidth(ctx, 9));
             col.addView(vuRow, fullWidth(ctx, 8));
 
             // Balance
