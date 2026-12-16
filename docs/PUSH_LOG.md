@@ -1255,3 +1255,6 @@ Podcast transport only: added labels beneath the traditional rewind/fast-forward
 
 ## 2026-12-16 04:34 AM MST — commit bbc55b6 (main)
 Reallocated podcast Now Playing's removed time row plus 8 dp (4 dp seek height, 2 dp cover gap, 2 dp analyzer gap) to taller transport buttons. Compact podcast seek 40 dp and zero transport margin recover 8 dp for 46 dp controls. Captions 12 sp, analyzer blank-line padding retained, music and navigation layout unchanged. Java syntax passed; Android build and A26 5G device verification pending. No CI run or version bump.
+
+## 2026-12-16 04:35 AM MST — commit 1db14ff (main)
+Podcast artwork remains square and preferred size when it fits; its responsive minimum side is now 60% rather than 80% for short viewports, preserving analyzer/control room. Other playback types retain the 80% floor. Java syntax passed; Android render pending. No build or version bump.
