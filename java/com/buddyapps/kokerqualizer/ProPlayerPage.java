@@ -75,7 +75,6 @@ final class ProPlayerPage implements PlayerEngine.Listener {
     private LinearLayout bigBottom;
     private int subTabsListIndex;
     private LinearLayout expandedListBar;
-    private TextView radioNowPlaying;
     private LinearLayout playlistEditorActions;
     private TextView expandedListToggle;
     // private ProPlayerViews.IconButton playlistPlay, playlistMoveUp, playlistMoveDown;
@@ -247,18 +246,6 @@ final class ProPlayerPage implements PlayerEngine.Listener {
         // place as before."); Now Playing shows them under its controls too (see placeModeButtons()).
         listMode.addView(subTabs, ProPages.fullWidth(ctx, 0));
         subTabsListIndex = listMode.indexOfChild(subTabs);
-        radioNowPlaying = ProWidgets.metalButton(ctx, null, s(R.string.player_now_playing), accent, 13f, 9);
-        radioNowPlaying.setMinHeight(ProTheme.dpi(ctx, 44));
-        int navIconSize = ProTheme.dpi(ctx, 20);
-        android.graphics.drawable.Drawable navIcon = ProIcons.drawable("arrow_upward", ProTheme.TEXT, navIconSize);
-        navIcon.setBounds(0, 0, navIconSize, navIconSize);
-        radioNowPlaying.setCompoundDrawablesRelative(navIcon, null, null, null);
-        radioNowPlaying.setCompoundDrawablePadding(ProTheme.dpi(ctx, 6));
-        radioNowPlaying.setOnClickListener(v -> {
-            if (expandedListOpen) setExpandedListOpen(false);
-            showNowPlaying();
-        });
-        listMode.addView(radioNowPlaying, ProPages.fullWidth(ctx, 0));
         buildExpandedListBar();
 
         content = new FrameLayout(ctx);
@@ -535,7 +522,6 @@ final class ProPlayerPage implements PlayerEngine.Listener {
         boolean radio = ps.subTab == PlayerStore.SUB_RADIO;
         boolean podcastScreen = ps.subTab == PlayerStore.SUB_PODCASTS;
         expandedListBar.setVisibility(podcastScreen ? View.GONE : View.VISIBLE);
-        radioNowPlaying.setVisibility(radio ? View.VISIBLE : View.GONE);
         smallPlaybackSource.setVisibility(expandedListOpen ? View.GONE : View.VISIBLE);
         // expandedListToggle.setVisibility(playlist || radio ? View.VISIBLE : View.GONE);
         // 2026-12-12: in the playlist editor, Done is the matching button in the top row instead.
@@ -2886,7 +2872,6 @@ final class ProPlayerPage implements PlayerEngine.Listener {
         ProPages.tintFrame(bigCol, accent);
         subTabs.setAccent(accent);
         ProWidgets.tintButton(expandedListToggle, accent, 0.4f);
-        ProWidgets.tintButton(radioNowPlaying, accent, 0.4f);
         playlistPlay.setAccent(accent);
         // for (ProPlayerViews.IconButton b : new ProPlayerViews.IconButton[]{
         //         playlistSearchButton, compactPrev, compactPlay, compactStop, compactNext, compactNow}) b.setAccent(accent);

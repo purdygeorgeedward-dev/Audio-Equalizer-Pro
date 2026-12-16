@@ -241,5 +241,4 @@ podcast browser, plus keyboard/accessibility seeking and normal volume tap behav
 Select Web from both Now Playing and Podcasts. It should stay in Now Playing, refuse to scroll
 into a blank second screen, and still show/control an active external media session. Switch back
 to Playlist or Radio and verify their selectors still open.
-In Radio, tap Now Playing from the station list and favorites, both with the list expanded
-and in its regular view. Check that the drag shortcut still works.
+In Radio, drag down from the top of the station list to return to Now Playing.
