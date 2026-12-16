@@ -239,6 +239,10 @@ final class RadioDirectory {
      */
     static String logoAddress(Context ctx, PlayerQueue.Track t) {
         if (t == null) return "";
+        // Prefer the known station artwork before reading a saved (possibly dead)
+        // favicon or the negative directory cache, including on upgrades.
+        String published = RadioStarterDial.publishedLogo(t);
+        if (!published.isEmpty()) return published;
         if (t.favicon != null && !t.favicon.isEmpty()) return t.favicon;
         if (t.uri == null || t.uri.isEmpty()) return "";
         String hit = LOOKED.get(t.uri);

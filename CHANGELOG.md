@@ -7,6 +7,8 @@ All notable changes to **Audio Everything Pro** (formerly **Audio Equalizer Pro*
 
 ## [Unreleased]
 
+- Radio: KROQ 106.7 uses its published station artwork, including previously saved Favorites with a missing or stale directory logo.
+
 ## [1.0.0-beta.40] - 2026-12-15
 
 - Now Playing fits the viewport, with timeline, transport, volume and source buttons visible even with the header expanded. Artwork scrolls if necessary; the selector remains below on the continuous page.
