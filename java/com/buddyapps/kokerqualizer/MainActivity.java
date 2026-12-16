@@ -163,8 +163,25 @@ public class MainActivity extends Activity implements DrawerPanels.Host {
 
         initControllers();
 
-        getWindow().setStatusBarColor(UiStyle.BG_AMOLED);
-        getWindow().setNavigationBarColor(0xFF0A0D14);
+        // Keep the app's dark background visible behind the system navigation buttons.
+        android.view.Window window = getWindow();
+        window.addFlags(android.view.WindowManager.LayoutParams.FLAG_DRAWS_SYSTEM_BAR_BACKGROUNDS);
+        window.clearFlags(android.view.WindowManager.LayoutParams.FLAG_TRANSLUCENT_NAVIGATION);
+        window.setStatusBarColor(UiStyle.BG_AMOLED);
+        window.setNavigationBarColor(android.graphics.Color.TRANSPARENT);
+        window.setNavigationBarDividerColor(android.graphics.Color.TRANSPARENT);
+        if (Build.VERSION.SDK_INT >= 29) window.setNavigationBarContrastEnforced(false);
+        if (Build.VERSION.SDK_INT >= 30) {
+            window.setDecorFitsSystemWindows(false);
+            android.view.WindowInsetsController controller = window.getInsetsController();
+            if (controller != null) controller.setSystemBarsAppearance(0,
+                    android.view.WindowInsetsController.APPEARANCE_LIGHT_NAVIGATION_BARS);
+        } else {
+            View decor = window.getDecorView();
+            decor.setSystemUiVisibility((decor.getSystemUiVisibility()
+                    | View.SYSTEM_UI_FLAG_LAYOUT_STABLE | View.SYSTEM_UI_FLAG_LAYOUT_HIDE_NAVIGATION
+                    | View.SYSTEM_UI_FLAG_LAYOUT_FULLSCREEN) & ~View.SYSTEM_UI_FLAG_LIGHT_NAVIGATION_BAR);
+        }
 
         buildRootLayout();
         setContentView(rootFrame);
