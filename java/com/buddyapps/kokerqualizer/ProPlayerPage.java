@@ -2775,8 +2775,10 @@ final class ProPlayerPage implements PlayerEngine.Listener {
                 - big.panel.getPaddingLeft() - big.panel.getPaddingRight();
         int max = Math.min(big.artMaxSide, contentWidth);
         if (max <= 0) return;
-        // Preserve at least 80% of the preferred cover width; the upper area scrolls if needed.
-        int min = Math.max(1, Math.round(max * .80f));
+        // Preserve the preferred cover size whenever it fits. Podcast controls and the full
+        // analyzer take priority on short screens; allow the square cover to shrink farther.
+        boolean podcast = engine.onPodcast() && !showingExternalPlayback;
+        int min = Math.max(1, Math.round(max * (podcast ? .60f : .80f)));
         // Compute from fixed geometry, not a previous pass's measured panel and artwork.
         // Playback text updates cannot change the cover size.
         LinearLayout.LayoutParams lp = (LinearLayout.LayoutParams) big.artBox.getLayoutParams();
