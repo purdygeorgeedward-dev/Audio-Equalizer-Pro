@@ -1228,3 +1228,6 @@ Stabilized Now Playing timeline/metadata row heights and cover dimensions from f
 
 ## 2026-12-15 06:20 PM MST — commit 03b7c99 (main)
 Volume page: margins above Volume Boost and before its spectrum increased from 5 to 9 dp (+8 dp overall), shifting the VU panel and balance down without changing knob or spectrum sizes. Java syntax check passed; actual viewport coverage to verify on the A26 5G. Unreleased changelog updated; no version bump or CI run.
+
+## 2026-12-15 08:43 PM MST — commit b24b2a2 (main)
+Hidden overflow-menu experimental Noise alignment: two-second microphone sample, averaged stable periodic profile (40–500 Hz), inverse waveform preview, adjustable bounded playback, ±1 ms / ±1 sample phase nudges and live uncalibrated residual level. No audio files or network, no direct microphone monitoring output, stops on close/background/focus loss/route change. Changelog, privacy and testing docs updated. Synthetic noise-profile regressions, Java syntax and resource reference checks passed; Android build and acoustic device testing pending. No version bump, no CI started.
