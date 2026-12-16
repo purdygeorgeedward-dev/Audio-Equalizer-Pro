@@ -1741,43 +1741,31 @@ final class ProPlayerPage implements PlayerEngine.Listener {
         applyMode();
     }
 
-    /**
-     * 2026-12-14: a mode button. It also leaves Now Playing, the full-screen list and Podcasts, so a
-     * tap on the mode that is already lit takes you back to that mode's list.
-     */
+    /** Choose the source here; browse its selector by scrolling from Now Playing. */
     private void onModeButton(int i) {
-        if (i == PlayerStore.SUB_PODCASTS) {
-            if (expandedListOpen) setExpandedListOpen(false);
-            if (ps.bigView) { ps.bigView = false; ps.saveSettings(); applyMode(); }
-            c.openTab(EqStore.PRO_TAB_PODCASTS);
-            return;
-        }
-        if (dedicatedPodcasts) {
+        if (expandedListOpen) setExpandedListOpen(false);
+        if (dedicatedPodcasts && i != PlayerStore.SUB_PODCASTS) {
             previousMusicTab = i;
             c.openTab(EqStore.PRO_TAB_PLAYER);
-            if (i == PlayerStore.SUB_WEB && !KokerMediaListenerService.hasMediaAccess(ctx)) {
-                openMediaAccessSettings();
+        } else if (i != ps.subTab) {
+            if (i == PlayerStore.SUB_PODCASTS && ps.subTab != PlayerStore.SUB_SETTINGS) {
+                previousMusicTab = ps.subTab;
             }
-            return;
+            selectSub(i);
         }
-        boolean leaving = ps.bigView || expandedListOpen;
-        if (expandedListOpen) setExpandedListOpen(false);
-        // if (ps.bigView) { ps.bigView = false; ps.saveSettings(); applyMode(); }
-        // 2026-12-15: a mode button slides down to that mode's selector; Web stays on Now Playing, where
-        // the other app's song shows.
-        boolean wantNowPlaying = i == PlayerStore.SUB_WEB;
-        boolean sourceChanged = i != ps.subTab;
-        if (sourceChanged) selectSub(i);
-        else if (!leaving) subTabs.setSelected(i);
-        if (ps.bigView != wantNowPlaying || sourceChanged) {
-            ps.bigView = wantNowPlaying;
+
+        // Settings is an action rather than a playback source. Keep its direct entry.
+        if (i == PlayerStore.SUB_SETTINGS) {
+            ps.bigView = false;
             ps.saveSettings();
             applyMode();
+        } else if (!ps.bigView || pager.getScrollY() != 0) {
+            showNowPlaying();
         }
-        // 2026-12-14: Web is the old Switch players button ("The web button is supposed to be the switch
-        // player button."). Like that button, it opens Android's notification access screen when the app
-        // can't see other players yet.
-        if (i == PlayerStore.SUB_WEB && !KokerMediaListenerService.hasMediaAccess(ctx)) openMediaAccessSettings();
+
+        if (i == PlayerStore.SUB_WEB && !KokerMediaListenerService.hasMediaAccess(ctx)) {
+            openMediaAccessSettings();
+        }
     }
 
     private void selectSub(int i) {

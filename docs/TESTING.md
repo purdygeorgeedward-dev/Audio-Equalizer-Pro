@@ -242,3 +242,6 @@ Select Web from both Now Playing and Podcasts. It should stay in Now Playing, re
 into a blank second screen, and still show/control an active external media session. Switch back
 to Playlist or Radio and verify their selectors still open.
 In Radio, drag down from the top of the station list to return to Now Playing.
+From Now Playing, tap Playlist, Folders, Radio, Podcasts and Web; the player must stay visible.
+Scroll to the selected source’s picker yourself (Web has no picker). The Settings button and the
+separate top-level Podcasts destination still open directly.
