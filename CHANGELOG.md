@@ -7,6 +7,12 @@ All notable changes to **Audio Everything Pro** (formerly **Audio Equalizer Pro*
 
 ## [Unreleased]
 
+## [1.0.0-beta.40] - 2026-12-15
+
+- Now Playing fits the viewport, with timeline, transport, volume and source buttons visible even with the header expanded. Artwork scrolls if necessary; the selector remains below on the continuous page.
+- Removed decorative screws and excess frame padding. Spectrum analyzer overlays three metadata lines with one blank line above and below.
+- Podcast Now Playing artwork uses a separate cache for publisher images up to 1200 px, with better downsampling and cached fallback.
+- Transparent Android navigation bar, including three-button mode, with contrast scrim disabled and light navigation icons.
 - The subscription check saves whether the app was actually open, not only whether a subscription was found, so a launch no longer starts out locked while Google Play is still answering. A locked result saved by older builds is ignored.
 - Fixed the crash on launch after updating over an older version (ForegroundServiceDidNotStartInTimeException). The paywall stopped the equalizer service before it had finished starting; a stop now waits until the service is running in the foreground.
 
