@@ -18,7 +18,7 @@ Switch between 5-, 10- and 15-band equalizers, adjust bass and preamp, stereo ba
 
 ## Music and internet radio
 
-Play local music, browse folders, organize playlists and listen to internet radio. Discover stations through Radio Browser or enter a direct stream URL. The player includes album artwork, transport controls and visualizers.
+Play local music, browse folders, organize playlists and listen to internet radio. Discover stations through Radio Browser or enter a direct stream URL. The curated dial and cached popular station entries remain available offline; streaming itself requires a network. The player includes album artwork, transport controls and visualizers.
 
 When the built-in player is idle, the Player follows whichever app is playing (with notification access), shows its title and timeline, and controls it where that app allows.
 <!-- 2026-12-13 old: Control compatible external media sessions, such as Spotify. --> Discover podcasts, search by show or creator, and follow favorites. The Podcasts screen streams public episodes over http or https and remembers where you stopped. You can still add a show by feed URL.
@@ -68,7 +68,7 @@ Get the latest successful APK build from [GitHub Actions](https://github.com/pur
 <!-- versions:start -->
 | | |
 |---|---|
-| Version | 1.0.0-beta.40 (`versionCode` 87) |
+| Version | 1.0.0-beta.41 (`versionCode` 88) |
 | Min SDK | 28 |
 | Target SDK | 36 |
 | Compile SDK | 36 |

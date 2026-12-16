@@ -7,6 +7,8 @@ All notable changes to **Audio Everything Pro** (formerly **Audio Equalizer Pro*
 
 ## [Unreleased]
 
+## [1.0.0-beta.41] - 2026-12-15
+
 - Experimental overflow-menu Noise alignment: sample steady ambient hum, preview a periodic inverted waveform, manually nudge phase in 1 ms or single-sample steps, and compare the live microphone level. Muted by default; stops when leaving the dialog/app. Not general ANC or hearing protection.
 
 - Volume: added 4 dp of margin above and below Volume Boost to lower the VU meters while retaining the knob and spectrum sizes.
