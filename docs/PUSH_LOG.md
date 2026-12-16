@@ -1219,3 +1219,6 @@ Prepared beta.40 (code 87), integrating the artwork/cache, screw-free frame layo
 
 ## 2026-12-15 5:59 PM MST — commit 598e54c (release-1.0.0-beta.40)
 CI #55 passed on main at 598e54cf12bbab70f7ef4904e9d4164610430469; signed APK and AAB artifacts uploaded, 388 assertions passed. Fast-forwarded release target branch to that exact built commit; subsequent documentation is not part of the build.
+
+## 2026-12-15 6:13 PM MST — commit d7491e4 (main)
+KROQ 106.7 gets its publisher's raster logo directly for the curated Amperwave direct/manifest stream, overriding stale directory artwork and negative cache entries for existing Favorites. Other stations keep Radio Browser artwork. Privacy and unreleased changelog updated. RadioStarterDialTests passed locally with the Java source launcher; Android build and phone verification pending. No version bump; no CI run started.
