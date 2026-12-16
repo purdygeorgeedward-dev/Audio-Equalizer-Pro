@@ -3,7 +3,7 @@
 The full handoff and the developer journal live on the docs branch
 [`docs/developer-handoff-2026-12-11`](https://github.com/purdygeorgeedward-dev/Audio-Everything-Pro/blob/docs/developer-handoff-2026-12-11/docs/DEVELOPER_HANDOFF.md). Read that first.
 
-Current build (2026-12-15): **1.0.0-beta.40**, versionCode **87**, source `598e54c`, target branch `release-1.0.0-beta.40`, [CI #55](https://github.com/purdygeorgeedward-dev/Audio-Everything-Pro/actions/runs/49688355558) (signed APK and AAB, 388 assertions). Next version code 88. The Play Console foreground service demo video remains pending. Release notes cover everything since beta.39. Tags `v1.0.0-beta.32` to `.39` and the GitHub releases are the owner's.
+Current build (2026-12-15): **1.0.0-beta.40**, versionCode **87**, source `598e54c`, target branch `release-1.0.0-beta.40`, [CI #55](https://github.com/purdygeorgeedward-dev/Audio-Everything-Pro/actions/runs/49688355558) (signed APK and AAB, 388 assertions). Version code 88 reserved for beta.41; next unused code 89. The Play Console foreground service demo video remains pending. Release notes cover everything since beta.39. Tags `v1.0.0-beta.32` to `.39` and the GitHub releases are the owner's.
 <!-- 2026-12-15 old: beta.38, code 85, 51ee082, CI #52 run 49554716220 -->
 <!-- 2026-12-15 old: beta.37, code 84, 84932e9, CI #51 run 49536018584 -->
 <!-- 2026-12-15 old: beta.36, code 83, a72a380, CI #50 run 49412721174 -->
@@ -14,6 +14,10 @@ Current build (2026-12-15): **1.0.0-beta.40**, versionCode **87**, source `598e5
 <!-- 2026-12-14 old: beta.31, code 78, 12f8cb9, CI #45 run 49275663524 -->
 
 Beta.40 (code 87) verified at `598e54cf12bbab70f7ef4904e9d4164610430469`, release branch pinned to the exact CI #55 commit. Device checks remain open.
+
+## Pending beta.41
+
+Prepared `1.0.0-beta.41` (code 88) at `e0e7e79f6798b6c32bf2813db1f37a380dd5c28b` on `release-1.0.0-beta.41`. CI is manually dispatched by the owner and has not been verified yet. Includes KROQ artwork, 100 popular stations with compressed artwork cache, stable Now Playing, Volume Boost spacing, and opt-in experimental noise alignment. Synthetic DSP tests passed locally; Android/device checks remain open. See [beta.41 release notes](https://github.com/purdygeorgeedward-dev/Audio-Everything-Pro/blob/main/docs/releases/v1.0.0-beta.41.md).
 
 ## Release documentation checkpoint
 

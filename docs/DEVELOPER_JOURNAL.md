@@ -1,5 +1,9 @@
 # Audio Equalizer Pro developer journal
 
+## 2026-12-15 · Beta.41 prepared
+
+Code 88, source `e0e7e79f6798b6c32bf2813db1f37a380dd5c28b`, branch `release-1.0.0-beta.41`. Manual CI pending; no artifact claim. Radio artwork/cache, stable layout and noise alignment experiment. Release documentation and acceptance checks updated.
+
 ## 2026-12-15 · Beta.40 verified
 
 CI #55 passed at `598e54cf12bbab70f7ef4904e9d4164610430469` (code 87); release-1.0.0-beta.40 points to the exact build source. Higher-resolution podcast artwork, screw-free layout, pinned controls, five-line analyzer and transparent navigation. Signed APK/AAB artifacts produced; 388 assertions passed.
