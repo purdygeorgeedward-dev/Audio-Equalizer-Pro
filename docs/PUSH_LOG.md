@@ -1222,3 +1222,6 @@ CI #55 passed on main at 598e54cf12bbab70f7ef4904e9d4164610430469; signed APK an
 
 ## 2026-12-15 6:13 PM MST — commit d7491e4 (main)
 KROQ 106.7 gets its publisher's raster logo directly for the curated Amperwave direct/manifest stream, overriding stale directory artwork and negative cache entries for existing Favorites. Other stations keep Radio Browser artwork. Privacy and unreleased changelog updated. RadioStarterDialTests passed locally with the Java source launcher; Android build and phone verification pending. No version bump; no CI run started.
+
+## 2026-12-15 06:18 PM MST — commit 681e8db (main)
+Stabilized Now Playing timeline/metadata row heights and cover dimensions from fixed layout parameters; removed 9 dp from seek/control spacing. Radio keeps cached gzip metadata for the top 100 working stations by votes, with curated stations first and daily refresh; independent background artwork prefetch. Adaptive PNG/WebP/JPEG encoding preserves alpha, caps artwork at 512 px and 128 KiB each and the disk cache at 16 MiB; separate list and cover memory keys. Changelog, privacy and testing docs updated. Java syntax checks and radio-cache logic tests with Android shims passed; Android build/device verification pending. No version bump, no CI started.
