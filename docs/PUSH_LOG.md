@@ -1246,3 +1246,6 @@ Owner prefers the classic tape-deck double-triangle rewind and fast-forward symb
 
 ## 2026-12-16 04:26 AM MST — commit e2456bb (main)
 Podcast browser: added vector icons beside existing labels on Discover, Shows, Follow, Options, Search, Featured, Popular and More Featured. Follow changes to a check icon when subscribed. Compact row heights retained. Java syntax and icon-reference checks passed; device layout and Android build pending. No version bump or CI run.
+
+## 2026-12-16 04:28 AM MST — commit 846ecec (main)
+Podcast Now Playing: elapsed / total duration moved into analyzer third line; timing row below seek slider hidden for podcasts. Loading/error messages temporarily retain that analyzer line. Music, radio and external media keep original timing row. Fixed analyzer line geometry preserved within font sizing; Java syntax check passed, on-device layout and Android build pending. No version bump or CI run.
