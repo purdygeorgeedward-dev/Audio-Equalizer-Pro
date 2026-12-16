@@ -1240,3 +1240,6 @@ CI #58 build job succeeded with signed APK/AAB and checksums, 388 core assertion
 
 ## 2026-12-16 04:21 AM MST — commit 5760306 (main)
 Replaced the compact podcast playback strip's text-only transport controls with metal vector icon buttons for play/pause, stop and numbered 15/30-second skip arrows. Speed remains a multiplier. Java syntax and icon/state checks passed; Android device rendering still pending. Changelog and beta.41 build documentation updated. No new build started.
+
+## 2026-12-16 04:24 AM MST — commit 80208fd (main)
+Owner prefers the classic tape-deck double-triangle rewind and fast-forward symbols. Replaced the numbered skip artwork in the compact podcast strip and text skip glyphs in full Now Playing with vector shuttle symbols. Existing 15-second rewind and 30-second forward actions and accessibility descriptions retained; music previous/next unchanged. Java syntax and icon-reference checks passed. No CI run started.
