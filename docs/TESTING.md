@@ -10,7 +10,7 @@ Related: [Building](BUILDING.md) · [Architecture](ARCHITECTURE.md) · [Audit](A
 
 ## Beta.40 device acceptance checks
 
-Verify the A26 5G with header expanded and folded, all transport and source buttons visible; swipe to selector and back. Confirm three analyzer text lines plus upper/lower blank lines, sharp publisher cover or cached fallback offline, and transparent navigation in gesture and three-button modes. CI results are pending.
+Verify the A26 5G with header expanded and folded, all transport and source buttons visible; swipe to selector and back. Confirm three analyzer text lines plus upper/lower blank lines, sharp publisher cover or cached fallback offline, and transparent navigation in gesture and three-button modes. CI #55 passed (388 assertions, 0 failed); device acceptance checks remain open.
 
 ## The harness
 
@@ -18,7 +18,7 @@ Verify the A26 5G with header expanded and folded, all transport and source butt
 |---|---|
 | Entry point | `tests/KokerUnitTests.java` — `public static void main(String[])` |
 | Support | `tests/android/util/Base64.java` — 23-line shim, see below; `tests/org/json/*.java` — real `org.json` for the JVM (the SDK jar only has stubs) |
-| Size | 40 named cases, 388 assertions; all passed in CI #43 (1.0.0-beta.30, 2026-12-13) |
+| Size | 40 named cases, 388 assertions; all passed in CI #55 (1.0.0-beta.40, 2026-12-15) |
 <!-- 2026-12-13 old: | Size | 40 named cases, 388 assertions; all passed in CI #40 (1.0.0-beta.27, 2026-12-13) | -->
 <!-- 2026-12-13 old: | Size | 40 named cases, 388 assertions; all passed in CI #39 (1.0.0-beta.26, 2026-12-13) | -->
 <!-- 2026-12-13 old: | Size | 40 named cases, 377 assertions; all passed in CI #36 (1.0.0-beta.23, 2026-12-13) | -->

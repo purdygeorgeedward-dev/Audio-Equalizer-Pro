@@ -1216,3 +1216,6 @@ Checked: compiles; KokerUnitTests 388/0; service stop test passes.
 
 ## 2026-12-15 MST — commit 58d0520 (main and release-1.0.0-beta.40)
 Prepared beta.40 (code 87), integrating the artwork/cache, screw-free frame layout, pinned controls, analyzer spacing and transparent navigation changes. CI has not started; no APK/AAB claim. Documentation checkpoint follows with [skip ci].
+
+## 2026-12-15 5:59 PM MST — commit 598e54c (release-1.0.0-beta.40)
+CI #55 passed on main at 598e54cf12bbab70f7ef4904e9d4164610430469; signed APK and AAB artifacts uploaded, 388 assertions passed. Fast-forwarded release target branch to that exact built commit; subsequent documentation is not part of the build.

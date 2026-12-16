@@ -5,7 +5,7 @@ item below is a link to the finding that justifies it — nothing here is invent
 
 | | |
 |---|---|
-| Current release | 1.0.0-beta.39 (`versionCode` 86), built 2026-12-15 from `0db05da` |
+| Current release | 1.0.0-beta.40 (`versionCode` 87), built 2026-12-15 from `598e54c` |
 <!-- 2026-12-15 old: | Current release | 1.0.0-beta.37 (`versionCode` 84), built 2026-12-15 from `84932e9` | -->
 <!-- 2026-12-15 old: | Current release | 1.0.0-beta.36 (`versionCode` 83), built 2026-12-14 from `a72a380` | -->
 <!-- 2026-12-14 old: | Current release | 1.0.0-beta.31 (`versionCode` 78), built 2026-12-14 from `12f8cb9` | -->
@@ -13,7 +13,6 @@ item below is a link to the finding that justifies it — nothing here is invent
 <!-- 2026-12-13 old: | Current release | 1.0.0-beta.26 (`versionCode` 73), built 2026-12-13 from `e758eab` | -->
 <!-- 2026-12-13 old: | Current release | 1.0.0-beta.22 (`versionCode` 69), built 2026-12-12; main is at `39203f5` with unbuilt playlist editor changes (2026-12-13) | -->
 <!-- 2026-12-13 old: | Current release | 2.0.14 (`versionCode` 45) | -->
-| Prepared source | 1.0.0-beta.40 (code 87), `58d0520`; CI pending |
 | Basis | 40 audit findings, 2026-12-04 |
 | Dates | Deliberately none. Milestones are ordered, not scheduled |
 
