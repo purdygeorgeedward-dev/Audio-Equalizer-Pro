@@ -7,6 +7,8 @@ All notable changes to **Audio Everything Pro** (formerly **Audio Equalizer Pro*
 
 ## [Unreleased]
 
+## [1.0.0-beta.42] - 2026-12-16
+
 - On shorter podcast Now Playing viewports, the cover may shrink to 60% of its preferred side length instead of 80%, prioritizing analyzer and controls; it keeps its preferred square size whenever space allows. Music/radio/external media retain the existing sizing floor.
 
 - Podcast Now Playing: reclaimed the removed timing row plus 4 dp of seek-slider height and 4 dp of cover/analyzer gaps for taller labeled playback controls. The compact strip reallocates 8 dp from the seek row and its margin, raising its buttons to 46 dp. Captions are 12 sp; music/navigation and the analyzer’s blank lines remain unchanged.
