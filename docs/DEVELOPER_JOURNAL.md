@@ -1,8 +1,8 @@
 # Audio Equalizer Pro developer journal
 
-## 2026-12-15 · Beta.40 prepared
+## 2026-12-15 · Beta.40 verified
 
-Main and release-1.0.0-beta.40 point to source build target `58d052075ce60cc3c36fe4b8a491f768f1bccf1b` (code 87); main then receives release docs. Higher-resolution podcast covers, removal of virtual screws, compact player controls, five-line analyzer height and transparent navigation bar. CI pending (manual trigger), no new binaries yet.
+CI #55 passed at `598e54cf12bbab70f7ef4904e9d4164610430469` (code 87); release-1.0.0-beta.40 points to the exact build source. Higher-resolution podcast artwork, screw-free layout, pinned controls, five-line analyzer and transparent navigation. Signed APK/AAB artifacts produced; 388 assertions passed.
 
 ## 2026-12-13 · Release documentation
 

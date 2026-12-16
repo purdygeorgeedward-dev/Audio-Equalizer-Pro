@@ -3,11 +3,7 @@
 The full handoff and the developer journal live on the docs branch
 [`docs/developer-handoff-2026-12-11`](https://github.com/purdygeorgeedward-dev/Audio-Everything-Pro/blob/docs/developer-handoff-2026-12-11/docs/DEVELOPER_HANDOFF.md). Read that first.
 
-Current build (2026-12-15): **1.0.0-beta.39**, versionCode **86**, source `0db05da`, target branch
-`release-1.0.0-beta.39`, [CI #54](https://github.com/purdygeorgeedward-dev/Audio-Everything-Pro/actions/runs/49577252623)
-(APK and signed `.aab`, 388 assertions). The Play Console foreground service demo video is still to be recorded
-(owner: "When we do the demo video it needs to be the next build."; steps in [PLAY_FGS_DECLARATION.md](PLAY_FGS_DECLARATION.md)). Version code **87** is reserved for beta.40. Build steps: [RELEASING.md § Every build](RELEASING.md#every-build).
-Release notes for beta.39 cover everything since beta.38. Tags `v1.0.0-beta.32` to `.39` and the GitHub releases are the owner's.
+Current build (2026-12-15): **1.0.0-beta.40**, versionCode **87**, source `598e54c`, target branch `release-1.0.0-beta.40`, [CI #55](https://github.com/purdygeorgeedward-dev/Audio-Everything-Pro/actions/runs/49688355558) (signed APK and AAB, 388 assertions). Next version code 88. The Play Console foreground service demo video remains pending. Release notes cover everything since beta.39. Tags `v1.0.0-beta.32` to `.39` and the GitHub releases are the owner's.
 <!-- 2026-12-15 old: beta.38, code 85, 51ee082, CI #52 run 49554716220 -->
 <!-- 2026-12-15 old: beta.37, code 84, 84932e9, CI #51 run 49536018584 -->
 <!-- 2026-12-15 old: beta.36, code 83, a72a380, CI #50 run 49412721174 -->
@@ -17,7 +13,7 @@ Release notes for beta.39 cover everything since beta.38. Tags `v1.0.0-beta.32` 
 <!-- 2026-12-14 old: beta.32, code 79, cbdc4c6, CI #46 run 49328655774 -->
 <!-- 2026-12-14 old: beta.31, code 78, 12f8cb9, CI #45 run 49275663524 -->
 
-Beta.40 (code 87) prepared at `58d052075ce60cc3c36fe4b8a491f768f1bccf1b`, branch `release-1.0.0-beta.40`; CI pending. Latest verified build remains beta.39. Next new version code is 88. Check expanded header, controls visible, analyzer three lines plus blank top and bottom, podcast cover quality and transparent navigation.
+Beta.40 (code 87) verified at `598e54cf12bbab70f7ef4904e9d4164610430469`, release branch pinned to the exact CI #55 commit. Device checks remain open.
 
 ## Release documentation checkpoint
 
