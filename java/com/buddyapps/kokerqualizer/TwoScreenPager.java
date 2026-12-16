@@ -19,9 +19,9 @@ import android.widget.OverScroller;
  *
  * 2026-12-15 (later, after beta.37 on the owner's phone): no snapping and no forced screen height for Now
  * Playing (owner: "Keep the top until the user decides to fold it away, but the UI should scroll down
- * smoothly as needed."). Now Playing keeps its natural height (at least one screen), so the cover stays full
- * size, and the page scrolls freely with a fling from Now Playing through the controls to the selector,
- * which is one screen tall. The snapping version is kept below in comments.
+ * smoothly as needed."). The outer page still scrolls freely to the selector, but Now Playing
+ * occupies one viewport so the playback and source controls are always visible. Oversized artwork
+ * can scroll inside the upper area. The snapping version is kept below in comments.
  */
 final class TwoScreenPager extends ViewGroup {
     interface Listener { void onScreenChanged(int screen); }
@@ -72,12 +72,10 @@ final class TwoScreenPager extends ViewGroup {
     @Override protected void onMeasure(int wSpec, int hSpec) {
         int w = MeasureSpec.getSize(wSpec), h = MeasureSpec.getSize(hSpec);
         int cw = MeasureSpec.makeMeasureSpec(w, MeasureSpec.EXACTLY), ch = MeasureSpec.makeMeasureSpec(h, MeasureSpec.EXACTLY);
-        if (getChildCount() > 0) {
-            View top = getChildAt(0);
-            top.measure(cw, MeasureSpec.makeMeasureSpec(0, MeasureSpec.UNSPECIFIED));
-            if (top.getMeasuredHeight() < h) top.measure(cw, ch);  // at least one screen
-        }
-        for (int i = 1; i < getChildCount(); i++) getChildAt(i).measure(cw, ch);
+        // Now Playing must fit the available viewport: its weighted artwork scrolls,
+        // but its transport, volume and source buttons stay on screen.
+        // The outer pager still scrolls freely to the selector (no snapping).
+        for (int i = 0; i < getChildCount(); i++) getChildAt(i).measure(cw, ch);
         setMeasuredDimension(w, h);
     }
 

@@ -870,7 +870,9 @@ final class ProPlayerPage implements PlayerEngine.Listener {
                 bigWindow.setGravity(Gravity.CENTER);
                 specBox.addView(bigWindow, new FrameLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT,
                         ViewGroup.LayoutParams.WRAP_CONTENT, Gravity.CENTER));
-                LinearLayout.LayoutParams bsp = new LinearLayout.LayoutParams(side, ProTheme.dpi(ctx, 104));
+                // Use the full panel width for metadata, with a shorter analyzer window.
+                LinearLayout.LayoutParams bsp = new LinearLayout.LayoutParams(
+                        ViewGroup.LayoutParams.MATCH_PARENT, ProTheme.dpi(ctx, 76));
                 bsp.gravity = Gravity.CENTER_HORIZONTAL;
                 bsp.topMargin = ProTheme.dpi(ctx, 4);
                 panel.addView(specBox, bsp);
@@ -2647,29 +2649,26 @@ final class ProPlayerPage implements PlayerEngine.Listener {
     // Sync
     // =============================================================================================
 
-    /** 2026-12-11: shrink (or grow back) the Now Playing cover so the cover panel fits above the pinned controls. */
+    /** Fit the artwork above the pinned controls, preserving most of its original size.
+     * On unusually short screens the image area can scroll rather than shrinking the buttons.
+     */
     private void fitBigArt() {
-        // 2026-12-15: the cover keeps its full size; the page scrolls instead (owner, after beta.37 shrank it
-        // to about 40% on his phone: "Keep the top until the user decides to fold it away, but the UI should
-        // scroll down smoothly as needed."). The shrinking below no longer runs.
-        if (true) return;
-        if (big == null || big.artBox == null || bigScroll.getHeight() <= 0 || bigCol.getHeight() <= 0) return;
+        if (big == null || big.artBox == null || bigScroll.getHeight() <= 0
+                || big.panel.getMeasuredHeight() <= 0 || bigCol.getWidth() <= 0) return;
+        int contentWidth = bigCol.getWidth() - bigCol.getPaddingLeft() - bigCol.getPaddingRight()
+                - big.panel.getPaddingLeft() - big.panel.getPaddingRight();
+        int max = Math.min(big.artMaxSide, contentWidth);
+        if (max <= 0) return;
+        // Preserve at least 80% of the preferred cover width; the upper area scrolls if needed.
+        int min = Math.max(1, Math.round(max * .80f));
+        int fixed = big.panel.getMeasuredHeight() - big.artBox.getMeasuredHeight()
+                + bigCol.getPaddingTop() + bigCol.getPaddingBottom();
+        int want = Math.max(min, Math.min(max, bigScroll.getHeight() - fixed));
         ViewGroup.LayoutParams lp = big.artBox.getLayoutParams();
-        int side = lp.width;
-        // The cover, title and artist panel fits above the pinned controls; the meters below it scroll.
-        int over = big.panel.getBottom() - bigScroll.getHeight();
-        int min = ProTheme.dpi(ctx, 90);
-        int want = Math.max(min, Math.min(big.artMaxSide, side - over));
-        if (Math.abs(want - side) > 2) {
+        if (lp.width != want || lp.height != want) {
             lp.width = want;
             lp.height = want;
             big.artBox.setLayoutParams(lp);
-            // 2026-12-14 (mockup): the spectrum under the cover keeps the cover's width.
-            // ViewGroup.LayoutParams sp = big.spectrum.getLayoutParams();
-            // if (sp != null) { sp.width = want; big.spectrum.setLayoutParams(sp); }
-            View box = big.specBox != null ? big.specBox : big.spectrum;  // 2026-12-15
-            ViewGroup.LayoutParams sp = box.getLayoutParams();
-            if (sp != null) { sp.width = want; box.setLayoutParams(sp); }
         }
     }
 
