@@ -838,7 +838,8 @@ final class ProPlayerPage implements PlayerEngine.Listener {
                 // for (TextView tv : new TextView[]{title, artist, format}) {
                 //     tv.setShadowLayer(ProTheme.dp(ctx, 3), 0, ProTheme.dp(ctx, 1), 0xCC000000);
                 // }
-                bigWindow.setPadding(ProTheme.dpi(ctx, 10), 0, ProTheme.dpi(ctx, 10), 0);
+                bigWindow.setPadding(ProTheme.dpi(ctx, 10), ProTheme.dpi(ctx, 2),
+                        ProTheme.dpi(ctx, 10), ProTheme.dpi(ctx, 2));
                 // 2026-12-15: no black outline around the text (owner saw a mockup without it: "Better."). Old:
                 // for (TextView tv : new TextView[]{title, artist, format}) {
                 //     tv.setShadowLayer(ProTheme.dp(ctx, 4), 0, ProTheme.dp(ctx, 1), 0xFF000000);
@@ -870,9 +871,16 @@ final class ProPlayerPage implements PlayerEngine.Listener {
                 bigWindow.setGravity(Gravity.CENTER);
                 specBox.addView(bigWindow, new FrameLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT,
                         ViewGroup.LayoutParams.WRAP_CONTENT, Gravity.CENTER));
-                // Use the full panel width for metadata, with a shorter analyzer window.
+                // The analyzer is exactly as tall as the three text rows need, accounting
+                // for the user's font scale and font padding. No fixed oversized window.
+                int metadataHeight = bigWindow.getPaddingTop() + bigWindow.getPaddingBottom();
+                for (TextView tv : new TextView[]{title, artist, format}) {
+                    android.graphics.Paint.FontMetricsInt fm = tv.getPaint().getFontMetricsInt();
+                    metadataHeight += Math.max(tv.getLineHeight(), fm.bottom - fm.top)
+                            + tv.getCompoundPaddingTop() + tv.getCompoundPaddingBottom();
+                }
                 LinearLayout.LayoutParams bsp = new LinearLayout.LayoutParams(
-                        ViewGroup.LayoutParams.MATCH_PARENT, ProTheme.dpi(ctx, 76));
+                        ViewGroup.LayoutParams.MATCH_PARENT, metadataHeight);
                 bsp.gravity = Gravity.CENTER_HORIZONTAL;
                 bsp.topMargin = ProTheme.dpi(ctx, 4);
                 panel.addView(specBox, bsp);
