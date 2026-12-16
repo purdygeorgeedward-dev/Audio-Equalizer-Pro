@@ -7,7 +7,7 @@ All notable changes to **Audio Everything Pro** (formerly **Audio Equalizer Pro*
 
 ## [Unreleased]
 
-- Podcast compact playback strip: restored themed vector play/pause, stop, and 15/30-second skip icons; speed remains a readable multiplier and all controls retain their accessible labels.
+- Podcast playback (compact strip and Now Playing): restored themed vector play/pause, stop, and classic double-triangle rewind and fast-forward icons (15/30-second skips); speed remains a readable multiplier and all controls retain their accessible labels.
 
 ## [1.0.0-beta.41] - 2026-12-15
 

@@ -413,7 +413,7 @@ final class PodcastsPage {
         times.addView(remainingLabel, new LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.WRAP_CONTENT, 1f));
         playback.addView(times, ProPages.fullWidth(ctx, 0));
         LinearLayout transport = new LinearLayout(ctx);
-        back = transportButton(transport, "podcast_back_15", R.string.podcasts_back, v -> {
+        back = transportButton(transport, "fast_rewind", R.string.podcasts_back, v -> {
             if (engine.onPodcast()) engine.previous();
         });
         back.setContentDescription(ctx.getString(R.string.podcasts_back));
@@ -423,7 +423,7 @@ final class PodcastsPage {
         stop = transportButton(transport, "stop", R.string.player_stop, v -> {
             if (engine.onPodcast()) engine.stop();
         });
-        forward = transportButton(transport, "podcast_forward_30", R.string.podcasts_forward, v -> {
+        forward = transportButton(transport, "fast_forward", R.string.podcasts_forward, v -> {
             if (engine.onPodcast()) engine.next();
         });
         forward.setContentDescription(ctx.getString(R.string.podcasts_forward));

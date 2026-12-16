@@ -77,6 +77,9 @@ final class ProIcons {
             "play_arrow", "M8 19L8 5L19 12L8 19Z",
             "pause", "M14 19L14 5L18 5L18 19L14 19ZM6 19L6 5L10 5L10 19L6 19Z",
             "stop", "M6 18L6 6L18 6L18 18L6 18Z",
+            // Classic tape-deck shuttle symbols (two filled triangles).
+            "fast_rewind", "M11 5L2 12L11 19ZM22 5L13 12L22 19Z",
+            "fast_forward", "M2 5L11 12L2 19ZM13 5L22 12L13 19Z",
             "skip_previous", "M5.5 18L5.5 6L7.5 6L7.5 18L5.5 18ZM18.5 18L9.5 12L18.5 6L18.5 18Z",
             // "skip_next", "M16.5 18L16.5 6L18.5 6L18.5 18L16.5 18ZM5.5 18L5.5 6L14.5 12L5.5 18Z",
             // 2026-12-14: Next is two triangles and a bar, so it can't be mistaken for play/pause (one
@@ -167,7 +170,7 @@ final class ProIcons {
     private static boolean isCustom(String name) {
         return "guitar".equals(name) || "electric_guitar".equals(name) || "sax".equals(name)
                 || "grand_piano".equals(name) || "logo".equals(name) || "eq_sliders".equals(name)
-                || "treble_clef".equals(name) || "podcast_back_15".equals(name) || "podcast_forward_30".equals(name);
+                || "treble_clef".equals(name);
     }
 
     /** Draw icon {@code name} centred on (cx, cy), {@code size} px square, in {@code color}. */
@@ -203,34 +206,8 @@ final class ProIcons {
             case "logo": logo(c); break;
             case "eq_sliders": eqSliders(c); break;
             case "treble_clef": trebleClef(c); break;
-            case "podcast_back_15": podcastSkip(c, false, color); break;
-            case "podcast_forward_30": podcastSkip(c, true, color); break;
             default: break;
         }
-    }
-
-    /** Time-skip arrows, drawn as vectors so they inherit the themed accent color. */
-    private static void podcastSkip(Canvas c, boolean forward, int color) {
-        Paint p = new Paint(Paint.ANTI_ALIAS_FLAG);
-        p.setColor(color);
-        p.setStyle(Paint.Style.STROKE);
-        p.setStrokeWidth(2f);
-        p.setStrokeCap(Paint.Cap.ROUND);
-        c.save();
-        if (forward) c.scale(-1f, 1f, 12f, 12f);
-        c.drawArc(2.5f, 3f, 21.5f, 22f, -145f, -305f, false, p);
-        p.setStyle(Paint.Style.FILL);
-        Path tip = new Path();
-        tip.moveTo(8.2f, 3f);
-        tip.lineTo(14.6f, .3f);
-        tip.lineTo(14.6f, 5.7f);
-        tip.close();
-        c.drawPath(tip, p);
-        c.restore();
-        p.setTypeface(android.graphics.Typeface.DEFAULT_BOLD);
-        p.setTextAlign(Paint.Align.CENTER);
-        p.setTextSize(9.4f);
-        c.drawText(forward ? "30" : "15", 12f, 16f, p);
     }
 
     private static void guitar(Canvas c, boolean electric) {

@@ -1112,10 +1112,10 @@ final class ProPlayerPage implements PlayerEngine.Listener {
 
     /** 2026-12-14: podcast controls on a Now Playing panel (see NowViews.speed). */
     private void applyPodcastControls(NowViews n, boolean pod) {
-        n.prev.setGlyph(pod ? s(R.string.podcasts_back_short) : null);
-        n.next.setGlyph(pod ? s(R.string.podcasts_forward_short) : null);
-        n.prev.setContentDescription(s(pod ? R.string.podcasts_back : R.string.player_prev));
-        n.next.setContentDescription(s(pod ? R.string.podcasts_forward : R.string.player_next));
+        n.prev.setGlyph(null);
+        n.next.setGlyph(null);
+        n.prev.setIcon(pod ? "fast_rewind" : "skip_previous", s(pod ? R.string.podcasts_back : R.string.player_prev));
+        n.next.setIcon(pod ? "fast_forward" : "skip_next", s(pod ? R.string.podcasts_forward : R.string.player_next));
         n.shuffle.setVisibility(pod ? View.GONE : View.VISIBLE);
         n.repeat.setVisibility(pod ? View.GONE : View.VISIBLE);
         n.speed.setVisibility(pod ? View.VISIBLE : View.GONE);

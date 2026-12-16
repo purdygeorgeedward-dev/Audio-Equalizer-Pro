@@ -14,7 +14,7 @@ Verify the A26 5G with header expanded and folded, all transport and source butt
 
 ## Unreleased podcast strip check
 
-Play an episode and open the podcast browser. Confirm the compact transport strip shows skip 15, play/pause, stop, skip 30 and the speed multiplier in the same metal style as Now Playing; test the state and action of each button. Java syntax and icon-name checks passed; Android rendering remains to verify.
+Play an episode and open the podcast browser. Confirm the compact transport strip shows classic double-triangle rewind (15 seconds), play/pause, stop, fast-forward (30 seconds) and the speed multiplier in the same metal style as Now Playing; test the state and action of each button. Java syntax and icon-name checks passed; Android rendering remains to verify.
 
 ## Beta.41 player and radio acceptance checks
 
