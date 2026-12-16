@@ -18,6 +18,8 @@ Play a podcast in Now Playing and confirm the analyzer's third line shows elapse
 
 ## Unreleased podcast strip check
 
+Verify −15s, Pause/Play, Stop, +30s and Speed captions below the existing icons/multiplier in the compact podcast strip and Now Playing. Ensure no clipped labels at phone width and no changes to source navigation or music transport.
+
 Verify the top podcast browsing buttons have icons beside their labels and remain readable at 360 dp; Follow changes its icon to a check when subscribed.
 
 Play an episode and open the podcast browser. Confirm the compact transport strip shows classic double-triangle rewind (15 seconds), play/pause, stop, fast-forward (30 seconds) and the speed multiplier in the same metal style as Now Playing; test the state and action of each button. Java syntax and icon-name checks passed; Android rendering remains to verify.

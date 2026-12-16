@@ -417,16 +417,20 @@ final class PodcastsPage {
             if (engine.onPodcast()) engine.previous();
         });
         back.setContentDescription(ctx.getString(R.string.podcasts_back));
+        back.setLabel(ctx.getString(R.string.podcasts_back_short));
         play = transportButton(transport, "play_arrow", R.string.player_play, v -> {
             if (engine.onPodcast()) engine.togglePlay();
         });
         stop = transportButton(transport, "stop", R.string.player_stop, v -> {
             if (engine.onPodcast()) engine.stop();
         });
+        play.setLabel(ctx.getString(R.string.player_play));
+        stop.setLabel(ctx.getString(R.string.player_stop));
         forward = transportButton(transport, "fast_forward", R.string.podcasts_forward, v -> {
             if (engine.onPodcast()) engine.next();
         });
         forward.setContentDescription(ctx.getString(R.string.podcasts_forward));
+        forward.setLabel(ctx.getString(R.string.podcasts_forward_short));
         // 2026-12-11: tap steps through 0.75x to 2x; saved across launches.
         speed = transportButton(transport, "graphic_eq", R.string.podcasts_speed_default, v -> {
             float now = engine.podcastSpeed();
@@ -1048,6 +1052,7 @@ final class PodcastsPage {
         play.setEnabled(state != PlayerEngine.PREPARING);
         boolean playing = engine.isPlaying();
         play.setIcon(playing ? "pause" : "play_arrow", ctx.getString(playing ? R.string.player_pause : R.string.player_play));
+        play.setLabel(ctx.getString(playing ? R.string.player_pause : R.string.player_play));
         play.setLit(playing);
         syncSpeed();
     }
@@ -1057,6 +1062,7 @@ final class PodcastsPage {
         String label = (s == Math.round(s) ? String.valueOf(Math.round(s))
                 : new java.math.BigDecimal(Float.toString(s)).stripTrailingZeros().toPlainString()) + "×";
         speed.setGlyph(label);
+        speed.setLabel(ctx.getString(R.string.podcasts_speed_short));
         speed.setContentDescription(ctx.getString(R.string.podcasts_speed_label, label));
     }
 

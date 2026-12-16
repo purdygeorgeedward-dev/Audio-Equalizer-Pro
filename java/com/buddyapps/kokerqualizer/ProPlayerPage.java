@@ -1131,6 +1131,12 @@ final class ProPlayerPage implements PlayerEngine.Listener {
             n.format.setVisibility(pod && !status ? View.GONE : View.VISIBLE);
             n.podcastTime.setVisibility(pod && !status ? View.VISIBLE : View.GONE);
         }
+        n.prev.setLabel(pod ? s(R.string.podcasts_back_short) : null);
+        n.next.setLabel(pod ? s(R.string.podcasts_forward_short) : null);
+        n.pause.setLabel(pod ? s(R.string.player_pause) : null);
+        n.play.setLabel(pod ? s(R.string.player_play) : null);
+        n.stop.setLabel(pod ? s(R.string.player_stop) : null);
+        n.speed.setLabel(pod ? s(R.string.podcasts_speed_short) : null);
         n.prev.setGlyph(null);
         n.next.setGlyph(null);
         n.prev.setIcon(pod ? "fast_rewind" : "skip_previous", s(pod ? R.string.podcasts_back : R.string.player_prev));

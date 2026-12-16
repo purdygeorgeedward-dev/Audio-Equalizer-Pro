@@ -434,6 +434,33 @@ final class ProPlayerViews {
             else col = accentIcon ? accent : color;
             // 2026-12-13: icon halo only while lit or pressed. Old:
             // if (accentIcon && isEnabled()) drawIconHalo(c, getWidth() / 2f, getHeight() / 2f, iconDp * d, col);
+            // Stacked transport artwork and a compact label use the same metal face.
+            float iconY = getHeight() / 2f;
+            float iconSize = iconDp * d;
+            if (label != null && !label.isEmpty()) {
+                if (labelPaint == null) {
+                    labelPaint = new TextPaint(ProTheme.textPaint(getContext(), 11f,
+                            ProTheme.TEXT, ProTheme.FACE_MEDIUM, 0f));
+                    labelPaint.setTextAlign(Paint.Align.CENTER);
+                }
+                labelPaint.setTextSize(android.util.TypedValue.applyDimension(
+                        android.util.TypedValue.COMPLEX_UNIT_SP, 11f, getResources().getDisplayMetrics()));
+                labelPaint.setColor(isEnabled() ? ProTheme.TEXT : ProTheme.TEXT_MUTED);
+                float maxWidth = Math.max(1f, getWidth() - 8*d);
+                float width = labelPaint.measureText(label);
+                Paint.FontMetrics lm = labelPaint.getFontMetrics();
+                float labelHeight = lm.descent - lm.ascent;
+                float scale = Math.min(1f, Math.min(maxWidth / Math.max(1f, width),
+                        (getHeight() * 0.38f) / Math.max(1f, labelHeight)));
+                labelPaint.setTextSize(labelPaint.getTextSize() * scale);
+                lm = labelPaint.getFontMetrics();
+                labelHeight = lm.descent - lm.ascent;
+                float gap = 1.5f * d;
+                iconSize = Math.min(iconSize, Math.max(1f, getHeight() - labelHeight - gap - 6*d));
+                float top = (getHeight() - iconSize - gap - labelHeight) / 2f;
+                iconY = top + iconSize / 2f;
+                c.drawText(label, getWidth()/2f, top + iconSize + gap - lm.ascent, labelPaint);
+            }
             // 2026-12-14: a short text in place of the icon (podcast -15s / +30s / speed on Now Playing).
             if (glyph != null) {
                 if (glyphPaint == null) {
@@ -442,17 +469,28 @@ final class ProPlayerViews {
                     glyphPaint.setTextAlign(Paint.Align.CENTER);
                 }
                 glyphPaint.setColor(col);
-                float gs = ProTheme.dp(getContext(), 15f);
+                float gs = label == null ? ProTheme.dp(getContext(), 15f)
+                        : Math.min(ProTheme.dp(getContext(), 15f), iconSize);
                 glyphPaint.setTextSize(gs);
                 float maxW = getWidth() - 8 * d;
                 float w = glyphPaint.measureText(glyph);
                 if (w > maxW && w > 0) glyphPaint.setTextSize(gs * maxW / w);
                 Paint.FontMetrics fm = glyphPaint.getFontMetrics();
-                c.drawText(glyph, getWidth() / 2f, getHeight() / 2f - (fm.ascent + fm.descent) / 2f, glyphPaint);
+                c.drawText(glyph, getWidth() / 2f, iconY - (fm.ascent + fm.descent) / 2f, glyphPaint);
                 return;
             }
-            if (accentIcon && isEnabled() && (lit || isPressed())) drawIconHalo(c, getWidth() / 2f, getHeight() / 2f, iconDp * d, col);
-            ProIcons.draw(c, icon, getWidth() / 2f, getHeight() / 2f, iconDp * d, col);
+            if (accentIcon && isEnabled() && (lit || isPressed())) drawIconHalo(c, getWidth() / 2f, iconY, iconSize, col);
+            ProIcons.draw(c, icon, getWidth() / 2f, iconY, iconSize, col);
+        }
+
+        private String label;
+        private TextPaint labelPaint;
+
+        /** Optional caption beneath the icon or multiplier, without adding a second view. */
+        void setLabel(String text) {
+            if (text == null ? label == null : text.equals(label)) return;
+            label = text;
+            invalidate();
         }
 
         private String glyph;
