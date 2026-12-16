@@ -1234,3 +1234,9 @@ Hidden overflow-menu experimental Noise alignment: two-second microphone sample,
 
 ## 2026-12-15 08:46 PM MST — commit e0e7e79 (main and release-1.0.0-beta.41)
 Prepared beta.41, version code 88; version and README matrix synchronized; unreleased changes moved into the changelog. Release target points to the version commit. Manual CI dispatch pending; no signed artifact availability claimed.
+
+## 2026-12-15 9:50 PM MST — commit 0127481 (main, release-1.0.0-beta.41)
+CI #58 build job succeeded with signed APK/AAB and checksums, 388 core assertions plus noise-profile tests. Optional attach-draft-assets job failed; do not upload public installer assets. Exact built commit now pinned on the release target branch.
+
+## 2026-12-16 04:21 AM MST — commit 5760306 (main)
+Replaced the compact podcast playback strip's text-only transport controls with metal vector icon buttons for play/pause, stop and numbered 15/30-second skip arrows. Speed remains a multiplier. Java syntax and icon/state checks passed; Android device rendering still pending. Changelog and beta.41 build documentation updated. No new build started.
