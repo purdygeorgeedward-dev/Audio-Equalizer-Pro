@@ -1252,3 +1252,6 @@ Podcast Now Playing: elapsed / total duration moved into analyzer third line; ti
 
 ## 2026-12-16 04:32 AM MST — commit a308431 (main)
 Podcast transport only: added labels beneath the traditional rewind/fast-forward artwork (−15s/+30s), Play/Pause and Stop; Speed below the multiplier. Same button heights and navigation, music controls unchanged. Java syntax passed; device layout/Android build pending. No CI run or version bump.
+
+## 2026-12-16 04:34 AM MST — commit bbc55b6 (main)
+Reallocated podcast Now Playing's removed time row plus 8 dp (4 dp seek height, 2 dp cover gap, 2 dp analyzer gap) to taller transport buttons. Compact podcast seek 40 dp and zero transport margin recover 8 dp for 46 dp controls. Captions 12 sp, analyzer blank-line padding retained, music and navigation layout unchanged. Java syntax passed; Android build and A26 5G device verification pending. No CI run or version bump.
