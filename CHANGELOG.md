@@ -7,6 +7,8 @@ All notable changes to **Audio Everything Pro** (formerly **Audio Equalizer Pro*
 
 ## [Unreleased]
 
+- Podcast compact playback strip: restored themed vector play/pause, stop, and 15/30-second skip icons; speed remains a readable multiplier and all controls retain their accessible labels.
+
 ## [1.0.0-beta.41] - 2026-12-15
 
 - Experimental overflow-menu Noise alignment: sample steady ambient hum, preview a periodic inverted waveform, manually nudge phase in 1 ms or single-sample steps, and compare the live microphone level. Muted by default; stops when leaving the dialog/app. Not general ANC or hearing protection.

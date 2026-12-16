@@ -12,6 +12,10 @@ Related: [Building](BUILDING.md) · [Architecture](ARCHITECTURE.md) · [Audit](A
 
 Verify the A26 5G with header expanded and folded, all transport and source buttons visible; swipe to selector and back. Confirm three analyzer text lines plus upper/lower blank lines, sharp publisher cover or cached fallback offline, and transparent navigation in gesture and three-button modes. CI #55 passed (388 assertions, 0 failed); device acceptance checks remain open.
 
+## Unreleased podcast strip check
+
+Play an episode and open the podcast browser. Confirm the compact transport strip shows skip 15, play/pause, stop, skip 30 and the speed multiplier in the same metal style as Now Playing; test the state and action of each button. Java syntax and icon-name checks passed; Android rendering remains to verify.
+
 ## Beta.41 player and radio acceptance checks
 
 On the A26 5G: watch the artwork and analyzer during playback, across minute/hour boundaries,
@@ -47,7 +51,7 @@ periodicity, amplitude bounds, phase wrap, inverse and nonperiodic rejection.
 |---|---|
 | Entry point | `tests/KokerUnitTests.java` — `public static void main(String[])` |
 | Support | `tests/android/util/Base64.java` — 23-line shim, see below; `tests/org/json/*.java` — real `org.json` for the JVM (the SDK jar only has stubs) |
-| Size | 40 named cases, 388 assertions; all passed in CI #55 (1.0.0-beta.40, 2026-12-15) |
+| Size | 40 named cases, 388 assertions; all passed in CI #58 (1.0.0-beta.41, 2026-12-15), alongside standalone noise-profile regressions |
 <!-- 2026-12-13 old: | Size | 40 named cases, 388 assertions; all passed in CI #40 (1.0.0-beta.27, 2026-12-13) | -->
 <!-- 2026-12-13 old: | Size | 40 named cases, 388 assertions; all passed in CI #39 (1.0.0-beta.26, 2026-12-13) | -->
 <!-- 2026-12-13 old: | Size | 40 named cases, 377 assertions; all passed in CI #36 (1.0.0-beta.23, 2026-12-13) | -->

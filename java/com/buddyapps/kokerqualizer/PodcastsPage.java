@@ -79,8 +79,8 @@ final class PodcastsPage {
     private final PodcastCoverStore coverDisk;  // 2026-12-11: covers saved on the phone as WebP
     private final ImageView headingArtwork;
     private final Set<String> coverRequested = new HashSet<>();
-    private final TextView heading, empty, position, discoverButton, showsButton, followButton, options, navBack, back, play, stop, forward;
-    private final TextView speed;  // 2026-12-11: podcast playback speed
+    private final TextView heading, empty, position, discoverButton, showsButton, followButton, options, navBack;
+    private final ProPlayerViews.IconButton back, play, stop, forward, speed;
     private final LinearLayout playback;
     private final SeekBar timeline;
     // 2026-12-11: show cover beside the playing episode, elapsed and remaining time under the timeline.
@@ -413,22 +413,22 @@ final class PodcastsPage {
         times.addView(remainingLabel, new LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.WRAP_CONTENT, 1f));
         playback.addView(times, ProPages.fullWidth(ctx, 0));
         LinearLayout transport = new LinearLayout(ctx);
-        back = button(transport, R.string.podcasts_back_short, v -> {
+        back = transportButton(transport, "podcast_back_15", R.string.podcasts_back, v -> {
             if (engine.onPodcast()) engine.previous();
         });
         back.setContentDescription(ctx.getString(R.string.podcasts_back));
-        play = button(transport, R.string.player_play, v -> {
+        play = transportButton(transport, "play_arrow", R.string.player_play, v -> {
             if (engine.onPodcast()) engine.togglePlay();
         });
-        stop = button(transport, R.string.player_stop, v -> {
+        stop = transportButton(transport, "stop", R.string.player_stop, v -> {
             if (engine.onPodcast()) engine.stop();
         });
-        forward = button(transport, R.string.podcasts_forward_short, v -> {
+        forward = transportButton(transport, "podcast_forward_30", R.string.podcasts_forward, v -> {
             if (engine.onPodcast()) engine.next();
         });
         forward.setContentDescription(ctx.getString(R.string.podcasts_forward));
         // 2026-12-11: tap steps through 0.75x to 2x; saved across launches.
-        speed = button(transport, R.string.podcasts_speed_default, v -> {
+        speed = transportButton(transport, "graphic_eq", R.string.podcasts_speed_default, v -> {
             float now = engine.podcastSpeed();
             float[] steps = PlayerEngine.PODCAST_SPEEDS;
             int i = 0;
@@ -988,13 +988,27 @@ final class PodcastsPage {
         return button;
     }
 
+    /** Match the full player; these five transport controls are not text-only toolbar buttons. */
+    private ProPlayerViews.IconButton transportButton(LinearLayout row, String icon, int description,
+                                                        View.OnClickListener action) {
+        ProPlayerViews.IconButton b = new ProPlayerViews.IconButton(ctx, icon, 42, 28, ctx.getString(description))
+                .flush().boxed(56, 38);
+        b.setAccent(accent);
+        b.setOnClickListener(action);
+        row.addView(b, new LinearLayout.LayoutParams(0, ProTheme.dpi(ctx, 38), 1f));
+        return b;
+    }
+
     void syncAccent(int accent) {
         this.accent = accent;
         // for (TextView button : new TextView[]{discoverButton, showsButton, followButton, options,
         //         navBack, back, play, stop, forward, moreFeatured}) {
         for (TextView button : new TextView[]{discoverButton, showsButton, followButton, options,
-                navBack, back, play, stop, forward, speed, moreFeatured, gridLarger, gridSmaller}) {
+                navBack, moreFeatured, gridLarger, gridSmaller}) {
             ProWidgets.tintButton(button, accent, 0.25f);
+        }
+        for (ProPlayerViews.IconButton b : new ProPlayerViews.IconButton[]{back, play, stop, forward, speed}) {
+            b.setAccent(accent);
         }
         UiStyle.tintSeekBar(timeline, accent);
         syncDiscoveryTabs();
@@ -1022,7 +1036,9 @@ final class PodcastsPage {
         stop.setEnabled(state == PlayerEngine.PLAYING || state == PlayerEngine.PAUSED
                 || state == PlayerEngine.PREPARING);
         play.setEnabled(state != PlayerEngine.PREPARING);
-        play.setText(engine.isPlaying() ? R.string.player_pause : R.string.player_play);
+        boolean playing = engine.isPlaying();
+        play.setIcon(playing ? "pause" : "play_arrow", ctx.getString(playing ? R.string.player_pause : R.string.player_play));
+        play.setLit(playing);
         syncSpeed();
     }
 
@@ -1030,7 +1046,7 @@ final class PodcastsPage {
         float s = engine.podcastSpeed();
         String label = (s == Math.round(s) ? String.valueOf(Math.round(s))
                 : new java.math.BigDecimal(Float.toString(s)).stripTrailingZeros().toPlainString()) + "×";
-        speed.setText(label);
+        speed.setGlyph(label);
         speed.setContentDescription(ctx.getString(R.string.podcasts_speed_label, label));
     }
 
