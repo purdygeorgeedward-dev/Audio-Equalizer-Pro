@@ -7,6 +7,8 @@ All notable changes to **Audio Everything Pro** (formerly **Audio Equalizer Pro*
 
 ## [Unreleased]
 
+- Podcast browser: added compact vector icons to Discover, Shows, Follow, Options, Search, Featured, Popular and More Featured; kept the existing labels and row heights.
+
 - Podcast playback (compact strip and Now Playing): restored themed vector play/pause, stop, and classic double-triangle rewind and fast-forward icons (15/30-second skips); speed remains a readable multiplier and all controls retain their accessible labels.
 
 ## [1.0.0-beta.41] - 2026-12-15

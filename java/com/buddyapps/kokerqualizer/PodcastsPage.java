@@ -79,7 +79,7 @@ final class PodcastsPage {
     private final PodcastCoverStore coverDisk;  // 2026-12-11: covers saved on the phone as WebP
     private final ImageView headingArtwork;
     private final Set<String> coverRequested = new HashSet<>();
-    private final TextView heading, empty, position, discoverButton, showsButton, followButton, options, navBack;
+    private final TextView heading, empty, position, discoverButton, showsButton, followButton, options, navBack, searchButton;
     private final ProPlayerViews.IconButton back, play, stop, forward, speed;
     private final LinearLayout playback;
     private final SeekBar timeline;
@@ -161,10 +161,10 @@ final class PodcastsPage {
         root.addView(headingRow, ProPages.fullWidth(ctx, 2));
 
         LinearLayout toolbar = new LinearLayout(ctx);
-        discoverButton = button(toolbar, R.string.podcasts_discover, v -> tapDiscover());
-        showsButton = button(toolbar, R.string.podcasts_shows, v -> showSubscriptions());
-        followButton = button(toolbar, R.string.podcasts_subscribe, v -> followCurrent());
-        options = button(toolbar, R.string.podcasts_options, this::feedOptions);
+        discoverButton = button(toolbar, "podcasts", R.string.podcasts_discover, v -> tapDiscover());
+        showsButton = button(toolbar, "library_music", R.string.podcasts_shows, v -> showSubscriptions());
+        followButton = button(toolbar, "add_circle", R.string.podcasts_subscribe, v -> followCurrent());
+        options = button(toolbar, "more_vert", R.string.podcasts_options, this::feedOptions);
         // 2026-12-11: stacked button rows touch ("No space. Just stick rows of buttons together."). Old:
         // root.addView(toolbar, ProPages.fullWidth(ctx, 4));
         root.addView(toolbar, ProPages.fullWidth(ctx, 0));
@@ -184,18 +184,18 @@ final class PodcastsPage {
             return true;
         });
         searchRow.addView(searchField, new LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.WRAP_CONTENT, 3f));
-        button(searchRow, R.string.podcasts_search, v -> submitSearch());
+        searchButton = button(searchRow, "search", R.string.podcasts_search, v -> submitSearch());
         // root.addView(searchRow, ProPages.fullWidth(ctx, 4));
         root.addView(searchRow, ProPages.fullWidth(ctx, 0));
         discoveryTabs = new LinearLayout(ctx);
-        featuredButton = button(discoveryTabs, R.string.podcasts_featured_tab, v -> selectCollection(false));
-        topButton = button(discoveryTabs, R.string.podcasts_popular, v -> selectCollection(true));
+        featuredButton = button(discoveryTabs, "star", R.string.podcasts_featured_tab, v -> selectCollection(false));
+        topButton = button(discoveryTabs, "arrow_upward", R.string.podcasts_popular, v -> selectCollection(true));
         // root.addView(discoveryTabs, ProPages.fullWidth(ctx, 3));
         root.addView(discoveryTabs, ProPages.fullWidth(ctx, 0));
         directorySource = ProPages.label(ctx, "", 12f, ProTheme.TEXT_DIM, 0f);
         root.addView(directorySource, ProPages.fullWidth(ctx, 3));
         LinearLayout featuredActions = new LinearLayout(ctx);
-        moreFeatured = button(featuredActions, R.string.podcasts_more_featured, v -> {
+        moreFeatured = button(featuredActions, "expand_more", R.string.podcasts_more_featured, v -> {
             allFeatured = true;
             renderDiscovery();
         });
@@ -972,7 +972,7 @@ final class PodcastsPage {
         gridSmaller.setAlpha(gridSmaller.isEnabled() ? 1f : .4f);
     }
 
-    private TextView button(LinearLayout row, int label, View.OnClickListener action) {
+    private TextView button(LinearLayout row, String icon, int label, View.OnClickListener action) {
         TextView button = ProWidgets.metalButton(ctx, null, ctx.getString(label), accent, 12f, 8);
         // button.setMinHeight(ProTheme.dpi(ctx, 44));
         // 2026-12-11: text-only buttons sized to their one line of text (36dp, was 44dp plus 10dp padding).
@@ -982,10 +982,20 @@ final class PodcastsPage {
         int tall = ProTheme.dpi(ctx, 6);
         button.setPadding(side, tall, side, tall);
         button.setLetterSpacing(0.02f);
+        setToolbarIcon(button, icon);
         button.setAutoSizeTextTypeUniformWithConfiguration(9, 12, 1, android.util.TypedValue.COMPLEX_UNIT_SP);
         button.setOnClickListener(action);
         row.addView(button, new LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.WRAP_CONTENT, 1f));
         return button;
+    }
+
+    /** Small compound vector icon leaves room for a readable label in the existing compact row. */
+    private void setToolbarIcon(TextView button, String icon) {
+        int px = ProTheme.dpi(ctx, 16);
+        android.graphics.drawable.Drawable d = ProIcons.drawable(icon, ProTheme.TEXT, px);
+        d.setBounds(0, 0, px, px);
+        button.setCompoundDrawablesRelative(d, null, null, null);
+        button.setCompoundDrawablePadding(ProTheme.dpi(ctx, 3));
     }
 
     /** Match the full player; these five transport controls are not text-only toolbar buttons. */
@@ -1004,7 +1014,7 @@ final class PodcastsPage {
         // for (TextView button : new TextView[]{discoverButton, showsButton, followButton, options,
         //         navBack, back, play, stop, forward, moreFeatured}) {
         for (TextView button : new TextView[]{discoverButton, showsButton, followButton, options,
-                navBack, moreFeatured, gridLarger, gridSmaller}) {
+                navBack, searchButton, moreFeatured, gridLarger, gridSmaller}) {
             ProWidgets.tintButton(button, accent, 0.25f);
         }
         for (ProPlayerViews.IconButton b : new ProPlayerViews.IconButton[]{back, play, stop, forward, speed}) {
@@ -1311,6 +1321,7 @@ final class PodcastsPage {
         boolean ready = selectedFeed != null && selectedTitle != null;
         boolean followed = ready && shows.containsKey(selectedFeed);
         followButton.setText(followed ? R.string.podcasts_following : R.string.podcasts_subscribe);
+        setToolbarIcon(followButton, followed ? "check" : "add_circle");
         followButton.setEnabled(ready && !followed);
         followButton.setVisibility(ready ? View.VISIBLE : View.GONE);
     }
