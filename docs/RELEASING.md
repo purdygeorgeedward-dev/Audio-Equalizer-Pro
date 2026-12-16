@@ -2,7 +2,7 @@
 
 [GitHub Releases](https://github.com/purdygeorgeedward-dev/Audio-Everything-Pro/releases) is for release notes, tags, and GitHub-generated **source archives only**. Google Play is the only public installer distribution channel. Do not attach APKs or AABs, post installer or CI artifact download links in public release notes, or enable CI’s draft-asset upload. CI artifacts are for the owner’s testing and Play preparation, and expire after 14 days.
 
-**Latest verified build:** [1.0.0-beta.31](releases/v1.0.0-beta.31.md), version code **78**, [CI #45](https://github.com/purdygeorgeedward-dev/Audio-Everything-Pro/actions/runs/49275663524), completed December 14, 2026, at 4:29 a.m. MST. First build with Google Play Billing.
+**Latest verified build:** [1.0.0-beta.39](releases/v1.0.0-beta.39.md), version code **86**, [CI #54](https://github.com/purdygeorgeedward-dev/Audio-Everything-Pro/actions/runs/49577252623), December 15, 2026. Beta.40 (code 87) is prepared; CI pending.
 
 <a id="every-build"></a>
 ## Every build: the owner's procedure (2026-12-13)
@@ -25,7 +25,7 @@ The owner's rule: **all documentation gets updated with every build, including t
 
 **Version code rule (owner, 2026-12-11).** Every build gets its own `versionCode`, higher than every build before it, on main or any branch. No two branches share a code, and no branch uses main's code or a lower one. A branch renumbers to the next free code above main right before it merges.
 
-Codes used (updated 2026-12-15, beta.39): up to 61 built on main (1.0.0-beta.15); 62 set in branch files, never built; 63 beta.16; 64 beta.17; 65 beta.18; 66 beta.19; 67 beta.20; 68 beta.21; 69 beta.22; 70 beta.23; 71 beta.24; 72 beta.25; 73 beta.26; 74 beta.27; 75 beta.28; 76 beta.29; 77 beta.30; 78 beta.31; 79 beta.32; 80 beta.33; 81 beta.34; 82 beta.35; 83 beta.36; 84 beta.37; 85 beta.38; 86 beta.39 (main now). **The next build takes 87.** The Dec 11 handoff on the docs branch also named a "Visualizer Test" build with code 71; no CI run or file in the repo shows it (see the handoff's open items).
+Codes used (updated 2026-12-15, beta.39): up to 61 built on main (1.0.0-beta.15); 62 set in branch files, never built; 63 beta.16; 64 beta.17; 65 beta.18; 66 beta.19; 67 beta.20; 68 beta.21; 69 beta.22; 70 beta.23; 71 beta.24; 72 beta.25; 73 beta.26; 74 beta.27; 75 beta.28; 76 beta.29; 77 beta.30; 78 beta.31; 79 beta.32; 80 beta.33; 81 beta.34; 82 beta.35; 83 beta.36; 84 beta.37; 85 beta.38; 86 beta.39 (main now). **87 reserved for beta.40; next new build takes 88.** The Dec 11 handoff on the docs branch also named a "Visualizer Test" build with code 71; no CI run or file in the repo shows it (see the handoff's open items).
 <!-- 2026-12-11 old: Codes as of 2026-12-11: main 61 (1.0.0-beta.15), `fix/preset-reset` 62 (1.0.0-beta.16), `feature/podcast-discovery` 63 (1.0.0-beta.17), `feature/butterchurn-visualizer` 64 (1.0.0-beta.18). -->
 
 The package ID is `com.purdydesign.audioequalizerpro`. The minimum SDK is 28 (Android 9). The target and compile SDKs are 36 (Android 16). The [README support matrix](../README.md#support-matrix) reflects the values used by the build. An SDK target describes the build configuration. Record Android versions and devices actually checked in each release's notes.

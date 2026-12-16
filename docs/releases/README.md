@@ -10,6 +10,7 @@ This is a record of source versions and test builds, not a list of published rel
 
 | Version as recorded | Android code | Source | What changed | Build evidence |
 |---|---:|---|---|---|
+| [1.0.0-beta.40](v1.0.0-beta.40.md) | 87 | [`58d0520`](https://github.com/purdygeorgeedward-dev/Audio-Everything-Pro/commit/58d052075ce60cc3c36fe4b8a491f768f1bccf1b) | Compact Now Playing, higher-resolution podcast covers, transparent navigation bar. | CI pending |
 | [1.0.0-beta.39](v1.0.0-beta.39.md) | 86 | [`0db05da`](https://github.com/purdygeorgeedward-dev/Audio-Everything-Pro/commit/0db05da) | Crash logger: the error from a crash is shown on the next launch. | [CI #54 passed](https://github.com/purdygeorgeedward-dev/Audio-Everything-Pro/actions/runs/49577252623), APK and `.aab` |
 | [1.0.0-beta.38](v1.0.0-beta.38.md) | 85 | [`51ee082`](https://github.com/purdygeorgeedward-dev/Audio-Everything-Pro/commit/51ee082) | Player opens on Now Playing; full-size cover with smooth scrolling instead of shrinking; no text outline. | [CI #52 passed](https://github.com/purdygeorgeedward-dev/Audio-Everything-Pro/actions/runs/49554716220), APK and `.aab` |
 | [1.0.0-beta.37](v1.0.0-beta.37.md) | 84 | [`84932e9`](https://github.com/purdygeorgeedward-dev/Audio-Everything-Pro/commit/84932e9) | One scrolling player page (Now Playing, then the selector); one Now Playing for everything with the title over a taller analyzer; Lanczos full-width cover; BPM. | [CI #51 passed](https://github.com/purdygeorgeedward-dev/Audio-Everything-Pro/actions/runs/49536018584), APK and `.aab` |

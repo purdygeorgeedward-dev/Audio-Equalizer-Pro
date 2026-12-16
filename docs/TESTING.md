@@ -8,6 +8,10 @@ effect binding, session handling, lifecycle and every `View`.
 
 Related: [Building](BUILDING.md) · [Architecture](ARCHITECTURE.md) · [Audit](AUDIT-2026-12-04.md) · [Roadmap](ROADMAP.md)
 
+## Beta.40 device acceptance checks
+
+Verify the A26 5G with header expanded and folded, all transport and source buttons visible; swipe to selector and back. Confirm three analyzer text lines plus upper/lower blank lines, sharp publisher cover or cached fallback offline, and transparent navigation in gesture and three-button modes. CI results are pending.
+
 ## The harness
 
 | | |

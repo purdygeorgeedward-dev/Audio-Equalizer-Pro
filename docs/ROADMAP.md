@@ -13,6 +13,7 @@ item below is a link to the finding that justifies it — nothing here is invent
 <!-- 2026-12-13 old: | Current release | 1.0.0-beta.26 (`versionCode` 73), built 2026-12-13 from `e758eab` | -->
 <!-- 2026-12-13 old: | Current release | 1.0.0-beta.22 (`versionCode` 69), built 2026-12-12; main is at `39203f5` with unbuilt playlist editor changes (2026-12-13) | -->
 <!-- 2026-12-13 old: | Current release | 2.0.14 (`versionCode` 45) | -->
+| Prepared source | 1.0.0-beta.40 (code 87), `58d0520`; CI pending |
 | Basis | 40 audit findings, 2026-12-04 |
 | Dates | Deliberately none. Milestones are ordered, not scheduled |
 

@@ -6,7 +6,7 @@ The full handoff and the developer journal live on the docs branch
 Current build (2026-12-15): **1.0.0-beta.39**, versionCode **86**, source `0db05da`, target branch
 `release-1.0.0-beta.39`, [CI #54](https://github.com/purdygeorgeedward-dev/Audio-Everything-Pro/actions/runs/49577252623)
 (APK and signed `.aab`, 388 assertions). The Play Console foreground service demo video is still to be recorded
-(owner: "When we do the demo video it needs to be the next build."; steps in [PLAY_FGS_DECLARATION.md](PLAY_FGS_DECLARATION.md)). Next build takes versionCode **87**. Build steps: [RELEASING.md § Every build](RELEASING.md#every-build).
+(owner: "When we do the demo video it needs to be the next build."; steps in [PLAY_FGS_DECLARATION.md](PLAY_FGS_DECLARATION.md)). Version code **87** is reserved for beta.40. Build steps: [RELEASING.md § Every build](RELEASING.md#every-build).
 Release notes for beta.39 cover everything since beta.38. Tags `v1.0.0-beta.32` to `.39` and the GitHub releases are the owner's.
 <!-- 2026-12-15 old: beta.38, code 85, 51ee082, CI #52 run 49554716220 -->
 <!-- 2026-12-15 old: beta.37, code 84, 84932e9, CI #51 run 49536018584 -->
@@ -16,6 +16,9 @@ Release notes for beta.39 cover everything since beta.38. Tags `v1.0.0-beta.32` 
 <!-- 2026-12-14 old: beta.33, code 80, fcd4ec0, CI #47 run 49352036071 -->
 <!-- 2026-12-14 old: beta.32, code 79, cbdc4c6, CI #46 run 49328655774 -->
 <!-- 2026-12-14 old: beta.31, code 78, 12f8cb9, CI #45 run 49275663524 -->
+
+
+Prepared beta.40 (code 87): target `58d052075ce60cc3c36fe4b8a491f768f1bccf1b`, branch `release-1.0.0-beta.40`. CI pending; latest verified build remains beta.39. Next new build code after 87 is 88. See [beta.40 release notes](releases/v1.0.0-beta.40.md). Device checks: expanded/collapsed header, visible controls, analyzer layout, podcast artwork and transparent gesture/three-button navigation.
 
 ## Release documentation checkpoint
 

@@ -22,6 +22,8 @@ Related: [Security policy](../SECURITY.md) · [Architecture](ARCHITECTURE.md) ·
 
 <!-- 2026-12-07 (later), superseded by the row below: | Data leaving the device | **None** — the app has no network permission (2026-12-07: the in-app YouTube player and playlist sync were removed) | -->
 
+The Now Playing podcast image cache can retain a higher-resolution publisher image (up to 1200 px) alongside the thumbnail, within the existing 100 MB artwork cache. No new destination or personal data is introduced.
+
 ## What is stored, and where
 
 All of it is `MODE_PRIVATE` `SharedPreferences` JSON, readable only by the app (and by root or a

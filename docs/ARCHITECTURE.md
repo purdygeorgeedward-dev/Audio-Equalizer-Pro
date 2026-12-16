@@ -27,6 +27,10 @@ controls whatever other app is playing. Car Mode, Bluetooth automation and the m
 hang off the same spine. (The in-app YouTube player was retired on 2026-12-07; the floating orb is
 switched off in `Features.java`.)
 
+## Beta.40 player layout and artwork
+
+TwoScreenPager measures both pages to the available viewport. Now Playing pins the transport and source controls, while oversized artwork scrolls in the upper region; metadata overlays the spectrum. PodcastCoverStore keeps a separate high-resolution cover key with the existing shared disk limit and retains low-resolution cached fallback. MainActivity requests transparent system navigation while existing insets protect touch controls.
+
 ## Layers
 
 ```

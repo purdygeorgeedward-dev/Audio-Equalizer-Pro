@@ -1213,3 +1213,6 @@ Checked: compiles; KokerUnitTests 388/0; service stop test passes.
 
 ## 2026-12-15 11:46 AM MT: Handoff points to the localization branch (branch main)
 `docs/DEVELOPER_HANDOFF.md` gets a "Branch projects" line for `l10n/localization` (commit f548fb4 on that branch: LOCALIZATION.md, hard-coded string inventory, scan script). No code changes.
+
+## 2026-12-15 MST — commit 58d0520 (main and release-1.0.0-beta.40)
+Prepared beta.40 (code 87), integrating the artwork/cache, screw-free frame layout, pinned controls, analyzer spacing and transparent navigation changes. CI has not started; no APK/AAB claim. Documentation checkpoint follows with [skip ci].
