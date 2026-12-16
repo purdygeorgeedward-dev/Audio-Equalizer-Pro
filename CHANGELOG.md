@@ -7,6 +7,8 @@ All notable changes to **Audio Everything Pro** (formerly **Audio Equalizer Pro*
 
 ## [Unreleased]
 
+- Podcast Now Playing: elapsed and total duration appear on the analyzer’s third line instead of beneath the seek slider, reclaiming one row for controls. Music, radio and external playback keep their original layout; loading and error messages retain the analyzer line.
+
 - Podcast browser: added compact vector icons to Discover, Shows, Follow, Options, Search, Featured, Popular and More Featured; kept the existing labels and row heights.
 
 - Podcast playback (compact strip and Now Playing): restored themed vector play/pause, stop, and classic double-triangle rewind and fast-forward icons (15/30-second skips); speed remains a readable multiplier and all controls retain their accessible labels.

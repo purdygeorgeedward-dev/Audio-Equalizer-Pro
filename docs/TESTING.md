@@ -12,6 +12,10 @@ Related: [Building](BUILDING.md) · [Architecture](ARCHITECTURE.md) · [Audit](A
 
 Verify the A26 5G with header expanded and folded, all transport and source buttons visible; swipe to selector and back. Confirm three analyzer text lines plus upper/lower blank lines, sharp publisher cover or cached fallback offline, and transparent navigation in gesture and three-button modes. CI #55 passed (388 assertions, 0 failed); device acceptance checks remain open.
 
+## Unreleased podcast Now Playing timing check
+
+Play a podcast in Now Playing and confirm the analyzer's third line shows elapsed / total duration, the seek slider has no separate timing row, and all transport icons fit better. Seek and watch time updates over hour boundaries; loading/error status remains visible. Switch to music, radio and external playback and verify their original timing row returns. The analyzer retains three fixed rows plus top/bottom blank lines.
+
 ## Unreleased podcast strip check
 
 Verify the top podcast browsing buttons have icons beside their labels and remain readable at 360 dp; Follow changes its icon to a check when subscribed.

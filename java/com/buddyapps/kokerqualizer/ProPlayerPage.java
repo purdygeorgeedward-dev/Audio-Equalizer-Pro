@@ -710,6 +710,9 @@ final class ProPlayerPage implements PlayerEngine.Listener {
         final SpectrumBarsView spectrum;
         /** 2026-12-15: Now Playing only, the analyzer with the title, artist and format line laid over it. */
         FrameLayout specBox;
+        // Podcast timing uses the analyzer's existing third line, not an extra row below the seek bar.
+        TextView podcastTime;
+        LinearLayout timelineTimes;
         final ProPlayerViews.SteelSlider seek;
         final LinearLayout seekBlock;
         final LinearLayout transport;
@@ -866,8 +869,16 @@ final class ProPlayerPage implements PlayerEngine.Listener {
                 bigWindow.addView(artist, new LinearLayout.LayoutParams(
                         ViewGroup.LayoutParams.MATCH_PARENT, oneLineHeight(artist)));
                 // 2026-12-15: the format line is back, now with the BPM ("Then you could even put back the info.").
-                bigWindow.addView(format, new LinearLayout.LayoutParams(
-                        ViewGroup.LayoutParams.MATCH_PARENT, oneLineHeight(format)));
+                FrameLayout thirdLine = new FrameLayout(ctx);
+                podcastTime = ProPages.label(ctx, "", 13f, 0xFFFFFFFF, 0.02f);
+                podcastTime.setTypeface(ProTheme.FACE);
+                podcastTime.setGravity(Gravity.CENTER);
+                podcastTime.setVisibility(View.GONE);
+                int thirdHeight = Math.max(oneLineHeight(format), oneLineHeight(podcastTime));
+                thirdLine.addView(format, match());
+                thirdLine.addView(podcastTime, match());
+                bigWindow.addView(thirdLine, new LinearLayout.LayoutParams(
+                        ViewGroup.LayoutParams.MATCH_PARENT, thirdHeight));
                 // 2026-12-14: no third line (format or "External playback controls") on the cover (owner:
                 // "That third line is info no one needs." "Yes"). Old:
                 // bigWindow.addView(format, ProPages.fullWidth(ctx, 4));
@@ -892,9 +903,7 @@ final class ProPlayerPage implements PlayerEngine.Listener {
                 // The analyzer fits three text rows and one blank line above and below,
                 // accounting for the user's font scale and font padding.
                 int metadataHeight = bigWindow.getPaddingTop() + bigWindow.getPaddingBottom();
-                for (TextView tv : new TextView[]{title, artist, format}) {
-                    metadataHeight += oneLineHeight(tv);
-                }
+                metadataHeight += oneLineHeight(title) + oneLineHeight(artist) + thirdHeight;
                 LinearLayout.LayoutParams bsp = new LinearLayout.LayoutParams(
                         ViewGroup.LayoutParams.MATCH_PARENT, metadataHeight);
                 bsp.gravity = Gravity.CENTER_HORIZONTAL;
@@ -938,6 +947,7 @@ final class ProPlayerPage implements PlayerEngine.Listener {
                         ViewGroup.LayoutParams.MATCH_PARENT, timeHeight);
                 tlp.topMargin = ProTheme.dpi(ctx, -4);
                 seekBlock.addView(times, tlp);
+                timelineTimes = times;
             } else {
                 // Art left; title, artist, format and time right; switch in the corner.
                 LinearLayout row = new LinearLayout(ctx);
@@ -1112,6 +1122,15 @@ final class ProPlayerPage implements PlayerEngine.Listener {
 
     /** 2026-12-14: podcast controls on a Now Playing panel (see NowViews.speed). */
     private void applyPodcastControls(NowViews n, boolean pod) {
+        if (n.isBig) {
+            // Keep the old timing row for music, radio and external media. Podcasts use the
+            // third analyzer line, except while showing a loading or error message there.
+            int state = engine.state();
+            boolean status = state == PlayerEngine.ERROR || state == PlayerEngine.PREPARING;
+            n.timelineTimes.setVisibility(pod ? View.GONE : View.VISIBLE);
+            n.format.setVisibility(pod && !status ? View.GONE : View.VISIBLE);
+            n.podcastTime.setVisibility(pod && !status ? View.VISIBLE : View.GONE);
+        }
         n.prev.setGlyph(null);
         n.next.setGlyph(null);
         n.prev.setIcon(pod ? "fast_rewind" : "skip_previous", s(pod ? R.string.podcasts_back : R.string.player_prev));
@@ -3373,7 +3392,16 @@ final class ProPlayerPage implements PlayerEngine.Listener {
 
     private void setTimeText(NowViews n, long pos, long dur) {
         PlayerQueue.Track t = engine.current();
-        if (t == null) { setTimeLabel(n.time, ""); setTimeLabel(n.timeEnd, ""); return; }
+        if (t == null) {
+            setTimeLabel(n.time, "");
+            setTimeLabel(n.timeEnd, "");
+            if (n.isBig) setTimeLabel(n.podcastTime, "");
+            return;
+        }
+        if (n.isBig && engine.onPodcast()) {
+            setTimeLabel(n.podcastTime, PlayerQueue.time(pos) + " / "
+                    + (dur > 0 ? PlayerQueue.time(dur) : "--:--"));
+        }
         if (dur < 0) {
             // n.time.setText(PlayerQueue.time(pos) + (n.isBig ? "" : "  •  " + s(R.string.player_live)));
             // n.timeEnd.setText(s(R.string.player_live));
