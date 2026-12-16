@@ -27,6 +27,20 @@ Local Java syntax checks and radio cache logic tests with Android API shims pass
 snapshot, count/TTL, thumbnail/cover separation, codec selection and eviction). Real Android
 rendering, compression and playback still require CI and device checks.
 
+## Experimental noise alignment
+
+Open the overflow menu → Noise alignment (experimental). Use a low speaker volume, pause music,
+record a steady 40–500 Hz hum, and confirm that the displayed reference and inverse are opposite
+at zero offset. Play inverse starts muted. Increase level gradually, test the ±1 ms and ±1 sample
+nudges, and compare the microphone residual to the original. Stop if noise increases. Verify that
+silence and nonperiodic noise are rejected; closing, backgrounding, audio focus loss, and output route
+changes stop the session. There is no live microphone-to-speaker route and no saved recording.
+Actual acoustic cancellation is not guaranteed and requires A26 5G/device testing.
+
+Standalone DSP regression: compile `NoiseProfile.java` with `tests/NoiseProfileTests.java` and
+run `com.buddyapps.kokerqualizer.NoiseProfileTests`. Tests cover six synthetic frequencies,
+periodicity, amplitude bounds, phase wrap, inverse and nonperiodic rejection.
+
 ## The harness
 
 | | |

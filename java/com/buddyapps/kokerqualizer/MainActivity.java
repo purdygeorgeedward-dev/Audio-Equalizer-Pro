@@ -476,6 +476,7 @@ public class MainActivity extends Activity implements DrawerPanels.Host {
     protected void onPause() {
         super.onPause();
         LoudspeakerEngine.get(this).stop(); // 2026-12-11: mic never stays live off screen
+        NoiseAlignmentDialog.stopActive(); // experimental audio and mic stop outside the foreground
         stateRefreshHandler.removeCallbacks(stateRefreshTask);
         stateRefreshHandler.removeCallbacks(playAudioCheckTask);
         stateRefreshPending = false;
