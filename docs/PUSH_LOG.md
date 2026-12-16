@@ -1249,3 +1249,6 @@ Podcast browser: added vector icons beside existing labels on Discover, Shows, F
 
 ## 2026-12-16 04:28 AM MST — commit 846ecec (main)
 Podcast Now Playing: elapsed / total duration moved into analyzer third line; timing row below seek slider hidden for podcasts. Loading/error messages temporarily retain that analyzer line. Music, radio and external media keep original timing row. Fixed analyzer line geometry preserved within font sizing; Java syntax check passed, on-device layout and Android build pending. No version bump or CI run.
+
+## 2026-12-16 04:32 AM MST — commit a308431 (main)
+Podcast transport only: added labels beneath the traditional rewind/fast-forward artwork (−15s/+30s), Play/Pause and Stop; Speed below the multiplier. Same button heights and navigation, music controls unchanged. Java syntax passed; device layout/Android build pending. No CI run or version bump.
