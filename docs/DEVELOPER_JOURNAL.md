@@ -1,5 +1,9 @@
 # Audio Equalizer Pro developer journal
 
+## 2026-12-16 · Beta.42 prepared
+
+Code 89, source `bea3312e12381ec4c00a9bb475278577ec18d3d9`, branch `release-1.0.0-beta.42`. Podcast analyzer shows elapsed/total time, classic labeled transport, reclaimed vertical spacing and responsive cover. Main and release documentation updated. Manual CI pending; no artifact claim.
+
 ## 2026-12-16 · Podcast transport correction
 
 Beta.41 build job succeeded in [CI #58](https://github.com/purdygeorgeedward-dev/Audio-Everything-Pro/actions/runs/49721194918) at `012748175a0277f2458cc84315bc498ccaf2f349`, signed APK and AAB uploaded, 388 assertions and noise regressions passed. Optional draft attachment failed. Podcast transport icon correction at `57603060de0d0b52f01b27b76f5431313275c4c0` is unbuilt for beta.42.
