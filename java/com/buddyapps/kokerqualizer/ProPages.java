@@ -36,14 +36,14 @@ final class ProPages {
         return lp;
     }
 
-    /** Page column inside the big screwed frame that surrounds each page in the mockups. */
+    /** Page column inside the brushed-metal frame. */
     static LinearLayout column(Context ctx) {
         LinearLayout col = new LinearLayout(ctx);
         col.setOrientation(LinearLayout.VERTICAL);
         col.setBackground(new MetalPanelDrawable(ctx, MetalPanelDrawable.FRAME, 16,
-                EqStore.DEFAULT_UI_ACCENT, 6).screws(true));
-        int side = ProTheme.dpi(ctx, 18);
-        col.setPadding(side, ProTheme.dpi(ctx, 14), side, ProTheme.dpi(ctx, 26));
+                EqStore.DEFAULT_UI_ACCENT, 2));
+        int side = ProTheme.dpi(ctx, 12);
+        col.setPadding(side, ProTheme.dpi(ctx, 6), side, ProTheme.dpi(ctx, 6));
         return col;
     }
 
@@ -102,10 +102,10 @@ final class ProPages {
             // VU meters in a framed, screwed panel
             LinearLayout vuRow = new LinearLayout(ctx);
             vuRow.setOrientation(LinearLayout.HORIZONTAL);
-            vuPanel = new MetalPanelDrawable(ctx, MetalPanelDrawable.FRAME, 14, EqStore.DEFAULT_UI_ACCENT).screws(true);
+            vuPanel = new MetalPanelDrawable(ctx, MetalPanelDrawable.FRAME, 14, EqStore.DEFAULT_UI_ACCENT);
             vuRow.setBackground(vuPanel);
-            int p = ProTheme.dpi(ctx, 16);
-            vuRow.setPadding(p, ProTheme.dpi(ctx, 14), p, ProTheme.dpi(ctx, 14));
+            int p = ProTheme.dpi(ctx, 8);
+            vuRow.setPadding(p, ProTheme.dpi(ctx, 6), p, ProTheme.dpi(ctx, 6));
             vuL = new AnalogVuView(ctx, "L");
             vuR = new AnalogVuView(ctx, "R");
             LinearLayout.LayoutParams vl = new LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.WRAP_CONTENT, 1f);

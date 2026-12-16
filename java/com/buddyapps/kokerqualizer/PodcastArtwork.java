@@ -19,6 +19,8 @@ import javax.net.ssl.HttpsURLConnection;
 final class PodcastArtwork {
     private static final int MAX_HEADER = 256 * 1024;
     private static final int MAX_IMAGE = 2 * 1024 * 1024;
+    private static final int MAX_FULL_IMAGE = 8 * 1024 * 1024;
+    static final int FULL_SIDE = 1200;
 
     private interface Reader<T> { T read(InputStream input, URL resolved) throws Exception; }
 
@@ -28,12 +30,23 @@ final class PodcastArtwork {
         return loadImage(cover.toExternalForm());
     }
 
+    /** Full-resolution show cover for the player; grid thumbnails keep their smaller budget. */
+    static Bitmap loadFull(String feed) throws Exception {
+        URL cover = read(feed, MAX_HEADER, PodcastArtwork::findCover);
+        if (cover == null) return null;
+        return loadImage(cover.toExternalForm(), FULL_SIDE, MAX_FULL_IMAGE);
+    }
+
     /**
      * 2026-12-11: one image from the publisher's own address, downsampled to 384 px. Used for the
      * show cover and for an episode's own image (itunes:image on the item).
      */
     static Bitmap loadImage(String address) throws Exception {
-        return read(address, MAX_IMAGE, (in, ignored) -> {
+        return loadImage(address, 384, MAX_IMAGE);
+    }
+
+    private static Bitmap loadImage(String address, int targetSide, int byteLimit) throws Exception {
+        return read(address, byteLimit, (in, ignored) -> {
             ByteArrayOutputStream out = new ByteArrayOutputStream();
             byte[] buffer = new byte[8192];
             for (int n; (n = in.read(buffer)) != -1;) out.write(buffer, 0, n);
@@ -45,8 +58,18 @@ final class PodcastArtwork {
             if (opts.outWidth < 1 || opts.outHeight < 1 || side > 8192) return null;
             opts.inJustDecodeBounds = false;
             opts.inSampleSize = 1;
-            while (side / opts.inSampleSize > 384) opts.inSampleSize *= 2;
-            return BitmapFactory.decodeByteArray(image, 0, image.length, opts);
+            // Decode at or above the requested size, then scale down exactly once.
+            // The old loop could turn a 600px publisher image into a blurry 300px bitmap.
+            while (side / (opts.inSampleSize * 2) >= targetSide) opts.inSampleSize *= 2;
+            Bitmap decoded = BitmapFactory.decodeByteArray(image, 0, image.length, opts);
+            if (decoded == null) return null;
+            int actual = Math.max(decoded.getWidth(), decoded.getHeight());
+            if (actual <= targetSide) return decoded;
+            Bitmap result = Bitmap.createScaledBitmap(decoded,
+                    Math.max(1, Math.round(decoded.getWidth() * (targetSide / (float) actual))),
+                    Math.max(1, Math.round(decoded.getHeight() * (targetSide / (float) actual))), true);
+            if (result != decoded) decoded.recycle();
+            return result;
         });
     }
 

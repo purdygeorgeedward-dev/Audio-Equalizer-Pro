@@ -337,10 +337,10 @@ final class ProPlayerPage implements PlayerEngine.Listener {
         // 2026-12-14 (mockup): the empty strip above the timeline is cut; the seek bar sits level with
         // the top rivets ("cut off the area above the timeline"). Old:
         // bigBottom.addView(big.seekBlock, ProPages.fullWidth(ctx, 6));
-        bigBottom.setPadding(bigBottom.getPaddingLeft(), ProTheme.dpi(ctx, 2), bigBottom.getPaddingRight(),
+        bigBottom.setPadding(bigBottom.getPaddingLeft(), ProTheme.dpi(ctx, 4), bigBottom.getPaddingRight(),
                 bigBottom.getPaddingBottom());
         bigBottom.addView(big.seekBlock, ProPages.fullWidth(ctx, 0));
-        bigBottom.addView(big.transport, ProPages.fullWidth(ctx, 6));
+        bigBottom.addView(big.transport, ProPages.fullWidth(ctx, 2));
         // bigBottom.addView(big.volumeRow, ProPages.fullWidth(ctx, 6));
         bigBottom.addView(big.volumeRow, ProPages.fullWidth(ctx, 0));
         bigMode.addView(bigBottom, new LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT,
@@ -513,8 +513,8 @@ final class ProPlayerPage implements PlayerEngine.Listener {
         // int side = ProTheme.dpi(ctx, open ? 8 : 18);
         // listMode.setPadding(side, ProTheme.dpi(ctx, open ? 6 : 14), side, ProTheme.dpi(ctx, open ? 8 : 26));
         // 2026-12-13: thinner editor sides and bottom ("Margins could be smaller. Sides and bottom.").
-        int side = ProTheme.dpi(ctx, open ? 2 : 18);
-        listMode.setPadding(side, ProTheme.dpi(ctx, open ? 6 : 14), side, ProTheme.dpi(ctx, open ? 2 : 26));
+        int side = ProTheme.dpi(ctx, open ? 2 : 12);
+        listMode.setPadding(side, ProTheme.dpi(ctx, 6), side, ProTheme.dpi(ctx, open ? 2 : 6));
         syncCompactPlayerVisibility();
         // subTabs.setVisibility(visibility);  // 2026-12-14: the mode buttons stay on every screen
         syncExpandedListBar();
@@ -718,7 +718,7 @@ final class ProPlayerPage implements PlayerEngine.Listener {
             this.isBig = isBig;
             panel = new LinearLayout(ctx);
             panel.setOrientation(LinearLayout.VERTICAL);
-            panelBg = new MetalPanelDrawable(ctx, MetalPanelDrawable.FRAME, 14, accent).screws(true);
+            panelBg = new MetalPanelDrawable(ctx, MetalPanelDrawable.FRAME, 14, accent);
             // panel.setBackground(panelBg);
             // 2026-12-15: Now Playing has one metal frame, the page's own (owner: "Lose the double layer
             // metal thing."); the panel inside it has no frame of its own.
@@ -726,8 +726,8 @@ final class ProPlayerPage implements PlayerEngine.Listener {
             int p = ProTheme.dpi(ctx, isBig ? 18 : 14);
             // 2026-12-08: tighter list-view panel. Old: panel.setPadding(p, ProTheme.dpi(ctx, 14), p, ProTheme.dpi(ctx, 12));
             // if (isBig) panel.setPadding(p, ProTheme.dpi(ctx, 14), p, ProTheme.dpi(ctx, 12));
-            if (isBig) panel.setPadding(0, ProTheme.dpi(ctx, 6), 0, ProTheme.dpi(ctx, 6));  // 2026-12-15
-            else panel.setPadding(ProTheme.dpi(ctx, 12), ProTheme.dpi(ctx, 10), ProTheme.dpi(ctx, 12), ProTheme.dpi(ctx, 2));
+            if (isBig) panel.setPadding(0, 0, 0, 0);
+            else panel.setPadding(ProTheme.dpi(ctx, 8), ProTheme.dpi(ctx, 4), ProTheme.dpi(ctx, 8), ProTheme.dpi(ctx, 2));
 
             art = new ProPlayerViews.ArtView(ctx, isBig ? 18 : 12);
             // 2026-12-08: Old: title = ProPages.label(ctx, "", isBig ? 21f : 17f, accent, 0.02f);
@@ -804,7 +804,7 @@ final class ProPlayerPage implements PlayerEngine.Listener {
                 artMaxSide = side;
                 LinearLayout.LayoutParams alp = new LinearLayout.LayoutParams(side, side);
                 alp.gravity = Gravity.CENTER_HORIZONTAL;
-                alp.topMargin = ProTheme.dpi(ctx, 10);
+                alp.topMargin = ProTheme.dpi(ctx, 4);
                 artBox = new FrameLayout(ctx);
                 artBox.addView(art, match());
                 panel.addView(artBox, alp);
@@ -872,12 +872,12 @@ final class ProPlayerPage implements PlayerEngine.Listener {
                         ViewGroup.LayoutParams.WRAP_CONTENT, Gravity.CENTER));
                 LinearLayout.LayoutParams bsp = new LinearLayout.LayoutParams(side, ProTheme.dpi(ctx, 104));
                 bsp.gravity = Gravity.CENTER_HORIZONTAL;
-                bsp.topMargin = ProTheme.dpi(ctx, 10);
+                bsp.topMargin = ProTheme.dpi(ctx, 4);
                 panel.addView(specBox, bsp);
 
                 vuRow = new LinearLayout(ctx);
                 vuRow.setOrientation(LinearLayout.HORIZONTAL);
-                vuPanel = new MetalPanelDrawable(ctx, MetalPanelDrawable.FRAME, 14, accent).screws(true);
+                vuPanel = new MetalPanelDrawable(ctx, MetalPanelDrawable.FRAME, 14, accent);
                 vuRow.setBackground(vuPanel);
                 int vp = ProTheme.dpi(ctx, 16);
                 vuRow.setPadding(vp, ProTheme.dpi(ctx, 14), vp, ProTheme.dpi(ctx, 14));
@@ -895,8 +895,8 @@ final class ProPlayerPage implements PlayerEngine.Listener {
                 // 2026-12-14 (mockup): the seek bar sits between the top rivets. Old:
                 // seekBlock.addView(seek, ProPages.fullWidth(ctx, 0));
                 LinearLayout.LayoutParams skp = ProPages.fullWidth(ctx, 0);
-                skp.leftMargin = ProTheme.dpi(ctx, 14);
-                skp.rightMargin = ProTheme.dpi(ctx, 14);
+                skp.leftMargin = ProTheme.dpi(ctx, 4);
+                skp.rightMargin = ProTheme.dpi(ctx, 4);
                 seekBlock.addView(seek, skp);
                 LinearLayout times = new LinearLayout(ctx);
                 times.setOrientation(LinearLayout.HORIZONTAL);

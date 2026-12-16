@@ -14,7 +14,7 @@ import android.graphics.Shader;
 import android.graphics.drawable.Drawable;
 
 /**
- * Brushed-metal panel with a bevel, optional corner screws and an optional accent glow. One class
+ * Brushed-metal panel with a bevel, an optional accent glow. One class
  * draws every surface in the Pro UI (page frame, cards, buttons, sunken wells), so the accent and
  * the metal stay consistent and a color change is one {@link #setAccent(int)} call.
  */
@@ -36,7 +36,6 @@ class MetalPanelDrawable extends Drawable {
     private float glow;           // 0..1 accent border glow
     private float topGlow;        // 0..1 short light line on the top edge
     private float bottomGlow;     // 0..1 short light line on the bottom edge
-    private boolean screws;
 
     private final Paint fill = new Paint(Paint.ANTI_ALIAS_FLAG);
     private final Paint shade = new Paint(Paint.ANTI_ALIAS_FLAG);
@@ -92,7 +91,8 @@ class MetalPanelDrawable extends Drawable {
     MetalPanelDrawable haloOnly(boolean v) { haloOnly = v; invalidateSelf(); return this; }
     MetalPanelDrawable topGlow(float v) { topGlow = clamp01(v); invalidateSelf(); return this; }
     MetalPanelDrawable bottomGlow(float v) { bottomGlow = clamp01(v); invalidateSelf(); return this; }
-    MetalPanelDrawable screws(boolean on) { screws = on; invalidateSelf(); return this; }
+    /** Legacy fluent option; decorative fasteners are no longer rendered. */
+    MetalPanelDrawable screws(boolean on) { return this; }
 
     void setAccent(int color) {
         if (accent == color) return;
@@ -200,14 +200,6 @@ class MetalPanelDrawable extends Drawable {
         if (topGlow > 0f) ProTheme.edgeGlow(c, r.centerX(), r.top + dpUnit, r.width() * 0.3f, accent, topGlow, dpUnit);
         if (bottomGlow > 0f) ProTheme.edgeGlow(c, r.centerX(), r.bottom - dpUnit, r.width() * 0.3f, accent, bottomGlow, dpUnit);
 
-        if (screws) {
-            float sr = dpUnit * 5f;
-            float off = dpUnit * 14f;
-            ProTheme.screw(c, r.left + off, r.top + off, sr);
-            ProTheme.screw(c, r.right - off, r.top + off, sr);
-            ProTheme.screw(c, r.left + off, r.bottom - off, sr);
-            ProTheme.screw(c, r.right - off, r.bottom - off, sr);
-        }
     }
 
     /**

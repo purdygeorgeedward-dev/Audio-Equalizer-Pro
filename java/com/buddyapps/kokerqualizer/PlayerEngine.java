@@ -926,13 +926,32 @@ final class PlayerEngine {
         if (!t.podcastId.isEmpty()) {
             // 2026-12-11: a podcast shows its show's cover, from the covers saved on the phone.
             final String feed = PodcastDownloads.feedOf(t.podcastId);
-            io.execute(() -> {
-                final Bitmap b = PodcastCoverStore.shared(app).read(feed).cover;
+            coverIo.execute(() -> {
+                if (artworkGeneration != generation) return;
+                PodcastCoverStore disk = PodcastCoverStore.shared(app);
+                String fullKey = PodcastCoverStore.fullKey(feed);
+                PodcastCoverStore.Entry saved = disk.read(fullKey);
+                // Display the cached cover immediately, even if refreshing or offline.
+                final Bitmap initial = saved.cover != null ? saved.cover : disk.read(feed).cover;
                 main.post(() -> {
-                    if (artworkGeneration != generation || b == null) return;
-                    art = b;
+                    if (artworkGeneration != generation || initial == null) return;
+                    art = initial;
                     changed();
                 });
+                if (saved.fresh || artworkGeneration != generation) return;
+                try {
+                    final Bitmap high = PodcastArtwork.loadFull(feed);
+                    if (high == null) {
+                        if (saved.cover == null) disk.saveMissing(fullKey);
+                        return;
+                    }
+                    disk.save(fullKey, high);
+                    main.post(() -> {
+                        if (artworkGeneration != generation) return;
+                        art = high;
+                        changed();
+                    });
+                } catch (Exception ignored) { /* Offline: retain cached art. */ }
             });
             return;
         }

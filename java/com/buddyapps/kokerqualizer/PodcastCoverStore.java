@@ -24,6 +24,9 @@ final class PodcastCoverStore {
     // static final long MAX_BYTES = 10L * 1024 * 1024;
     static final long MAX_BYTES = 100L * 1024 * 1024;
     private static final int QUALITY = 80;
+    private static final int FULL_QUALITY = 95;
+
+    static String fullKey(String feed) { return "full-v2\n" + feed; }
 
     /** What the phone has for one feed. */
     static final class Entry {
@@ -75,7 +78,7 @@ final class PodcastCoverStore {
                 ? Bitmap.CompressFormat.WEBP_LOSSY : Bitmap.CompressFormat.WEBP;
         boolean written;
         try (FileOutputStream out = new FileOutputStream(temp)) {
-            written = bitmap.compress(format, QUALITY, out);
+            written = bitmap.compress(format, feed.startsWith("full-v2\n") ? FULL_QUALITY : QUALITY, out);
         } catch (Exception e) {
             written = false;
         }
