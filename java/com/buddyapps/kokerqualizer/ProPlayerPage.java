@@ -2953,6 +2953,9 @@ final class ProPlayerPage implements PlayerEngine.Listener {
             b.setCompact(compactTools);
         }
         for (NowViews n : new NowViews[]{small, big}) {
+            // Theme updates apply even when Now Playing follows an external session.
+            n.seek.setAccent(accent);
+            n.volume.setAccent(accent);
             n.spectrum.setAccent(accent);
             n.spectrum.setActive(active);
             n.spectrum.setHint(permHint);
@@ -3138,10 +3141,8 @@ final class ProPlayerPage implements PlayerEngine.Listener {
             int r = engine.queue().repeat();
             n.repeat.setIcon(r == PlayerQueue.REPEAT_ONE ? "repeat_one" : "repeat", s(repeatLabel(r)));
             n.repeat.setLit(r != PlayerQueue.REPEAT_OFF);
-            n.seek.setAccent(accent);
             n.seek.setLive(t != null && t.radio);
             n.seek.setEnabled(t == null || !t.radio);
-            n.volume.setAccent(accent);
             if (!n.volume.isDragging()) n.volume.setValue(ps.volume);
             if (n.vuPanel != null) {
                 n.vuPanel.setAccent(accent);
