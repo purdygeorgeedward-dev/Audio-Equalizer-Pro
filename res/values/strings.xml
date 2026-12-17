@@ -386,6 +386,8 @@
     <!-- 2026-12-07: music player tab -->
     <string name="player_channel_name">Music player</string>
     <string name="player_play">Play</string>
+    <string name="player_rwd" translatable="false">RWD</string>
+    <string name="player_ffw" translatable="false">FFW</string>
     <string name="player_pause">Pause</string>
     <string name="player_next">Next</string>
     <string name="player_prev">Previous</string>

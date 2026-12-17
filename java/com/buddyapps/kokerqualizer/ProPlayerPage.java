@@ -1015,15 +1015,23 @@ final class ProPlayerPage implements PlayerEngine.Listener {
             transport.setGravity(Gravity.CENTER);
             // 2026-12-08: smaller list-view buttons. Old: int bs = isBig ? 54 : 48, ps2 = isBig ? 66 : 58;
             int bs = isBig ? 54 : 44, ps2 = isBig ? 66 : 52;
-            prev = new ProPlayerViews.IconButton(ctx, "skip_previous", bs, 26, s(R.string.player_prev));
+            prev = new ProPlayerViews.IconButton(ctx, isBig ? "fast_rewind" : "skip_previous", bs, 26,
+                    s(isBig ? R.string.podcasts_back : R.string.player_prev));
             pause = new ProPlayerViews.IconButton(ctx, "pause", bs, 26, s(R.string.player_pause));
             play = new ProPlayerViews.IconButton(ctx, "play_arrow", ps2, 34, s(R.string.player_play));
-            next = new ProPlayerViews.IconButton(ctx, "skip_next", bs, 26, s(R.string.player_next));
+            next = new ProPlayerViews.IconButton(ctx, isBig ? "fast_forward" : "skip_next", bs, 26,
+                    s(isBig ? R.string.podcasts_forward : R.string.player_next));
             stop = new ProPlayerViews.IconButton(ctx, "stop", bs, 24, s(R.string.player_stop));
-            prev.setOnClickListener(v -> transport(PlaybackState.ACTION_SKIP_TO_PREVIOUS, engine::previous));
+            prev.setOnClickListener(v -> {
+                if (isBig) jumpPlayback(-15000);
+                else transport(PlaybackState.ACTION_SKIP_TO_PREVIOUS, engine::previous);
+            });
             pause.setOnClickListener(v -> transport(PlaybackState.ACTION_PAUSE, engine::pause));
             play.setOnClickListener(v -> transport(PlaybackState.ACTION_PLAY, ProPlayerPage.this::playPressed));
-            next.setOnClickListener(v -> transport(PlaybackState.ACTION_SKIP_TO_NEXT, engine::next));
+            next.setOnClickListener(v -> {
+                if (isBig) jumpPlayback(30000);
+                else transport(PlaybackState.ACTION_SKIP_TO_NEXT, engine::next);
+            });
             stop.setOnClickListener(v -> transport(PlaybackState.ACTION_STOP, engine::stop));
             // 2026-12-08: five equal glowing square buttons across the panel (owner's mockups). Old:
             // for (View b : new View[]{prev, pause, play, next, stop}) {
@@ -1036,7 +1044,14 @@ final class ProPlayerPage implements PlayerEngine.Listener {
             // }
             // 2026-12-14 (mockup): shorter Now Playing buttons ("Reduce the height of the playback buttons"). Old:
             // int th = isBig ? 54 : 42;
-            int th = isBig ? 38 : 42;
+            int th = isBig ? 56 : 42;
+            if (isBig) {
+                prev.setTransportLabel(s(R.string.player_rwd));
+                pause.setTransportLabel(up(R.string.player_pause));
+                play.setTransportLabel(up(R.string.player_play));
+                next.setTransportLabel(s(R.string.player_ffw));
+                stop.setTransportLabel(up(R.string.player_stop));
+            }
             for (ProPlayerViews.IconButton b : new ProPlayerViews.IconButton[]{prev, pause, play, next, stop}) {
                 // 2026-12-11: buttons and stacked button rows touch ("No space. Just stick rows of buttons together.").
                 b.flush().boxed(60, th);
@@ -1113,31 +1128,22 @@ final class ProPlayerPage implements PlayerEngine.Listener {
             int state = engine.state();
             boolean status = state == PlayerEngine.ERROR || state == PlayerEngine.PREPARING;
             n.timelineTimes.setVisibility(pod ? View.GONE : View.VISIBLE);
-            // Spend the removed time row and a few pixels of spacing on the labeled transport.
-            // The cover/analyzer blank lines remain intact. Restore the original geometry for music.
-            LinearLayout.LayoutParams oldTimes = (LinearLayout.LayoutParams) n.timelineTimes.getLayoutParams();
-            int reclaimed = Math.max(0, oldTimes.height + oldTimes.topMargin + oldTimes.bottomMargin);
-            int normalHeight = ProTheme.dpi(ctx, 38);
-            int buttonHeight = pod ? normalHeight + reclaimed + ProTheme.dpi(ctx, 8) : normalHeight;
             setControlHeight(n.seek, ProTheme.dpi(ctx, pod ? 28 : 32));
             setTopGap(n.artSlot, ProTheme.dpi(ctx, pod ? 2 : 4));
             setTopGap(n.specBox, ProTheme.dpi(ctx, pod ? 2 : 4));
-            for (View b : new View[]{n.prev, n.pause, n.play, n.next, n.stop}) {
-                setControlHeight(b, buttonHeight);
-            }
             n.format.setVisibility(pod && !status ? View.GONE : View.VISIBLE);
             n.podcastTime.setVisibility(pod && !status ? View.VISIBLE : View.GONE);
         }
-        n.prev.setLabel(pod ? s(R.string.podcasts_back_short) : null);
-        n.next.setLabel(pod ? s(R.string.podcasts_forward_short) : null);
-        n.pause.setLabel(pod ? s(R.string.player_pause) : null);
-        n.play.setLabel(pod ? s(R.string.player_play) : null);
-        n.stop.setLabel(pod ? s(R.string.player_stop) : null);
+        if (!n.isBig) {
+            n.prev.setLabel(pod ? s(R.string.podcasts_back_short) : null);
+            n.next.setLabel(pod ? s(R.string.podcasts_forward_short) : null);
+            n.pause.setLabel(pod ? s(R.string.player_pause) : null);
+            n.play.setLabel(pod ? s(R.string.player_play) : null);
+            n.stop.setLabel(pod ? s(R.string.player_stop) : null);
+            n.prev.setIcon(pod ? "fast_rewind" : "skip_previous", s(pod ? R.string.podcasts_back : R.string.player_prev));
+            n.next.setIcon(pod ? "fast_forward" : "skip_next", s(pod ? R.string.podcasts_forward : R.string.player_next));
+        }
         n.speed.setLabel(pod ? s(R.string.podcasts_speed_short) : null);
-        n.prev.setGlyph(null);
-        n.next.setGlyph(null);
-        n.prev.setIcon(pod ? "fast_rewind" : "skip_previous", s(pod ? R.string.podcasts_back : R.string.player_prev));
-        n.next.setIcon(pod ? "fast_forward" : "skip_next", s(pod ? R.string.podcasts_forward : R.string.player_next));
         n.shuffle.setVisibility(pod ? View.GONE : View.VISIBLE);
         n.repeat.setVisibility(pod ? View.GONE : View.VISIBLE);
         n.speed.setVisibility(pod ? View.VISIBLE : View.GONE);
@@ -3039,6 +3045,11 @@ final class ProPlayerPage implements PlayerEngine.Listener {
             }
             for (View control : new View[]{n.prev, n.pause, n.play, n.next, n.stop, n.shuffle, n.repeat,
                     n.volume, n.volBtn}) control.setEnabled(true);
+            if (n.isBig) {
+                boolean canJump = t != null && !t.radio && engine.durationMs() > 0;
+                n.prev.setEnabled(canJump);
+                n.next.setEnabled(canJump);
+            }
             n.play.setLit(st == PlayerEngine.PLAYING || st == PlayerEngine.PREPARING);
             n.pause.setLit(st == PlayerEngine.PAUSED);
             applyPodcastControls(n, engine.onPodcast());  // 2026-12-14
@@ -3059,6 +3070,46 @@ final class ProPlayerPage implements PlayerEngine.Listener {
         }
         syncVolume();
         updateTime();
+    }
+
+    /** Tape-deck jumps stay within the active track; non-seekable live stations do not jump. */
+    private void jumpPlayback(long offsetMs) {
+        if (!showingExternalPlayback) {
+            long duration = engine.durationMs();
+            if (duration > 0) engine.seekTo(Math.max(0L, Math.min(duration, engine.positionMs() + offsetMs)));
+            return;
+        }
+        if (!externalCanSeek) return;
+        MediaController controller = ps.subTab == PlayerStore.SUB_WEB
+                ? KokerMediaListenerService.getExternalController(ctx)
+                : KokerMediaListenerService.getActiveController(ctx, true);
+        try {
+            if (controller == null) return;
+            PlaybackState state = controller.getPlaybackState();
+            MediaMetadata metadata = controller.getMetadata();
+            if (state == null || metadata == null || (state.getActions() & PlaybackState.ACTION_SEEK_TO) == 0) return;
+            long duration = metadata.getLong(MediaMetadata.METADATA_KEY_DURATION);
+            long position = externalPosition(state, duration);
+            if (position < 0 || duration <= 0) return;
+            controller.getTransportControls().seekTo(Math.max(0L, Math.min(duration, position + offsetMs)));
+            main.postDelayed(this::syncNow, 300);
+        } catch (RuntimeException e) {
+            KokerLog.w("Player", "External media session unavailable", e);
+        } finally {
+            KokerMediaListenerService.release(controller);
+        }
+    }
+
+    private static long externalPosition(PlaybackState state, long duration) {
+        if (state == null || state.getPosition() == PlaybackState.PLAYBACK_POSITION_UNKNOWN) return -1L;
+        long position = state.getPosition();
+        if (state.getState() == PlaybackState.STATE_PLAYING) {
+            long since = android.os.SystemClock.elapsedRealtime() - state.getLastPositionUpdateTime();
+            float speed = state.getPlaybackSpeed() > 0f ? state.getPlaybackSpeed() : 1f;
+            if (since > 0) position += (long) (since * speed);
+        }
+        if (duration > 0) position = Math.min(position, duration);
+        return Math.max(0L, position);
     }
 
     private void transport(long action, Runnable local) {
@@ -3116,17 +3167,7 @@ final class ProPlayerPage implements PlayerEngine.Listener {
             Bitmap art = metadata == null ? null : metadata.getDescription().getIconBitmap();
             // 2026-12-12: the other app's position and length, when it reports them.
             long dur = metadata == null ? 0 : metadata.getLong(MediaMetadata.METADATA_KEY_DURATION);
-            long pos = -1;
-            if (state != null && state.getPosition() != PlaybackState.PLAYBACK_POSITION_UNKNOWN) {
-                pos = state.getPosition();
-                if (state.getState() == PlaybackState.STATE_PLAYING) {
-                    long since = android.os.SystemClock.elapsedRealtime() - state.getLastPositionUpdateTime();
-                    float speed = state.getPlaybackSpeed() > 0f ? state.getPlaybackSpeed() : 1f;
-                    if (since > 0) pos += (long) (since * speed);
-                }
-                if (dur > 0) pos = Math.min(pos, dur);
-                pos = Math.max(0, pos);
-            }
+            long pos = externalPosition(state, dur);
             boolean timeline = dur > 0 && pos >= 0;
             externalDurMs = timeline ? dur : 0;
             externalCanSeek = timeline && (actions & PlaybackState.ACTION_SEEK_TO) != 0;
@@ -3167,8 +3208,8 @@ final class ProPlayerPage implements PlayerEngine.Listener {
                     n.seek.setEnabled(false);
                     n.seek.setValue(0f);
                 }
-                n.prev.setEnabled((actions & PlaybackState.ACTION_SKIP_TO_PREVIOUS) != 0);
-                n.next.setEnabled((actions & PlaybackState.ACTION_SKIP_TO_NEXT) != 0);
+                n.prev.setEnabled(n.isBig ? externalCanSeek : (actions & PlaybackState.ACTION_SKIP_TO_PREVIOUS) != 0);
+                n.next.setEnabled(n.isBig ? externalCanSeek : (actions & PlaybackState.ACTION_SKIP_TO_NEXT) != 0);
                 // n.play.setEnabled((actions & PlaybackState.ACTION_PLAY) != 0);
                 // n.pause.setEnabled((actions & PlaybackState.ACTION_PAUSE) != 0);
                 // 2026-12-14: play and pause work whenever another app is shown (see transport()).

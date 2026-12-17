@@ -236,3 +236,7 @@ Start external playback (the analyzer shows “External playback controls”) an
 ### Web lower deck
 
 From the upper player, tap Playlist, Folders, Radio, Web and Podcasts. Each source button keeps the upper player visible with no picker or Android settings opening. With Web selected, swipe up to reach the lower deck. Verify all ten sections are visible on scroll, search for Suno and for a domain, then clear search. Tap YouTube and Suno with their native apps installed, if available; verify that the launch starts in the configured default browser. Return to AEP and use Back to player. Repeat Web with notification access disabled: the category switch stays in the player, and Enable playback detection is only on the lower deck. Actual site playback and detection depend on the website and Android.
+
+### Now Playing: common tape-deck controls
+
+With no selection, with a local track, and with a podcast selected, confirm the five labels remain on the same baseline before and after tapping PLAY. With a seekable track and a podcast, verify RWD goes back 15 seconds and FFW advances 30 seconds without skipping to another track. Repeat in Web with a seekable session. On non-seekable live radio all five positions and labels remain present, but RWD and FFW are unavailable.

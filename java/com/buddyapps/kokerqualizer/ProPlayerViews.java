@@ -446,20 +446,41 @@ final class ProPlayerViews {
                 labelPaint.setTextSize(android.util.TypedValue.applyDimension(
                         android.util.TypedValue.COMPLEX_UNIT_SP, 12f, getResources().getDisplayMetrics()));
                 labelPaint.setColor(isEnabled() ? ProTheme.TEXT : ProTheme.TEXT_MUTED);
-                float maxWidth = Math.max(1f, getWidth() - 8*d);
-                float width = labelPaint.measureText(label);
-                Paint.FontMetrics lm = labelPaint.getFontMetrics();
-                float labelHeight = lm.descent - lm.ascent;
-                float scale = Math.min(1f, Math.min(maxWidth / Math.max(1f, width),
-                        (getHeight() * 0.38f) / Math.max(1f, labelHeight)));
-                labelPaint.setTextSize(labelPaint.getTextSize() * scale);
-                lm = labelPaint.getFontMetrics();
-                labelHeight = lm.descent - lm.ascent;
-                float gap = 1.5f * d;
-                iconSize = Math.min(iconSize, Math.max(1f, getHeight() - labelHeight - gap - 6*d));
-                float top = (getHeight() - iconSize - gap - labelHeight) / 2f;
-                iconY = top + iconSize / 2f;
-                c.drawText(label, getWidth()/2f, top + iconSize + gap - lm.ascent, labelPaint);
+                if (transportLabel) {
+                    // Every transport button shares the same icon slot and caption baseline.
+                    // Narrow buttons may condense the text horizontally without moving either.
+                    labelPaint.setTextScaleX(1f);
+                    Paint.FontMetrics fm = labelPaint.getFontMetrics();
+                    float labelHeight = fm.descent - fm.ascent;
+                    float labelScale = Math.min(1f, getHeight() * .30f / Math.max(1f, labelHeight));
+                    labelPaint.setTextSize(labelPaint.getTextSize() * labelScale);
+                    fm = labelPaint.getFontMetrics();
+                    labelHeight = fm.descent - fm.ascent;
+                    float gap = 2f * d;
+                    float slot = Math.min(30f * d, Math.max(1f, getHeight() - labelHeight - gap - 6f * d));
+                    float top = (getHeight() - slot - gap - labelHeight) / 2f;
+                    iconY = top + slot / 2f;
+                    iconSize = Math.min(iconSize, slot);
+                    float width = labelPaint.measureText(label);
+                    labelPaint.setTextScaleX(Math.min(1f, Math.max(1f, getWidth() - 8f*d) / Math.max(1f, width)));
+                    c.drawText(label, getWidth() / 2f, top + slot + gap - fm.ascent, labelPaint);
+                    labelPaint.setTextScaleX(1f);
+                } else {
+                    float maxWidth = Math.max(1f, getWidth() - 8*d);
+                    float width = labelPaint.measureText(label);
+                    Paint.FontMetrics lm = labelPaint.getFontMetrics();
+                    float labelHeight = lm.descent - lm.ascent;
+                    float scale = Math.min(1f, Math.min(maxWidth / Math.max(1f, width),
+                            (getHeight() * 0.38f) / Math.max(1f, labelHeight)));
+                    labelPaint.setTextSize(labelPaint.getTextSize() * scale);
+                    lm = labelPaint.getFontMetrics();
+                    labelHeight = lm.descent - lm.ascent;
+                    float gap = 1.5f * d;
+                    iconSize = Math.min(iconSize, Math.max(1f, getHeight() - labelHeight - gap - 6*d));
+                    float top = (getHeight() - iconSize - gap - labelHeight) / 2f;
+                    iconY = top + iconSize / 2f;
+                    c.drawText(label, getWidth()/2f, top + iconSize + gap - lm.ascent, labelPaint);
+                }
             }
             // 2026-12-14: a short text in place of the icon (podcast -15s / +30s / speed on Now Playing).
             if (glyph != null) {
@@ -485,6 +506,12 @@ final class ProPlayerViews {
 
         private String label;
         private TextPaint labelPaint;
+        private boolean transportLabel;
+
+        void setTransportLabel(String text) {
+            transportLabel = true;
+            setLabel(text);
+        }
 
         /** Optional caption beneath the icon or multiplier, without adding a second view. */
         void setLabel(String text) {
