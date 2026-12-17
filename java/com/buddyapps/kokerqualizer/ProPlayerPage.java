@@ -362,6 +362,7 @@ final class ProPlayerPage implements PlayerEngine.Listener {
                 // Now Playing can also be reached without switching away from the Podcasts tab.
                 if (dedicatedPodcasts && root.isShown()) root.post(() -> c.host.refreshAllUi(false));
             }
+            if (!nowPlaying && visible && ps.subTab == PlayerStore.SUB_PLAYLIST) autoLoadLibraryOnce();
             if (ps.bigView == nowPlaying) return;
             ps.bigView = nowPlaying;
             ps.saveSettings();
@@ -1764,7 +1765,7 @@ final class ProPlayerPage implements PlayerEngine.Listener {
         if (active) {
             if (ps.subTab != PlayerStore.SUB_PODCASTS) previousMusicTab = ps.subTab;
             if (expandedListOpen) setExpandedListOpen(false);
-            ps.bigView = false;
+            ps.bigView = true;
             selectSub(PlayerStore.SUB_PODCASTS);
         } else {
             subTabs.setSelected(previousMusicTab);
@@ -1773,34 +1774,29 @@ final class ProPlayerPage implements PlayerEngine.Listener {
         applyMode();
     }
 
-    /**
-     * 2026-12-14: a mode button. It also leaves Now Playing, the full-screen list and Podcasts, so a
-     * tap on the mode that is already lit takes you back to that mode's list.
-     */
+    /** Mode shortcuts open the player; the list control and swipe open the lower deck. */
     private void onModeButton(int i) {
+        if (expandedListOpen) setExpandedListOpen(false);
         if (i == PlayerStore.SUB_PODCASTS) {
-            if (expandedListOpen) setExpandedListOpen(false);
-            if (ps.bigView) { ps.bigView = false; ps.saveSettings(); applyMode(); }
             c.openTab(EqStore.PRO_TAB_PODCASTS);
+            showNowPlaying();
             return;
         }
         if (dedicatedPodcasts) {
             previousMusicTab = i;
             c.openTab(EqStore.PRO_TAB_PLAYER);
-            return;
+        } else if (i != ps.subTab) {
+            selectSub(i);
+        } else {
+            subTabs.setSelected(i);
         }
-        boolean leaving = ps.bigView || expandedListOpen;
-        if (expandedListOpen) setExpandedListOpen(false);
-        // if (ps.bigView) { ps.bigView = false; ps.saveSettings(); applyMode(); }
-        // 2026-12-15: a mode button slides down to that mode's selector; Web stays on Now Playing, where
-        // the other app's song shows.
-        boolean wantNowPlaying = i == PlayerStore.SUB_WEB;
-        if (ps.bigView != wantNowPlaying) { ps.bigView = wantNowPlaying; ps.saveSettings(); applyMode(); }
-        if (i != ps.subTab) selectSub(i);
-        else if (!leaving) subTabs.setSelected(i);
-        // 2026-12-14: Web is the old Switch players button ("The web button is supposed to be the switch
-        // player button."). Like that button, it opens Android's notification access screen when the app
-        // can't see other players yet.
+        if (i == PlayerStore.SUB_SETTINGS) {
+            // Settings is a lower-deck utility, not a player type.
+            if (ps.bigView) { ps.bigView = false; ps.saveSettings(); applyMode(); }
+        } else {
+            showNowPlaying();
+        }
+        // Preserve the existing Android notification-access setup for Web playback.
         if (i == PlayerStore.SUB_WEB && !KokerMediaListenerService.hasMediaAccess(ctx)) openMediaAccessSettings();
     }
 
@@ -3454,7 +3450,6 @@ final class ProPlayerPage implements PlayerEngine.Listener {
         if (on) {
             syncNow();
             main.post(ticker);
-            autoLoadLibraryOnce();
         } else {
             hideKeyboard();
         }
@@ -3472,26 +3467,11 @@ final class ProPlayerPage implements PlayerEngine.Listener {
         if (big.vuL != null) { big.vuL.setLevel(l); big.vuR.setLevel(r); }
     }
 
-    /**
-     * 2026-12-08: the first time the PLAYER tab shows with an empty playlist, open the track list
-     * and fill it with the whole music library, asking for music access if needed. Before, the
-     * tab opened on an empty playlist and the list only filled after Add > Whole music library,
-     * so the phone test found no file list. Runs once per app start, so a "no" is not asked again.
-     */
+    /** Offer the local library only when the user opens the playlist's lower deck. */
     private void autoLoadLibraryOnce() {
-        if (autoLoadTried || ps.subTab == PlayerStore.SUB_PODCASTS) return;
+        if (autoLoadTried) return;
         autoLoadTried = true;
-        if (engine.queue().size() > 0) return;
-        if (ps.bigView) {
-            ps.bigView = false;
-            ps.saveSettings();
-            applyMode();
-        }
-        if (ps.subTab != PlayerStore.SUB_PLAYLIST) {
-            subTabs.setSelected(PlayerStore.SUB_PLAYLIST);
-            selectSub(PlayerStore.SUB_PLAYLIST);
-        }
-        addLibrary();
+        if (engine.queue().size() == 0) addLibrary();
     }
 
     void onMusicPermission(boolean granted) {
