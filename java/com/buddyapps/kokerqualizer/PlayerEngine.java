@@ -69,6 +69,8 @@ final class PlayerEngine {
     private long pendingSeekMs = -1;
     private int loadGen;
     private Bitmap art;
+    private static final int SHOW_THUMB = 1, SHOW_FULL = 2, EPISODE_THUMB = 3, EPISODE_FULL = 4;
+    private int podcastArtPriority;
     private String artFor;
     private int coverStatus;
     private volatile int artworkGeneration;
@@ -236,8 +238,16 @@ final class PlayerEngine {
     void podcastCoverSaved(String feed) {
         PlayerQueue.Track t = current();
         if (t == null || t.podcastId.isEmpty() || !PodcastDownloads.feedOf(t.podcastId).equals(feed)) return;
+        if (podcastArtPriority >= EPISODE_THUMB) return;
         artFor = null;
         loadArtAndFormat();
+    }
+
+    void podcastEpisodeArtSaved(String address, Bitmap image) {
+        PlayerQueue.Track t = current();
+        if (t != null && !t.podcastId.isEmpty() && address.equals(t.art)) {
+            setPodcastArt(image, EPISODE_THUMB);
+        }
     }
 
     String formatLine() { return formatLine; }
@@ -976,11 +986,13 @@ final class PlayerEngine {
 
     private void loadArtAndFormat() {
         final PlayerQueue.Track t = current();
-        final String key = t == null ? null : t.key();
+        final String key = t == null ? null : t.podcastId.isEmpty() ? t.key()
+                : "episode\n" + t.podcastId + "\n" + t.art;
         if (key != null && key.equals(artFor)) return;
         final int generation = ++artworkGeneration;
         artFor = key;
         art = null;
+        podcastArtPriority = 0;
         formatLine = "";
         coverStatus = !store.onlineCoverArt ? R.string.cover_off
                 : (t == null || t.radio || !t.podcastId.isEmpty()) ? R.string.cover_local_only
@@ -988,35 +1000,7 @@ final class PlayerEngine {
         // if (t == null || !t.podcastId.isEmpty()) return;
         if (t == null) return;
         if (!t.podcastId.isEmpty()) {
-            // 2026-12-11: a podcast shows its show's cover, from the covers saved on the phone.
-            final String feed = PodcastDownloads.feedOf(t.podcastId);
-            coverIo.execute(() -> {
-                if (artworkGeneration != generation) return;
-                PodcastCoverStore disk = PodcastCoverStore.shared(app);
-                String fullKey = PodcastCoverStore.fullKey(feed);
-                PodcastCoverStore.Entry saved = disk.read(fullKey);
-                // Display the cached cover immediately, even if refreshing or offline.
-                final Bitmap initial = saved.cover != null ? saved.cover : disk.read(feed).cover;
-                main.post(() -> {
-                    if (artworkGeneration != generation || initial == null) return;
-                    art = initial;
-                    changed();
-                });
-                if (saved.fresh || artworkGeneration != generation) return;
-                try {
-                    final Bitmap high = PodcastArtwork.loadFull(feed);
-                    if (high == null) {
-                        if (saved.cover == null) disk.saveMissing(fullKey);
-                        return;
-                    }
-                    disk.save(fullKey, high);
-                    main.post(() -> {
-                        if (artworkGeneration != generation) return;
-                        art = high;
-                        changed();
-                    });
-                } catch (Exception ignored) { /* Offline: retain cached art. */ }
-            });
+            coverIo.execute(() -> loadPodcastArt(t, generation));
             return;
         }
         io.execute(() -> {
@@ -1040,6 +1024,66 @@ final class PlayerEngine {
                 changed();
             });
         });
+    }
+
+    private void loadPodcastArt(PlayerQueue.Track track, int generation) {
+        if (artworkGeneration != generation) return;
+        PodcastCoverStore disk = PodcastCoverStore.shared(app);
+        String feed = PodcastDownloads.feedOf(track.podcastId);
+        String showKey = PodcastCoverStore.fullKey(feed);
+        PodcastCoverStore.Entry show = disk.read(showKey);
+
+        if (!track.art.isEmpty()) {
+            String fullEpisodeKey = PodcastCoverStore.fullEpisodeKey(track.art);
+            PodcastCoverStore.Entry fullEpisode = disk.read(fullEpisodeKey);
+            Bitmap episode = fullEpisode.cover != null ? fullEpisode.cover
+                    : disk.read(PodcastCoverStore.episodeKey(track.art)).cover;
+            if (episode != null) {
+                postPodcastArt(generation, episode, fullEpisode.cover != null ? EPISODE_FULL : EPISODE_THUMB);
+            } else {
+                postPodcastArt(generation, show.cover != null ? show.cover : disk.read(feed).cover,
+                        show.cover != null ? SHOW_FULL : SHOW_THUMB);
+            }
+            if (!fullEpisode.fresh && artworkGeneration == generation) {
+                try {
+                    Bitmap high = PodcastArtwork.loadFullEpisodeImage(track.art);
+                    if (high != null) {
+                        disk.save(fullEpisodeKey, high);
+                        postPodcastArt(generation, high, EPISODE_FULL);
+                        return;
+                    }
+                    if (fullEpisode.cover == null) disk.saveMissing(fullEpisodeKey);
+                } catch (Exception ignored) { /* Offline: retain cached episode art, if available. */ }
+            }
+            if (episode != null) return;
+        } else {
+            postPodcastArt(generation, show.cover != null ? show.cover : disk.read(feed).cover,
+                    show.cover != null ? SHOW_FULL : SHOW_THUMB);
+        }
+        if (show.fresh || artworkGeneration != generation) return;
+        try {
+            Bitmap high = PodcastArtwork.loadFull(feed);
+            if (high != null) {
+                disk.save(showKey, high);
+                postPodcastArt(generation, high, SHOW_FULL);
+            } else if (show.cover == null) {
+                disk.saveMissing(showKey);
+            }
+        } catch (Exception ignored) { /* Offline: retain cached art. */ }
+    }
+
+    private void postPodcastArt(int generation, Bitmap image, int priority) {
+        if (image == null) return;
+        main.post(() -> {
+            if (artworkGeneration == generation) setPodcastArt(image, priority);
+        });
+    }
+
+    private void setPodcastArt(Bitmap image, int priority) {
+        if (priority < podcastArtPriority) return;
+        podcastArtPriority = priority;
+        art = image;
+        changed();
     }
 
     private void loadOnlineCover(AlbumArtMatch lookup, int generation) {

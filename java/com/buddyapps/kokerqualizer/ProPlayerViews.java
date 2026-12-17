@@ -29,7 +29,7 @@ final class ProPlayerViews {
     private ProPlayerViews() {}
 
     private static final int TRANSPORT_CONTENT_HEIGHT_DP = 56;
-    static final int TRANSPORT_BUTTON_HEIGHT_DP = 60;
+    static final int TRANSPORT_BUTTON_HEIGHT_DP = 56;
 
     // =============================================================================================
     // Horizontal slider with an accent-lit track and a steel thumb (seek bar, player volume)
@@ -46,6 +46,7 @@ final class ProPlayerViews {
         private final Paint glow = new Paint(Paint.ANTI_ALIAS_FLAG);
         private final Paint rim = new Paint(Paint.ANTI_ALIAS_FLAG);
         private final RectF r = new RectF();
+        private final Path haloClip = new Path();
         private int accent = EqStore.DEFAULT_UI_ACCENT;
         private float value;
         private boolean dragging;
@@ -124,6 +125,20 @@ final class ProPlayerViews {
             if (enabledLook) ProTheme.drawSteel(c, getContext(), x, cy, tr, true);
         }
 
+        // Button halos may light the surrounding metal, not the actual slider hardware.
+        void clipOutHardware(Canvas canvas, float left, float top) {
+            float tr = thumbR(), cy = top + getHeight() / 2f;
+            float start = left + tr, end = left + getWidth() - tr;
+            if (start >= end) return;
+            haloClip.reset();
+            float railR = 4f * d;
+            haloClip.addRoundRect(start, cy - railR, end, cy + railR, railR, railR, Path.Direction.CW);
+            if (enabledLook) {
+                haloClip.addCircle(start + (end - start) * value, cy, tr, Path.Direction.CW);
+            }
+            canvas.clipOutPath(haloClip);
+        }
+
         private float valueAt(float px) {
             float tr = thumbR();
             return Math.max(0f, Math.min(1f, (px - tr) / Math.max(1f, getWidth() - 2 * tr)));
@@ -194,6 +209,7 @@ final class ProPlayerViews {
         private boolean radio;
         private int accent = EqStore.DEFAULT_UI_ACCENT;
         private final float radiusDp;
+        private boolean frameless;
 
         ArtView(Context ctx, float radiusDp) {
             super(ctx);
@@ -206,6 +222,11 @@ final class ProPlayerViews {
 
         /** 2026-12-12: the cover shown, for the full-panel cover view. */
         Bitmap bitmap() { return bmp; }
+
+        void setFrameless() {
+            frameless = true;
+            setBackground(null);
+        }
 
         void setArt(Bitmap b, boolean isRadio) {
             if (bmp == b && radio == isRadio) return;
@@ -231,7 +252,7 @@ final class ProPlayerViews {
 
         @Override
         protected void onDraw(Canvas c) {
-            float inset = 5 * d;
+            float inset = frameless ? 0f : 5 * d;
             box.set(inset, inset, getWidth() - inset, getHeight() - inset);
             float rad = Math.max(2f, radiusDp * d - inset);
             if (bmp != null && !bmp.isRecycled()) {
@@ -760,7 +781,7 @@ final class ProPlayerViews {
         // row so it is not cut off ("The selection glow thing is hidden under the edge of the button.
         // Maybe they need a little margin.").
         private static final float GLOW_PAD_DP = 5f;
-        private static final float BUTTON_FACE_HEIGHT_DP = 46f;
+        private static final float BUTTON_FACE_HEIGHT_DP = 51f;
         private final float pad;
         private final MetalPanelDrawable selBox;
 
@@ -785,7 +806,7 @@ final class ProPlayerViews {
             pad = GLOW_PAD_DP * d;
             selBox = new MetalPanelDrawable(ctx, MetalPanelDrawable.RAISED, 8, accent, GLOW_PAD_DP);
             // 2026-12-13: "A tiny bit more glow."
-            selBox.haloBoost(HALO_BOOST);
+            selBox.haloDp(4f).haloBoost(0.20f);
             // 2026-12-13: the chosen tab has only a halo, no lit fill and no line around it ("Instead of an
             // illuminated button with a line around it, could the active button just have a halo effect?").
             selBox.haloOnly(true);
@@ -832,7 +853,7 @@ final class ProPlayerViews {
         protected void onMeasure(int wSpec, int hSpec) {
             // Old: resolveSize(Math.round(54 * d), hSpec)
             // setMeasuredDimension(MeasureSpec.getSize(wSpec), resolveSize(Math.round(56 * d), hSpec));
-            // The whole row, including padding, remains the tap target (56dp at normal size).
+            // Keep the full row, including padding, as the tap target.
             setMeasuredDimension(MeasureSpec.getSize(wSpec),
                     resolveSize(Math.round(BUTTON_FACE_HEIGHT_DP * d + 2 * pad), hSpec));
         }
@@ -881,10 +902,13 @@ final class ProPlayerViews {
                 // b.glow(on ? 1f : 0f);
                 // 2026-12-13: tabs not chosen keep a faint halo ("All buttons?").
                 if (!on) b.haloOnly(true);
-                b.glow(on ? 1f : REST_GLOW);
+                b.glow(on ? .65f : 0f);
                 if (on) b.setBounds(Math.round(left - pad), 0, Math.round(right + pad), getHeight());
                 else b.setBounds(Math.round(left), Math.round(top), Math.round(right), Math.round(bottom));
+                int faceSave = c.save();
+                c.clipRect(Math.round(left), 0, Math.round(right), getHeight());
                 b.draw(c);
+                c.restoreToCount(faceSave);
                 // 2026-12-13: no lit accent fill on the chosen tab; the halo alone marks it. Old:
                 // if (on) {
                 //     // r.set(left + 4 * d, 4 * d, right - 4 * d, getHeight() - 4 * d);

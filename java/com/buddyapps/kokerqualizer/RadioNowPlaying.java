@@ -20,6 +20,13 @@ final class RadioNowPlaying {
             "(?i)\\b((?:[6-9]\\d|10[0-8])\\.\\d)\\s*FM\\b|\\bFM\\s*((?:[6-9]\\d|10[0-8])\\.\\d)\\b");
     private static final Pattern CHANNEL = Pattern.compile("(?i)\\b(?:channel|ch\\.?)[ \\t#]+(\\d{1,4})\\b");
 
+    private static final Pattern METADATA_LINK = Pattern.compile(
+            "(?i)(?:[a-z][a-z0-9+.-]*://|www\\.)[^\\s]+");
+    private static final Pattern COMMERCIAL_BREAK = Pattern.compile(
+            "(?i)^commercial\\s+break(?:$|\\s*[-:|])");
+    private static final Pattern INTERNAL_MARKER = Pattern.compile(
+            "(?i)^(?:adlmain|adwizz(?:ad)?|ad_break|ad_start|ad_end)$");
+
     final String artist;
     final String title;
 
@@ -32,13 +39,23 @@ final class RadioNowPlaying {
         Matcher match = STREAM_TITLE.matcher(block);
         if (!match.find()) return null;
         String value = match.group(2).replaceAll("[\\p{Cc}]+", " ").trim();
-        if (value.isEmpty()) return new RadioNowPlaying("", "");
-        int separator = value.indexOf(" - ");
-        if (separator > 0 && separator + 3 < value.length()) {
-            return new RadioNowPlaying(value.substring(0, separator).trim(),
-                    value.substring(separator + 3).trim());
+        // Some stations append an ad asset or tracking URL in StreamTitle rather than StreamUrl.
+        // A trailing link is never useful on the analyzer; strip it before looking for artist/title.
+        Matcher link = METADATA_LINK.matcher(value);
+        if (link.find()) {
+            value = value.substring(0, link.start()).trim().replaceFirst("[\\s:|–—-]+$", "");
         }
-        return new RadioNowPlaying("", value);
+        int separator = value.indexOf(" - ");
+        String artist = separator < 0 ? "" : value.substring(0, separator).trim();
+        String title = separator < 0 ? value : value.substring(separator + 3).trim();
+        if (COMMERCIAL_BREAK.matcher(artist).find() || COMMERCIAL_BREAK.matcher(title).find()) {
+            return new RadioNowPlaying("", "Commercial Break");
+        }
+        if (INTERNAL_MARKER.matcher(artist).matches() || INTERNAL_MARKER.matcher(title).matches()) {
+            // Clear an earlier song rather than leaving its metadata onscreen over an ad.
+            return new RadioNowPlaying("", "");
+        }
+        return new RadioNowPlaying(artist, title);
     }
 
     static String channel(String station) {

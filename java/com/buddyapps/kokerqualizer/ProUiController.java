@@ -68,6 +68,7 @@ class ProUiController {
     private LinearLayout shell;
     private ProWidgets.Header header;
     private ProWidgets.TabBar tabs;
+    private boolean expandedCoverHeader;
     private ProWidgets.CollapseBar collapseBar;  // 2026-12-11
     // 2026-12-07: four pages (PLAYER added). The player page is not in a ScrollView: its list scrolls.
     // private final View[] pageViews = new View[3];
@@ -122,6 +123,9 @@ class ProUiController {
             // 2026-12-11: portrait and landscape keep their own folded state; landscape starts folded.
             // store.updateSettings(x -> x.proTopCollapsed = !x.proTopCollapsed);
             boolean land = isLandscape();
+            boolean wasManuallyFolded = land ? store.getSettings().proTopCollapsedLand
+                    : store.getSettings().proTopCollapsed;
+            if (expandedCoverHeader && playerPage.closeExpandedCover() && !wasManuallyFolded) return;
             store.updateSettings(x -> {
                 if (land) x.proTopCollapsedLand = !x.proTopCollapsedLand;
                 else x.proTopCollapsed = !x.proTopCollapsed;
@@ -260,13 +264,20 @@ class ProUiController {
         // header.setVisibility(editor ? View.GONE : View.VISIBLE);
         // tabs.setVisibility(editor ? View.GONE : View.VISIBLE);
         // boolean folded = store.getSettings().proTopCollapsed;
-        boolean folded = isLandscape() ? store.getSettings().proTopCollapsedLand : store.getSettings().proTopCollapsed;
+        boolean folded = expandedCoverHeader
+                || (isLandscape() ? store.getSettings().proTopCollapsedLand : store.getSettings().proTopCollapsed);
         header.setVisibility(editor || folded ? View.GONE : View.VISIBLE);
         tabs.setVisibility(editor || folded ? View.GONE : View.VISIBLE);
         if (collapseBar != null) {
             collapseBar.setCollapsed(folded);
             collapseBar.setVisibility(editor ? View.GONE : View.VISIBLE);
         }
+    }
+
+    void setExpandedCoverHeader(boolean expanded) {
+        if (expandedCoverHeader == expanded) return;
+        expandedCoverHeader = expanded;
+        syncPlayerChrome();
     }
 
     void onExpandedListChanged() {

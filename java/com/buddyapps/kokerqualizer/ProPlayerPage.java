@@ -65,7 +65,6 @@ final class ProPlayerPage implements PlayerEngine.Listener {
     /** 2026-12-11: Now Playing = scrolling top part plus the pinned seek bar, transport and volume. */
     private LinearLayout bigMode;
     private LinearLayout bigCol;
-    private FrameLayout bigCoverHost;
     private NowViews small;
     private NowViews big;
 
@@ -294,28 +293,6 @@ final class ProPlayerPage implements PlayerEngine.Listener {
         // ---- Big now-playing mode ---------------------------------------------------------------
         bigCol = ProPages.column(ctx);
         big = new NowViews(true);
-        // This host spans the top player panel, including its horizontal frame insets.
-        // The cover is drawn over the artwork slot, never measured as part of the controls.
-        bigCoverHost = new FrameLayout(ctx) {
-            private final android.graphics.Rect slot = new android.graphics.Rect();
-
-            @Override protected void onLayout(boolean changed, int left, int top, int right, int bottom) {
-                // Lay out the base panel first, without giving the overlay an intermediate zero size.
-                bigCol.layout(0, 0, getWidth(), getHeight());
-                if (coverView == null || coverView.getParent() != this) return;
-                slot.set(0, 0, big.artSlot.getWidth(), big.artSlot.getHeight());
-                offsetDescendantRectToMyCoords(big.artSlot, slot);
-                int width = getWidth();
-                // Keep it square where space allows. On a shorter screen, clip within the
-                // existing artwork slot rather than moving or overlapping the analyzer.
-                int height = Math.min(width, slot.height());
-                if (big.artBox.getHeight() == 0) height = 0;
-                coverView.measure(View.MeasureSpec.makeMeasureSpec(width, View.MeasureSpec.EXACTLY),
-                        View.MeasureSpec.makeMeasureSpec(height, View.MeasureSpec.EXACTLY));
-                coverView.layout(0, slot.bottom - height, width, slot.bottom);
-            }
-        };
-        bigCoverHost.addView(bigCol, match());
         bigPlaybackSource = playbackSourceButton();
         bigCol.addView(big.panel, match());
         // 2026-12-14 (mockup): no visualizer button under the panel, so the cover keeps its height; a tap on
@@ -327,7 +304,7 @@ final class ProPlayerPage implements PlayerEngine.Listener {
         // Pin the analyzer just above the controls. Only the artwork absorbs height changes.
         bigMode = new LinearLayout(ctx);
         bigMode.setOrientation(LinearLayout.VERTICAL);
-        bigMode.addView(bigCoverHost, new LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, 0, 1f));
+        bigMode.addView(bigCol, new LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, 0, 1f));
         bigBottom = ProPages.column(ctx);  // 2026-12-14: a field, so the mode buttons can move here
         // 2026-12-14 (mockup): the empty strip above the timeline is cut; the seek bar sits level with
         // the top rivets ("cut off the area above the timeline"). Old:
@@ -367,7 +344,6 @@ final class ProPlayerPage implements PlayerEngine.Listener {
             if (coverShown == COVER_NONE) return;
             if (width <= 0 || height <= 0) { hideCoverView(); return; }
             if (width == or - ol && height == ob - ot) return;
-            fitCoverWidth(width, height);
             if (width != or - ol) resampleCover(coverShown, width);
         });
 
@@ -848,16 +824,21 @@ final class ProPlayerPage implements PlayerEngine.Listener {
                         ViewGroup.LayoutParams.MATCH_PARENT, 0, 1f);
                 alp.topMargin = ProTheme.dpi(ctx, 4);
                 artBox = new FrameLayout(ctx);
+                art.setFrameless();
                 artBox.addView(art, match());
                 artSlot = new FrameLayout(ctx) {
                     @Override protected void onMeasure(int widthSpec, int heightSpec) {
-                        int side = Math.min(MeasureSpec.getSize(widthSpec), MeasureSpec.getSize(heightSpec));
-                        // Only the regular framed picture is limited to this square.
-                        // If width limits it, keep leftover space above it, never above the timeline.
-                        if (side <= ProTheme.dpi(ctx, 10)) side = 0;
+                        int limit = Math.min(MeasureSpec.getSize(widthSpec), MeasureSpec.getSize(heightSpec));
+                        if (limit <= ProTheme.dpi(ctx, 10)) limit = 0;
+                        int side = Math.round(limit * .90f);
                         ViewGroup.LayoutParams box = artBox.getLayoutParams();
                         box.width = side;
                         box.height = side;
+                        if (coverView != null && coverView.getParent() == this) {
+                            ViewGroup.LayoutParams expanded = coverView.getLayoutParams();
+                            expanded.width = limit;
+                            expanded.height = limit;
+                        }
                         super.onMeasure(widthSpec, heightSpec);
                     }
                 };
@@ -2779,7 +2760,7 @@ final class ProPlayerPage implements PlayerEngine.Listener {
     // =============================================================================================
 
     // =============================================================================================
-    // The expanded cover spans the panel width but ends at the original artwork slot's bottom.
+    // Both cover sizes share the same square slot, above the anchored analyzer.
     // =============================================================================================
     private static final int COVER_NONE = 0, COVER_MUSIC = 1;
     private ImageView coverView;
@@ -2787,16 +2768,17 @@ final class ProPlayerPage implements PlayerEngine.Listener {
 
     private void buildCoverView() {
         coverView = new ImageView(ctx);
-        // coverView.setScaleType(ImageView.ScaleType.CENTER_CROP);
-        // 2026-12-12: fit to width ("Width is the important factor."); dark space above and below
-        // when the area is taller than the cover, top and bottom trimmed when it is shorter.
-        coverView.setScaleType(ImageView.ScaleType.MATRIX);
-        coverView.setBackgroundColor(ProTheme.BG);
+        coverView.setScaleType(ImageView.ScaleType.FIT_CENTER);
         coverView.setVisibility(View.INVISIBLE);
-        coverView.setClickable(true);
         coverView.setOnClickListener(v -> hideCoverView());
-        bigCoverHost.addView(coverView, new FrameLayout.LayoutParams(
-                ViewGroup.LayoutParams.MATCH_PARENT, 0));
+        coverView.setOutlineProvider(new android.view.ViewOutlineProvider() {
+            @Override public void getOutline(View view, android.graphics.Outline outline) {
+                outline.setRoundRect(0, 0, view.getWidth(), view.getHeight(), ProTheme.dp(ctx, 14));
+            }
+        });
+        coverView.setClipToOutline(true);
+        big.artSlot.addView(coverView, new FrameLayout.LayoutParams(
+                0, 0, Gravity.BOTTOM | Gravity.CENTER_HORIZONTAL));
     }
 
     private android.graphics.Bitmap coverBitmap(int which) {
@@ -2811,17 +2793,16 @@ final class ProPlayerPage implements PlayerEngine.Listener {
 
     private void showCoverView(int which) {
         android.graphics.drawable.Drawable d = coverFor(which);
-        int w = coverView.getWidth(), h = coverView.getHeight();
-        if (which != COVER_MUSIC || d == null || w <= 0 || h <= 0) {
+        if (which != COVER_MUSIC || d == null || coverView.getWidth() <= 0) {
             hideCoverView();
             return;
         }
         coverShown = which;
         big.art.setVisibility(View.INVISIBLE);
         coverView.setImageDrawable(d);
-        fitCoverWidth(w, h);
-        resampleCover(which, w);  // 2026-12-15
         coverView.setVisibility(View.VISIBLE);
+        c.setExpandedCoverHeader(true);
+        resampleCover(which, coverView.getWidth());
     }
 
     /** 2026-12-15: the cover the full-size view shows, before resampling. */
@@ -2836,34 +2817,33 @@ final class ProPlayerPage implements PlayerEngine.Listener {
         final android.graphics.Bitmap src = coverBitmap(which);
         coverSource = src;
         final int gen = ++coverResampleGen;
-        if (src == null || src.getWidth() <= 0 || src.getWidth() >= w) return;
-        final int th = Math.max(1, Math.round(src.getHeight() * (w / (float) src.getWidth())));
+        if (src == null || src.getWidth() <= 0 || src.getHeight() <= 0) return;
+        int longest = Math.max(src.getWidth(), src.getHeight());
+        if (longest >= w) return;
+        float scale = (float) w / longest;
+        final int tw = Math.max(1, Math.round(src.getWidth() * scale));
+        final int th = Math.max(1, Math.round(src.getHeight() * scale));
         io.execute(() -> {
             android.graphics.Bitmap big2;
-            try { big2 = CoverResample.lanczos(src, w, th); } catch (Throwable t) { big2 = null; }
+            try { big2 = CoverResample.lanczos(src, tw, th); } catch (Throwable t) { big2 = null; }
             final android.graphics.Bitmap done = big2;
             main.post(() -> {
                 if (done == null || gen != coverResampleGen || coverShown != which || coverSource != src) return;
                 coverView.setImageDrawable(new android.graphics.drawable.BitmapDrawable(ctx.getResources(), done));
-                fitCoverWidth(coverView.getWidth(), coverView.getHeight());
             });
         });
     }
 
-    /** Scale the cover to the view's width and centre it vertically. */
-    private void fitCoverWidth(int w, int h) {
-        android.graphics.drawable.Drawable d = coverView.getDrawable();
-        if (d == null || w <= 0 || d.getIntrinsicWidth() <= 0) return;
-        float scale = w / (float) d.getIntrinsicWidth();
-        android.graphics.Matrix m = new android.graphics.Matrix();
-        m.setScale(scale, scale);
-        m.postTranslate(0, (h - d.getIntrinsicHeight() * scale) / 2f);
-        coverView.setImageMatrix(m);
+    boolean closeExpandedCover() {
+        if (coverShown == COVER_NONE) return false;
+        hideCoverView();
+        return true;
     }
 
     private void hideCoverView() {
-        if (coverView == null) return;
+        if (coverView == null || coverShown == COVER_NONE) return;
         coverShown = COVER_NONE;
+        c.setExpandedCoverHeader(false);
         big.art.setVisibility(View.VISIBLE);
         coverSource = null;  // 2026-12-15
         coverView.setVisibility(View.INVISIBLE);
@@ -2879,9 +2859,7 @@ final class ProPlayerPage implements PlayerEngine.Listener {
         android.graphics.drawable.Drawable d = coverFor(coverShown);
         if (d == null) { hideCoverView(); return; }
         coverView.setImageDrawable(d);
-        int w = coverView.getWidth(), h = coverView.getHeight();
-        fitCoverWidth(w, h);
-        resampleCover(coverShown, w);
+        resampleCover(coverShown, coverView.getWidth());
     }
 
     /**
@@ -3479,6 +3457,7 @@ final class ProPlayerPage implements PlayerEngine.Listener {
             syncNow();
             main.post(ticker);
         } else {
+            closeExpandedCover();
             engine.setRadioMetadataVisible(false);
             hideKeyboard();
         }

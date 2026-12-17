@@ -12,6 +12,8 @@ import android.os.Handler;
 import android.text.InputFilter;
 import android.text.InputType;
 import android.view.Gravity;
+import android.view.MotionEvent;
+import android.view.ViewConfiguration;
 import android.view.View;
 import android.view.ViewGroup;
 import android.view.inputmethod.EditorInfo;
@@ -278,38 +280,9 @@ final class PodcastsPage {
         list.setEmptyView(empty);
         root.addView(list, new LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, 0, 1f));
 
-        // chartGrid = new GridView(ctx);
-        // 2026-12-14: the grid clips its own window (owner: "Recommended podcasts map over buttons on
-        // scroll."). Same cause as the list above.
-        chartGrid = new GridView(ctx) {
-            @Override public void draw(android.graphics.Canvas c) {
-                int save = c.save();
-                ProWidgets.clipToOwnHeight(this, c);
-                super.draw(c);
-                c.restoreToCount(save);
-            }
-        };
-        // chartGrid.setNumColumns(GridView.AUTO_FIT);
-        // chartGrid.setColumnWidth(ProTheme.dpi(ctx, 96));
+        chartGrid = new PodcastGrid();
         chartGrid.setNumColumns(gridColumns);
         chartGrid.setStretchMode(GridView.STRETCH_COLUMN_WIDTH);
-        // Two-finger pinch: spread for bigger covers (fewer columns), pinch in for more.
-        final ScaleGestureDetector pinch = new ScaleGestureDetector(ctx, new ScaleGestureDetector.SimpleOnScaleGestureListener() {
-            float total = 1f;
-            @Override public boolean onScaleBegin(ScaleGestureDetector d) { total = 1f; return true; }
-            @Override public boolean onScale(ScaleGestureDetector d) {
-                total *= d.getScaleFactor();
-                // if (total > 1.25f) { setGridColumns(gridColumns - 1); total = 1f; }
-                // else if (total < 0.8f) { setGridColumns(gridColumns + 1); total = 1f; }
-                if (total > 1.25f) { setGridColumns(columns() - 1); total = 1f; }
-                else if (total < 0.8f) { setGridColumns(columns() + 1); total = 1f; }
-                return true;
-            }
-        });
-        chartGrid.setOnTouchListener((v, event) -> {
-            pinch.onTouchEvent(event);
-            return event.getPointerCount() > 1 || pinch.isInProgress();
-        });
         chartGrid.setVerticalSpacing(ProTheme.dpi(ctx, 10));
         chartGrid.setHorizontalSpacing(ProTheme.dpi(ctx, 8));
         chartGrid.setVisibility(View.GONE);
@@ -363,6 +336,113 @@ final class PodcastsPage {
 
         // This lower deck is only for selecting episodes. Playback controls live in Now Playing.
         showSubscriptions();
+    }
+
+    /** Keep the platform's tap and scroll handling, but arbitrate episode holds before pinching. */
+    private final class PodcastGrid extends GridView {
+        private final int touchSlop = ViewConfiguration.get(ctx).getScaledTouchSlop();
+        private final ScaleGestureDetector pinch;
+        private final Runnable episodeHold = this::openHeldEpisode;
+        private EpisodeTile heldTile;
+        private PlayerQueue.Track heldEpisode;
+        private float downX, downY;
+        private long downTime;
+        private boolean episodeTouch, consumeGesture;
+
+        PodcastGrid() {
+            super(ctx);
+            pinch = new ScaleGestureDetector(ctx, new ScaleGestureDetector.SimpleOnScaleGestureListener() {
+                private float total = 1f;
+                @Override public boolean onScaleBegin(ScaleGestureDetector d) { total = 1f; return true; }
+                @Override public boolean onScale(ScaleGestureDetector d) {
+                    total *= d.getScaleFactor();
+                    if (total > 1.25f) { setGridColumns(columns() - 1); total = 1f; }
+                    else if (total < 0.8f) { setGridColumns(columns() + 1); total = 1f; }
+                    return true;
+                }
+            });
+            pinch.setQuickScaleEnabled(false);
+            pinch.setStylusScaleEnabled(false);
+        }
+
+        @Override public void draw(android.graphics.Canvas c) {
+            int save = c.save();
+            ProWidgets.clipToOwnHeight(this, c);
+            super.draw(c);
+            c.restoreToCount(save);
+        }
+
+        @Override public boolean dispatchTouchEvent(MotionEvent event) {
+            int action = event.getActionMasked();
+            if (action == MotionEvent.ACTION_DOWN) {
+                clearHold();
+                consumeGesture = false;
+                episodeTouch = selectedFeed != null;
+                // Disable the native episode timeout only for this touch sequence. Other
+                // item long clicks (show grid and accessibility) still use the listener.
+                setLongClickable(!episodeTouch);
+                downX = event.getX();
+                downY = event.getY();
+                downTime = event.getDownTime();
+                if (episodeTouch) {
+                    int index = pointToPosition((int) downX, (int) downY);
+                    View tile = index == INVALID_POSITION ? null : getChildAt(index - getFirstVisiblePosition());
+                    if (tile instanceof EpisodeTile) {
+                        heldTile = (EpisodeTile) tile;
+                        heldEpisode = heldTile.episode;
+                        postDelayed(episodeHold, Math.max(850L, ViewConfiguration.getLongPressTimeout() + 350L));
+                    }
+                }
+            } else if (event.getPointerCount() > 1 && !consumeGesture) {
+                clearHold();
+                cancelGridTouch();
+                consumeGesture = true;
+            } else if (action == MotionEvent.ACTION_MOVE
+                    && (Math.abs(event.getX() - downX) > touchSlop || Math.abs(event.getY() - downY) > touchSlop)) {
+                clearHold();
+            }
+            pinch.onTouchEvent(event);
+            boolean handled = consumeGesture || super.dispatchTouchEvent(event);
+            if (action == MotionEvent.ACTION_UP || action == MotionEvent.ACTION_CANCEL) resetTouch();
+            return handled;
+        }
+
+        @Override protected void onDetachedFromWindow() {
+            resetTouch();
+            super.onDetachedFromWindow();
+        }
+
+        private void openHeldEpisode() {
+            EpisodeTile tile = heldTile;
+            PlayerQueue.Track track = heldEpisode;
+            clearHold();
+            if (tile == null || track == null || selectedFeed == null || !tile.isShown()
+                    || tile.getParent() != this || tile.episode != track || destroyed) return;
+            cancelGridTouch();
+            consumeGesture = true;
+            performHapticFeedback(android.view.HapticFeedbackConstants.LONG_PRESS);
+            showEpisodeMenu(tile, track);
+        }
+
+        private void cancelGridTouch() {
+            MotionEvent cancel = MotionEvent.obtain(downTime, android.os.SystemClock.uptimeMillis(),
+                    MotionEvent.ACTION_CANCEL, downX, downY, 0);
+            try { super.dispatchTouchEvent(cancel); }
+            finally { cancel.recycle(); }
+        }
+
+        private void resetTouch() {
+            clearHold();
+            consumeGesture = false;
+            if (episodeTouch) setLongClickable(true);
+            episodeTouch = false;
+        }
+
+        private void clearHold() {
+            removeCallbacks(episodeHold);
+            heldTile = null;
+            heldEpisode = null;
+        }
     }
 
     View view() { return root; }
@@ -706,7 +786,7 @@ final class PodcastsPage {
     private void requestEpisodeArt(String url) {
         if (destroyed || url.isEmpty() || episodeArt.get(url) != null || episodeArtMissing.get(url) != null
                 || !episodeArtRequested.add(url)) return;
-        String key = "episode\n" + url;
+        String key = PodcastCoverStore.episodeKey(url);
         coverWorkers.execute(() -> {
             PodcastCoverStore.Entry saved = coverDisk.read(key);
             Bitmap result = saved.cover;
@@ -723,6 +803,7 @@ final class PodcastsPage {
                 episodeArtRequested.remove(url);
                 if (bitmap == null) { episodeArtMissing.put(url, true); return; }
                 episodeArt.put(url, bitmap);
+                engine.podcastEpisodeArtSaved(url, bitmap);
                 // 2026-12-13: redraw only the tiles showing this image. Redrawing the whole grid rebound
                 // every tile, and tiles whose image had been evicted asked for it again: a loop that
                 // flipped tiles between episode art and the show's cover.

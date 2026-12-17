@@ -19,6 +19,23 @@ public final class RadioNowPlayingTests {
         eq("News at 10", unattributed.title);
         eq("Friday I'm In Love", RadioNowPlaying.parse("StreamTitle='The Cure - Friday I'm In Love';").title);
         eq("", RadioNowPlaying.parse("StreamTitle='';").title);
+        RadioNowPlaying ad = RadioNowPlaying.parse(
+                "StreamTitle='adlmain - Commercial Break - https://d3d86ek.example/ad.mp3';");
+        eq("", ad.artist);
+        eq("Commercial Break", ad.title);
+        eq("Commercial Break", RadioNowPlaying.parse(
+                "StreamTitle='Commercial Break: https://example.com/ad';").title);
+        for (String raw : new String[]{"adlmain", "ADLMAIN - https://example.com/ad",
+                "adlmain - opaque-ad-id", "https://example.com/live", "www.example.com/live"}) {
+            RadioNowPlaying fallback = RadioNowPlaying.parse("StreamTitle='" + raw + "';");
+            eq("", fallback.artist);
+            eq("", fallback.title);
+        }
+        RadioNowPlaying songWithLink = RadioNowPlaying.parse(
+                "StreamTitle='The Cure - Just Like Heaven - https://example.com/promo';");
+        eq("The Cure", songWithLink.artist);
+        eq("Just Like Heaven", songWithLink.title);
+        eq("106.7", RadioNowPlaying.channel("KROQ 106.7"));
         eq("90.3", RadioNowPlaying.channel("KEXP 90.3"));
         eq("98.5", RadioNowPlaying.channel("Example 98.5 FM"));
         eq("33", RadioNowPlaying.channel("SiriusXM Channel 33"));
