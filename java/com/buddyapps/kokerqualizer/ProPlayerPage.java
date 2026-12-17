@@ -1100,7 +1100,7 @@ final class ProPlayerPage implements PlayerEngine.Listener {
             // }
             // 2026-12-14 (mockup): shorter Now Playing buttons ("Reduce the height of the playback buttons"). Old:
             // int th = isBig ? 54 : 42;
-            int th = isBig ? 56 : 42;
+            int th = isBig ? ProPlayerViews.TRANSPORT_BUTTON_HEIGHT_DP : 42;
             if (isBig) {
                 prev.setTransportLabel(s(R.string.player_rwd));
                 pause.setTransportLabel(up(R.string.player_pause));

@@ -28,6 +28,9 @@ import java.util.Locale;
 final class ProPlayerViews {
     private ProPlayerViews() {}
 
+    private static final int TRANSPORT_CONTENT_HEIGHT_DP = 56;
+    static final int TRANSPORT_BUTTON_HEIGHT_DP = 60;
+
     // =============================================================================================
     // Horizontal slider with an accent-lit track and a steel thumb (seek bar, player volume)
     // =============================================================================================
@@ -452,14 +455,17 @@ final class ProPlayerViews {
                     labelPaint.setTextScaleX(1f);
                     Paint.FontMetrics fm = labelPaint.getFontMetrics();
                     float labelHeight = fm.descent - fm.ascent;
-                    float labelScale = Math.min(1f, getHeight() * .30f / Math.max(1f, labelHeight));
+                    // Lay out the caption as before; the taller face adds room below it.
+                    float contentHeight = Math.min(getHeight(), ProTheme.dpi(getContext(), TRANSPORT_CONTENT_HEIGHT_DP));
+                    float labelScale = Math.min(1f, contentHeight * .30f / Math.max(1f, labelHeight));
                     labelPaint.setTextSize(labelPaint.getTextSize() * labelScale);
                     fm = labelPaint.getFontMetrics();
                     labelHeight = fm.descent - fm.ascent;
                     float gap = 2f * d;
-                    float slot = Math.min(30f * d, Math.max(1f, getHeight() - labelHeight - gap - 6f * d));
-                    float top = (getHeight() - slot - gap - labelHeight) / 2f;
-                    iconY = top + slot / 2f;
+                    float slot = Math.min(30f * d, Math.max(1f, contentHeight - labelHeight - gap - 6f * d));
+                    float top = (contentHeight - slot - gap - labelHeight) / 2f;
+                    // The visible glyph sits inside its slot. Bring it nearer the caption.
+                    iconY = top + slot / 2f + 2f * d;
                     iconSize = Math.min(iconSize, slot);
                     float width = labelPaint.measureText(label);
                     labelPaint.setTextScaleX(Math.min(1f, Math.max(1f, getWidth() - 8f*d) / Math.max(1f, width)));
@@ -744,6 +750,7 @@ final class ProPlayerViews {
         // row so it is not cut off ("The selection glow thing is hidden under the edge of the button.
         // Maybe they need a little margin.").
         private static final float GLOW_PAD_DP = 5f;
+        private static final float BUTTON_FACE_HEIGHT_DP = 46f;
         private final float pad;
         private final MetalPanelDrawable selBox;
 
@@ -815,7 +822,9 @@ final class ProPlayerViews {
         protected void onMeasure(int wSpec, int hSpec) {
             // Old: resolveSize(Math.round(54 * d), hSpec)
             // setMeasuredDimension(MeasureSpec.getSize(wSpec), resolveSize(Math.round(56 * d), hSpec));
-            setMeasuredDimension(MeasureSpec.getSize(wSpec), resolveSize(Math.round(56 * d + 2 * pad), hSpec));
+            // The whole row, including padding, remains the tap target (56dp at normal size).
+            setMeasuredDimension(MeasureSpec.getSize(wSpec),
+                    resolveSize(Math.round(BUTTON_FACE_HEIGHT_DP * d + 2 * pad), hSpec));
         }
 
         @Override
@@ -836,7 +845,15 @@ final class ProPlayerViews {
             float base = txt.getTextSize();
             float fit = 1f;
             for (String s : labels) fit = Math.min(fit, (w - 8 * d) / Math.max(1f, txt.measureText(s)));
-            txt.setTextSize(base * Math.max(0.72f, Math.min(1f, fit)));
+            float textHeight = txt.getFontMetrics().descent - txt.getFontMetrics().ascent;
+            float heightFit = Math.max(1f, h - 26f * d) / Math.max(1f, textHeight);
+            txt.setTextSize(base * Math.min(heightFit, Math.max(0.72f, Math.min(1f, fit))));
+            Paint.FontMetrics fm = txt.getFontMetrics();
+            // Hold the caption above the bottom edge and put the glyph just above it.
+            float labelBaseline = bottom - 8f * d - fm.descent;
+            float iconBottom = labelBaseline + fm.ascent - 1.5f * d;
+            float iconSize = Math.min(20f * d, Math.max(1f, iconBottom - top - 2f * d));
+            float iconCenter = iconBottom - iconSize / 2f;
             // 2026-12-12: the chosen tab is drawn last so its halo lies over its neighbors.
             // for (int i = 0; i < n; i++) {
             for (int k = 0; k <= n; k++) {
@@ -873,10 +890,10 @@ final class ProPlayerViews {
                 // if (on) drawIconHalo(c, cx, getHeight() * 0.35f, 21 * d, accent);
                 // ProIcons.draw(c, icons[i], cx, getHeight() * 0.35f, 21 * d, ic);
                 // c.drawText(labels[i], cx, getHeight() * 0.81f, txt);
-                if (on) drawIconHalo(c, cx, top + h * 0.35f, 21 * d, accent);
-                ProIcons.draw(c, icons[i], cx, top + h * 0.35f, 21 * d, ic);
+                if (on) drawIconHalo(c, cx, iconCenter, iconSize, accent);
+                ProIcons.draw(c, icons[i], cx, iconCenter, iconSize, ic);
                 txt.setColor(on ? ProTheme.lighten(accent, 0.6f) : ProTheme.TEXT);
-                c.drawText(labels[i], cx, top + h * 0.81f, txt);
+                c.drawText(labels[i], cx, labelBaseline, txt);
             }
             txt.setTextSize(base);
         }
