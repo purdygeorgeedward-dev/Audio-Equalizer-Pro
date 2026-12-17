@@ -7,6 +7,10 @@ All notable changes to **Audio Everything Pro** (formerly **Audio Equalizer Pro*
 
 ## [Unreleased]
 
+## [1.0.0-beta.44] - 2026-12-17
+
+- Keep the Now Playing analyzer directly above the timeline when the top chevron folds or opens the header. Only the picture box changes height.
+
 ## [1.0.0-beta.43] - 2026-12-16
 
 - Removed the scrolling mini-player from Volume, Equalizer, and Presets; the full player and Android playback notification remain available.

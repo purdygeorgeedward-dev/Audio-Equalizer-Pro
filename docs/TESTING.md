@@ -228,3 +228,7 @@ checklist referenced from the PR template.
 - [Architecture](ARCHITECTURE.md) — why `EqEngine` is hard to test today
 - [Audit](AUDIT-2026-12-04.md#p2-8) — the testability finding
 - [Roadmap](ROADMAP.md) — when coverage work is scheduled
+
+### Now Playing: top header fold regression
+
+Start external playback (the analyzer shows “External playback controls”) and open Now Playing. Toggle the top chevron twice. Compare screen coordinates: the analyzer’s top and bottom and the timeline must stay at the same Y positions, with no empty strip opening between them. The picture box must absorb the header’s height difference. Repeat with a built-in podcast, then tap its cover to expand and close it without moving the analyzer. Check portrait and landscape separately.

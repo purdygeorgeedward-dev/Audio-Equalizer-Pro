@@ -2,13 +2,14 @@
 
 This is a record of source versions and test builds, not a list of published releases. GitHub Actions artifacts are temporary. A passing CI run is not a phone test or a Google Play release. Every entry below is intended to be marked **Pre-release** in GitHub. Each linked note includes the exact target commit, intended tag, title, and Android version code. Tags and release entries are not created by this documentation.
 
-**Latest successful build job:** beta.41 (code 88), December 15 at 9:50 p.m. MST. CI #58 packaged and signed both artifacts; its optional draft asset attachment job failed. Public GitHub releases are source-only; see the [release procedure](../RELEASING.md).
+**Latest successful build job:** [beta.43 (code 90), CI #61](https://github.com/purdygeorgeedward-dev/Audio-Everything-Pro/actions/runs/50056680939), December 17. Public GitHub releases are source-only; see the [release procedure](../RELEASING.md).
 
 **GitHub release gaps checked December 13 MST:** beta.14 and beta.18–beta.29 have documented passing builds but no public release entries. Earlier undotted `betaN` versions are historical test records. Keep any backfill source-only and distinguish original build dates from publication dates.
 
 | Version as recorded | Android code | Source | What changed | Build evidence |
 |---|---:|---|---|---|
-| [1.0.0-beta.43](v1.0.0-beta.43.md) | 90 | `release-1.0.0-beta.43` | Removes mini-player, opens Now Playing first, keeps podcast analyzer visible. | Awaiting owner dispatch |
+| [1.0.0-beta.44](v1.0.0-beta.44.md) | 91 | `release-1.0.0-beta.44` | Pins the analyzer above the timeline during header folds. | Awaiting owner dispatch |
+| [1.0.0-beta.43](v1.0.0-beta.43.md) | 90 | `release-1.0.0-beta.43` | Removes mini-player, opens Now Playing first, keeps podcast analyzer visible. | [CI #61 passed](https://github.com/purdygeorgeedward-dev/Audio-Everything-Pro/actions/runs/50056680939) |
 | [1.0.0-beta.42](v1.0.0-beta.42.md) | 89 | [`bea3312`](https://github.com/purdygeorgeedward-dev/Audio-Everything-Pro/commit/bea3312e12381ec4c00a9bb475278577ec18d3d9) | Podcast timing in analyzer, labeled transport, adaptive cover sizing. | CI pending |
 | [1.0.0-beta.41](v1.0.0-beta.41.md) | 88 | [`0127481`](https://github.com/purdygeorgeedward-dev/Audio-Everything-Pro/commit/012748175a0277f2458cc84315bc498ccaf2f349) | Stable player geometry, KROQ artwork, popular radio cache, noise experiment. | [CI #58 build passed](https://github.com/purdygeorgeedward-dev/Audio-Everything-Pro/actions/runs/49721194918), signed APK/AAB; optional draft attachment failed |
 | [1.0.0-beta.40](v1.0.0-beta.40.md) | 87 | [`598e54c`](https://github.com/purdygeorgeedward-dev/Audio-Everything-Pro/commit/598e54cf12bbab70f7ef4904e9d4164610430469) | Compact Now Playing, higher-resolution podcast covers, transparent navigation bar. | [CI #55 passed](https://github.com/purdygeorgeedward-dev/Audio-Everything-Pro/actions/runs/49688355558), signed APK and `.aab` |

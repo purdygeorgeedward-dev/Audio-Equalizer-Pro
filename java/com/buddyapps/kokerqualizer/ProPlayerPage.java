@@ -62,7 +62,6 @@ final class ProPlayerPage implements PlayerEngine.Listener {
     /** 2026-12-15: Now Playing (screen 0) above the selector (screen 1), one scrolling page. */
     private TwoScreenPager pager;
     private volatile boolean nowPlayingShown = true;
-    private ScrollView bigScroll;
     /** 2026-12-11: Now Playing = scrolling top part plus the pinned seek bar, transport and volume. */
     private LinearLayout bigMode;
     private LinearLayout bigCol;
@@ -301,41 +300,20 @@ final class ProPlayerPage implements PlayerEngine.Listener {
         // modes.addView(listMode, match());
 
         // ---- Big now-playing mode ---------------------------------------------------------------
-        // 2026-12-14: clips its own window (see ProWidgets.ClipScrollView). Old: bigScroll = new ScrollView(ctx);
-        bigScroll = new ProWidgets.ClipScrollView(ctx);
-        bigScroll.setVerticalScrollBarEnabled(false);
-        bigScroll.setFillViewport(true);
         bigCol = ProPages.column(ctx);
         big = new NowViews(true);
         bigPlaybackSource = playbackSourceButton();
-        // 2026-12-12: no Switch players button; the player follows whichever app is playing
-        // ("It should just switch automagically.").
-        // bigCol.addView(bigPlaybackSource, ProPages.fullWidth(ctx, 2));
-        bigCol.addView(big.panel, ProPages.fullWidth(ctx, 0));
-        // 2026-12-14 (owner's Now Playing mockup, "Yes"): no VU meters ("get rid of those old fashioned
-        // meters"); the spectrum moved into the Now Playing panel, right under the cover. Old:
-        // bigCol.addView(big.vuRow, ProPages.fullWidth(ctx, 12));
-        // bigCol.addView(big.spectrum, ProPages.fullWidth(ctx, 12));
-        TextView viz = ProWidgets.metalButton(ctx, null, s(R.string.viz_open), accent, 13f, 9);
-        viz.setMinHeight(ProTheme.dpi(ctx, 44));
-        viz.setOnClickListener(v -> openButterchurn());
+        bigCol.addView(big.panel, match());
         // 2026-12-14 (mockup): no visualizer button under the panel, so the cover keeps its height; a tap on
         // the spectrum opens the visualizer instead. Old: bigCol.addView(viz, ProPages.fullWidth(ctx, 6));
         big.spectrum.setOnClickListener(v -> {
             if (!c.hasAudioPermission()) c.host.requestAudioPermission();
             else openButterchurn();
         });
-        // 2026-12-11: the seek bar, transport and volume stay pinned at the bottom of Now Playing;
-        // only the part above them scrolls, and the cover shrinks so that part fits when it can.
-        // bigCol.addView(big.seekBlock, ProPages.fullWidth(ctx, 8));
-        // bigCol.addView(big.transport, ProPages.fullWidth(ctx, 8));
-        // bigCol.addView(big.volumeRow, ProPages.fullWidth(ctx, 10));
-        bigScroll.addView(bigCol);
-        // root.addView(bigScroll, match());
+        // Pin the analyzer just above the controls. Only the artwork absorbs height changes.
         bigMode = new LinearLayout(ctx);
         bigMode.setOrientation(LinearLayout.VERTICAL);
-        bigMode.addView(bigScroll, new LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, 0, 1f));
-        // LinearLayout bigBottom = ProPages.column(ctx);
+        bigMode.addView(bigCol, new LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, 0, 1f));
         bigBottom = ProPages.column(ctx);  // 2026-12-14: a field, so the mode buttons can move here
         // 2026-12-14 (mockup): the empty strip above the timeline is cut; the seek bar sits level with
         // the top rivets ("cut off the area above the timeline"). Old:
@@ -348,10 +326,6 @@ final class ProPlayerPage implements PlayerEngine.Listener {
         bigBottom.addView(big.volumeRow, ProPages.fullWidth(ctx, 0));
         bigMode.addView(bigBottom, new LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT,
                 ViewGroup.LayoutParams.WRAP_CONTENT));
-        bigScroll.addOnLayoutChangeListener((v, l, t, r, b, ol, ot, or, ob) -> {
-            if (r - l != or - ol || b - t != ob - ot) bigScroll.post(this::fitBigArt);
-        });
-        // root.addView(bigMode, match());
         // 2026-12-15: Now Playing on top, the selector one screen down.
         pager.addView(bigMode);
         pager.addView(listMode);
@@ -375,8 +349,8 @@ final class ProPlayerPage implements PlayerEngine.Listener {
         big.artBox.addOnLayoutChangeListener((v, l, t, r, b, ol, ot, or, ob) -> {
             int width = r - l;
             int height = b - t;
-            if (coverShown == COVER_NONE || width <= 0 || height <= 0
-                    || (width == or - ol && height == ob - ot)) return;
+            if (width <= 0 || height <= 0 || (width == or - ol && height == ob - ot)) return;
+            if (coverShown == COVER_NONE) return;
             fitCoverWidth(width, height);
             if (width != or - ol) resampleCover(coverShown, width);
         });
@@ -706,7 +680,6 @@ final class ProPlayerPage implements PlayerEngine.Listener {
         final ProPlayerViews.ArtView art;
         final FrameLayout artBox;
         /** 2026-12-11: the cover's largest size; it shrinks below this to fit the screen. */
-        int artMaxSide;
         final TextView title;
         final TextView artist;
         final TextView format;
@@ -815,20 +788,23 @@ final class ProPlayerPage implements PlayerEngine.Listener {
                 // top.addView(modeBtn, new FrameLayout.LayoutParams(ViewGroup.LayoutParams.WRAP_CONTENT,
                 //         ViewGroup.LayoutParams.WRAP_CONTENT, Gravity.END | Gravity.CENTER_VERTICAL));
                 // panel.addView(top, ProPages.fullWidth(ctx, 0));
-                // Big, but small enough that the VU meters show without scrolling on a phone.
-                android.util.DisplayMetrics dm = ctx.getResources().getDisplayMetrics();
-                // 2026-12-14 (mockup): bigger, about three quarters of the screen width ("Bigger than this,
-                // but not as big as the full width"); fitBigArt still shrinks it on short screens. Old:
-                // int side = Math.min(Math.min(ProTheme.dpi(ctx, 300), dm.widthPixels - ProTheme.dpi(ctx, 110)),
-                //         (int) (dm.heightPixels * 0.27f));
-                int side = (int) (dm.widthPixels * 0.76f);
-                artMaxSide = side;
-                // The cover can widen inside this box without changing the box's height.
+                // The box takes all height remaining above the analyzer. Opening the
+                // header takes height from this box, never from the analyzer or controls.
                 LinearLayout.LayoutParams alp = new LinearLayout.LayoutParams(
-                        ViewGroup.LayoutParams.MATCH_PARENT, side);
+                        ViewGroup.LayoutParams.MATCH_PARENT, 0, 1f);
                 alp.topMargin = ProTheme.dpi(ctx, 4);
-                artBox = new FrameLayout(ctx);
-                artBox.addView(art, new FrameLayout.LayoutParams(side, side, Gravity.CENTER));
+                artBox = new FrameLayout(ctx) {
+                    @Override protected void onMeasure(int widthSpec, int heightSpec) {
+                        int width = MeasureSpec.getSize(widthSpec);
+                        int height = MeasureSpec.getSize(heightSpec);
+                        ViewGroup.LayoutParams cover = art.getLayoutParams();
+                        cover.width = Math.round(width * .78f);
+                        // Avoid drawing a placeholder in a box too short for its frame.
+                        cover.height = height > ProTheme.dpi(ctx, 10) ? height : 0;
+                        super.onMeasure(widthSpec, heightSpec);
+                    }
+                };
+                artBox.addView(art, new FrameLayout.LayoutParams(0, 0, Gravity.CENTER));
                 panel.addView(artBox, alp);
                 art.setOnClickListener(v -> showCoverView(COVER_MUSIC));
                 title.setGravity(Gravity.CENTER);
@@ -2764,41 +2740,6 @@ final class ProPlayerPage implements PlayerEngine.Listener {
     // Sync
     // =============================================================================================
 
-    /** Fit the artwork above the pinned controls, preserving most of its original size.
-     * On unusually short screens the image area can scroll rather than shrinking the buttons.
-     */
-    private void fitBigArt() {
-        if (big == null || big.artBox == null || bigScroll.getHeight() <= 0
-                || big.panel.getMeasuredHeight() <= 0 || bigCol.getWidth() <= 0) return;
-        int contentWidth = bigCol.getWidth() - bigCol.getPaddingLeft() - bigCol.getPaddingRight()
-                - big.panel.getPaddingLeft() - big.panel.getPaddingRight();
-        int max = Math.min(big.artMaxSide, contentWidth);
-        if (max <= 0) return;
-        // Preserve the preferred cover size whenever it fits. Podcast controls and the full
-        // analyzer take priority on short screens; allow the square cover to shrink farther.
-        boolean podcast = engine.onPodcast() && !showingExternalPlayback;
-        int min = Math.max(1, Math.round(max * (podcast ? .60f : .80f)));
-        // Compute from fixed geometry, not a previous pass's measured panel and artwork.
-        // Playback text updates cannot change the cover size.
-        LinearLayout.LayoutParams lp = (LinearLayout.LayoutParams) big.artBox.getLayoutParams();
-        LinearLayout.LayoutParams spec = (LinearLayout.LayoutParams) big.specBox.getLayoutParams();
-        int fixed = lp.topMargin + lp.bottomMargin + spec.height + spec.topMargin + spec.bottomMargin
-                + big.panel.getPaddingTop() + big.panel.getPaddingBottom()
-                + bigCol.getPaddingTop() + bigCol.getPaddingBottom()
-                + bigScroll.getPaddingTop() + bigScroll.getPaddingBottom();
-        int want = Math.max(min, Math.min(max, bigScroll.getHeight() - fixed));
-        if (lp.height != want) {
-            lp.height = want;
-            big.artBox.setLayoutParams(lp);
-        }
-        FrameLayout.LayoutParams artLp = (FrameLayout.LayoutParams) big.art.getLayoutParams();
-        if (artLp.width != want || artLp.height != want) {
-            artLp.width = want;
-            artLp.height = want;
-            big.art.setLayoutParams(artLp);
-        }
-    }
-
     // =============================================================================================
     // Expanded cover stays inside the picture box, above the analyzer. A tap closes it.
     // =============================================================================================
@@ -2942,7 +2883,6 @@ final class ProPlayerPage implements PlayerEngine.Listener {
     private void applyMode() {
         hideCoverView();  // 2026-12-12
         // listMode.setVisibility(ps.bigView ? View.GONE : View.VISIBLE);
-        // bigScroll.setVisibility(ps.bigView ? View.VISIBLE : View.GONE);
         // bigMode.setVisibility(ps.bigView ? View.VISIBLE : View.GONE);
         // 2026-12-15: both screens stay on one page; this slides to the one asked for.
         pager.setScreen(ps.bigView ? 0 : 1, pager.getHeight() > 0 && root.isShown());
