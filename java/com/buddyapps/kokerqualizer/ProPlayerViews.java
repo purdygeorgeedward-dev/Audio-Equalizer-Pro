@@ -58,6 +58,7 @@ final class ProPlayerViews {
             this.what = what;
             d = ProTheme.dp(ctx, 1f);
             track.setColor(ProTheme.INSET);
+            updateHalo();
             rim.setStyle(Paint.Style.STROKE);
             rim.setStrokeWidth(d);
             rim.setColor(0x22FFFFFF);
@@ -67,7 +68,19 @@ final class ProPlayerViews {
 
         void setListener(Listener l) { listener = l; }
 
-        void setAccent(int c) { if (accent != c) { accent = c; invalidate(); } }
+        void setAccent(int c) {
+            if (accent == c) return;
+            accent = c;
+            updateHalo();
+            invalidate();
+        }
+
+        private void updateHalo() {
+            // The mask-filter blur is skipped on hardware Canvas. Shape shadows
+            // are accelerated from API 28, the app's minimum Android version.
+            glow.setColor(accent);
+            glow.setShadowLayer(5f * d, 0f, 0f, ProTheme.alpha(accent, 158));
+        }
 
         void setValue(float v) {
             if (dragging) return;
@@ -103,10 +116,7 @@ final class ProPlayerViews {
             float x = r.left + r.width() * value;
             if (enabledLook && x > r.left + 1) {
                 RectF f = new RectF(r.left, r.top, x, r.bottom);
-                glow.setColor(ProTheme.alpha(accent, 150));
-                glow.setMaskFilter(new BlurMaskFilter(5 * d, BlurMaskFilter.Blur.NORMAL));
                 c.drawRoundRect(f, th / 2f, th / 2f, glow);
-                glow.setMaskFilter(null);
                 fill.setShader(new LinearGradient(r.left, 0, x, 0, ProTheme.darken(accent, 0.25f),
                         ProTheme.lighten(accent, 0.2f), Shader.TileMode.CLAMP));
                 c.drawRoundRect(f, th / 2f, th / 2f, fill);
