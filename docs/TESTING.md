@@ -231,7 +231,7 @@ checklist referenced from the PR template.
 
 ### Now Playing: top header fold regression
 
-Start external playback (the analyzer shows “External playback controls”) and open Now Playing. Toggle the top chevron twice. Compare screen coordinates: the analyzer’s top and bottom and the timeline must stay at the same Y positions, with no empty strip opening between them. The picture box must absorb the header’s height difference. Repeat with a built-in podcast, then tap its cover to expand and close it without moving the analyzer. Check portrait and landscape separately.
+Start external playback (the analyzer shows “External playback controls”) and open Now Playing. Toggle the top chevron twice. Compare screen coordinates: the analyzer’s top and bottom and the timeline must stay at the same Y positions, with no empty strip opening between them. The picture box grows in width and height together: its visible frame stays square in both header states. When width caps the square, any leftover height is above it, not between the analyzer and timeline. Repeat with a built-in podcast, then tap its cover to expand and close it without moving the analyzer. Check portrait and landscape separately.
 
 ### Web lower deck
 

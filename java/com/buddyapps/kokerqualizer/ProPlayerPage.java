@@ -678,6 +678,7 @@ final class ProPlayerPage implements PlayerEngine.Listener {
         final MetalPanelDrawable panelBg;
         final ProPlayerViews.ArtView art;
         final FrameLayout artBox;
+        final FrameLayout artSlot;
         /** 2026-12-11: the cover's largest size; it shrinks below this to fit the screen. */
         final TextView title;
         final TextView artist;
@@ -792,19 +793,23 @@ final class ProPlayerPage implements PlayerEngine.Listener {
                 LinearLayout.LayoutParams alp = new LinearLayout.LayoutParams(
                         ViewGroup.LayoutParams.MATCH_PARENT, 0, 1f);
                 alp.topMargin = ProTheme.dpi(ctx, 4);
-                artBox = new FrameLayout(ctx) {
+                artBox = new FrameLayout(ctx);
+                artBox.addView(art, match());
+                artSlot = new FrameLayout(ctx) {
                     @Override protected void onMeasure(int widthSpec, int heightSpec) {
-                        int width = MeasureSpec.getSize(widthSpec);
-                        int height = MeasureSpec.getSize(heightSpec);
-                        ViewGroup.LayoutParams cover = art.getLayoutParams();
-                        cover.width = Math.round(width * .78f);
-                        // Avoid drawing a placeholder in a box too short for its frame.
-                        cover.height = height > ProTheme.dpi(ctx, 10) ? height : 0;
+                        int side = Math.min(MeasureSpec.getSize(widthSpec), MeasureSpec.getSize(heightSpec));
+                        // Both the regular picture and its tapped overlay share this square.
+                        // If width limits it, keep leftover space above it, never above the timeline.
+                        if (side <= ProTheme.dpi(ctx, 10)) side = 0;
+                        ViewGroup.LayoutParams box = artBox.getLayoutParams();
+                        box.width = side;
+                        box.height = side;
                         super.onMeasure(widthSpec, heightSpec);
                     }
                 };
-                artBox.addView(art, new FrameLayout.LayoutParams(0, 0, Gravity.CENTER));
-                panel.addView(artBox, alp);
+                artSlot.addView(artBox, new FrameLayout.LayoutParams(0, 0,
+                        Gravity.BOTTOM | Gravity.CENTER_HORIZONTAL));
+                panel.addView(artSlot, alp);
                 art.setOnClickListener(v -> showCoverView(COVER_MUSIC));
                 title.setGravity(Gravity.CENTER);
                 artist.setGravity(Gravity.CENTER);
@@ -938,6 +943,7 @@ final class ProPlayerPage implements PlayerEngine.Listener {
                 // row.addView(art, new LinearLayout.LayoutParams(a, a));
                 int a = ProTheme.dpi(ctx, 76);
                 artBox = new FrameLayout(ctx);
+                artSlot = artBox;
                 artBox.addView(art, new FrameLayout.LayoutParams(a, a));
                 artBox.addView(modeBtn, new FrameLayout.LayoutParams(ViewGroup.LayoutParams.WRAP_CONTENT,
                         ViewGroup.LayoutParams.WRAP_CONTENT, Gravity.END | Gravity.BOTTOM));
@@ -1114,7 +1120,7 @@ final class ProPlayerPage implements PlayerEngine.Listener {
             int normalHeight = ProTheme.dpi(ctx, 38);
             int buttonHeight = pod ? normalHeight + reclaimed + ProTheme.dpi(ctx, 8) : normalHeight;
             setControlHeight(n.seek, ProTheme.dpi(ctx, pod ? 28 : 32));
-            setTopGap(n.artBox, ProTheme.dpi(ctx, pod ? 2 : 4));
+            setTopGap(n.artSlot, ProTheme.dpi(ctx, pod ? 2 : 4));
             setTopGap(n.specBox, ProTheme.dpi(ctx, pod ? 2 : 4));
             for (View b : new View[]{n.prev, n.pause, n.play, n.next, n.stop}) {
                 setControlHeight(b, buttonHeight);
