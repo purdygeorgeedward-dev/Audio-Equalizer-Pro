@@ -961,7 +961,7 @@ final class PlayerEngine {
     int coverStatus() { return coverStatus; }
 
     void setOnlineCoverArt(boolean enabled) {
-        // Keep lookup off by default, but honor the user's explicit switch.
+        // Honor the user's switch; the first-install default is defined in resources.
         if (store.onlineCoverArt == enabled) return;
         store.onlineCoverArt = enabled;
         store.saveSettings();
