@@ -11,6 +11,7 @@ All notable changes to **Audio Everything Pro** (formerly **Audio Equalizer Pro*
 
 - Keep the Now Playing picture box square when the top header folds; do not move the analyzer away from the timeline.
 - Remove the mini-player from the podcast episode grid and move download actions to episode long-press menus.
+- Show live radio track and artist info on stations that send ICY metadata, using the existing analyzer.
 - Keep RWD, PAUSE, PLAY, FFW, and STOP visible and aligned across playback modes. RWD/FFW jump 15 seconds back or 30 seconds forward on seekable media.
 
 ## [1.0.0-beta.45] - 2026-12-17

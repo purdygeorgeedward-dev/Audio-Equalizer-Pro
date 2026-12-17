@@ -248,3 +248,7 @@ Start an episode and scroll to its episode grid. The grid must not show a second
 ### Podcast episode actions
 
 In episode grid and list, tap an unsaved episode to stream. Long press for Stream and Download. Verify progress is a small status badge instead of a button. Once saved, tap to play locally and long press for Play saved copy or Remove download. Confirm removing a downloaded-only episode refreshes the list, and show-cover long press still offers Follow/Unfollow.
+
+### Radio analyzer
+
+Play a supported station that supplies ICY track information. Check station name, known channel/frequency, larger artist line and track title below it. Switch stations and check no stale details carry over. On a station without matching metadata, confirm the station name remains visible and playback is unaffected.

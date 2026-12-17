@@ -82,6 +82,14 @@ final class PlayerEngine {
     private boolean playWhenReady;
     private boolean takeOverWhenReady;
     private boolean externalHandoff;
+    private final ExecutorService radioMetadataIo = Executors.newSingleThreadExecutor();
+    private String radioMetadataUrl;
+    private RadioNowPlaying radioMetadata;
+    private boolean radioMetadataVisible, radioMetadataInFlight, radioMetadataUnsupported;
+    private long nextRadioProbe;
+    private static final long RADIO_PROBE_INTERVAL_MS = 45000L;
+    private final Runnable radioMetadataTick = this::pollRadioMetadata;
+
     private final Runnable podcastCheckpoint = new Runnable() {
         @Override public void run() {
             if (episode == null || state != PLAYING) return;
@@ -141,10 +149,59 @@ final class PlayerEngine {
     void removeListener(Listener l) { listeners.remove(l); }
 
     private void changed() {
+        scheduleRadioMetadata();
         updateSession();
         for (Listener l : new ArrayList<>(listeners)) {
             try { l.onPlayerChanged(); } catch (Throwable ignored) {}
         }
+    }
+
+    RadioNowPlaying radioMetadata() { return radioMetadata; }
+
+    void setRadioMetadataVisible(boolean visible) {
+        if (visible == radioMetadataVisible) return;
+        radioMetadataVisible = visible;
+        scheduleRadioMetadata();
+    }
+
+    private boolean wantsRadioMetadata() {
+        return radioMetadataVisible && state == PLAYING && station != null && radioMetadataUrl != null
+                && !radioMetadataUnsupported && !radioMetadataInFlight;
+    }
+
+    private void scheduleRadioMetadata() {
+        main.removeCallbacks(radioMetadataTick);
+        if (wantsRadioMetadata()) {
+            main.postDelayed(radioMetadataTick, Math.max(0L, nextRadioProbe - android.os.SystemClock.uptimeMillis()));
+        }
+    }
+
+    private void pollRadioMetadata() {
+        if (!wantsRadioMetadata()) return;
+        final String url = radioMetadataUrl;
+        final String agent = RadioDirectory.userAgent(app);
+        final int generation = loadGen;
+        radioMetadataInFlight = true;
+        nextRadioProbe = android.os.SystemClock.uptimeMillis() + RADIO_PROBE_INTERVAL_MS;
+        radioMetadataIo.execute(() -> {
+            RadioNowPlaying.Probe result;
+            try { result = RadioNowPlaying.fetch(url, agent); }
+            catch (java.io.IOException | RuntimeException e) { result = null; }
+            final RadioNowPlaying.Probe probe = result;
+            main.post(() -> {
+                radioMetadataInFlight = false;
+                if (generation == loadGen && state == PLAYING && probe != null) {
+                    radioMetadataUnsupported = !probe.supported;
+                    RadioNowPlaying old = radioMetadata;
+                    if (probe.metadata != null) {
+                        radioMetadata = probe.metadata;
+                        if (old == null || !old.artist.equals(radioMetadata.artist)
+                                || !old.title.equals(radioMetadata.title)) changed();
+                    }
+                }
+                scheduleRadioMetadata();
+            });
+        });
     }
 
     // ---------------------------------------------------------------------------------------------
@@ -693,6 +750,9 @@ final class PlayerEngine {
             });
             Uri uri = Uri.parse(url);
             String scheme = uri.getScheme() == null ? "" : uri.getScheme();
+            if (t.radio && ("http".equalsIgnoreCase(scheme) || "https".equalsIgnoreCase(scheme))) {
+                radioMetadataUrl = url;
+            }
             if (scheme.startsWith("http")) {
                 Map<String, String> h = new HashMap<>();
                 h.put("User-Agent", RadioDirectory.userAgent(app));
@@ -784,6 +844,11 @@ final class PlayerEngine {
 
     private void release() {
         main.removeCallbacks(podcastCheckpoint);
+        main.removeCallbacks(radioMetadataTick);
+        radioMetadataUrl = null;
+        radioMetadata = null;
+        radioMetadataUnsupported = false;
+        nextRadioProbe = 0L;
         loadGen++;
         if (mp != null) {
             final MediaPlayer old = mp;

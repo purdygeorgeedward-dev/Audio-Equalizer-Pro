@@ -324,6 +324,7 @@ final class ProPlayerPage implements PlayerEngine.Listener {
             boolean nowPlaying = screen == 0;
             if (nowPlayingShown != nowPlaying) {
                 nowPlayingShown = nowPlaying;
+                engine.setRadioMetadataVisible(visible && nowPlaying && !showingExternalPlayback);
                 // Now Playing can also be reached without switching away from the Podcasts tab.
                 if (dedicatedPodcasts && root.isShown()) root.post(() -> c.host.refreshAllUi(false));
             }
@@ -681,6 +682,10 @@ final class ProPlayerPage implements PlayerEngine.Listener {
         final SpectrumBarsView spectrum;
         /** 2026-12-15: Now Playing only, the analyzer with the title, artist and format line laid over it. */
         FrameLayout specBox;
+        LinearLayout standardMetadata;
+        FrameLayout radioOverlay;
+        TextView radioChannel, radioStation, radioArtist, radioTitle;
+
         // Podcast timing uses the analyzer's existing third line, not an extra row below the seek bar.
         TextView podcastTime;
         LinearLayout timelineTimes;
@@ -699,6 +704,39 @@ final class ProPlayerPage implements PlayerEngine.Listener {
         final LinearLayout vuRow;
         final MetalPanelDrawable vuPanel;
         final AnalogVuView vuL, vuR;
+
+        private void addRadioOverlay() {
+            radioOverlay = new FrameLayout(ctx);
+            radioOverlay.setPadding(ProTheme.dpi(ctx, 10), ProTheme.dpi(ctx, 5),
+                    ProTheme.dpi(ctx, 10), ProTheme.dpi(ctx, 5));
+            specBox.addView(radioOverlay, match());
+
+            LinearLayout corners = new LinearLayout(ctx);
+            corners.setOrientation(LinearLayout.HORIZONTAL);
+            radioChannel = radioLabel(11f, 0xFFFFFFFF, Gravity.START | Gravity.CENTER_VERTICAL);
+            radioStation = radioLabel(11f, 0xFFFFFFFF, Gravity.END | Gravity.CENTER_VERTICAL);
+            corners.addView(radioChannel, new LinearLayout.LayoutParams(
+                    ViewGroup.LayoutParams.WRAP_CONTENT, oneLineHeight(radioChannel)));
+            corners.addView(radioStation, new LinearLayout.LayoutParams(
+                    0, oneLineHeight(radioStation), 1));
+            radioOverlay.addView(corners, new FrameLayout.LayoutParams(
+                    ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT, Gravity.TOP));
+
+            LinearLayout track = new LinearLayout(ctx);
+            track.setGravity(Gravity.CENTER);
+            track.setOrientation(LinearLayout.VERTICAL);
+            radioArtist = radioLabel(21f, 0xFFFFFFFF, Gravity.CENTER);
+            radioTitle = radioLabel(16.5f, 0xFFE0E0E0, Gravity.CENTER);
+            track.addView(radioArtist, new LinearLayout.LayoutParams(
+                    ViewGroup.LayoutParams.MATCH_PARENT, oneLineHeight(radioArtist)));
+            track.addView(radioTitle, new LinearLayout.LayoutParams(
+                    ViewGroup.LayoutParams.MATCH_PARENT, oneLineHeight(radioTitle)));
+            FrameLayout.LayoutParams trackParams = new FrameLayout.LayoutParams(
+                    ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.MATCH_PARENT);
+            trackParams.topMargin = oneLineHeight(radioStation);
+            radioOverlay.addView(track, trackParams);
+            radioOverlay.setVisibility(View.GONE);
+        }
 
         NowViews(boolean isBig) {
             this.isBig = isBig;
@@ -874,6 +912,7 @@ final class ProPlayerPage implements PlayerEngine.Listener {
                 specBox = new FrameLayout(ctx);
                 specBox.addView(spectrum, match());
                 bigWindow.setGravity(Gravity.CENTER);
+                standardMetadata = bigWindow;
                 specBox.addView(bigWindow, new FrameLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT,
                         ViewGroup.LayoutParams.WRAP_CONTENT, Gravity.CENTER));
                 // The analyzer fits three text rows and one blank line above and below,
@@ -885,6 +924,7 @@ final class ProPlayerPage implements PlayerEngine.Listener {
                 bsp.gravity = Gravity.CENTER_HORIZONTAL;
                 bsp.topMargin = ProTheme.dpi(ctx, 4);
                 panel.addView(specBox, bsp);
+                addRadioOverlay();
 
                 vuRow = new LinearLayout(ctx);
                 vuRow.setOrientation(LinearLayout.HORIZONTAL);
@@ -2942,6 +2982,38 @@ final class ProPlayerPage implements PlayerEngine.Listener {
         if (visible) main.post(ticker);
     }
 
+    private TextView radioLabel(float size, int color, int gravity) {
+        TextView label = ProPages.label(ctx, "", size, color, 0f);
+        label.setTypeface(ProTheme.FACE);
+        label.setSingleLine(true);
+        label.setEllipsize(android.text.TextUtils.TruncateAt.END);
+        label.setGravity(gravity);
+        return label;
+    }
+
+    private void setRadioAnalyzer(NowViews n, PlayerQueue.Track t, int state) {
+        if (n.radioOverlay == null) return;
+        boolean radio = t != null && t.radio;
+        n.standardMetadata.setVisibility(radio ? View.INVISIBLE : View.VISIBLE);
+        n.radioOverlay.setVisibility(radio ? View.VISIBLE : View.GONE);
+        if (!radio) return;
+        RadioNowPlaying now = engine.radioMetadata();
+        String dial = RadioNowPlaying.channel(t.title);
+        n.radioChannel.setText(dial);
+        n.radioStation.setText(!dial.isEmpty() && t.title.endsWith(" " + dial)
+                ? t.title.substring(0, t.title.length() - dial.length() - 1).trim() : t.title);
+        String artist = now == null ? "" : now.artist;
+        String title = now == null ? "" : now.title;
+        if (!artist.isEmpty()) {
+            n.radioArtist.setText(artist);
+            n.radioTitle.setText(title);
+        } else {
+            n.radioArtist.setText(title.isEmpty() ? t.title : title);
+            n.radioTitle.setText(state == PlayerEngine.ERROR ? engine.error()
+                    : state == PlayerEngine.PREPARING ? s(R.string.player_connecting) : "");
+        }
+    }
+
     private void syncNow() {
         if (small == null) return;
         if (engine.consumeExternalHandoff()) preferLocalPlayback = false;
@@ -2990,6 +3062,7 @@ final class ProPlayerPage implements PlayerEngine.Listener {
             smallPlaybackSource.setText(showExternal ? R.string.player_source_local_short : R.string.player_source_browser_short);
             bigPlaybackSource.setText(label);
         }
+        engine.setRadioMetadataVisible(visible && nowPlayingShown && !showExternal);
         if (showExternal) {
             // 2026-12-14: free the built-in player's session so the EQ and spectrum follow the other app.
             if (external != null) engine.releaseForExternal();
@@ -3004,6 +3077,7 @@ final class ProPlayerPage implements PlayerEngine.Listener {
             n.panelBg.setAccent(accent);
             n.art.setAccent(accent);
             n.art.setArt(engine.art(), t != null && t.radio);
+            setRadioAnalyzer(n, t, st);
             if (n == big && coverShown == COVER_MUSIC) refreshCoverView();  // 2026-12-12
             if (t == null) {
                 n.title.setText(R.string.player_now_nothing);
@@ -3169,6 +3243,7 @@ final class ProPlayerPage implements PlayerEngine.Listener {
                 n.panelBg.setAccent(accent);
                 n.art.setAccent(accent);
                 n.art.setArt(art, false);
+                setRadioAnalyzer(n, null, PlayerEngine.IDLE);
                 applyPodcastControls(n, false);  // 2026-12-14: another app's controls are music-style
                 if (n == big && coverShown == COVER_MUSIC) refreshCoverView();  // 2026-12-12
                 n.title.setText(title == null ? s(R.string.player_external_waiting) : title);
@@ -3387,6 +3462,7 @@ final class ProPlayerPage implements PlayerEngine.Listener {
             syncNow();
             main.post(ticker);
         } else {
+            engine.setRadioMetadataVisible(false);
             hideKeyboard();
         }
     }
