@@ -240,3 +240,7 @@ From the upper player, tap Playlist, Folders, Radio, Web and Podcasts. Each sour
 ### Now Playing: common tape-deck controls
 
 With no selection, with a local track, and with a podcast selected, confirm the five labels remain on the same baseline before and after tapping PLAY. With a seekable track and a podcast, verify RWD goes back 15 seconds and FFW advances 30 seconds without skipping to another track. Repeat in Web with a seekable session. On non-seekable live radio all five positions and labels remain present, but RWD and FFW are unavailable.
+
+### Podcast episode grid has no mini-player
+
+Start an episode and scroll to its episode grid. The grid must not show a second title, playback timeline, transport, or speed controls at the bottom while playing, paused or stopped. Return to the upper player: its title and controls must still work.

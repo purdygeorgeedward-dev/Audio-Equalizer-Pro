@@ -263,14 +263,6 @@ final class ProPlayerPage implements PlayerEngine.Listener {
             engine.playEpisode(episode);
         });
         content.addView(podcasts.view(), match());
-        // 2026-12-14: one Now Playing for music, radio and podcasts: tapping the playing episode's
-        // cover or title opens the same Now Playing view (Back returns to Podcasts).
-        podcasts.setOnOpenNowPlaying(() -> {
-            if (!engine.onPodcast()) return;
-            ps.bigView = true;
-            ps.saveSettings();
-            applyMode();
-        });
         content.addView(tableBox, match());
         content.addView(settingsBox, match());
         webDeck = new ProWebDeck(c.act, accent, this::showNowPlaying, this::openMediaAccessSettings);
@@ -2953,7 +2945,6 @@ final class ProPlayerPage implements PlayerEngine.Listener {
     private void syncNow() {
         if (small == null) return;
         if (engine.consumeExternalHandoff()) preferLocalPlayback = false;
-        if (ps.subTab == PlayerStore.SUB_PODCASTS) podcasts.syncPlayback();
         int st = engine.state();
         // MediaController external = externalPlayback || (!preferLocalPlayback
         //         && st != PlayerEngine.PLAYING && st != PlayerEngine.PREPARING)
@@ -3319,7 +3310,6 @@ final class ProPlayerPage implements PlayerEngine.Listener {
 
     private void updateTime() {
         if (small == null) return;
-        if (ps.subTab == PlayerStore.SUB_PODCASTS) podcasts.syncPlayback();
         long pos = engine.positionMs();
         long dur = engine.durationMs();
         for (NowViews n : new NowViews[]{small, big}) {

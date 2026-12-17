@@ -21,7 +21,6 @@ import android.widget.EditText;
 import android.widget.LinearLayout;
 import android.widget.ListView;
 import android.widget.PopupMenu;
-import android.widget.SeekBar;
 import android.widget.TextView;
 
 import java.util.ArrayList;
@@ -79,13 +78,7 @@ final class PodcastsPage {
     private final PodcastCoverStore coverDisk;  // 2026-12-11: covers saved on the phone as WebP
     private final ImageView headingArtwork;
     private final Set<String> coverRequested = new HashSet<>();
-    private final TextView heading, empty, position, discoverButton, showsButton, followButton, options, navBack, searchButton;
-    private final ProPlayerViews.IconButton back, play, stop, forward, speed;
-    private final LinearLayout playback;
-    private final SeekBar timeline;
-    // 2026-12-11: show cover beside the playing episode, elapsed and remaining time under the timeline.
-    private final ImageView playingCover;
-    private final TextView elapsedLabel, remainingLabel;
+    private final TextView heading, empty, discoverButton, showsButton, followButton, options, navBack, searchButton;
     private final PodcastDownloads downloads;
     private final PodcastDownloads.Listener downloadsListener = this::onDownloadsChanged;
     private boolean offlineEpisodes;
@@ -100,7 +93,6 @@ final class PodcastsPage {
     };
     private final LruCache<String, Boolean> episodeArtMissing = new LruCache<>(256);
     private final Set<String> episodeArtRequested = new HashSet<>();
-    private PlayerQueue.Track scrubEpisode;
     private final TextView directorySource, featuredButton, topButton, moreFeatured;
     private final LinearLayout discoveryTabs;
     // 2026-12-11: cover grid size (columns), set by pinch or the - / + buttons on the heading row.
@@ -359,112 +351,11 @@ final class PodcastsPage {
         });
         root.addView(chartGrid, new LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, 0, 1f));
 
-        playback = new LinearLayout(ctx);
-        playback.setOrientation(LinearLayout.VERTICAL);
-        position = ProPages.label(ctx, "", 13f, ProTheme.TEXT_DIM, 0f);
-        position.setEllipsize(android.text.TextUtils.TruncateAt.END);
-        // playback.addView(position, ProPages.fullWidth(ctx, 2));
-        LinearLayout nowRow = new LinearLayout(ctx);
-        nowRow.setGravity(Gravity.CENTER_VERTICAL);
-        playingCover = artworkView();
-        int coverEdge = ProTheme.dpi(ctx, 44);
-        LinearLayout.LayoutParams pcp = new LinearLayout.LayoutParams(coverEdge, coverEdge);
-        pcp.rightMargin = ProTheme.dpi(ctx, 8);
-        nowRow.addView(playingCover, pcp);
-        nowRowView = nowRow;  // 2026-12-14
-        // 2026-12-13: the episode line sits in a dark sunken window, not on the metal (owner: "All the
-        // title listings."). Old:
-        // nowRow.addView(position, new LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.WRAP_CONTENT, 1f));
-        FrameLayout positionWindow = new FrameLayout(ctx);
-        positionWindow.setBackground(new MetalPanelDrawable(ctx, MetalPanelDrawable.SUNKEN, 8, accent));
-        positionWindow.setPadding(ProTheme.dpi(ctx, 10), 0, ProTheme.dpi(ctx, 10), 0);
-        position.setTextColor(0xFFFFFFFF);
-        positionWindow.addView(position, new FrameLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT,
-                ViewGroup.LayoutParams.WRAP_CONTENT, Gravity.CENTER_VERTICAL));
-        nowRow.addView(positionWindow, new LinearLayout.LayoutParams(0, coverEdge, 1f));
-        playback.addView(nowRow, ProPages.fullWidth(ctx, 2));
-
-        timeline = new SeekBar(ctx);
-        timeline.setContentDescription(ctx.getString(R.string.podcasts_timeline));
-        timeline.setMinimumHeight(ProTheme.dpi(ctx, 40));
-        UiStyle.tintSeekBar(timeline, accent);
-        timeline.setOnSeekBarChangeListener(new SeekBar.OnSeekBarChangeListener() {
-            @Override public void onStartTrackingTouch(SeekBar bar) {
-                scrubEpisode = engine.onPodcast() ? engine.current() : null;
-            }
-            @Override public void onProgressChanged(SeekBar bar, int progress, boolean fromUser) {
-                if (!fromUser) return;
-                if (scrubEpisode == null) seekEpisode(engine.current(), progress);
-                else if (scrubEpisode == engine.current()) showPosition(progress, engine.durationMs());
-            }
-            @Override public void onStopTrackingTouch(SeekBar bar) {
-                PlayerQueue.Track expected = scrubEpisode;
-                scrubEpisode = null;
-                seekEpisode(expected, bar.getProgress());
-                syncPlayback();
-            }
-        });
-        playback.addView(timeline, new LinearLayout.LayoutParams(
-                ViewGroup.LayoutParams.MATCH_PARENT, ProTheme.dpi(ctx, 40)));
-        LinearLayout times = new LinearLayout(ctx);
-        elapsedLabel = ProPages.label(ctx, "0:00", 12f, ProTheme.TEXT, 0f);
-        remainingLabel = ProPages.label(ctx, "", 12f, ProTheme.TEXT_DIM, 0f);
-        remainingLabel.setGravity(Gravity.END);
-        times.addView(elapsedLabel, new LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.WRAP_CONTENT, 1f));
-        times.addView(remainingLabel, new LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.WRAP_CONTENT, 1f));
-        playback.addView(times, ProPages.fullWidth(ctx, 0));
-        LinearLayout transport = new LinearLayout(ctx);
-        back = transportButton(transport, "fast_rewind", R.string.podcasts_back, v -> {
-            if (engine.onPodcast()) engine.previous();
-        });
-        back.setContentDescription(ctx.getString(R.string.podcasts_back));
-        back.setLabel(ctx.getString(R.string.podcasts_back_short));
-        play = transportButton(transport, "play_arrow", R.string.player_play, v -> {
-            if (engine.onPodcast()) engine.togglePlay();
-        });
-        stop = transportButton(transport, "stop", R.string.player_stop, v -> {
-            if (engine.onPodcast()) engine.stop();
-        });
-        play.setLabel(ctx.getString(R.string.player_play));
-        stop.setLabel(ctx.getString(R.string.player_stop));
-        forward = transportButton(transport, "fast_forward", R.string.podcasts_forward, v -> {
-            if (engine.onPodcast()) engine.next();
-        });
-        forward.setContentDescription(ctx.getString(R.string.podcasts_forward));
-        forward.setLabel(ctx.getString(R.string.podcasts_forward_short));
-        // 2026-12-11: tap steps through 0.75x to 2x; saved across launches.
-        speed = transportButton(transport, "graphic_eq", R.string.podcasts_speed_default, v -> {
-            float now = engine.podcastSpeed();
-            float[] steps = PlayerEngine.PODCAST_SPEEDS;
-            int i = 0;
-            while (i < steps.length && steps[i] != now) i++;
-            engine.setPodcastSpeed(steps[(i + 1) % steps.length]);
-            syncSpeed();
-        });
-        syncSpeed();
-        playback.addView(transport, ProPages.fullWidth(ctx, 0));
-        root.addView(playback, ProPages.fullWidth(ctx, 0));
-
+        // This lower deck is only for selecting episodes. Playback controls live in Now Playing.
         showSubscriptions();
-        syncPlayback();
     }
 
     View view() { return root; }
-
-    private View nowRowView;
-
-    /** 2026-12-14: tapping the playing episode's cover or line opens the shared Now Playing view. */
-    void setOnOpenNowPlaying(Runnable open) {
-        View.OnClickListener l = v -> { if (engine.onPodcast()) open.run(); };
-        playingCover.setOnClickListener(l);
-        if (nowRowView != null) {
-            nowRowView.setOnClickListener(l);
-            for (int i = 0; i < ((ViewGroup) nowRowView).getChildCount(); i++) {
-                View child = ((ViewGroup) nowRowView).getChildAt(i);
-                if (child != playingCover) child.setOnClickListener(l);
-            }
-        }
-    }
 
     /**
      * 2026-12-13: image cache size: two screens of ARGB_8888 pixels, capped at half of 20% of the
@@ -484,7 +375,6 @@ final class PodcastsPage {
             shown = true;
             showDiscovery(true);
         }
-        syncPlayback();
     }
 
     private final class CoverTile extends LinearLayout {
@@ -888,7 +778,6 @@ final class PodcastsPage {
                 if (bitmap == null) { coverMissing.put(feed, true); return; }
                 coverCache.put(feed, bitmap);
                 engine.podcastCoverSaved(feed);  // 2026-12-11: Now Playing shows the cover too
-                if (engine.onPodcast() && scrubEpisode == null) showPosition(engine.positionMs(), engine.durationMs());
                 if (feed.equals(selectedFeed)) syncHeadingArtwork();
                 // 2026-12-13: only the tiles for this show (same loop as episode images when the cache was full).
                 // if (chartGrid.getVisibility() == View.VISIBLE) chartAdapter.notifyDataSetChanged();
@@ -1003,94 +892,13 @@ final class PodcastsPage {
         button.setCompoundDrawablePadding(ProTheme.dpi(ctx, 3));
     }
 
-    /** Match the full player; these five transport controls are not text-only toolbar buttons. */
-    private ProPlayerViews.IconButton transportButton(LinearLayout row, String icon, int description,
-                                                        View.OnClickListener action) {
-        ProPlayerViews.IconButton b = new ProPlayerViews.IconButton(ctx, icon, 42, 28, ctx.getString(description))
-                .flush().boxed(56, 46);
-        b.setAccent(accent);
-        b.setOnClickListener(action);
-        row.addView(b, new LinearLayout.LayoutParams(0, ProTheme.dpi(ctx, 46), 1f));
-        return b;
-    }
-
     void syncAccent(int accent) {
         this.accent = accent;
-        // for (TextView button : new TextView[]{discoverButton, showsButton, followButton, options,
-        //         navBack, back, play, stop, forward, moreFeatured}) {
         for (TextView button : new TextView[]{discoverButton, showsButton, followButton, options,
                 navBack, searchButton, moreFeatured, gridLarger, gridSmaller}) {
             ProWidgets.tintButton(button, accent, 0.25f);
         }
-        for (ProPlayerViews.IconButton b : new ProPlayerViews.IconButton[]{back, play, stop, forward, speed}) {
-            b.setAccent(accent);
-        }
-        UiStyle.tintSeekBar(timeline, accent);
         syncDiscoveryTabs();
-    }
-
-    void syncPlayback() {
-        boolean hasEpisode = engine.onPodcast();
-        playback.setVisibility(hasEpisode ? View.VISIBLE : View.GONE);
-        if (!hasEpisode) return;
-        int state = engine.state();
-        boolean error = state == PlayerEngine.ERROR;
-        long duration = engine.durationMs();
-        boolean canSeek = !error && duration > 0;
-        if (scrubEpisode != null && scrubEpisode != engine.current()) timeline.setEnabled(false);
-        else timeline.setEnabled(canSeek);
-        if (scrubEpisode == null) {
-            int max = (int) Math.min(Integer.MAX_VALUE, Math.max(1L, duration));
-            if (timeline.getMax() != max) timeline.setMax(max);
-            timeline.setProgress(canSeek ? (int) Math.max(0L, Math.min(max, engine.positionMs())) : 0);
-            showPosition(engine.positionMs(), duration);
-        }
-        if (error) position.setText(engine.error());
-        back.setEnabled(!error && state != PlayerEngine.PREPARING);
-        forward.setEnabled(!error && state != PlayerEngine.PREPARING);
-        stop.setEnabled(state == PlayerEngine.PLAYING || state == PlayerEngine.PAUSED
-                || state == PlayerEngine.PREPARING);
-        play.setEnabled(state != PlayerEngine.PREPARING);
-        boolean playing = engine.isPlaying();
-        play.setIcon(playing ? "pause" : "play_arrow", ctx.getString(playing ? R.string.player_pause : R.string.player_play));
-        play.setLabel(ctx.getString(playing ? R.string.player_pause : R.string.player_play));
-        play.setLit(playing);
-        syncSpeed();
-    }
-
-    private void syncSpeed() {
-        float s = engine.podcastSpeed();
-        String label = (s == Math.round(s) ? String.valueOf(Math.round(s))
-                : new java.math.BigDecimal(Float.toString(s)).stripTrailingZeros().toPlainString()) + "×";
-        speed.setGlyph(label);
-        speed.setLabel(ctx.getString(R.string.podcasts_speed_short));
-        speed.setContentDescription(ctx.getString(R.string.podcasts_speed_label, label));
-    }
-
-    private void showPosition(long elapsed, long duration) {
-        if (!engine.onPodcast()) return;
-        // 2026-12-11: the episode title beside its cover; elapsed and remaining time under the timeline.
-        // position.setText(ctx.getString(R.string.podcasts_position, engine.current().title,
-        //         PlayerQueue.time(elapsed), duration > 0 ? PlayerQueue.time(duration) : "—"));
-        PlayerQueue.Track now = engine.current();
-        position.setText(now.title);
-        elapsedLabel.setText(PlayerQueue.time(Math.max(0L, elapsed)));
-        remainingLabel.setText(duration > 0
-                ? ctx.getString(R.string.podcasts_remaining, PlayerQueue.time(Math.max(0L, duration - elapsed))) : "—");
-        timeline.setStateDescription(ctx.getString(R.string.podcasts_timeline_state,
-                PlayerQueue.time(Math.max(0L, elapsed)), duration > 0 ? PlayerQueue.time(duration) : "—"));
-        String feed = PodcastDownloads.feedOf(now.podcastId);
-        Bitmap cover = coverCache.get(feed);
-        playingCover.setImageBitmap(cover);
-        playingCover.setVisibility(cover == null ? View.GONE : View.VISIBLE);
-        if (cover == null) requestArtwork(feed);
-    }
-
-    private void seekEpisode(PlayerQueue.Track expected, long positionMs) {
-        if (expected == null || !engine.onPodcast() || engine.current() != expected
-                || engine.state() == PlayerEngine.ERROR) return;
-        long duration = engine.durationMs();
-        if (duration > 0) engine.seekTo(Math.max(0L, Math.min(Math.min(duration, Integer.MAX_VALUE), positionMs)));
     }
 
     boolean navigateBack() {
