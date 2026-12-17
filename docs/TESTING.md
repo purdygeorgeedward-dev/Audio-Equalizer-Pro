@@ -244,3 +244,7 @@ With no selection, with a local track, and with a podcast selected, confirm the 
 ### Podcast episode grid has no mini-player
 
 Start an episode and scroll to its episode grid. The grid must not show a second title, playback timeline, transport, or speed controls at the bottom while playing, paused or stopped. Return to the upper player: its title and controls must still work.
+
+### Podcast episode actions
+
+In episode grid and list, tap an unsaved episode to stream. Long press for Stream and Download. Verify progress is a small status badge instead of a button. Once saved, tap to play locally and long press for Play saved copy or Remove download. Confirm removing a downloaded-only episode refreshes the list, and show-cover long press still offers Follow/Unfollow.

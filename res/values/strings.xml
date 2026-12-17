@@ -485,6 +485,9 @@
     <string name="podcasts_remaining">−%1$s</string>
     <string name="podcasts_timeline_state">%1$s of %2$s</string>
     <string name="podcasts_download">Download</string>
+    <string name="podcasts_stream_episode">Stream</string>
+    <string name="podcasts_play_saved">Play saved copy</string>
+    <string name="podcasts_remove_download">Remove download</string>
     <string name="podcasts_downloaded">Saved</string>
     <string name="podcasts_download_queued">Waiting</string>
     <string name="podcasts_download_progress">%1$d%%</string>

@@ -37,6 +37,7 @@ import java.util.Set;
 final class PodcastsPage {
     private final Context ctx;
     private final PlayerEngine engine;
+    private final java.util.function.Consumer<PlayerQueue.Track> playEpisode;
     private final PlayerStore store;
     private final Executor io;
     private final Handler main;
@@ -107,6 +108,7 @@ final class PodcastsPage {
                  java.util.function.Consumer<PlayerQueue.Track> playEpisode) {
         this.ctx = ctx;
         this.engine = engine;
+        this.playEpisode = playEpisode;
         store = engine.store();
         this.io = io;
         this.main = main;
@@ -205,7 +207,7 @@ final class PodcastsPage {
             }
         };
         adapter = new ArrayAdapter<String>(ctx, android.R.layout.simple_list_item_1, rows) {
-            // 2026-12-11: a third row type, the episode row with its download button. Old: return 2;
+            // 2026-12-11: a third row type for episodes. Old: return 2;
             @Override public int getViewTypeCount() { return 3; }
             @Override public int getItemViewType(int index) {
                 // return isSearchPage() && index < searchResults.size() ? 1 : 0;
@@ -253,7 +255,11 @@ final class PodcastsPage {
         });
         // 2026-12-14: long press on a show row (search results, My Shows) offers the same menu as a cover.
         list.setOnItemLongClickListener((parent, row, index, id) -> {
-            if (selectedFeed != null) return false;
+            if (selectedFeed != null) {
+                if (index >= episodes.size()) return false;
+                showEpisodeMenu(row, episodes.get(index));
+                return true;
+            }
             if (isSearchPage() && index < searchResults.size()) {
                 PodcastDirectory.Show show = searchResults.get(index);
                 showMenu(row, show.feed, show.title);
@@ -342,7 +348,11 @@ final class PodcastsPage {
         // 2026-12-14: long press on a show's cover offers Follow or Unfollow, and Open (owner: "Long press
         // on a podcast icon should offer subscription options.").
         chartGrid.setOnItemLongClickListener((parent, tile, index, id) -> {
-            if (selectedFeed != null) return false;
+            if (selectedFeed != null) {
+                if (index >= episodes.size()) return false;
+                showEpisodeMenu(tile, episodes.get(index));
+                return true;
+            }
             List<PodcastDirectory.Show> choices = gridShows();
             if (index >= choices.size()) return false;
             PodcastDirectory.Show show = choices.get(index);
@@ -523,9 +533,9 @@ final class PodcastsPage {
         }
     }
 
-    // 2026-12-11: an episode row: its title (and resume point), and a button to save it on the phone.
+    /** An episode row plays on tap; download actions belong to the long-press menu. */
     private final class EpisodeRow extends LinearLayout {
-        private final TextView title, save;
+        private final TextView title, downloadStatus;
         private PlayerQueue.Track episode;
 
         EpisodeRow() {
@@ -538,17 +548,13 @@ final class PodcastsPage {
             title.setSingleLine(false);
             title.setMaxLines(3);
             title.setEllipsize(android.text.TextUtils.TruncateAt.END);
+            title.setImportantForAccessibility(View.IMPORTANT_FOR_ACCESSIBILITY_NO);
             addView(title, new LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.WRAP_CONTENT, 1f));
-            save = ProWidgets.metalButton(ctx, null, "", accent, 11f, 6f);
-            save.setLetterSpacing(.015f);
-            save.setPadding(side, 0, side, 0);
-            save.setMinHeight(ProTheme.dpi(ctx, 44));
-            save.setMinWidth(ProTheme.dpi(ctx, 84));
-            save.setFocusable(false);
-            save.setOnClickListener(this::tapSave);
-            LinearLayout.LayoutParams slp = new LinearLayout.LayoutParams(-2, -2);
-            slp.leftMargin = side;
-            addView(save, slp);
+            downloadStatus = downloadStatusLabel();
+            LinearLayout.LayoutParams statusLp = new LinearLayout.LayoutParams(
+                    ViewGroup.LayoutParams.WRAP_CONTENT, ViewGroup.LayoutParams.WRAP_CONTENT);
+            statusLp.leftMargin = side;
+            addView(downloadStatus, statusLp);
         }
 
         void bind(PlayerQueue.Track e, String text) {
@@ -558,68 +564,76 @@ final class PodcastsPage {
         }
 
         void sync() {
-            if (episode != null) syncSaveButton(save, episode);
-        }
-
-        private void tapSave(View anchor) {
-            if (episode != null) tapSaveButton(anchor, episode);
+            if (episode != null) syncDownloadStatus(this, downloadStatus, episode, title.getText());
         }
     }
 
-    /** 2026-12-11: Download, Waiting, NN% or Saved, on an episode row or tile. */
-    private void syncSaveButton(TextView save, PlayerQueue.Track episode) {
+    private TextView downloadStatusLabel() {
+        TextView status = ProPages.label(ctx, "", 10f, ProTheme.TEXT, 0f);
+        status.setPadding(ProTheme.dpi(ctx, 5), ProTheme.dpi(ctx, 2),
+                ProTheme.dpi(ctx, 5), ProTheme.dpi(ctx, 2));
+        status.setBackgroundColor(0xcc171411);
+        status.setImportantForAccessibility(View.IMPORTANT_FOR_ACCESSIBILITY_NO);
+        return status;
+    }
+
+    private void syncDownloadStatus(View row, TextView label, PlayerQueue.Track episode, CharSequence title) {
         int state = downloads.state(episode.podcastId);
         int pct = downloads.percent(episode.podcastId);
-        String label;
-        String spoken;
-        if (state == PodcastDownloads.DONE) {
-            label = ctx.getString(R.string.podcasts_downloaded);
-            spoken = ctx.getString(R.string.podcasts_downloaded_label, episode.title);
-        } else if (state == PodcastDownloads.RUNNING || state == PodcastDownloads.QUEUED) {
-            label = pct >= 0 ? ctx.getString(R.string.podcasts_download_progress, pct)
-                    : ctx.getString(R.string.podcasts_download_queued);
-            spoken = ctx.getString(R.string.podcasts_downloading_label, episode.title, label);
-        } else {
-            label = ctx.getString(R.string.podcasts_download);
-            spoken = ctx.getString(R.string.podcasts_download_label, episode.title);
-        }
-        save.setText(label);
-        save.setContentDescription(spoken);
-        ProWidgets.tintButton(save, accent, state == PodcastDownloads.DONE ? .40f : .10f);
+        String status = state == PodcastDownloads.DONE ? ctx.getString(R.string.podcasts_downloaded)
+                : state == PodcastDownloads.RUNNING || state == PodcastDownloads.QUEUED
+                ? pct >= 0 ? ctx.getString(R.string.podcasts_download_progress, pct)
+                    : ctx.getString(R.string.podcasts_download_queued)
+                : "";
+        label.setText(status);
+        label.setVisibility(status.isEmpty() ? View.GONE : View.VISIBLE);
+        row.setContentDescription(status.isEmpty() ? title : title + ", " + status);
     }
 
-    /** 2026-12-11: starts a download, or offers to stop it or delete the saved file. */
-    private void tapSaveButton(View anchor, PlayerQueue.Track episode) {
+    /** The same long-press menu is available in both episode list and grid. */
+    private void showEpisodeMenu(View anchor, PlayerQueue.Track episode) {
+        final int playItem = 1, downloadItem = 2;
         int state = downloads.state(episode.podcastId);
-        if (state == PodcastDownloads.NONE) {
-            downloads.download(episode);
-            if (!episode.art.isEmpty()) requestEpisodeArt(episode.art);  // its image is kept with it
-            return;
-        }
         PopupMenu menu = new PopupMenu(ctx, anchor);
-        menu.getMenu().add(0, 1, 0, state == PodcastDownloads.DONE
-                ? R.string.podcasts_delete_download : R.string.podcasts_cancel_download);
-        PlayerQueue.Track chosen = episode;
+        menu.getMenu().add(0, playItem, 0, state == PodcastDownloads.DONE
+                ? R.string.podcasts_play_saved : R.string.podcasts_stream_episode);
+        menu.getMenu().add(0, downloadItem, 1, state == PodcastDownloads.DONE
+                ? R.string.podcasts_remove_download : state == PodcastDownloads.NONE
+                ? R.string.podcasts_download : R.string.podcasts_cancel_download);
         menu.setOnMenuItemClickListener(item -> {
-            downloads.remove(chosen.podcastId);
-            if (offlineEpisodes && episodes.contains(chosen)) {
-                int i = episodes.indexOf(chosen);
-                episodes = new ArrayList<>(episodes);
-                episodes.remove(i);
-                rows.remove(i);
-                adapter.notifyDataSetChanged();
-                chartAdapter.notifyDataSetChanged();
+            if (item.getItemId() == playItem) {
+                playEpisode.accept(episode);
+                return true;
+            }
+            if (item.getItemId() != downloadItem) return false;
+            // A download can finish while the menu is open. Never remove the saved file
+            // in response to a stale Cancel download or Download menu item.
+            int currentState = downloads.state(episode.podcastId);
+            if (state == PodcastDownloads.NONE) {
+                if (currentState != PodcastDownloads.NONE) return true;
+                downloads.download(episode);
+                if (!episode.art.isEmpty()) requestEpisodeArt(episode.art);
+            } else if (state == PodcastDownloads.DONE ? currentState == PodcastDownloads.DONE
+                    : currentState == PodcastDownloads.RUNNING || currentState == PodcastDownloads.QUEUED) {
+                downloads.remove(episode.podcastId);
+                int i = episodes.indexOf(episode);
+                if (offlineEpisodes && i >= 0) {
+                    episodes = new ArrayList<>(episodes);
+                    episodes.remove(i);
+                    rows.remove(i);
+                    adapter.notifyDataSetChanged();
+                    chartAdapter.notifyDataSetChanged();
+                }
             }
             return true;
         });
         menu.show();
     }
 
-    // 2026-12-11: one episode in the image grid: its own image (else the show's cover), its title
-    // and resume point, and the download button.
+    /** Episode art, title and a non-interactive download badge. */
     private final class EpisodeTile extends LinearLayout {
         private final ImageView cover;
-        private final TextView fallback, label, save;
+        private final TextView fallback, label, downloadStatus;
         private PlayerQueue.Track episode;
         private boolean ownArt;  // 2026-12-13: showing the episode's own image, not the show's cover
 
@@ -645,27 +659,22 @@ final class PodcastsPage {
             fallback.setImportantForAccessibility(View.IMPORTANT_FOR_ACCESSIBILITY_NO);
             art.addView(fallback, new FrameLayout.LayoutParams(
                     ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.MATCH_PARENT));
+            downloadStatus = downloadStatusLabel();
+            art.addView(downloadStatus, new FrameLayout.LayoutParams(
+                    ViewGroup.LayoutParams.WRAP_CONTENT, ViewGroup.LayoutParams.WRAP_CONTENT,
+                    Gravity.BOTTOM | Gravity.END));
             addView(art, new LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT));
             label = ProPages.label(ctx, "", 12f, ProTheme.TEXT, 0f);
             label.setSingleLine(false);
             label.setLines(3);
             label.setEllipsize(android.text.TextUtils.TruncateAt.END);
             addView(label, ProPages.fullWidth(ctx, 3));
-            save = ProWidgets.metalButton(ctx, null, "", accent, 11f, 6);
-            save.setLetterSpacing(.015f);
-            save.setPadding(ProTheme.dpi(ctx, 2), 0, ProTheme.dpi(ctx, 2), 0);
-            save.setMinHeight(ProTheme.dpi(ctx, 36));
-            save.setAutoSizeTextTypeUniformWithConfiguration(8, 11, 1, android.util.TypedValue.COMPLEX_UNIT_SP);
-            save.setFocusable(false);
-            save.setOnClickListener(v -> { if (episode != null) tapSaveButton(v, episode); });
-            addView(save, ProPages.fullWidth(ctx, 2));
             setDescendantFocusability(ViewGroup.FOCUS_BLOCK_DESCENDANTS);
         }
 
         void bind(PlayerQueue.Track e, String text) {
             episode = e;
             label.setText(text);
-            setContentDescription(e.title);
             Bitmap image = e.art.isEmpty() ? null : episodeArt.get(e.art);
             ownArt = image != null;
             if (image == null) {
@@ -682,7 +691,7 @@ final class PodcastsPage {
         }
 
         void sync() {
-            if (episode != null) syncSaveButton(save, episode);
+            if (episode != null) syncDownloadStatus(this, downloadStatus, episode, label.getText());
         }
 
         /** 2026-12-13: an image that just arrived, put on this tile alone. */
