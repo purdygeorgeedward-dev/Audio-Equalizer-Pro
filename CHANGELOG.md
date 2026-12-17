@@ -7,6 +7,12 @@ All notable changes to **Audio Everything Pro** (formerly **Audio Equalizer Pro*
 
 ## [Unreleased]
 
+## [1.0.0-beta.43] - 2026-12-16
+
+- Removed the scrolling mini-player from Volume, Equalizer, and Presets; the full player and Android playback notification remain available.
+- Player-type shortcuts open Now Playing first; file and episode selection remain on the lower deck.
+- Keep the podcast analyzer visible when the cover is expanded.
+
 ## [1.0.0-beta.42] - 2026-12-16
 
 - On shorter podcast Now Playing viewports, the cover may shrink to 60% of its preferred side length instead of 80%, prioritizing analyzer and controls; it keeps its preferred square size whenever space allows. Music/radio/external media retain the existing sizing floor.
