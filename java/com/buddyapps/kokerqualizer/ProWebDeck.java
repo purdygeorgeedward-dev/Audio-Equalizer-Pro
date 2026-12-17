@@ -17,7 +17,6 @@ import android.widget.EditText;
 import android.widget.LinearLayout;
 import android.widget.ListView;
 import android.widget.TextView;
-import android.widget.Toast;
 
 import java.util.ArrayList;
 import java.util.List;
@@ -146,7 +145,7 @@ final class ProWebDeck {
             link.setSelector(new Intent(Intent.ACTION_MAIN).addCategory(Intent.CATEGORY_APP_BROWSER));
             activity.startActivity(link);
         } catch (ActivityNotFoundException | SecurityException e) {
-            Toast.makeText(activity, R.string.web_deck_no_browser, Toast.LENGTH_SHORT).show();
+            KokerStatus.show(activity, R.string.web_deck_no_browser);
         }
     }
 
