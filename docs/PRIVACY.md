@@ -105,8 +105,9 @@ Podcast Index. No account, subscriptions or listening history is sent. Builds ma
 Podcast Index key make no directory requests and say search isn't set up.
 
 <!-- 2026-12-12: online cover lookup is available again (off by default). -->
-Album and single covers: only if you turn on Player > Settings > Look up missing covers online, a
-local track with no embedded cover sends its artist and album (or single) title to
+Album and single cover lookup is on by default. Turn it off in Player > Settings > Look up missing
+covers online. While enabled, a local track with no embedded cover sends its artist and album (or
+single) title to
 [MusicBrainz](https://musicbrainz.org/), with the app's user agent
 (`AudioEverythingPro/<version>` and the project's GitHub address), and its cover image is loaded
 from the [Cover Art Archive](https://coverartarchive.org/). No audio, file paths or account data
