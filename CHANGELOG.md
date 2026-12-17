@@ -7,6 +7,10 @@ All notable changes to **Audio Everything Pro** (formerly **Audio Equalizer Pro*
 
 ## [Unreleased]
 
+## [1.0.0-beta.46] - 2026-12-17
+
+- Use the existing app status banner for a browser launch error. This is the only app-code change from .45.
+
 ## [1.0.0-beta.45] - 2026-12-17
 
 - Add 100 preloaded browser shortcuts in ten categories to the Web lower deck, searchable by name or domain.
