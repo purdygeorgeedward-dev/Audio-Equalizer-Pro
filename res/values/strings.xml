@@ -625,7 +625,7 @@
     <string name="viz_close">Close</string>
     <!-- 2026-12-12: no longer a test-only switch. Old: Look up missing covers (test) -->
     <string name="player_online_cover">Look up missing covers online</string>
-    <bool name="cover_lookup_default">false</bool>
+    <bool name="cover_lookup_default">true</bool>
     <string name="cover_off">Online cover lookup is off.</string>
     <string name="cover_local_only">Online cover lookup is for local music files.</string>
     <string name="cover_checking">Checking for artwork in the file…</string>
