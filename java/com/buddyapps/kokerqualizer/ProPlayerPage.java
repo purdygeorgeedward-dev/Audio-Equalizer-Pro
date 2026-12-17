@@ -139,9 +139,7 @@ final class ProPlayerPage implements PlayerEngine.Listener {
     private MetalPanelDrawable setPanel;
     // 2026-12-13: Web mode panel.
     private View webBox;
-    private TextView webStatus;
-    // private TextView webAccess;  // 2026-12-14, reversed
-    private MetalPanelDrawable webPanel;
+    private ProWebDeck webDeck;
 
     private final Adapter adapter = new Adapter();
     private int selected = -1;
@@ -275,7 +273,8 @@ final class ProPlayerPage implements PlayerEngine.Listener {
         });
         content.addView(tableBox, match());
         content.addView(settingsBox, match());
-        webBox = buildWebBox();  // 2026-12-13
+        webDeck = new ProWebDeck(c.act, accent, this::showNowPlaying, this::openMediaAccessSettings);
+        webBox = webDeck.view();
         content.addView(webBox, match());
 
         buttons = new LinearLayout(ctx);
@@ -1772,8 +1771,6 @@ final class ProPlayerPage implements PlayerEngine.Listener {
         } else {
             showNowPlaying();
         }
-        // Preserve the existing Android notification-access setup for Web playback.
-        if (i == PlayerStore.SUB_WEB && !KokerMediaListenerService.hasMediaAccess(ctx)) openMediaAccessSettings();
     }
 
     private void selectSub(int i) {
@@ -2627,33 +2624,6 @@ final class ProPlayerPage implements PlayerEngine.Listener {
     // Settings sub-tab
     // =============================================================================================
 
-    /** 2026-12-13: Web mode: one line naming the other app shown in the player above. */
-    private View buildWebBox() {
-        LinearLayout col = new LinearLayout(ctx);
-        col.setOrientation(LinearLayout.VERTICAL);
-        webPanel = new MetalPanelDrawable(ctx, MetalPanelDrawable.RAISED, 14, accent, 3);
-        col.setBackground(webPanel);
-        int p = ProTheme.dpi(ctx, 14);
-        col.setPadding(p, ProTheme.dpi(ctx, 8), p, p);
-        col.addView(new ProWidgets.SectionTitle(ctx, up(R.string.player_sub_web), null, 12f, true), ProPages.fullWidth(ctx, 0));
-        webStatus = ProPages.label(ctx, s(R.string.player_web_none), 15f, ProTheme.TEXT, 0f);
-        col.addView(webStatus, ProPages.fullWidth(ctx, 8));
-        // 2026-12-14: seeing another app's playback (Suno in the browser) needs Android's notification
-        // access for this app. Since the Switch players button went (Dec 12), nothing asked for it, so a
-        // phone where it is off saw no other app (owner: "PUT BACK WEB SUPPORT. MAKE SUNO WORK LIKE IT
-        // DID BEFORE."). This button opens that setting and shows only while access is off.
-        // 2026-12-14 reversed ("Reverse all that shit that doesn't work."): tapping Web opens the setting instead.
-        // webAccess = ProWidgets.metalButton(ctx, null, s(R.string.player_web_access_button), accent, 14f, 12);
-        // webAccess.setMinHeight(ProTheme.dpi(ctx, 44));
-        // webAccess.setOnClickListener(v -> openMediaAccessSettings());
-        // col.addView(webAccess, ProPages.fullWidth(ctx, 8));
-        // 2026-12-14: clips its own window (see ProWidgets.ClipScrollView). Old: ScrollView sv = new ScrollView(ctx);
-        ScrollView sv = new ProWidgets.ClipScrollView(ctx);
-        sv.setVerticalScrollBarEnabled(false);
-        sv.addView(col);
-        return sv;
-    }
-
     /** 2026-12-14: Android's notification access screen, where this app is allowed to see other players. */
     private void openMediaAccessSettings() {
         try {
@@ -2928,8 +2898,7 @@ final class ProPlayerPage implements PlayerEngine.Listener {
             n.spectrum.setHint(permHint);
         }
         setPanel.setAccent(accent);
-        webPanel.setAccent(accent);  // 2026-12-13
-        // ProWidgets.tintButton(webAccess, accent, 0.4f);  // 2026-12-14, reversed
+        webDeck.setAccent(accent);
         setResume.setAccent(accent);
         setUnplug.setAccent(accent);
         setOnlineCover.setAccent(accent);
@@ -2988,18 +2957,8 @@ final class ProPlayerPage implements PlayerEngine.Listener {
         MediaController external = web ? KokerMediaListenerService.getExternalController(ctx)
                 : localActive ? null : KokerMediaListenerService.getActiveController(ctx, true);
         if (web) {
-            // String status = external == null ? s(R.string.player_web_none)
-            //         : ctx.getString(R.string.player_web_playing, appLabel(external.getPackageName()));
-            // 2026-12-14: says when notification access is off, with the button to turn it on.
-            // boolean access = KokerMediaListenerService.hasMediaAccess(ctx);
-            // webAccess.setVisibility(access ? View.GONE : View.VISIBLE);
-            // String status = !access ? s(R.string.player_web_no_access)
-            //         : external == null ? s(R.string.player_web_none)
-            //         : ctx.getString(R.string.player_web_playing, appLabel(external.getPackageName()));
-            // 2026-12-14: reversed to the Dec 13 status line.
-            String status = external == null ? s(R.string.player_web_none)
-                    : ctx.getString(R.string.player_web_playing, appLabel(external.getPackageName()));
-            if (!status.contentEquals(webStatus.getText())) webStatus.setText(status);
+            webDeck.setPlaybackSource(external == null ? null : appLabel(external.getPackageName()),
+                    KokerMediaListenerService.hasMediaAccess(ctx));
         }
         if (external != null && !web) {
             int externalState = PlaybackState.STATE_NONE;

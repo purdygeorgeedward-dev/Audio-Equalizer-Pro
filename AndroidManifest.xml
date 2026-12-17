@@ -35,6 +35,15 @@
     <uses-permission android:name="android.permission.ACCESS_FINE_LOCATION" />
     -->
 
+    <!-- Resolve only ordinary HTTPS URL handlers for the Web deck's browser shortcut. -->
+    <queries>
+        <intent>
+            <action android:name="android.intent.action.VIEW" />
+            <category android:name="android.intent.category.BROWSABLE" />
+            <data android:scheme="https" />
+        </intent>
+    </queries>
+
     <!-- 2026-12-15: AepApplication installs the crash logger before anything else runs. -->
     <application
         android:name=".AepApplication"

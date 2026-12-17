@@ -8,6 +8,7 @@ This is a record of source versions and test builds, not a list of published rel
 
 | Version as recorded | Android code | Source | What changed | Build evidence |
 |---|---:|---|---|---|
+| [1.0.0-beta.45](v1.0.0-beta.45.md) | 92 | `release-1.0.0-beta.45` | 100 browser shortcuts on the Web lower deck; mode switches stay in the player. | Awaiting owner dispatch |
 | [1.0.0-beta.44](v1.0.0-beta.44.md) | 91 | `release-1.0.0-beta.44` | Pins the analyzer above the timeline during header folds. | Awaiting owner dispatch |
 | [1.0.0-beta.43](v1.0.0-beta.43.md) | 90 | `release-1.0.0-beta.43` | Removes mini-player, opens Now Playing first, keeps podcast analyzer visible. | [CI #61 passed](https://github.com/purdygeorgeedward-dev/Audio-Everything-Pro/actions/runs/50056680939) |
 | [1.0.0-beta.42](v1.0.0-beta.42.md) | 89 | [`bea3312`](https://github.com/purdygeorgeedward-dev/Audio-Everything-Pro/commit/bea3312e12381ec4c00a9bb475278577ec18d3d9) | Podcast timing in analyzer, labeled transport, adaptive cover sizing. | CI pending |

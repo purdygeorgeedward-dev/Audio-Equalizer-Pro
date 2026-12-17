@@ -7,6 +7,11 @@ All notable changes to **Audio Everything Pro** (formerly **Audio Equalizer Pro*
 
 ## [Unreleased]
 
+## [1.0.0-beta.45] - 2026-12-17
+
+- Add 100 preloaded browser shortcuts in ten categories to the Web lower deck, searchable by name or domain.
+- Web mode switches in the upper player; notification access is offered separately on the Web lower deck.
+
 ## [1.0.0-beta.44] - 2026-12-17
 
 - Keep the Now Playing analyzer directly above the timeline when the top chevron folds or opens the header. Only the picture box changes height.
