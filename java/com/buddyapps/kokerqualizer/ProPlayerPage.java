@@ -3040,7 +3040,6 @@ final class ProPlayerPage implements PlayerEngine.Listener {
             playlistColumns.playlist.setTrackCount(engine.queue().size());
             syncPlaylistSort();
         }
-        c.onPlayerChanged();
         main.removeCallbacks(ticker);
         if (visible) main.post(ticker);
     }
