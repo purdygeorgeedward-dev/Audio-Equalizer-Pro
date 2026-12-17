@@ -3,7 +3,7 @@ import java.util.Random;
 public final class NoiseProfileTests {
     private static void check(boolean ok,String what) { if(!ok) throw new AssertionError(what); }
     private static short[] tone(double hz) {
-        short[] a=new short[96000];
+        short[] a=new short[48000*10];
         Random r=new Random(42);
         for(int i=0;i<a.length;i++) {
             double theta=2*Math.PI*hz*i/48000;
@@ -22,10 +22,10 @@ public final class NoiseProfileTests {
             }
             check(Math.abs(p.wrap(p.period+7)-7)<1e-6,"Wrap");
         }
-        short[] white=new short[96000]; Random r=new Random(123);
+        short[] white=new short[48000*10]; Random r=new Random(123);
         for(int i=0;i<white.length;i++) white[i]=(short)(r.nextInt(16000)-8000);
         check(NoiseProfile.analyze(white,48000)==null,"Rejected white noise");
-        check(NoiseProfile.analyze(new short[96000],48000)==null,"Rejected silence");
+        check(NoiseProfile.analyze(new short[48000*10],48000)==null,"Rejected silence");
         check(NoiseProfile.analyze(tone(20),48000)==null,"Rejected below range");
         NoiseProfile p=NoiseProfile.analyze(tone(60),48000);
         double aligned=0, halfCycle=0;

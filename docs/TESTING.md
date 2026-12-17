@@ -46,11 +46,16 @@ rendering, compression and playback still require CI and device checks.
 ## Experimental noise alignment
 
 Open the overflow menu → Noise alignment (experimental). Use a low speaker volume, pause music,
-record a steady 40–500 Hz hum, and confirm that the displayed reference and inverse are opposite
+record a steady 40–500 Hz hum for ten seconds, and confirm that the displayed reference and inverse are opposite
 at zero offset. Play inverse starts muted. Increase level gradually, test the ±1 ms and ±1 sample
 nudges, and compare the microphone residual to the original. Stop if noise increases. Verify that
 silence and nonperiodic noise are rejected; closing, backgrounding, audio focus loss, and output route
 changes stop the session. There is no live microphone-to-speaker route and no saved recording.
+With microphone permission ungranted, tap Record and allow it: capture should start without a
+second tap when the dialog is foregrounded. Deny it and confirm a permission message. Turn off
+device microphone access and verify a muted/no-signal message (not “no steady hum”). With access
+restored, verify that elapsed time advances to ten seconds and a noisy but nonperiodic sample is
+reported as recorded, not a microphone failure. Background the app mid-capture to verify it stops.
 Actual acoustic cancellation is not guaranteed and requires A26 5G/device testing.
 
 Standalone DSP regression: compile `NoiseProfile.java` with `tests/NoiseProfileTests.java` and

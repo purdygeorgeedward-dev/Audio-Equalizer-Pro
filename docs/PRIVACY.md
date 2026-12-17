@@ -73,7 +73,7 @@ anywhere. `Logcat` output is emitted only when the system log level or the debug
    read through `AudioRecord` and played straight back out through `AudioTrack` and the EQ, a few
    milliseconds of audio at a time. Nothing is kept, written to a file, or sent anywhere. It stops
    when you let go, close the panel, or leave the app (`onPause`).
-4. **Noise alignment (experimental)** — only after selecting Record or Play inverse in the overflow-menu tool. A two-second sample is analyzed locally for a stable periodic component; only its averaged waveform is retained in RAM while the dialog is open. During playback the microphone is used to measure residual level, not fed to output. No audio, profile or microphone data is saved or transmitted. Closing the dialog or leaving the app stops the experiment.
+4. **Noise alignment (experimental)** — only after selecting Record or Play inverse in the overflow-menu tool. A ten-second sample is analyzed locally for a stable periodic component; only its averaged waveform is retained in RAM while the dialog is open. During playback the microphone is used to measure residual level, not fed to output. No audio, profile or microphone data is saved or transmitted. Closing the dialog or leaving the app stops the experiment.
 
 Implementation: [`MeasurementAnalyzer`](../java/com/buddyapps/kokerqualizer/MeasurementAnalyzer.java)
 and [`MicMeasurementSession`](../java/com/buddyapps/kokerqualizer/MicMeasurementSession.java),

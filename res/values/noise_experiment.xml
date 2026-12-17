@@ -1,12 +1,17 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
     <string name="noise_experiment_title">Noise alignment (experimental)</string>
-    <string name="noise_experiment_note">Pause music. Record two seconds of steady ambient hum. Start at low device volume; test with the phone speaker in a quiet, fixed position. This is not hearing protection or general ANC. Stop if the noise gets louder.</string>
+    <string name="noise_experiment_note">Pause music. Record ten seconds of steady ambient hum. Start at low device volume; test with the phone speaker in a quiet, fixed position. This is not hearing protection or general ANC. Stop if the noise gets louder.</string>
     <string name="noise_record">Record</string>
     <string name="noise_play">Play inverse</string>
     <string name="noise_stop">Stop</string>
     <string name="noise_idle">Record a noise profile first.</string>
-    <string name="noise_recording">Recording and profiling…</string>
+    <string name="noise_recording">Recording room noise: %1$d / %2$d seconds</string>
+    <string name="noise_analyzing">Recording complete. Analyzing the sample…</string>
+    <string name="noise_mic_wait">Waiting for microphone permission…</string>
+    <string name="noise_mic_permission">Microphone permission is required. Allow Microphone in the app’s Android settings.</string>
+    <string name="noise_input_silenced">Android muted the microphone for this recording. Check microphone access or close any app using it.</string>
+    <string name="noise_no_input">No signal came through the microphone. Check microphone access and try again.</string>
     <string name="noise_stopping">Stopping…</string>
     <string name="noise_profile_status">Profile: %1$.1f Hz · periodicity %2$.0f%%</string>
     <string name="noise_scope_desc">Normalized noise profile and time-shifted inverse waveform</string>
@@ -23,8 +28,8 @@
     <string name="noise_meter_wait">Microphone residual: available while playing inverse.</string>
     <string name="noise_meter">Microphone residual relative to sample: %1$+.1f dB (uncalibrated)</string>
     <string name="noise_close">Close</string>
-    <string name="noise_no_profile">No stable periodic noise found (40–500 Hz). Try a steady motor or fan hum.</string>
-    <string name="noise_record_failed">Could not record the noise profile.</string>
+    <string name="noise_no_profile">Recorded the sample, but found no steady hum (40–500 Hz). Try a steady motor or fan hum.</string>
+    <string name="noise_record_failed">Could not start or read the microphone.</string>
     <string name="noise_route_changed">Audio output changed; start the test again.</string>
     <string name="noise_play_failed">Could not run the alignment test.</string>
 </resources>
