@@ -961,8 +961,7 @@ final class PlayerEngine {
     int coverStatus() { return coverStatus; }
 
     void setOnlineCoverArt(boolean enabled) {
-        // 2026-12-11: online cover lookup left off; nothing turns it on.
-        enabled = false;
+        // Keep lookup off by default, but honor the user's explicit switch.
         if (store.onlineCoverArt == enabled) return;
         store.onlineCoverArt = enabled;
         store.saveSettings();
