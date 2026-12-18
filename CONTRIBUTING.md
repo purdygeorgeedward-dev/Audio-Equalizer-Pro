@@ -1,5 +1,7 @@
 # Contributing to Audio Everything Pro
 
+1. **Questions are not instructions.** Answer questions without changing code, behavior, settings, assets, or build and release state unless the owner separately directs the change.
+
 Thank you for your interest in improving **Audio Everything Pro**!
 
 ## Read This First
