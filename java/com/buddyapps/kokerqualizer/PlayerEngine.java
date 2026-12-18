@@ -53,6 +53,8 @@ final class PlayerEngine {
     private PlayerQueue.Track station;
     private PlayerQueue.Track episode;
     private List<PlayerQueue.Track> stationList;
+    private List<PlayerQueue.Track> episodeQueue;
+    private int episodeIndex = -1;
     private int stationIndex;
     /**
      * 2026-12-13: songs started from the Folders view play through that folder, in the order shown,
@@ -475,12 +477,29 @@ final class PlayerEngine {
         catch (Throwable ignored) { /* Speed not supported for this stream: keep normal speed. */ }
     }
 
-    void playEpisode(PlayerQueue.Track track) {
+    void playEpisode(PlayerQueue.Track track, List<PlayerQueue.Track> visibleEpisodes) {
+        // Use the episode order from the list or grid that launched playback.
+        List<PlayerQueue.Track> snapshot = new ArrayList<>(visibleEpisodes);
+        int index = snapshot.indexOf(track);
+        if (index < 0) {
+            snapshot.clear();
+            snapshot.add(track);
+            index = 0;
+        }
+        playQueuedEpisode(snapshot, index);
+    }
+
+    private void playQueuedEpisode(List<PlayerQueue.Track> episodes, int index) {
+        PlayerQueue.Track track = episodes.get(index);
         if (episode != null && episode.podcastId.equals(track.podcastId) && state != ERROR && state != IDLE) {
+            episodeQueue = episodes;
+            episodeIndex = index;
             play();
             return;
         }
         leavePodcast();
+        episodeQueue = episodes;
+        episodeIndex = index;
         station = null;
         stationList = null;
         episode = track.copy();
@@ -488,10 +507,21 @@ final class PlayerEngine {
         start(true);
     }
 
+    boolean canStepEpisode(int direction) {
+        int target = episodeIndex + direction;
+        return episode != null && episodeQueue != null && target >= 0 && target < episodeQueue.size();
+    }
+
+    private void stepEpisode(int direction) {
+        if (canStepEpisode(direction)) playQueuedEpisode(episodeQueue, episodeIndex + direction);
+    }
+
     private void leavePodcast() {
         if (episode == null) return;
         savePosition();
         episode = null;
+        episodeQueue = null;
+        episodeIndex = -1;
     }
 
     /** Leaves radio and goes back to the music playlist, without playing. */
@@ -617,7 +647,7 @@ final class PlayerEngine {
     }
 
     void next() {
-        if (episode != null) { skipEpisodeBy(30000); return; }
+        if (episode != null) { stepEpisode(1); return; }
         if (station != null) { stepStation(1); return; }
         if (folderQueue != null) {
             int f = folderQueue.next();
@@ -631,7 +661,7 @@ final class PlayerEngine {
     }
 
     void previous() {
-        if (episode != null) { skipEpisodeBy(-15000); return; }
+        if (episode != null) { stepEpisode(-1); return; }
         // Past 3 seconds in, Previous restarts the track, like most players.
         if (station != null) { stepStation(-1); return; }
         if (positionMs() > 3000) { seekTo(0); return; }
@@ -649,12 +679,6 @@ final class PlayerEngine {
         stationIndex = (stationIndex + dir + stationList.size()) % stationList.size();
         station = stationList.get(stationIndex);
         start(true);
-    }
-
-    private void skipEpisodeBy(long offsetMs) {
-        long destination = Math.max(0, positionMs() + offsetMs);
-        long duration = durationMs();
-        seekTo(duration > 0 ? Math.min(destination, duration) : destination);
     }
 
     void seekTo(long ms) {
@@ -1137,7 +1161,9 @@ final class PlayerEngine {
             default: ps = PlaybackState.STATE_STOPPED;
         }
         long actions = PlaybackState.ACTION_PLAY | PlaybackState.ACTION_PAUSE | PlaybackState.ACTION_PLAY_PAUSE
-                | PlaybackState.ACTION_STOP | PlaybackState.ACTION_SKIP_TO_NEXT | PlaybackState.ACTION_SKIP_TO_PREVIOUS;
+                | PlaybackState.ACTION_STOP;
+        if (episode == null || canStepEpisode(1)) actions |= PlaybackState.ACTION_SKIP_TO_NEXT;
+        if (episode == null || canStepEpisode(-1)) actions |= PlaybackState.ACTION_SKIP_TO_PREVIOUS;
         if (!t.radio) actions |= PlaybackState.ACTION_SEEK_TO;
         s.setPlaybackState(new PlaybackState.Builder()
                 .setActions(actions)

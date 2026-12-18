@@ -257,10 +257,10 @@ final class ProPlayerPage implements PlayerEngine.Listener {
         listMode.addView(content, clp);
         buildTable();
         settingsBox = buildSettingsBox();
-        podcasts = new PodcastsPage(ctx, engine, io, main, accent, episode -> {
+        podcasts = new PodcastsPage(ctx, engine, io, main, accent, (episode, episodeQueue) -> {
             externalPlayback = false;
             preferLocalPlayback = true;
-            engine.playEpisode(episode);
+            engine.playEpisode(episode, episodeQueue);
         });
         content.addView(podcasts.view(), match());
         content.addView(tableBox, match());
@@ -1083,13 +1083,15 @@ final class ProPlayerPage implements PlayerEngine.Listener {
                     s(isBig ? R.string.podcasts_forward : R.string.player_next));
             stop = new ProPlayerViews.IconButton(ctx, "stop", bs, 24, s(R.string.player_stop));
             prev.setOnClickListener(v -> {
-                if (isBig && ps.subTab != PlayerStore.SUB_WEB) jumpPlayback(-15000);
+                if (isBig && ps.subTab != PlayerStore.SUB_WEB
+                        && (showingExternalPlayback || !engine.onPodcast())) jumpPlayback(-15000);
                 else transport(PlaybackState.ACTION_SKIP_TO_PREVIOUS, engine::previous);
             });
             pause.setOnClickListener(v -> transport(PlaybackState.ACTION_PAUSE, engine::pause));
             play.setOnClickListener(v -> transport(PlaybackState.ACTION_PLAY, ProPlayerPage.this::playPressed));
             next.setOnClickListener(v -> {
-                if (isBig && ps.subTab != PlayerStore.SUB_WEB) jumpPlayback(30000);
+                if (isBig && ps.subTab != PlayerStore.SUB_WEB
+                        && (showingExternalPlayback || !engine.onPodcast())) jumpPlayback(30000);
                 else transport(PlaybackState.ACTION_SKIP_TO_NEXT, engine::next);
             });
             stop.setOnClickListener(v -> transport(PlaybackState.ACTION_STOP, engine::stop));
@@ -1194,17 +1196,17 @@ final class ProPlayerPage implements PlayerEngine.Listener {
             n.format.setVisibility(pod && !status ? View.GONE : View.VISIBLE);
             n.podcastTime.setVisibility(pod && !status ? View.VISIBLE : View.GONE);
             boolean web = ps.subTab == PlayerStore.SUB_WEB;
-            n.prev.setContentDescription(s(web ? R.string.player_prev : R.string.podcasts_back));
-            n.next.setContentDescription(s(web ? R.string.player_next : R.string.podcasts_forward));
+            n.prev.setContentDescription(s(pod ? R.string.podcasts_previous_episode : web ? R.string.player_prev : R.string.podcasts_back));
+            n.next.setContentDescription(s(pod ? R.string.podcasts_next_episode : web ? R.string.player_next : R.string.podcasts_forward));
         }
         if (!n.isBig) {
-            n.prev.setLabel(pod ? s(R.string.podcasts_back_short) : null);
-            n.next.setLabel(pod ? s(R.string.podcasts_forward_short) : null);
+            n.prev.setLabel(pod ? s(R.string.player_rwd) : null);
+            n.next.setLabel(pod ? s(R.string.player_ffw) : null);
             n.pause.setLabel(pod ? s(R.string.player_pause) : null);
             n.play.setLabel(pod ? s(R.string.player_play) : null);
             n.stop.setLabel(pod ? s(R.string.player_stop) : null);
-            n.prev.setIcon(pod ? "fast_rewind" : "skip_previous", s(pod ? R.string.podcasts_back : R.string.player_prev));
-            n.next.setIcon(pod ? "fast_forward" : "skip_next", s(pod ? R.string.podcasts_forward : R.string.player_next));
+            n.prev.setIcon(pod ? "fast_rewind" : "skip_previous", s(pod ? R.string.podcasts_previous_episode : R.string.player_prev));
+            n.next.setIcon(pod ? "fast_forward" : "skip_next", s(pod ? R.string.podcasts_next_episode : R.string.player_next));
         }
         n.speed.setLabel(pod ? s(R.string.podcasts_speed_short) : null);
         n.shuffle.setVisibility(pod ? View.GONE : View.VISIBLE);
@@ -3149,7 +3151,10 @@ final class ProPlayerPage implements PlayerEngine.Listener {
             }
             for (View control : new View[]{n.prev, n.pause, n.play, n.next, n.stop, n.shuffle, n.repeat,
                     n.volume, n.volBtn}) control.setEnabled(true);
-            if (n.isBig) {
+            if (engine.onPodcast()) {
+                n.prev.setEnabled(engine.canStepEpisode(-1));
+                n.next.setEnabled(engine.canStepEpisode(1));
+            } else if (n.isBig) {
                 boolean canJump = t != null && !t.radio && engine.durationMs() > 0;
                 n.prev.setEnabled(canJump);
                 n.next.setEnabled(canJump);

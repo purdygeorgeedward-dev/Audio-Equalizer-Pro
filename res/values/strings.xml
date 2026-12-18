@@ -500,6 +500,8 @@
     <string name="podcasts_cancel_download">Stop download</string>
     <string name="podcasts_download_failed">The episode download didn’t finish.</string>
     <string name="podcasts_offline_saved">Can’t reach this show’s feed. Showing its episodes saved on your phone.</string>
+    <string name="podcasts_previous_episode">Previous episode</string>
+    <string name="podcasts_next_episode">Next episode</string>
     <string name="podcasts_back_short">−15s</string>
     <string name="podcasts_forward_short">+30s</string>
     <string name="podcasts_back">Back 15s</string>

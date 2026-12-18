@@ -39,7 +39,7 @@ import java.util.Set;
 final class PodcastsPage {
     private final Context ctx;
     private final PlayerEngine engine;
-    private final java.util.function.Consumer<PlayerQueue.Track> playEpisode;
+    private final java.util.function.BiConsumer<PlayerQueue.Track, List<PlayerQueue.Track>> playEpisode;
     private final PlayerStore store;
     private final Executor io;
     private final Handler main;
@@ -107,7 +107,7 @@ final class PodcastsPage {
     private final EditText searchField;
 
     PodcastsPage(Context ctx, PlayerEngine engine, Executor io, Handler main, int accent,
-                 java.util.function.Consumer<PlayerQueue.Track> playEpisode) {
+                 java.util.function.BiConsumer<PlayerQueue.Track, List<PlayerQueue.Track>> playEpisode) {
         this.ctx = ctx;
         this.engine = engine;
         this.playEpisode = playEpisode;
@@ -252,7 +252,7 @@ final class PodcastsPage {
             if (selectedFeed == null) {
                 if (index < addresses.size()) openFeed(addresses.get(index), rows.get(index).split("\n", 2)[0], false);
             } else if (index < episodes.size()) {
-                playEpisode.accept(episodes.get(index));
+                playEpisode.accept(episodes.get(index), episodes);
             }
         });
         // 2026-12-14: long press on a show row (search results, My Shows) offers the same menu as a cover.
@@ -309,7 +309,7 @@ final class PodcastsPage {
         chartGrid.setAdapter(chartAdapter);
         chartGrid.setOnItemClickListener((parent, tile, index, id) -> {
             if (selectedFeed != null) {
-                if (index < episodes.size()) playEpisode.accept(episodes.get(index));
+                if (index < episodes.size()) playEpisode.accept(episodes.get(index), episodes);
                 return;
             }
             List<PodcastDirectory.Show> choices = gridShows();
@@ -682,7 +682,7 @@ final class PodcastsPage {
                 ? R.string.podcasts_download : R.string.podcasts_cancel_download);
         menu.setOnMenuItemClickListener(item -> {
             if (item.getItemId() == playItem) {
-                playEpisode.accept(episode);
+                playEpisode.accept(episode, episodes);
                 return true;
             }
             if (item.getItemId() != downloadItem) return false;
