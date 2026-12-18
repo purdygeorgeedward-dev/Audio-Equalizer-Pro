@@ -68,7 +68,8 @@ final class WebDeckIcons {
             BitmapFactory.Options options = new BitmapFactory.Options();
             options.inScaled = false;
             Bitmap bitmap = BitmapFactory.decodeStream(input, null, options);
-            if (bitmap == null || bitmap.getWidth() != ARTWORK_PX || bitmap.getHeight() != ARTWORK_PX) return null;
+            if (bitmap == null || bitmap.getWidth() > ARTWORK_PX || bitmap.getHeight() > ARTWORK_PX
+                    || Math.min(bitmap.getWidth(), bitmap.getHeight()) < 24) return null;
             bitmap.setDensity(Bitmap.DENSITY_NONE);
             return bitmap;
         } catch (IOException ignored) {

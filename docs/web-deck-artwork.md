@@ -2,11 +2,11 @@
 
 The catalog includes 100 preset browser destinations, curated for playback rather than ranked by traffic. The artwork is a separate asset set.
 
-The largest icon target is 512 physical pixels. Bundle 512 × 512 PNG canvases from publisher site artwork, official brand packs, or the linked vectors. Raster assets are only reduced, never enlarged; a transparent canvas keeps original proportions. A missing mark shows clean system-rendered initials rather than a low-resolution favicon. No artwork is fetched at runtime.
+The largest icon target is 512 physical pixels. Full-sized marks use 512 × 512 PNG canvases from publisher artwork, brand packs or the linked vectors. Smaller publisher marks are bundled at original resolution and enlarged with nearest-neighbor sampling when a tile exceeds that size. Their proportions are preserved. Initials are used only where suitable artwork is still missing. No artwork is fetched at runtime.
 
 Brand marks belong to their respective owners and identify the linked service. Source references are not a representation of clearance for redistribution; review the brand guidelines before distributing. See the [Simple Icons disclaimer](https://github.com/simple-icons/simple-icons/blob/develop/DISCLAIMER.md) for the vector collection.
 
-Bundled artwork: **62**. Text fallback: **38**.
+Bundled artwork: **87**. Text fallback: **13**.
 
 | Preset | Source | Asset guidance |
 |---|---|---|
@@ -72,7 +72,34 @@ Bundled artwork: **62**. Text fallback: **38**.
 | Dropout | [Artwork](https://github.com/homarr-labs/dashboard-icons/blob/a3b1928ca23eb004d33577c7473474aeb0d58bef/svg/dropout.svg) | Dashboard Icons; Apache-2.0 collection; mark recognizability only |
 | MLB.TV | [Artwork](https://github.com/homarr-labs/dashboard-icons/blob/a3b1928ca23eb004d33577c7473474aeb0d58bef/svg/mlb-tv.svg) | Dashboard Icons; Apache-2.0 collection; mark recognizability only |
 | JioHotstar | [Artwork](https://github.com/homarr-labs/dashboard-icons/blob/a3b1928ca23eb004d33577c7473474aeb0d58bef/png/jiohotstar.png) | Dashboard Icons; Apache-2.0 collection; mark recognizability only |
+| ABC iview | [Artwork](https://iview.abc.net.au/images/touchicon.png) | Publisher asset, original 400 × 400 px |
+| ABEMA | [Artwork](https://image.p-c2-x.abema-tv.com/image/assets/img_icon.png?height=180&quality=75&version=20200413&width=180) | Publisher asset, original 180 × 180 px |
+| Amazon Music | [Artwork](https://m.media-amazon.com/images/G/01/music/logo/1.0/smile_256x256.png) | Publisher asset, original 256 × 256 px |
+| BritBox | [Artwork](https://www.britbox.com/Content/img/favicon/favicon-v2.ico) | Publisher asset, original 256 × 256 px |
+| Fandango at Home | [Artwork](https://athome.fandango.com/images/favicons/android-chrome-256x256.png?v=3) | Publisher asset, original 256 × 256 px |
+| France.tv | [Artwork](https://www.france.tv/favicons/favicon-192.png) | Publisher asset, original 192 × 192 px |
+| Globoplay | [Artwork](https://globoplay.globo.com/favicon.ico) | Publisher asset, original 48 × 48 px |
+| Jamendo | [Artwork](https://www.jamendo.com/Client/assets/toolkit/images/icon/android-chrome-192x192.994137531.png) | Publisher asset, original 192 × 192 px |
+| LibriVox | [Artwork](https://librivox.org/wp-content/themes/librivox/favicon.ico) | Publisher asset, original 32 × 32 px |
+| Movies Anywhere | [Artwork](https://moviesanywhere.com/apple-touch-icon.png) | Publisher asset, original 180 × 180 px |
+| NASA+ | [Artwork](https://plus.nasa.gov/wp-content/uploads/2023/03/cropped-nasa-png-placeholder.png?w=192) | Publisher asset, original 192 × 192 px |
+| National Film Board of Canada | [Artwork](https://assets.nfbcdn.ca/static/norman/favicon.ba446bfbed40.ico) | Publisher asset, original 256 × 256 px |
+| Rakuten TV | [Artwork](https://prod-kuato.rakuten.tv/favicon.ico) | Publisher asset, original 64 × 64 px |
+| Rakuten Viki | [Artwork](https://1.viki.io/a/vwk8s-svelte/_app/immutable/assets/apple-touch-icon-192x192.DaKB6Rfm.png) | Publisher asset, original 192 × 192 px |
+| SBS On Demand | [Artwork](https://www.sbs.com.au/ondemand/favicons/favicon.svg) | Publisher asset, original 512 × 512 px |
+| Shudder | [Artwork](https://images.amcsvod.io/sh/favicon.png?w=196&auto=format,compress) | Publisher asset, original 196 × 196 px |
+| Sling Freestream | [Artwork](https://www.sling.com/content/dam/sling-tv/icons/favicon.ico) | Publisher asset, original 144 × 144 px |
+| Sony LIV | [Artwork](https://www.sonyliv.com/favicon.ico) | Publisher asset, original 54 × 35 px |
+| The Criterion Channel | [Artwork](https://www.criterionchannel.com/apple-icon.png) | Publisher asset, original 180 × 180 px |
+| U-NEXT | [Artwork](https://video.unext.jp/android-icon.png) | Publisher asset, original 192 × 192 px |
+| Udio | [Artwork](https://www.udio.com/favicon.ico?favicon.2fjj5kpqr5_sf.ico) | Publisher asset, original 256 × 256 px |
+| ViX | [Artwork](https://vix.com/assets/externals/favicon.ico) | Publisher asset, original 96 × 96 px |
+| Viu | [Artwork](https://www.viu.com/apple-touch-icon.png) | Publisher asset, original 180 × 180 px |
+| Xumo Play | [Artwork](https://play.xumo.com/favicons/favicon-196x196.png) | Publisher asset, original 196 × 196 px |
+| iQIYI | [Artwork](https://www.iq.com/favicon.ico) | Publisher asset, original 288 × 288 px |
 
 ## Text fallback
 
-Amazon Music, Jamendo, JioSaavn, Xumo Play, Sling Freestream, Kanopy, ESPN, NFL+, UFC Fight Pass, Rakuten Viki, iQIYI, Viu, Rakuten TV, ARTE, France.tv, Udio, LibriVox, Naxos Music Library, nugs.net, The Criterion Channel, BBC iPlayer, CBC Gem, ABC iview, SBS On Demand, Fandango at Home, ViX, Globoplay, Sony LIV, ZEE5, ABEMA, U-NEXT, Youku, Shudder, BritBox, Movies Anywhere, Filmin, National Film Board of Canada, NASA+.
+JioSaavn, Kanopy, ESPN, NFL+, UFC Fight Pass, ARTE, Naxos Music Library, nugs.net, BBC iPlayer, CBC Gem, ZEE5, Youku, Filmin.
+
+ARTE publishes a logo pack but explicitly requires prior authorization. JioSaavn's brand guide requires written approval for the standalone icon. Those sites use text here; no authorization requests have been sent.

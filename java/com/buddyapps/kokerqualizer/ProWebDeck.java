@@ -8,7 +8,11 @@ import android.content.pm.PackageManager;
 import android.content.pm.ResolveInfo;
 import android.net.Uri;
 import android.content.res.ColorStateList;
+import android.graphics.Bitmap;
+import android.graphics.Canvas;
 import android.graphics.Color;
+import android.graphics.Paint;
+import android.graphics.RectF;
 import android.graphics.drawable.GradientDrawable;
 import android.graphics.drawable.RippleDrawable;
 import android.text.Editable;
@@ -25,7 +29,6 @@ import android.widget.BaseAdapter;
 import android.widget.EditText;
 import android.widget.GridView;
 import android.widget.FrameLayout;
-import android.widget.ImageView;
 import android.widget.LinearLayout;
 import android.widget.TextView;
 
@@ -269,9 +272,38 @@ final class ProWebDeck {
         }
     }
 
+    private static final class SiteIcon extends View {
+        private final Paint paint = new Paint();
+        private final RectF target = new RectF();
+        private Bitmap bitmap;
+
+        SiteIcon(Context context) { super(context); }
+
+        void setBitmap(Bitmap value) {
+            bitmap = value;
+            invalidate();
+        }
+
+        @Override protected void onDraw(Canvas canvas) {
+            super.onDraw(canvas);
+            if (bitmap == null || getWidth() == 0 || getHeight() == 0) return;
+            int w = bitmap.getWidth();
+            int h = bitmap.getHeight();
+            float scale = Math.min(getWidth() / (float) w, getHeight() / (float) h);
+            int drawW = Math.min(getWidth(), Math.round(w * scale));
+            int drawH = Math.min(getHeight(), Math.round(h * scale));
+            int x = (getWidth() - drawW) / 2;
+            int y = (getHeight() - drawH) / 2;
+            target.set(x, y, x + drawW, y + drawH);
+            // Smaller original icons stay readable when enlarged: nearest-neighbor, not blur.
+            paint.setFilterBitmap(scale < 1f);
+            canvas.drawBitmap(bitmap, null, target, paint);
+        }
+    }
+
     private final class SiteTile extends LinearLayout {
         final FrameLayout badge;
-        final ImageView icon;
+        final SiteIcon icon;
         final TextView initials, name;
 
         SiteTile() {
@@ -286,9 +318,7 @@ final class ProWebDeck {
             initials = ProPages.label(activity, "", 14f, Color.WHITE, 0);
             initials.setGravity(Gravity.CENTER);
             badge.addView(initials, new FrameLayout.LayoutParams(-1, -1));
-            icon = new ImageView(activity);
-            // Fill the available square when downsampling; never enlarge a bitmap.
-            icon.setScaleType(ImageView.ScaleType.CENTER_INSIDE);
+            icon = new SiteIcon(activity);
 
             badge.addView(icon, new FrameLayout.LayoutParams(-1, -1));
             name = ProPages.label(activity, "", 13f, ProTheme.TEXT, 0);
@@ -327,12 +357,12 @@ final class ProWebDeck {
             initials.setText(letters.toUpperCase(java.util.Locale.ROOT));
             initials.setVisibility(View.VISIBLE);
             icon.setVisibility(View.INVISIBLE);
-            icon.setImageDrawable(null);
+            icon.setBitmap(null);
             String key = WebDeckSites.iconKey(site.name);
             icon.setTag(key);
             icons.load(key, bitmap -> {
                 if (bitmap == null || !key.equals(icon.getTag())) return;
-                icon.setImageBitmap(bitmap);
+                icon.setBitmap(bitmap);
                 icon.setVisibility(View.VISIBLE);
                 initials.setVisibility(View.INVISIBLE);
             });
