@@ -110,7 +110,7 @@ final class ProPlayerViews {
         protected void onDraw(Canvas c) {
             float tr = thumbR();
             float cy = getHeight() / 2f;
-            float th = 6 * d;
+            float th = 4f * d;
             r.set(tr, cy - th / 2f, getWidth() - tr, cy + th / 2f);
             c.drawRoundRect(r, th / 2f, th / 2f, track);
             c.drawRoundRect(r, th / 2f, th / 2f, rim);
@@ -131,7 +131,7 @@ final class ProPlayerViews {
             float start = left + tr, end = left + getWidth() - tr;
             if (start >= end) return;
             haloClip.reset();
-            float railR = 4f * d;
+            float railR = 3f * d;
             haloClip.addRoundRect(start, cy - railR, end, cy + railR, railR, railR, Path.Direction.CW);
             if (enabledLook) {
                 haloClip.addCircle(start + (end - start) * value, cy, tr, Path.Direction.CW);
