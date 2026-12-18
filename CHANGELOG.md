@@ -7,6 +7,13 @@ All notable changes to **Audio Everything Pro** (formerly **Audio Equalizer Pro*
 
 ## [Unreleased]
 
+## [1.0.0-beta.53] - 2026-12-18
+
+- Redesign the Web deck as one black panel with a four-column default, pinch zoom, category filters, and 102 browser shortcuts including the new News category.
+- Bundle high-resolution logo artwork; refine contrast on nine marks and use the painted Pandora P and the Peacock app mark.
+- Route RWD/FFW to previous/next on the external Now Playing session when supported, regardless of the selected deck category.
+- Restore the timeline’s previous width without changing seek gestures or source-volume behavior.
+
 ## [1.0.0-beta.52] - 2026-12-18
 
 - Refine the Now Playing recessed metallic edge without changing layout or playback behavior.

@@ -120,7 +120,7 @@ final class ProWebDeck {
         gridBox.setClipChildren(true);
         panel.addView(gridBox, new LinearLayout.LayoutParams(-1, 0, 1f));
         grid = new SiteGrid();
-        grid.setNumColumns(3);
+        grid.setNumColumns(4);
         grid.setColumnWidth(dp(90));
         grid.setHorizontalSpacing(dp(6));
         grid.setVerticalSpacing(dp(6));
@@ -449,7 +449,7 @@ final class ProWebDeck {
         @Override protected void onMeasure(int widthSpec, int heightSpec) {
             int width = MeasureSpec.getSize(widthSpec);
             int inner = Math.max(1, width - getPaddingLeft() - getPaddingRight());
-            int square = Math.min(inner, WebDeckIcons.ARTWORK_PX);
+            int square = Math.min(Math.max(1, Math.round(inner * 0.9f)), WebDeckIcons.ARTWORK_PX);
             ViewGroup.LayoutParams badgeSize = badge.getLayoutParams();
             badgeSize.width = square;
             badgeSize.height = square;

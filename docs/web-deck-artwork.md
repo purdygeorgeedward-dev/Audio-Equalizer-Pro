@@ -6,7 +6,7 @@ The largest icon target is 512 physical pixels. Compatible SVG originals are com
 
 Brand marks belong to their respective owners and identify the linked service. Source references are not a representation of clearance for redistribution; review the brand guidelines before distributing. See the [Simple Icons disclaimer](https://github.com/simple-icons/simple-icons/blob/develop/DISCLAIMER.md) for the vector collection.
 
-Bundled artwork: **91** (48 native vectors and 43 bitmaps). Text fallback: **11**.
+Bundled artwork: **91** (46 native vectors and 45 bitmaps). Text fallback: **11**.
 
 | Preset | Source | Asset guidance |
 |---|---|---|
@@ -42,7 +42,7 @@ Bundled artwork: **91** (48 native vectors and 43 bitmaps). Text fallback: **11*
 | Netflix | [Artwork](https://github.com/simple-icons/simple-icons/blob/f2d2ed1f1615f6a07958b923cad9454c6961e352/icons/netflix.svg) | [Brand guidelines](https://brand.netflix.com/en/assets/logos) | **Vector.**
 | Niconico | [Artwork](https://github.com/simple-icons/simple-icons/blob/f2d2ed1f1615f6a07958b923cad9454c6961e352/icons/niconico.svg) | See artwork source | **Vector.**
 | PBS | [Artwork](https://www.pbs.org/favicons/favicon.svg) | See artwork source | **Vector.**
-| Pandora | [Artwork](https://github.com/simple-icons/simple-icons/blob/f2d2ed1f1615f6a07958b923cad9454c6961e352/icons/pandora.svg) | See artwork source | **Vector.**
+| Pandora | [App icon](https://play.google.com/store/apps/details?id=com.pandora.android) | Publisher listing | **Raster.** Preview treatment removes the app icon’s white backing. |
 | Paramount+ | [Artwork](https://github.com/simple-icons/simple-icons/blob/f2d2ed1f1615f6a07958b923cad9454c6961e352/icons/paramountplus.svg) | See artwork source | **Vector.**
 | Plex | [Artwork](https://github.com/simple-icons/simple-icons/blob/f2d2ed1f1615f6a07958b923cad9454c6961e352/icons/plex.svg) | [Brand guidelines](https://brand.plex.tv) | **Vector.**
 | Pluto TV | [Artwork](https://pluto.tv/favicon/og_logo.png) | See artwork source |
@@ -68,7 +68,7 @@ Bundled artwork: **91** (48 native vectors and 43 bitmaps). Text fallback: **11*
 | YouTube TV | [Artwork](https://github.com/simple-icons/simple-icons/blob/f2d2ed1f1615f6a07958b923cad9454c6961e352/icons/youtubetv.svg) | See artwork source | **Vector.**
 | ZDF | [Artwork](https://www.zdf.de/apple-icon?6e797adc473bc6b8) | See artwork source |
 | Prime Video | [Artwork](https://github.com/homarr-labs/dashboard-icons/blob/a3b1928ca23eb004d33577c7473474aeb0d58bef/svg/prime-video-alt-dark.svg) | Dashboard Icons; Apache-2.0 collection; mark recognizability only | **Vector.**
-| Peacock | [Artwork](https://github.com/homarr-labs/dashboard-icons/blob/a3b1928ca23eb004d33577c7473474aeb0d58bef/svg/peacock.svg) | Dashboard Icons; Apache-2.0 collection; mark recognizability only | **Vector.**
+| Peacock | [App icon](https://play.google.com/store/apps/details?id=com.peacocktv.peacockandroid) | Publisher listing | **Raster.** Uses the P and colored dots app mark. |
 | Dropout | [Artwork](https://github.com/homarr-labs/dashboard-icons/blob/a3b1928ca23eb004d33577c7473474aeb0d58bef/svg/dropout.svg) | Dashboard Icons; Apache-2.0 collection; mark recognizability only | **Vector.**
 | MLB.TV | [Artwork](https://github.com/homarr-labs/dashboard-icons/blob/a3b1928ca23eb004d33577c7473474aeb0d58bef/svg/mlb-tv.svg) | Dashboard Icons; Apache-2.0 collection; mark recognizability only | **Vector.**
 | JioHotstar | [Artwork](https://github.com/homarr-labs/dashboard-icons/blob/a3b1928ca23eb004d33577c7473474aeb0d58bef/png/jiohotstar.png) | Dashboard Icons; Apache-2.0 collection; mark recognizability only |
@@ -109,3 +109,5 @@ JioSaavn, Kanopy, ESPN, UFC Fight Pass, ARTE, Naxos Music Library, nugs.net, CBC
 ARTE publishes a logo pack but explicitly requires prior authorization. JioSaavn's brand guide requires written approval for the standalone icon. Those sites use text here; no authorization requests have been sent.
 
 Hoopla uses an SVG filter that Android vector drawables cannot reproduce, so it keeps its 512 px rendition.
+
+Dark-panel variants use white interior fills for YouTube, Apple Music, Twitch, YouTube Music, Amazon Music, Reddit, Facebook, Rumble, and DW. These are app presentation treatments, not claims of brand-owner approval.

@@ -8,6 +8,7 @@ This is a record of source versions and test builds, not a list of published rel
 
 | Version as recorded | Android code | Source | What changed | Build evidence |
 |---|---:|---|---|---|
+| [1.0.0-beta.53](v1.0.0-beta.53.md) | 100 | `release-1.0.0-beta.53` | Four-column Web deck, logo revisions, Now Playing skips, and restored timeline width. | Owner build candidate |
 | [1.0.0-beta.52](v1.0.0-beta.52.md) | 99 | `release-1.0.0-beta.52` | Subtler recessed edges in Now Playing. | Owner build candidate |
 | [1.0.0-beta.51](v1.0.0-beta.51.md) | 98 | `release-1.0.0-beta.51` | Frameless max artwork, Web and podcast skips, and input refinements. | [CI #70 passed](https://github.com/purdygeorgeedward-dev/Audio-Everything-Pro/actions/runs/50245391644) |
 | [1.0.0-beta.46](v1.0.0-beta.46.md) | 93 | `release-1.0.0-beta.46` | Square picture box and consistent labeled tape-deck controls. | CI pending |
