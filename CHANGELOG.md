@@ -7,6 +7,8 @@ All notable changes to **Audio Everything Pro** (formerly **Audio Equalizer Pro*
 
 ## [Unreleased]
 
+- The little Now Playing slider controls Android media volume in every playback mode, including external apps. The existing mute button behavior is unchanged.
+
 ## [1.0.0-beta.53] - 2026-12-18
 
 - Redesign the Web deck as one black panel with a four-column default, pinch zoom, category filters, and 102 browser shortcuts including the new News category.

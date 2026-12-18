@@ -188,7 +188,10 @@ final class ProPlayerPage implements PlayerEngine.Listener {
             // 2026-12-13: Web mode keeps checking even while the built-in player plays.
             if (root.hasWindowFocus() && (showingExternalPlayback || !engine.isPlaying()
                     || ps.subTab == PlayerStore.SUB_WEB)) syncNow();
-            else updateTime();
+            else {
+                updateTime();
+                syncMediaVolumeSlider();
+            }
             updateTempoLine();  // 2026-12-15: live BPM shows up as soon as a steady beat is heard
             main.postDelayed(this, 500);
         }
@@ -1127,10 +1130,10 @@ final class ProPlayerPage implements PlayerEngine.Listener {
             volBtn = new ProPlayerViews.IconButton(ctx, "volume_up", 40, 22, s(R.string.player_volume)).accentRest();
             volBtn.setOnClickListener(v -> toggleMute());
             volumeRow.addView(volBtn);
-            volume = new ProPlayerViews.SteelSlider(ctx, s(R.string.player_volume));
+            volume = new ProPlayerViews.SteelSlider(ctx, s(R.string.player_media_volume));
             volume.setListener(new ProPlayerViews.SteelSlider.Listener() {
-                @Override public void onSliding(float v) { engine.setVolume(v); syncVolume(); }
-                @Override public void onSlid(float v) { engine.setVolume(v); engine.saveVolume(); syncVolume(); }
+                @Override public void onSliding(float v) { setMediaVolume(v); }
+                @Override public void onSlid(float v) { setMediaVolume(v); }
             });
             LinearLayout.LayoutParams vlp = new LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.WRAP_CONTENT, 1f);
             vlp.leftMargin = ProTheme.dpi(ctx, 4);
@@ -3145,7 +3148,7 @@ final class ProPlayerPage implements PlayerEngine.Listener {
                 b.setAccent(accent);
             }
             for (View control : new View[]{n.prev, n.pause, n.play, n.next, n.stop, n.shuffle, n.repeat,
-                    n.volume, n.volBtn}) control.setEnabled(true);
+                    n.volBtn}) control.setEnabled(true);
             if (engine.onPodcast()) {
                 n.prev.setEnabled(engine.canStepEpisode(-1));
                 n.next.setEnabled(engine.canStepEpisode(1));
@@ -3163,7 +3166,6 @@ final class ProPlayerPage implements PlayerEngine.Listener {
             n.repeat.setLit(r != PlayerQueue.REPEAT_OFF);
             n.seek.setLive(t != null && t.radio);
             n.seek.setEnabled(t == null || !t.radio);
-            if (!n.volume.isDragging()) n.volume.setValue(ps.volume);
             if (n.vuPanel != null) {
                 n.vuPanel.setAccent(accent);
                 n.vuL.setAccent(accent);
@@ -3337,13 +3339,13 @@ final class ProPlayerPage implements PlayerEngine.Listener {
                 n.pause.setLit(state != null && state.getState() == PlaybackState.STATE_PAUSED);
                 n.shuffle.setEnabled(false);
                 n.repeat.setEnabled(false);
-                n.volume.setEnabled(false);
                 n.volBtn.setEnabled(false);
                 for (ProPlayerViews.IconButton button : new ProPlayerViews.IconButton[]{
                         n.modeBtn, n.prev, n.next, n.play, n.pause, n.stop, n.shuffle, n.repeat, n.volBtn}) {
                     button.setAccent(accent);
                 }
             }
+            syncMediaVolumeSlider();
         } catch (RuntimeException e) {
             KokerLog.w("Player", "External media session unavailable", e);
         } finally {
@@ -3419,7 +3421,44 @@ final class ProPlayerPage implements PlayerEngine.Listener {
         return a + "  •  " + b;
     }
 
+    private static final int MEDIA_STREAM = AudioManager.STREAM_MUSIC;
+
+    private void setMediaVolume(float fraction) {
+        AudioManager audio = ctx.getSystemService(AudioManager.class);
+        if (audio != null && !audio.isVolumeFixed()) {
+            int min = audio.getStreamMinVolume(MEDIA_STREAM);
+            int max = audio.getStreamMaxVolume(MEDIA_STREAM);
+            if (max > min) {
+                int target = min + Math.round(fraction * (max - min));
+                try {
+                    if (audio.getStreamVolume(MEDIA_STREAM) != target
+                            || (target > min && audio.isStreamMute(MEDIA_STREAM))) {
+                        audio.setStreamVolume(MEDIA_STREAM, target, 0);
+                    }
+                } catch (SecurityException e) {
+                    KokerLog.w("Player", "Android did not allow the media volume change", e);
+                }
+            }
+        }
+        syncMediaVolumeSlider();
+    }
+
+    private void syncMediaVolumeSlider() {
+        AudioManager audio = ctx.getSystemService(AudioManager.class);
+        int min = audio == null ? 0 : audio.getStreamMinVolume(MEDIA_STREAM);
+        int max = audio == null ? 0 : audio.getStreamMaxVolume(MEDIA_STREAM);
+        boolean adjustable = audio != null && !audio.isVolumeFixed() && max > min;
+        float value = audio == null || max <= min || audio.isStreamMute(MEDIA_STREAM) ? 0f
+                : (audio.getStreamVolume(MEDIA_STREAM) - min) / (float) (max - min);
+        for (NowViews n : new NowViews[]{small, big}) {
+            if (n == null) continue;
+            n.volume.setLive(!adjustable);
+            n.volume.setValue(value);
+        }
+    }
+
     private void syncVolume() {
+        syncMediaVolumeSlider();
         for (NowViews n : new NowViews[]{small, big}) {
             if (n == null) continue;
             n.volIcon.setColor(ps.volume > 0.001f ? ProTheme.lighten(accent, 0.1f) : ProTheme.TEXT_MUTED);
