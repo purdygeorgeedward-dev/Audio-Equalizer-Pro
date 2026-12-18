@@ -16,6 +16,8 @@ import android.text.InputType;
 import android.text.TextUtils;
 import android.text.TextWatcher;
 import android.view.Gravity;
+import android.view.MotionEvent;
+import android.view.ScaleGestureDetector;
 import android.view.View;
 import android.view.ViewGroup;
 import android.widget.AbsListView;
@@ -37,7 +39,7 @@ final class ProWebDeck {
     private final TextView back;
     private final TextView status;
     private final TextView access;
-    private final GridView grid;
+    private final SiteGrid grid;
     private final LinearLayout panel;
     private final Tiles tiles = new Tiles();
     private final WebDeckIcons icons;
@@ -103,7 +105,7 @@ final class ProWebDeck {
         FrameLayout gridBox = new FrameLayout(activity);
         gridBox.setClipChildren(true);
         panel.addView(gridBox, new LinearLayout.LayoutParams(-1, 0, 1f));
-        grid = new GridView(activity);
+        grid = new SiteGrid();
         grid.setNumColumns(GridView.AUTO_FIT);
         grid.setColumnWidth(dp(90));
         grid.setHorizontalSpacing(dp(6));
@@ -189,6 +191,63 @@ final class ProWebDeck {
         return d;
     }
 
+    /** Same spread/pinch direction and step as Podcasts, without opening a link on release. */
+    private final class SiteGrid extends GridView {
+        private final ScaleGestureDetector pinch;
+        private boolean multiTouch;
+        private int columnChoice;
+        private int maxColumns = 6;
+
+        SiteGrid() {
+            super(activity);
+            pinch = new ScaleGestureDetector(activity, new ScaleGestureDetector.SimpleOnScaleGestureListener() {
+                private float total;
+                @Override public boolean onScaleBegin(ScaleGestureDetector d) { total = 1f; return true; }
+                @Override public boolean onScale(ScaleGestureDetector d) {
+                    total *= d.getScaleFactor();
+                    if (total > 1.25f || total < 0.8f) {
+                        int actual = columnChoice > 0 ? columnChoice : getNumColumns();
+                        if (actual > 0) {
+                            maxColumns = Math.max(maxColumns, actual);
+                            int next = Math.max(2, Math.min(maxColumns, actual + (total > 1.25f ? -1 : 1)));
+                            if (actual != next && (actual >= 2 || total < 0.8f)) {
+                                int first = getFirstVisiblePosition();
+                                columnChoice = next;
+                                setNumColumns(next);
+                                setSelection(first);
+                            }
+                        }
+                        total = 1f;
+                    }
+                    return true;
+                }
+            });
+            pinch.setQuickScaleEnabled(false);
+            pinch.setStylusScaleEnabled(false);
+        }
+
+        @Override public boolean dispatchTouchEvent(MotionEvent event) {
+            int action = event.getActionMasked();
+            if (action == MotionEvent.ACTION_DOWN) {
+                multiTouch = false;
+            } else if (!multiTouch && event.getPointerCount() > 1) {
+                MotionEvent cancel = MotionEvent.obtain(event);
+                cancel.setAction(MotionEvent.ACTION_CANCEL);
+                try { super.dispatchTouchEvent(cancel); }
+                finally { cancel.recycle(); }
+                multiTouch = true;
+                if (getParent() != null) getParent().requestDisallowInterceptTouchEvent(true);
+            }
+            pinch.onTouchEvent(event);
+            boolean handled = multiTouch || super.dispatchTouchEvent(event);
+            if (action == MotionEvent.ACTION_UP || action == MotionEvent.ACTION_CANCEL) {
+                if (multiTouch && getParent() != null) getParent().requestDisallowInterceptTouchEvent(false);
+                multiTouch = false;
+            }
+            return handled;
+        }
+    }
+
     private final class Tiles extends BaseAdapter {
         private List<WebDeckSites.Site> sites = Collections.emptyList();
         void setSites(List<WebDeckSites.Site> values) {
@@ -208,6 +267,7 @@ final class ProWebDeck {
     }
 
     private final class SiteTile extends LinearLayout {
+        final FrameLayout badge;
         final ImageView icon;
         final TextView initials, name;
 
@@ -216,8 +276,10 @@ final class ProWebDeck {
             setOrientation(VERTICAL);
             setGravity(Gravity.CENTER);
             setPadding(dp(3), dp(6), dp(3), dp(6));
-            setLayoutParams(new AbsListView.LayoutParams(-1, dp(108)));
-            FrameLayout badge = new FrameLayout(activity);
+            setLayoutParams(new AbsListView.LayoutParams(-1, -2));
+            badge = new FrameLayout(activity);
+            badge.setBackground(surface(Color.BLACK, Color.BLACK, 8));
+            badge.setClipToOutline(true);
             badge.setImportantForAccessibility(View.IMPORTANT_FOR_ACCESSIBILITY_NO_HIDE_DESCENDANTS);
             addView(badge, new LinearLayout.LayoutParams(dp(38), dp(38)));
             initials = ProPages.label(activity, "", 14f, Color.WHITE, 0);
@@ -225,7 +287,7 @@ final class ProWebDeck {
             badge.addView(initials, new FrameLayout.LayoutParams(-1, -1));
             icon = new ImageView(activity);
             icon.setScaleType(ImageView.ScaleType.FIT_CENTER);
-            icon.setPadding(dp(5), dp(5), dp(5), dp(5));
+
             badge.addView(icon, new FrameLayout.LayoutParams(-1, -1));
             name = ProPages.label(activity, "", 13f, ProTheme.TEXT, 0);
             name.setGravity(Gravity.CENTER);
@@ -235,8 +297,20 @@ final class ProWebDeck {
             addView(name, ProPages.fullWidth(activity, 4));
         }
 
+        @Override protected void onMeasure(int widthSpec, int heightSpec) {
+            int width = MeasureSpec.getSize(widthSpec);
+            int inner = Math.max(1, width - getPaddingLeft() - getPaddingRight());
+            int square = Math.min(inner, Math.max(1, Math.round(inner * 0.49f)));
+            ViewGroup.LayoutParams badgeSize = badge.getLayoutParams();
+            badgeSize.width = square;
+            badgeSize.height = square;
+            int inset = Math.round(square * 0.09f);
+            if (icon.getPaddingLeft() != inset) icon.setPadding(inset, inset, inset, inset);
+            int height = Math.max(Math.round(width * 1.04f), square + name.getLineHeight() * 2 + dp(22));
+            super.onMeasure(widthSpec, MeasureSpec.makeMeasureSpec(height, MeasureSpec.EXACTLY));
+        }
+
         void bind(WebDeckSites.Site site) {
-            int tint = Color.HSVToColor(new float[]{Math.floorMod(site.name.hashCode(), 360), .49f, .53f});
             setBackground(new RippleDrawable(ColorStateList.valueOf((accent & 0x00ffffff) | 0x40000000),
                     surface(0xff282423, 0xff5d5045, 10), null));
             name.setText(site.name);
@@ -244,7 +318,6 @@ final class ProWebDeck {
             String letters = words.length > 1 ? words[0].substring(0, 1) + words[1].substring(0, 1)
                     : words[0].substring(0, Math.min(2, words[0].length()));
             initials.setText(letters.toUpperCase(java.util.Locale.ROOT));
-            initials.setBackground(surface(tint, tint, 8));
             initials.setVisibility(View.VISIBLE);
             icon.setVisibility(View.INVISIBLE);
             icon.setImageDrawable(null);
@@ -254,7 +327,7 @@ final class ProWebDeck {
                 if (bitmap == null || !url.equals(icon.getTag())) return;
                 icon.setImageBitmap(bitmap);
                 icon.setVisibility(View.VISIBLE);
-                initials.setText("");
+                initials.setVisibility(View.INVISIBLE);
             });
         }
     }
