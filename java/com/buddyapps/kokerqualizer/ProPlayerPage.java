@@ -1083,13 +1083,13 @@ final class ProPlayerPage implements PlayerEngine.Listener {
                     s(isBig ? R.string.podcasts_forward : R.string.player_next));
             stop = new ProPlayerViews.IconButton(ctx, "stop", bs, 24, s(R.string.player_stop));
             prev.setOnClickListener(v -> {
-                if (isBig) jumpPlayback(-15000);
+                if (isBig && ps.subTab != PlayerStore.SUB_WEB) jumpPlayback(-15000);
                 else transport(PlaybackState.ACTION_SKIP_TO_PREVIOUS, engine::previous);
             });
             pause.setOnClickListener(v -> transport(PlaybackState.ACTION_PAUSE, engine::pause));
             play.setOnClickListener(v -> transport(PlaybackState.ACTION_PLAY, ProPlayerPage.this::playPressed));
             next.setOnClickListener(v -> {
-                if (isBig) jumpPlayback(30000);
+                if (isBig && ps.subTab != PlayerStore.SUB_WEB) jumpPlayback(30000);
                 else transport(PlaybackState.ACTION_SKIP_TO_NEXT, engine::next);
             });
             stop.setOnClickListener(v -> transport(PlaybackState.ACTION_STOP, engine::stop));
@@ -1193,6 +1193,9 @@ final class ProPlayerPage implements PlayerEngine.Listener {
             setTopGap(n.specBox, ProTheme.dpi(ctx, pod ? 2 : 4));
             n.format.setVisibility(pod && !status ? View.GONE : View.VISIBLE);
             n.podcastTime.setVisibility(pod && !status ? View.VISIBLE : View.GONE);
+            boolean web = ps.subTab == PlayerStore.SUB_WEB;
+            n.prev.setContentDescription(s(web ? R.string.player_prev : R.string.podcasts_back));
+            n.next.setContentDescription(s(web ? R.string.player_next : R.string.podcasts_forward));
         }
         if (!n.isBig) {
             n.prev.setLabel(pod ? s(R.string.podcasts_back_short) : null);
@@ -3212,7 +3215,9 @@ final class ProPlayerPage implements PlayerEngine.Listener {
     }
 
     private void transport(long action, Runnable local) {
-        if (!showingExternalPlayback) {
+        boolean webTrackStep = ps.subTab == PlayerStore.SUB_WEB
+                && (action == PlaybackState.ACTION_SKIP_TO_PREVIOUS || action == PlaybackState.ACTION_SKIP_TO_NEXT);
+        if (!showingExternalPlayback && !webTrackStep) {
             local.run();
             return;
         }
@@ -3308,8 +3313,9 @@ final class ProPlayerPage implements PlayerEngine.Listener {
                     n.seek.setEnabled(false);
                     n.seek.setValue(0f);
                 }
-                n.prev.setEnabled(n.isBig ? externalCanSeek : (actions & PlaybackState.ACTION_SKIP_TO_PREVIOUS) != 0);
-                n.next.setEnabled(n.isBig ? externalCanSeek : (actions & PlaybackState.ACTION_SKIP_TO_NEXT) != 0);
+                boolean useTrackSkip = !n.isBig || ps.subTab == PlayerStore.SUB_WEB;
+                n.prev.setEnabled(useTrackSkip ? (actions & PlaybackState.ACTION_SKIP_TO_PREVIOUS) != 0 : externalCanSeek);
+                n.next.setEnabled(useTrackSkip ? (actions & PlaybackState.ACTION_SKIP_TO_NEXT) != 0 : externalCanSeek);
                 // n.play.setEnabled((actions & PlaybackState.ACTION_PLAY) != 0);
                 // n.pause.setEnabled((actions & PlaybackState.ACTION_PAUSE) != 0);
                 // 2026-12-14: play and pause work whenever another app is shown (see transport()).
