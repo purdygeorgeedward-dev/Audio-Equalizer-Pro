@@ -846,7 +846,7 @@ final class ProPlayerPage implements PlayerEngine.Listener {
                         ViewGroup.LayoutParams.MATCH_PARENT, 0, 1f);
                 alp.topMargin = ProTheme.dpi(ctx, 4);
                 artBox = new FrameLayout(ctx);
-                art.setFrameless();
+                art.useRecessedScreen();
                 artBox.addView(art, match());
                 artSlot = new FrameLayout(ctx) {
                     @Override protected void onMeasure(int widthSpec, int heightSpec) {
@@ -937,6 +937,7 @@ final class ProPlayerPage implements PlayerEngine.Listener {
                 // 2026-12-15 (mockup f): a taller analyzer ("Make the analyzer taller."), the same SpectrumBarsView
                 // as everywhere, with the title in white centred over it ("visualizer with title centered in white").
                 specBox = new FrameLayout(ctx);
+                spectrum.setBackground(new ProPlayerViews.RecessedScreen(ctx, 12, true));
                 specBox.addView(spectrum, match());
                 bigWindow.setGravity(Gravity.CENTER);
                 standardMetadata = bigWindow;

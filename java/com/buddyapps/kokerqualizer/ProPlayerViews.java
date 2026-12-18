@@ -197,6 +197,56 @@ final class ProPlayerViews {
     // =============================================================================================
     // Cover art (or station logo) in a sunken, glowing frame; placeholder when there is none
     // =============================================================================================
+    /** A single directional highlight: dark at the upper-left lip, lighter at the lower-right. */
+    static final class RecessedScreen extends android.graphics.drawable.Drawable {
+        private final Paint edge = new Paint(Paint.ANTI_ALIAS_FLAG);
+        private final Paint face = new Paint(Paint.ANTI_ALIAS_FLAG);
+        private final RectF outline = new RectF();
+        private final float radius, line;
+        private final boolean drawFace;
+
+        RecessedScreen(Context ctx, float radiusDp, boolean drawFace) {
+            float d = ProTheme.dp(ctx, 1f);
+            this.radius = radiusDp * d;
+            this.line = d;
+            this.drawFace = drawFace;
+            edge.setStyle(Paint.Style.STROKE);
+            edge.setStrokeWidth(line);
+        }
+
+        @Override protected void onBoundsChange(android.graphics.Rect bounds) {
+            outline.set(bounds);
+            outline.inset(line / 2f, line / 2f);
+            if (outline.isEmpty()) return;
+            edge.setShader(new LinearGradient(outline.left, outline.top, outline.right, outline.bottom,
+                    new int[]{0xFF17181A, 0xFF2C2D30, 0xFF65676A, 0xFF8A8987},
+                    new float[]{0f, 0.44f, 0.75f, 1f}, Shader.TileMode.CLAMP));
+            if (drawFace) face.setShader(new LinearGradient(0, outline.top, 0, outline.bottom,
+                    0xFF0B0B0C, 0xFF161718, Shader.TileMode.CLAMP));
+        }
+
+        @Override public void draw(Canvas canvas) {
+            if (outline.isEmpty()) return;
+            float r = Math.min(radius - line / 2f, Math.min(outline.width(), outline.height()) / 2f);
+            if (drawFace) canvas.drawRoundRect(outline, r, r, face);
+            canvas.drawRoundRect(outline, r, r, edge);
+        }
+
+        @Override public void setAlpha(int alpha) {
+            face.setAlpha(alpha);
+            edge.setAlpha(alpha);
+            invalidateSelf();
+        }
+
+        @Override public void setColorFilter(android.graphics.ColorFilter filter) {
+            face.setColorFilter(filter);
+            edge.setColorFilter(filter);
+            invalidateSelf();
+        }
+
+        @Override public int getOpacity() { return android.graphics.PixelFormat.TRANSLUCENT; }
+    }
+
     static final class ArtView extends View {
         private final float d;
         private final MetalPanelDrawable well;
@@ -209,7 +259,7 @@ final class ProPlayerViews {
         private boolean radio;
         private int accent = EqStore.DEFAULT_UI_ACCENT;
         private final float radiusDp;
-        private boolean frameless;
+        private boolean recessedScreen;
 
         ArtView(Context ctx, float radiusDp) {
             super(ctx);
@@ -223,9 +273,11 @@ final class ProPlayerViews {
         /** 2026-12-12: the cover shown, for the full-panel cover view. */
         Bitmap bitmap() { return bmp; }
 
-        void setFrameless() {
-            frameless = true;
+        void useRecessedScreen() {
+            recessedScreen = true;
             setBackground(null);
+            // Draw the lip over the art, without making the artwork smaller.
+            setForeground(new RecessedScreen(getContext(), radiusDp, false));
         }
 
         void setArt(Bitmap b, boolean isRadio) {
@@ -252,8 +304,9 @@ final class ProPlayerViews {
 
         @Override
         protected void onDraw(Canvas c) {
-            float inset = frameless ? 0f : 5 * d;
+            float inset = recessedScreen ? 0f : 5 * d;
             box.set(inset, inset, getWidth() - inset, getHeight() - inset);
+            if (box.isEmpty()) return;
             float rad = Math.max(2f, radiusDp * d - inset);
             if (bmp != null && !bmp.isRecycled()) {
                 // centre-crop for covers, fit inside for station logos (often not square)
@@ -282,7 +335,12 @@ final class ProPlayerViews {
                 }
                 return;
             }
-            // Placeholder: a dark disc with an accent glow and a note (or radio) in the middle.
+            // Keep a small dark display behind the idle note, instead of glowing on bare metal.
+            if (recessedScreen) {
+                halo.setShader(null);
+                halo.setColor(0xFF101112);
+                c.drawRoundRect(box, rad, rad, halo);
+            }
             float cx = box.centerX(), cy = box.centerY(), rr = Math.min(box.width(), box.height()) / 2f;
             halo.setShader(new RadialGradient(cx, cy, rr, new int[]{ProTheme.alpha(accent, 70), 0x00000000},
                     null, Shader.TileMode.CLAMP));
