@@ -843,7 +843,7 @@ final class ProPlayerPage implements PlayerEngine.Listener {
                     }
                 };
                 artSlot.addView(artBox, new FrameLayout.LayoutParams(0, 0,
-                        Gravity.BOTTOM | Gravity.CENTER_HORIZONTAL));
+                        Gravity.CENTER));
                 panel.addView(artSlot, alp);
                 art.setOnClickListener(v -> showCoverView(COVER_MUSIC));
                 title.setGravity(Gravity.CENTER);
@@ -2778,7 +2778,7 @@ final class ProPlayerPage implements PlayerEngine.Listener {
         });
         coverView.setClipToOutline(true);
         big.artSlot.addView(coverView, new FrameLayout.LayoutParams(
-                0, 0, Gravity.BOTTOM | Gravity.CENTER_HORIZONTAL));
+                0, 0, Gravity.CENTER));
     }
 
     private android.graphics.Bitmap coverBitmap(int which) {
