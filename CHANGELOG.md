@@ -7,6 +7,14 @@ All notable changes to **Audio Everything Pro** (formerly **Audio Equalizer Pro*
 
 ## [Unreleased]
 
+## [1.0.0-beta.52] - 2026-12-18
+
+- Refine the Now Playing recessed metallic edge without changing layout or playback behavior.
+
+## [1.0.0-beta.51] - 2026-12-17
+
+- Frameless full-width artwork with a pinned analyzer, plus Web and podcast track skips, Web tile pinch zoom, and selectable room-noise capture duration.
+
 ## [1.0.0-beta.46] - 2026-12-17
 
 - Keep the Now Playing picture box square when the top header folds; do not move the analyzer away from the timeline.

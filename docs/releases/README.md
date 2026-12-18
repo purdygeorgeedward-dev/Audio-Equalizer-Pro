@@ -2,12 +2,14 @@
 
 This is a record of source versions and test builds, not a list of published releases. GitHub Actions artifacts are temporary. A passing CI run is not a phone test or a Google Play release. Every entry below is intended to be marked **Pre-release** in GitHub. Each linked note includes the exact target commit, intended tag, title, and Android version code. Tags and release entries are not created by this documentation.
 
-**Latest successful build job:** [beta.43 (code 90), CI #61](https://github.com/purdygeorgeedward-dev/Audio-Everything-Pro/actions/runs/50056680939), December 17. Public GitHub releases are source-only; see the [release procedure](../RELEASING.md).
+**Latest verified build job before this candidate:** [beta.51 (code 98), CI #70](https://github.com/purdygeorgeedward-dev/Audio-Everything-Pro/actions/runs/50245391644). Public GitHub releases are source-only; see the [release procedure](../RELEASING.md).
 
 **GitHub release gaps checked December 13 MST:** beta.14 and beta.18–beta.29 have documented passing builds but no public release entries. Earlier undotted `betaN` versions are historical test records. Keep any backfill source-only and distinguish original build dates from publication dates.
 
 | Version as recorded | Android code | Source | What changed | Build evidence |
 |---|---:|---|---|---|
+| [1.0.0-beta.52](v1.0.0-beta.52.md) | 99 | `release-1.0.0-beta.52` | Subtler recessed edges in Now Playing. | Owner build candidate |
+| [1.0.0-beta.51](v1.0.0-beta.51.md) | 98 | `release-1.0.0-beta.51` | Frameless max artwork, Web and podcast skips, and input refinements. | [CI #70 passed](https://github.com/purdygeorgeedward-dev/Audio-Everything-Pro/actions/runs/50245391644) |
 | [1.0.0-beta.46](v1.0.0-beta.46.md) | 93 | `release-1.0.0-beta.46` | Square picture box and consistent labeled tape-deck controls. | CI pending |
 | [1.0.0-beta.45](v1.0.0-beta.45.md) | 92 | `release-1.0.0-beta.45` | 100 browser shortcuts on the Web lower deck; mode switches stay in the player. | [CI #63 passed](https://github.com/purdygeorgeedward-dev/Audio-Everything-Pro/actions/runs/50080161943) |
 | [1.0.0-beta.44](v1.0.0-beta.44.md) | 91 | `release-1.0.0-beta.44` | Pins the analyzer above the timeline during header folds. | Awaiting owner dispatch |
