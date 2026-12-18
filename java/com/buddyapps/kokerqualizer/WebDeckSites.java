@@ -92,7 +92,33 @@ final class WebDeckSites {
         new Site("Audible", "https://www.audible.com/"),
         new Site("Naxos Music Library", "https://www.naxosmusiclibrary.com/"),
         new Site("nugs.net", "https://www.nugs.net/"),
-        new Site("The Criterion Channel", "https://www.criterionchannel.com/")
+        new Site("The Criterion Channel", "https://www.criterionchannel.com/"),
+        new Site("BBC iPlayer", "https://www.bbc.co.uk/iplayer"),
+        new Site("CBC Gem", "https://gem.cbc.ca/"),
+        new Site("ABC iview", "https://iview.abc.net.au/"),
+        new Site("SBS On Demand", "https://www.sbs.com.au/ondemand/"),
+        new Site("Fandango at Home", "https://athome.fandango.com/"),
+        new Site("ViX", "https://vix.com/"),
+        new Site("Globoplay", "https://globoplay.globo.com/"),
+        new Site("JioHotstar", "https://www.hotstar.com/in"),
+        new Site("Sony LIV", "https://www.sonyliv.com/"),
+        new Site("ZEE5", "https://www.zee5.com/"),
+        new Site("ABEMA", "https://abema.tv/"),
+        new Site("TVer", "https://tver.jp/"),
+        new Site("U-NEXT", "https://video.unext.jp/"),
+        new Site("Youku", "https://www.youku.com/"),
+        new Site("Nebula", "https://nebula.tv/"),
+        new Site("Dropout", "https://watch.dropout.tv/"),
+        new Site("Curiosity Stream", "https://curiositystream.com/"),
+        new Site("Shudder", "https://www.shudder.com/"),
+        new Site("BritBox", "https://www.britbox.com/us/"),
+        new Site("Movies Anywhere", "https://moviesanywhere.com/welcome"),
+        new Site("Veeps", "https://veeps.com/"),
+        new Site("CHZZK", "https://chzzk.naver.com/"),
+        new Site("TVNZ+", "https://www.tvnz.co.nz/"),
+        new Site("Filmin", "https://www.filmin.es/"),
+        new Site("National Film Board of Canada", "https://www.nfb.ca/"),
+        new Site("NASA+", "https://plus.nasa.gov/")
     ));
 
     static List<Site> search(String query) {
@@ -106,12 +132,8 @@ final class WebDeckSites {
         return matches;
     }
 
-    // Only fixed catalog destinations are eligible; fetch the browser icon, not the page.
-    static String faviconUrl(Site site) {
-        try {
-            String host = java.net.URI.create(site.url).getHost();
-            return host == null ? null : "https://" + host + "/favicon.ico";
-        } catch (IllegalArgumentException e) { return null; }
+    static String iconKey(String name) {
+        return name.toLowerCase(Locale.ROOT).replaceAll("[^a-z0-9]+", "_").replaceAll("^_|_$", "");
     }
 
     private WebDeckSites() {}

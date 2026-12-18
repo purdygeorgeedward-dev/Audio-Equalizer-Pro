@@ -91,7 +91,10 @@ final class ProWebDeck {
         panel.setClipChildren(true);
         panel.setClipToPadding(true);
         panel.setPadding(dp(8), dp(6), dp(8), dp(8));
-        panel.setBackground(surface(0xff101011, 0xff776758, 14));
+        GradientDrawable blackPanel = new GradientDrawable();
+        blackPanel.setColor(Color.BLACK);
+        blackPanel.setCornerRadius(dp(14));
+        panel.setBackground(blackPanel);
         panel.setClipToOutline(true);
         LinearLayout.LayoutParams panelSize =
                 new LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, 0, 1f);
@@ -278,15 +281,14 @@ final class ProWebDeck {
             setPadding(dp(3), dp(6), dp(3), dp(6));
             setLayoutParams(new AbsListView.LayoutParams(-1, -2));
             badge = new FrameLayout(activity);
-            badge.setBackground(surface(Color.BLACK, Color.BLACK, 8));
-            badge.setClipToOutline(true);
             badge.setImportantForAccessibility(View.IMPORTANT_FOR_ACCESSIBILITY_NO_HIDE_DESCENDANTS);
             addView(badge, new LinearLayout.LayoutParams(dp(38), dp(38)));
             initials = ProPages.label(activity, "", 14f, Color.WHITE, 0);
             initials.setGravity(Gravity.CENTER);
             badge.addView(initials, new FrameLayout.LayoutParams(-1, -1));
             icon = new ImageView(activity);
-            icon.setScaleType(ImageView.ScaleType.FIT_CENTER);
+            // Fill the available square when downsampling; never enlarge a bitmap.
+            icon.setScaleType(ImageView.ScaleType.CENTER_INSIDE);
 
             badge.addView(icon, new FrameLayout.LayoutParams(-1, -1));
             name = ProPages.label(activity, "", 13f, ProTheme.TEXT, 0);
@@ -300,19 +302,24 @@ final class ProWebDeck {
         @Override protected void onMeasure(int widthSpec, int heightSpec) {
             int width = MeasureSpec.getSize(widthSpec);
             int inner = Math.max(1, width - getPaddingLeft() - getPaddingRight());
-            int square = Math.min(inner, Math.max(1, Math.round(inner * 0.49f)));
+            int square = Math.min(inner, WebDeckIcons.ARTWORK_PX);
             ViewGroup.LayoutParams badgeSize = badge.getLayoutParams();
             badgeSize.width = square;
             badgeSize.height = square;
-            int inset = Math.round(square * 0.09f);
-            if (icon.getPaddingLeft() != inset) icon.setPadding(inset, inset, inset, inset);
-            int height = Math.max(Math.round(width * 1.04f), square + name.getLineHeight() * 2 + dp(22));
+            float initialsSize = square * 0.34f;
+            if (Math.abs(initials.getTextSize() - initialsSize) > 1f) {
+                initials.setTextSize(android.util.TypedValue.COMPLEX_UNIT_PX, initialsSize);
+            }
+            int height = square + name.getLineHeight() * 2 + dp(22);
             super.onMeasure(widthSpec, MeasureSpec.makeMeasureSpec(height, MeasureSpec.EXACTLY));
         }
 
         void bind(WebDeckSites.Site site) {
+            // A tap can flash, but the resting tile has no card, border, or badge background.
+            GradientDrawable rippleMask = new GradientDrawable();
+            rippleMask.setColor(Color.WHITE);
             setBackground(new RippleDrawable(ColorStateList.valueOf((accent & 0x00ffffff) | 0x40000000),
-                    surface(0xff282423, 0xff5d5045, 10), null));
+                    null, rippleMask));
             name.setText(site.name);
             String[] words = site.name.trim().split("\\s+");
             String letters = words.length > 1 ? words[0].substring(0, 1) + words[1].substring(0, 1)
@@ -321,10 +328,10 @@ final class ProWebDeck {
             initials.setVisibility(View.VISIBLE);
             icon.setVisibility(View.INVISIBLE);
             icon.setImageDrawable(null);
-            String url = WebDeckSites.faviconUrl(site);
-            icon.setTag(url);
-            icons.load(url, bitmap -> {
-                if (bitmap == null || !url.equals(icon.getTag())) return;
+            String key = WebDeckSites.iconKey(site.name);
+            icon.setTag(key);
+            icons.load(key, bitmap -> {
+                if (bitmap == null || !key.equals(icon.getTag())) return;
                 icon.setImageBitmap(bitmap);
                 icon.setVisibility(View.VISIBLE);
                 initials.setVisibility(View.INVISIBLE);
