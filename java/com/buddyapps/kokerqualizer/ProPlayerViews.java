@@ -197,50 +197,108 @@ final class ProPlayerViews {
     // =============================================================================================
     // Cover art (or station logo) in a sunken, glowing frame; placeholder when there is none
     // =============================================================================================
-    /** A single directional highlight: dark at the upper-left lip, lighter at the lower-right. */
+    /** Narrow inset metal lip: each edge catches light according to the direction it faces. */
     static final class RecessedScreen extends android.graphics.drawable.Drawable {
+        private static final int TOP_LEFT = 0xFF171719, TOP_RIGHT = 0xFF212123;
+        private static final int RIGHT_TOP = 0xFF424143, RIGHT_BOTTOM = 0xFF5A595B;
+        private static final int BOTTOM_RIGHT = 0xFF848486, BOTTOM_LEFT = 0xFF696A6C;
+        private static final int LEFT_BOTTOM = 0xFF414143, LEFT_TOP = 0xFF242426;
+
         private final Paint edge = new Paint(Paint.ANTI_ALIAS_FLAG);
+        private final Paint lip = new Paint(Paint.ANTI_ALIAS_FLAG);
         private final Paint face = new Paint(Paint.ANTI_ALIAS_FLAG);
         private final RectF outline = new RectF();
-        private final float radius, line;
+        private final RectF inside = new RectF();
+        private final RectF arcBox = new RectF();
+        private final Path[] edges = new Path[8];
+        private final Shader[] finishes = new Shader[8];
+        private final float radius, d;
         private final boolean drawFace;
+        private float rimRadius, lipRadius;
 
         RecessedScreen(Context ctx, float radiusDp, boolean drawFace) {
-            float d = ProTheme.dp(ctx, 1f);
-            this.radius = radiusDp * d;
-            this.line = d;
+            d = ProTheme.dp(ctx, 1f);
+            radius = radiusDp * d;
             this.drawFace = drawFace;
             edge.setStyle(Paint.Style.STROKE);
-            edge.setStrokeWidth(line);
+            edge.setStrokeWidth(.9f * d);
+            lip.setStyle(Paint.Style.STROKE);
+            lip.setStrokeWidth(.8f * d);
+            for (int i = 0; i < edges.length; i++) edges[i] = new Path();
         }
 
         @Override protected void onBoundsChange(android.graphics.Rect bounds) {
             outline.set(bounds);
-            outline.inset(line / 2f, line / 2f);
+            outline.inset(.5f * d, .5f * d);
+            inside.set(outline);
+            inside.inset(.85f * d, .85f * d);
             if (outline.isEmpty()) return;
-            edge.setShader(new LinearGradient(outline.left, outline.top, outline.right, outline.bottom,
-                    new int[]{0xFF17181A, 0xFF2C2D30, 0xFF65676A, 0xFF8A8987},
-                    new float[]{0f, 0.44f, 0.75f, 1f}, Shader.TileMode.CLAMP));
-            if (drawFace) face.setShader(new LinearGradient(0, outline.top, 0, outline.bottom,
+            final float l = outline.left, t = outline.top, r = outline.right, b = outline.bottom;
+            final float k = Math.min(radius - .5f * d, Math.min(outline.width(), outline.height()) / 2f);
+            rimRadius = k;
+            lipRadius = Math.max(0f, k - .85f * d);
+
+            side(0, l+k, t, r-k, t, TOP_LEFT, TOP_RIGHT);
+            corner(1, r-2*k, t, r, t+2*k, -90, r-k, t, r, t+k, TOP_RIGHT, RIGHT_TOP);
+            side(2, r, t+k, r, b-k, RIGHT_TOP, RIGHT_BOTTOM);
+            corner(3, r-2*k, b-2*k, r, b, 0, r, b-k, r-k, b, RIGHT_BOTTOM, BOTTOM_RIGHT);
+            side(4, r-k, b, l+k, b, BOTTOM_RIGHT, BOTTOM_LEFT);
+            corner(5, l, b-2*k, l+2*k, b, 90, l+k, b, l, b-k, BOTTOM_LEFT, LEFT_BOTTOM);
+            side(6, l, b-k, l, t+k, LEFT_BOTTOM, LEFT_TOP);
+            corner(7, l, t, l+2*k, t+2*k, 180, l, t+k, l+k, t, LEFT_TOP, TOP_LEFT);
+
+            // The upper inner wall casts a short shadow onto the glass or artwork.
+            // Fade it out toward the lower edge so it never reads as a second black frame.
+            lip.setShader(new LinearGradient(l, t, r, b,
+                    new int[]{0xBB08080A, 0x6608080A, 0x0808080A},
+                    new float[]{0f, .47f, 1f}, Shader.TileMode.CLAMP));
+            if (drawFace) face.setShader(new LinearGradient(0, t, 0, b,
                     0xFF0B0B0C, 0xFF161718, Shader.TileMode.CLAMP));
+        }
+
+        private void side(int i, float ax, float ay, float bx, float by, int a, int b) {
+            edges[i].reset();
+            edges[i].moveTo(ax, ay);
+            edges[i].lineTo(bx, by);
+            finish(i, ax, ay, bx, by, a, b);
+        }
+
+        private void corner(int i, float l, float t, float r, float b, int start,
+                            float ax, float ay, float bx, float by, int a, int z) {
+            arcBox.set(l, t, r, b);
+            edges[i].reset();
+            edges[i].addArc(arcBox, start, 90);
+            finish(i, ax, ay, bx, by, a, z);
+        }
+
+        private void finish(int i, float ax, float ay, float bx, float by, int a, int b) {
+            finishes[i] = ax == bx && ay == by ? null
+                    : new LinearGradient(ax, ay, bx, by, a, b, Shader.TileMode.CLAMP);
         }
 
         @Override public void draw(Canvas canvas) {
             if (outline.isEmpty()) return;
-            float r = Math.min(radius - line / 2f, Math.min(outline.width(), outline.height()) / 2f);
-            if (drawFace) canvas.drawRoundRect(outline, r, r, face);
-            canvas.drawRoundRect(outline, r, r, edge);
+            if (drawFace) canvas.drawRoundRect(outline, rimRadius, rimRadius, face);
+            if (!inside.isEmpty()) canvas.drawRoundRect(inside, lipRadius, lipRadius, lip);
+            for (int i = 0; i < edges.length; i++) {
+                if (finishes[i] == null) continue;
+                edge.setShader(finishes[i]);
+                canvas.drawPath(edges[i], edge);
+            }
+            edge.setShader(null);
         }
 
         @Override public void setAlpha(int alpha) {
             face.setAlpha(alpha);
             edge.setAlpha(alpha);
+            lip.setAlpha(alpha);
             invalidateSelf();
         }
 
         @Override public void setColorFilter(android.graphics.ColorFilter filter) {
             face.setColorFilter(filter);
             edge.setColorFilter(filter);
+            lip.setColorFilter(filter);
             invalidateSelf();
         }
 
