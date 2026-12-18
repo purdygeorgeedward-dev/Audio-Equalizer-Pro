@@ -44,6 +44,8 @@ import java.util.concurrent.Executors;
  */
 final class ProPlayerPage implements PlayerEngine.Listener {
 
+    private static final int MEDIA_STREAM = AudioManager.STREAM_MUSIC;
+
     private static final int ASK_NONE = 0;
     private static final int ASK_ADD_LIBRARY = 1;
     private static final int ASK_FOLDERS = 2;
@@ -1132,12 +1134,12 @@ final class ProPlayerPage implements PlayerEngine.Listener {
             // 2026-12-08: a round speaker button replaces the plain icon (mockups). Old:
             // volumeRow.addView(volIcon, new LinearLayout.LayoutParams(ProTheme.dpi(ctx, 30), ProTheme.dpi(ctx, 30)));
             volBtn = new ProPlayerViews.IconButton(ctx, "volume_up", 40, 22, s(R.string.player_volume)).accentRest();
-            volBtn.setOnClickListener(v -> toggleMute());
+            volBtn.setOnClickListener(v -> toggleMute(v));
             volumeRow.addView(volBtn);
             volume = new ProPlayerViews.SteelSlider(ctx, s(R.string.player_volume));
             volume.setListener(new ProPlayerViews.SteelSlider.Listener() {
-                @Override public void onSliding(float v) { engine.setVolume(v); syncVolume(); }
-                @Override public void onSlid(float v) { engine.setVolume(v); engine.saveVolume(); syncVolume(); }
+                @Override public void onSliding(float v) { changeVolume(volume, v, false); }
+                @Override public void onSlid(float v) { changeVolume(volume, v, true); }
             });
             LinearLayout.LayoutParams vlp = new LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.WRAP_CONTENT, 1f);
             vlp.leftMargin = ProTheme.dpi(ctx, 4);
@@ -1252,7 +1254,39 @@ final class ProPlayerPage implements PlayerEngine.Listener {
     /** 2026-12-08: the speaker button mutes the player, and a second tap brings the level back. */
     private float volBeforeMute = 0.7f;
 
-    private void toggleMute() {
+    private AudioManager mediaVolumeManager() {
+        return ctx.getSystemService(AudioManager.class);
+    }
+
+    private void changeVolume(View anchor, float value, boolean finished) {
+        if (!showingExternalPlayback) {
+            engine.setVolume(value);
+            if (finished) engine.saveVolume();
+            syncVolume();
+            return;
+        }
+        AudioManager audio = mediaVolumeManager();
+        if (audio == null || audio.isVolumeFixed()) return;
+        int min = audio.getStreamMinVolume(MEDIA_STREAM);
+        int max = audio.getStreamMaxVolume(MEDIA_STREAM);
+        int target = min + Math.round(value * (max - min));
+        boolean muted = audio.isStreamMute(MEDIA_STREAM);
+        if (target != audio.getStreamVolume(MEDIA_STREAM) || (muted && target > min)) {
+            audio.setStreamVolume(MEDIA_STREAM, target, 0);
+        }
+        syncVolume();
+        if (finished) KokerStatus.showAbove(anchor, s(R.string.player_media_volume));
+    }
+
+    private void toggleMute(View anchor) {
+        if (showingExternalPlayback) {
+            AudioManager audio = mediaVolumeManager();
+            if (audio == null || audio.isVolumeFixed()) return;
+            audio.adjustStreamVolume(MEDIA_STREAM, AudioManager.ADJUST_TOGGLE_MUTE, 0);
+            syncVolume();
+            KokerStatus.showAbove(anchor, s(R.string.player_media_volume));
+            return;
+        }
         if (ps.volume > 0.001f) {
             volBeforeMute = ps.volume;
             engine.setVolume(0f);
@@ -3169,7 +3203,6 @@ final class ProPlayerPage implements PlayerEngine.Listener {
             n.repeat.setLit(r != PlayerQueue.REPEAT_OFF);
             n.seek.setLive(t != null && t.radio);
             n.seek.setEnabled(t == null || !t.radio);
-            if (!n.volume.isDragging()) n.volume.setValue(ps.volume);
             if (n.vuPanel != null) {
                 n.vuPanel.setAccent(accent);
                 n.vuL.setAccent(accent);
@@ -3337,13 +3370,12 @@ final class ProPlayerPage implements PlayerEngine.Listener {
                 n.pause.setLit(state != null && state.getState() == PlaybackState.STATE_PAUSED);
                 n.shuffle.setEnabled(false);
                 n.repeat.setEnabled(false);
-                n.volume.setEnabled(false);
-                n.volBtn.setEnabled(false);
                 for (ProPlayerViews.IconButton button : new ProPlayerViews.IconButton[]{
                         n.modeBtn, n.prev, n.next, n.play, n.pause, n.stop, n.shuffle, n.repeat, n.volBtn}) {
                     button.setAccent(accent);
                 }
             }
+            syncVolume();
         } catch (RuntimeException e) {
             KokerLog.w("Player", "External media session unavailable", e);
         } finally {
@@ -3420,12 +3452,40 @@ final class ProPlayerPage implements PlayerEngine.Listener {
     }
 
     private void syncVolume() {
+        boolean external = showingExternalPlayback;
+        boolean available = true;
+        float level = ps.volume;
+        if (external) {
+            AudioManager audio = mediaVolumeManager();
+            available = audio != null && !audio.isVolumeFixed();
+            if (available) {
+                int min = audio.getStreamMinVolume(MEDIA_STREAM);
+                int max = audio.getStreamMaxVolume(MEDIA_STREAM);
+                available = max > min;
+                level = !available || audio.isStreamMute(MEDIA_STREAM) ? 0f
+                        : (audio.getStreamVolume(MEDIA_STREAM) - min) / (float) (max - min);
+            }
+        }
+        final boolean active = level > 0.001f;
+        final String label = s(external ? R.string.player_media_volume : R.string.player_volume);
+        final String buttonLabel = external
+                ? s(active ? R.string.player_media_mute : R.string.player_media_unmute) : label;
         for (NowViews n : new NowViews[]{small, big}) {
             if (n == null) continue;
-            n.volIcon.setColor(ps.volume > 0.001f ? ProTheme.lighten(accent, 0.1f) : ProTheme.TEXT_MUTED);
+            n.volume.setVisibility(available ? View.VISIBLE : View.INVISIBLE);
+            n.volBtn.setVisibility(available ? View.VISIBLE : View.INVISIBLE);
+            n.volume.setEnabled(available);
+            n.volBtn.setEnabled(available);
+            n.volume.setValue(level);
+            n.volume.setValueLabel(label);
+            if (!buttonLabel.equals(n.volBtn.getContentDescription())) {
+                n.volBtn.setContentDescription(buttonLabel);
+                n.volBtn.setTooltipText(buttonLabel);
+            }
+            n.volIcon.setColor(active ? ProTheme.lighten(accent, 0.1f) : ProTheme.TEXT_MUTED);
             n.volBtn.setAccent(accent);
             n.volBtn.setLit(false);
-            n.volBtn.setAlpha(ps.volume > 0.001f ? 1f : 0.5f);
+            n.volBtn.setAlpha(active ? 1f : 0.5f);
         }
     }
 

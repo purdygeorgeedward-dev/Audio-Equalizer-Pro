@@ -52,7 +52,7 @@ final class ProPlayerViews {
         private boolean dragging;
         private boolean enabledLook = true;
         private Listener listener;
-        private final String what;
+        private String what;
 
         SteelSlider(Context ctx, String what) {
             super(ctx);
@@ -68,6 +68,13 @@ final class ProPlayerViews {
         }
 
         void setListener(Listener l) { listener = l; }
+
+        void setValueLabel(String label) {
+            if (!what.equals(label) || getTooltipText() == null) {
+                what = label;
+                setTooltipText(label);
+            }
+        }
 
         void setAccent(int c) {
             if (accent == c) return;
