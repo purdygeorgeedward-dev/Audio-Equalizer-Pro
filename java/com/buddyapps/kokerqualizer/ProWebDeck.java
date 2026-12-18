@@ -13,6 +13,7 @@ import android.graphics.Canvas;
 import android.graphics.Color;
 import android.graphics.Paint;
 import android.graphics.RectF;
+import android.graphics.drawable.Drawable;
 import android.graphics.drawable.GradientDrawable;
 import android.graphics.drawable.RippleDrawable;
 import android.text.Editable;
@@ -112,7 +113,7 @@ final class ProWebDeck {
         gridBox.setClipChildren(true);
         panel.addView(gridBox, new LinearLayout.LayoutParams(-1, 0, 1f));
         grid = new SiteGrid();
-        grid.setNumColumns(GridView.AUTO_FIT);
+        grid.setNumColumns(3);
         grid.setColumnWidth(dp(90));
         grid.setHorizontalSpacing(dp(6));
         grid.setVerticalSpacing(dp(6));
@@ -272,32 +273,84 @@ final class ProWebDeck {
         }
     }
 
-    private static final class SiteIcon extends View {
-        private final Paint paint = new Paint();
+    private final class SiteIcon extends View {
+        private final Paint paint = new Paint(0);
         private final RectF target = new RectF();
-        private Bitmap bitmap;
+        private Bitmap source, displayed;
+        private Drawable vector;
+        private int targetWidth, targetHeight;
+        private int requestId;
 
         SiteIcon(Context context) { super(context); }
 
+        void setVector(Drawable value) {
+            ++requestId;
+            vector = value;
+            source = displayed = null;
+            invalidate();
+        }
+
         void setBitmap(Bitmap value) {
-            bitmap = value;
+            vector = null;
+            source = value;
+            displayed = null;
+            refresh();
+        }
+
+        @Override protected void onSizeChanged(int w, int h, int oldW, int oldH) {
+            super.onSizeChanged(w, h, oldW, oldH);
+            refresh();
+        }
+
+        private void refresh() {
+            int id = ++requestId;
+            if (source == null || getWidth() == 0 || getHeight() == 0) {
+                invalidate();
+                return;
+            }
+            int w = source.getWidth(), h = source.getHeight();
+            float scale = Math.min(getWidth() / (float) w, getHeight() / (float) h);
+            int width = Math.min(getWidth(), Math.max(1, Math.round(w * scale)));
+            int height = Math.min(getHeight(), Math.max(1, Math.round(h * scale)));
+            if (scale >= 1f) {
+                // Canvas leaves filtering off: exactly copy pixels at 1:1, nearest-neighbor larger.
+                display(source, width, height);
+            } else {
+                // Until the new size is ready, any previous thumbnail is drawn at 1:1, not re-scaled.
+                if (displayed != null && displayed.getWidth() <= getWidth()
+                        && displayed.getHeight() <= getHeight()) {
+                    display(displayed, displayed.getWidth(), displayed.getHeight());
+                } else {
+                    displayed = null;
+                    invalidate();
+                }
+                icons.downsample((String) getTag(), source, width, height, result -> {
+                    if (id == requestId) display(result, width, height);
+                });
+            }
+        }
+
+        private void display(Bitmap image, int width, int height) {
+            displayed = image;
+            targetWidth = width;
+            targetHeight = height;
             invalidate();
         }
 
         @Override protected void onDraw(Canvas canvas) {
             super.onDraw(canvas);
-            if (bitmap == null || getWidth() == 0 || getHeight() == 0) return;
-            int w = bitmap.getWidth();
-            int h = bitmap.getHeight();
-            float scale = Math.min(getWidth() / (float) w, getHeight() / (float) h);
-            int drawW = Math.min(getWidth(), Math.round(w * scale));
-            int drawH = Math.min(getHeight(), Math.round(h * scale));
-            int x = (getWidth() - drawW) / 2;
-            int y = (getHeight() - drawH) / 2;
-            target.set(x, y, x + drawW, y + drawH);
-            // Smaller original icons stay readable when enlarged: nearest-neighbor, not blur.
-            paint.setFilterBitmap(scale < 1f);
-            canvas.drawBitmap(bitmap, null, target, paint);
+            if (vector != null) {
+                vector.setBounds(0, 0, getWidth(), getHeight());
+                vector.draw(canvas);
+                return;
+            }
+            if (displayed == null) return;
+            int x = (getWidth() - targetWidth) / 2;
+            int y = (getHeight() - targetHeight) / 2;
+            target.set(x, y, x + targetWidth, y + targetHeight);
+            // Be explicit: API 29+ may default new Paint objects to filtering on.
+            paint.setFilterBitmap(false);
+            canvas.drawBitmap(displayed, null, target, paint);
         }
     }
 
@@ -360,6 +413,13 @@ final class ProWebDeck {
             icon.setBitmap(null);
             String key = WebDeckSites.iconKey(site.name);
             icon.setTag(key);
+            Drawable vector = icons.vector(key);
+            if (vector != null) {
+                icon.setVector(vector);
+                icon.setVisibility(View.VISIBLE);
+                initials.setVisibility(View.INVISIBLE);
+                return;
+            }
             icons.load(key, bitmap -> {
                 if (bitmap == null || !key.equals(icon.getTag())) return;
                 icon.setBitmap(bitmap);

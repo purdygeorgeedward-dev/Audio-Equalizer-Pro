@@ -2,6 +2,7 @@ package com.buddyapps.kokerqualizer;
 
 import android.content.Context;
 import android.content.res.AssetManager;
+import android.graphics.drawable.Drawable;
 import android.graphics.Bitmap;
 import android.graphics.BitmapFactory;
 import android.os.Handler;
@@ -25,15 +26,33 @@ final class WebDeckIcons {
     static final int ARTWORK_PX = 512;
     private static final ExecutorService WORK = Executors.newFixedThreadPool(2);
 
+    private final Context context;
     private final AssetManager assets;
+    private final Map<String, Integer> vectorIds = new HashMap<>();
     private final Handler main = new Handler(Looper.getMainLooper());
     private final LruCache<String, Bitmap> icons = new LruCache<String, Bitmap>(12 * 1024 * 1024) {
         @Override protected int sizeOf(String key, Bitmap bitmap) { return bitmap.getByteCount(); }
     };
+    private final LruCache<String, Bitmap> scaled = new LruCache<String, Bitmap>(8 * 1024 * 1024) {
+        @Override protected int sizeOf(String key, Bitmap bitmap) { return bitmap.getByteCount(); }
+    };
+    private final Map<String, List<Result>> resizing = new HashMap<>();
     private final Map<String, List<Result>> waiting = new HashMap<>();
     private final Set<String> missing = new HashSet<>();
 
-    WebDeckIcons(Context ctx) { assets = ctx.getAssets(); }
+    WebDeckIcons(Context ctx) {
+        context = ctx;
+        assets = ctx.getAssets();
+    }
+
+    Drawable vector(String key) {
+        Integer id = vectorIds.get(key);
+        if (id == null) {
+            id = context.getResources().getIdentifier("web_logo_" + key, "drawable", context.getResources().getResourcePackageName(R.string.app_name));
+            vectorIds.put(key, id);
+        }
+        return id == 0 ? null : context.getDrawable(id);
+    }
 
     /** On the main thread; a missing image keeps the grid's crisp text fallback. */
     void load(String key, Result result) {
@@ -57,6 +76,37 @@ final class WebDeckIcons {
                 if (bitmap != null) icons.put(key, bitmap);
                 else missing.add(key);
                 List<Result> done = waiting.remove(key);
+                if (done != null) for (Result callback : done) callback.ready(bitmap);
+            });
+        });
+    }
+
+    /** Results are delivered on the UI thread; Lanczos work is shared and cached off-thread. */
+    void downsample(String key, Bitmap original, int width, int height, Result result) {
+        String sizeKey = key + ":" + width + "x" + height;
+        Bitmap hit = scaled.get(sizeKey);
+        if (hit != null) {
+            result.ready(hit);
+            return;
+        }
+        List<Result> listeners = resizing.get(sizeKey);
+        if (listeners != null) {
+            listeners.add(result);
+            return;
+        }
+        listeners = new ArrayList<>();
+        listeners.add(result);
+        resizing.put(sizeKey, listeners);
+        WORK.execute(() -> {
+            int w = original.getWidth(), h = original.getHeight();
+            int[] input = new int[w * h];
+            original.getPixels(input, 0, w, 0, 0, w, h);
+            int[] output = WebLogoResample.downsample(input, w, h, width, height);
+            Bitmap bitmap = Bitmap.createBitmap(output, width, height, Bitmap.Config.ARGB_8888);
+            bitmap.setDensity(Bitmap.DENSITY_NONE);
+            main.post(() -> {
+                scaled.put(sizeKey, bitmap);
+                List<Result> done = resizing.remove(sizeKey);
                 if (done != null) for (Result callback : done) callback.ready(bitmap);
             });
         });
