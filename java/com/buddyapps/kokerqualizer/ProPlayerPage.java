@@ -7,6 +7,7 @@ import android.graphics.Bitmap;
 import android.media.AudioManager;
 import android.media.MediaMetadata;
 import android.media.session.MediaController;
+import android.media.session.MediaSession;
 import android.media.session.PlaybackState;
 import android.provider.Settings;
 import android.net.Uri;
@@ -148,6 +149,7 @@ final class ProPlayerPage implements PlayerEngine.Listener {
     private boolean externalPlayback;
     private boolean preferLocalPlayback;
     private boolean showingExternalPlayback;
+    private MediaSession.Token shownExternalSession;
     // 2026-12-12: the other app's track length (ms, 0 when it reports none) and whether it can seek.
     private long externalDurMs;
     private boolean externalCanSeek;
@@ -1082,18 +1084,10 @@ final class ProPlayerPage implements PlayerEngine.Listener {
             next = new ProPlayerViews.IconButton(ctx, isBig ? "fast_forward" : "skip_next", bs, 26,
                     s(isBig ? R.string.podcasts_forward : R.string.player_next));
             stop = new ProPlayerViews.IconButton(ctx, "stop", bs, 24, s(R.string.player_stop));
-            prev.setOnClickListener(v -> {
-                if (isBig && ps.subTab != PlayerStore.SUB_WEB
-                        && (showingExternalPlayback || !engine.onPodcast())) jumpPlayback(-15000);
-                else transport(PlaybackState.ACTION_SKIP_TO_PREVIOUS, engine::previous);
-            });
+            prev.setOnClickListener(v -> stepShownPlayback(isBig, false));
             pause.setOnClickListener(v -> transport(PlaybackState.ACTION_PAUSE, engine::pause));
             play.setOnClickListener(v -> transport(PlaybackState.ACTION_PLAY, ProPlayerPage.this::playPressed));
-            next.setOnClickListener(v -> {
-                if (isBig && ps.subTab != PlayerStore.SUB_WEB
-                        && (showingExternalPlayback || !engine.onPodcast())) jumpPlayback(30000);
-                else transport(PlaybackState.ACTION_SKIP_TO_NEXT, engine::next);
-            });
+            next.setOnClickListener(v -> stepShownPlayback(isBig, true));
             stop.setOnClickListener(v -> transport(PlaybackState.ACTION_STOP, engine::stop));
             // 2026-12-08: five equal glowing square buttons across the panel (owner's mockups). Old:
             // for (View b : new View[]{prev, pause, play, next, stop}) {
@@ -3110,6 +3104,7 @@ final class ProPlayerPage implements PlayerEngine.Listener {
             syncExternalPlayback(external);
             return;
         }
+        shownExternalSession = null;
         PlayerQueue.Track t = engine.current();
         // syncCompactPlaylist(t == null ? null : t.title, st == PlayerEngine.PLAYING);
         syncCompactPlaylist(t == null ? null : t.title,
@@ -3179,26 +3174,31 @@ final class ProPlayerPage implements PlayerEngine.Listener {
         updateTime();
     }
 
-    /** Tape-deck jumps stay within the active track; non-seekable live stations do not jump. */
-    private void jumpPlayback(long offsetMs) {
+    /** Skip in the session actually shown by Now Playing, independent of the selected deck. */
+    private void stepShownPlayback(boolean large, boolean forward) {
         if (!showingExternalPlayback) {
-            long duration = engine.durationMs();
-            if (duration > 0) engine.seekTo(Math.max(0L, Math.min(duration, engine.positionMs() + offsetMs)));
+            if (large && !engine.onPodcast()) {
+                long duration = engine.durationMs();
+                long offset = forward ? 30000L : -15000L;
+                if (duration > 0) engine.seekTo(Math.max(0L, Math.min(duration, engine.positionMs() + offset)));
+            } else if (forward) {
+                engine.next();
+            } else {
+                engine.previous();
+            }
             return;
         }
-        if (!externalCanSeek) return;
-        MediaController controller = ps.subTab == PlayerStore.SUB_WEB
-                ? KokerMediaListenerService.getExternalController(ctx)
-                : KokerMediaListenerService.getActiveController(ctx, true);
+
+        MediaSession.Token session = shownExternalSession;
+        if (session == null) return;
+        MediaController controller = null;
         try {
-            if (controller == null) return;
+            controller = new MediaController(ctx, session);
             PlaybackState state = controller.getPlaybackState();
-            MediaMetadata metadata = controller.getMetadata();
-            if (state == null || metadata == null || (state.getActions() & PlaybackState.ACTION_SEEK_TO) == 0) return;
-            long duration = metadata.getLong(MediaMetadata.METADATA_KEY_DURATION);
-            long position = externalPosition(state, duration);
-            if (position < 0 || duration <= 0) return;
-            controller.getTransportControls().seekTo(Math.max(0L, Math.min(duration, position + offsetMs)));
+            long action = forward ? PlaybackState.ACTION_SKIP_TO_NEXT : PlaybackState.ACTION_SKIP_TO_PREVIOUS;
+            if (state == null || (state.getActions() & action) == 0) return;
+            if (forward) controller.getTransportControls().skipToNext();
+            else controller.getTransportControls().skipToPrevious();
             main.postDelayed(this::syncNow, 300);
         } catch (RuntimeException e) {
             KokerLog.w("Player", "External media session unavailable", e);
@@ -3267,10 +3267,12 @@ final class ProPlayerPage implements PlayerEngine.Listener {
     boolean controlsExternalPlayback() { return externalPlayback || showingExternalPlayback; }
 
     private void syncExternalPlayback(MediaController controller) {
+        shownExternalSession = null;
         try {
             MediaMetadata metadata = controller == null ? null : controller.getMetadata();
             PlaybackState state = controller == null ? null : controller.getPlaybackState();
             long actions = state == null ? 0 : state.getActions();
+            if (state != null) shownExternalSession = controller.getSessionToken();
             CharSequence title = metadata == null ? null : metadata.getDescription().getTitle();
             CharSequence artist = metadata == null ? null : metadata.getDescription().getSubtitle();
             Bitmap art = metadata == null ? null : metadata.getDescription().getIconBitmap();
@@ -3318,9 +3320,8 @@ final class ProPlayerPage implements PlayerEngine.Listener {
                     n.seek.setEnabled(false);
                     n.seek.setValue(0f);
                 }
-                boolean useTrackSkip = !n.isBig || ps.subTab == PlayerStore.SUB_WEB;
-                n.prev.setEnabled(useTrackSkip ? (actions & PlaybackState.ACTION_SKIP_TO_PREVIOUS) != 0 : externalCanSeek);
-                n.next.setEnabled(useTrackSkip ? (actions & PlaybackState.ACTION_SKIP_TO_NEXT) != 0 : externalCanSeek);
+                n.prev.setEnabled((actions & PlaybackState.ACTION_SKIP_TO_PREVIOUS) != 0);
+                n.next.setEnabled((actions & PlaybackState.ACTION_SKIP_TO_NEXT) != 0);
                 // n.play.setEnabled((actions & PlaybackState.ACTION_PLAY) != 0);
                 // n.pause.setEnabled((actions & PlaybackState.ACTION_PAUSE) != 0);
                 // 2026-12-14: play and pause work whenever another app is shown (see transport()).
