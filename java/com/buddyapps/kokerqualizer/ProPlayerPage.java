@@ -975,9 +975,8 @@ final class ProPlayerPage implements PlayerEngine.Listener {
                 // seekBlock.addView(seek, ProPages.fullWidth(ctx, 0));
                 LinearLayout.LayoutParams skp = new LinearLayout.LayoutParams(
                         ViewGroup.LayoutParams.MATCH_PARENT, ProTheme.dpi(ctx, 32));
-                // Keep edge swipes outside the slider view; seeking inside is unchanged.
-                skp.leftMargin = ProTheme.dpi(ctx, 16);
-                skp.rightMargin = ProTheme.dpi(ctx, 16);
+                skp.leftMargin = ProTheme.dpi(ctx, 4);
+                skp.rightMargin = ProTheme.dpi(ctx, 4);
                 seekBlock.addView(seek, skp);
                 LinearLayout times = new LinearLayout(ctx);
                 times.setOrientation(LinearLayout.HORIZONTAL);
