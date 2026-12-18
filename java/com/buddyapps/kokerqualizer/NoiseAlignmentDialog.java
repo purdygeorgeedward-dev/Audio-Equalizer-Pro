@@ -21,19 +21,66 @@ import java.util.Locale;
 
 /** Hidden overflow-menu lab: manual phase alignment of a repeating noise component. */
 final class NoiseAlignmentDialog {
+    static final int REQ_NOISE_MIC = 1410;
     private static NoiseAlignmentEngine active;
+    private static Activity owner;
+    private static boolean foreground, awaitingPermission, startWhenResumed;
     private static AlertDialog activeDialog;
+    private static int pendingSeconds=NoiseAlignmentEngine.DEFAULT_CAPTURE_SECONDS;
+    private static final int[] DURATIONS={3,6,10,15,20};
     private NoiseAlignmentDialog() {}
 
     static void stopActive() {
-        if (active!=null) active.stop();
-        if (activeDialog!=null) activeDialog.dismiss();
+        NoiseAlignmentEngine previous=active;
+        AlertDialog dialog=activeDialog;
+        active=null; activeDialog=null; owner=null;
+        foreground=false; awaitingPermission=false; startWhenResumed=false;
+        if (previous!=null) previous.stop();
+        if (dialog!=null) dialog.dismiss();
     }
 
-    static void show(Activity act, int accent, Runnable askMic) {
+    static void onPause(Activity act) {
+        if (owner!=act) return;
+        foreground=false;
+        if (active!=null) active.stop();
+        // Android can pause the activity while its microphone prompt is open.
+        if (!awaitingPermission && !startWhenResumed) stopActive();
+    }
+
+    static void onResume(Activity act) {
+        if (owner!=act) return;
+        foreground=true;
+        startPending();
+    }
+
+    static void onStop(Activity act) {
+        if (owner==act) stopActive();
+    }
+
+    static void onMicPermission(Activity act, boolean granted) {
+        if (owner!=act || !awaitingPermission || active==null) return;
+        awaitingPermission=false;
+        if (granted && allowed(act)) {
+            startWhenResumed=true;
+            startPending();
+        } else {
+            active.error=R.string.noise_mic_permission;
+        }
+    }
+
+    private static void startPending() {
+        if (startWhenResumed && foreground && active!=null && activeDialog!=null
+                && activeDialog.isShowing()) {
+            startWhenResumed=false;
+            if (allowed(owner)) active.record(pendingSeconds);
+            else active.error=R.string.noise_mic_permission;
+        }
+    }
+
+    static void show(Activity act, int accent) {
         stopActive();
         NoiseAlignmentEngine eng=new NoiseAlignmentEngine(act);
-        active=eng;
+        active=eng; owner=act; foreground=true;
         Handler main=new Handler(Looper.getMainLooper());
         int pad=ProTheme.dpi(act,16);
         LinearLayout content=new LinearLayout(act);
@@ -43,6 +90,26 @@ final class NoiseAlignmentDialog {
         scroll.addView(content);
         TextView note=label(act,act.getString(R.string.noise_experiment_note),13);
         content.addView(note);
+        AlertDialog[] durationPicker={null};
+        int[] selectedSeconds={NoiseAlignmentEngine.DEFAULT_CAPTURE_SECONDS};
+        Button duration=button(act,R.string.noise_duration_title);
+        duration.setText(act.getString(R.string.noise_duration_value,selectedSeconds[0]));
+        content.addView(duration,new LinearLayout.LayoutParams(-1,-2));
+        duration.setOnClickListener(v -> {
+            if (eng.state!=NoiseAlignmentEngine.IDLE || awaitingPermission) return;
+            CharSequence[] labels=new CharSequence[DURATIONS.length];
+            int selected=0;
+            for (int i=0; i<DURATIONS.length; i++) {
+                labels[i]=act.getString(R.string.noise_duration_option,DURATIONS[i]);
+                if (DURATIONS[i]==selectedSeconds[0]) selected=i;
+            }
+            durationPicker[0]=new AlertDialog.Builder(act).setTitle(R.string.noise_duration_title)
+                    .setSingleChoiceItems(labels,selected,(picker,which) -> {
+                        selectedSeconds[0]=DURATIONS[which];
+                        duration.setText(act.getString(R.string.noise_duration_value,selectedSeconds[0]));
+                        picker.dismiss();
+                    }).setNegativeButton(android.R.string.cancel,null).show();
+        });
 
         LinearLayout actions=row(act);
         Button record=button(act,R.string.noise_record), play=button(act,R.string.noise_play);
@@ -87,11 +154,16 @@ final class NoiseAlignmentDialog {
         TextView rms=label(act,act.getString(R.string.noise_meter_wait),13);
         content.addView(rms);
         record.setOnClickListener(v -> {
-            if (!allowed(act)) { askMic.run(); return; }
-            gain.setProgress(0); eng.record();
+            if (!foreground || awaitingPermission) return;
+            gain.setProgress(0);
+            if (allowed(act)) { eng.record(selectedSeconds[0]); return; }
+            pendingSeconds=selectedSeconds[0];
+            awaitingPermission=true;
+            eng.error=0;
+            act.requestPermissions(new String[]{Manifest.permission.RECORD_AUDIO}, REQ_NOISE_MIC);
         });
         play.setOnClickListener(v -> {
-            if (!allowed(act)) { askMic.run(); return; }
+            if (!allowed(act)) { eng.error=R.string.noise_mic_permission; return; }
             gain.setProgress(0); eng.play();
         });
         stop.setOnClickListener(v -> { eng.stop(); gain.setProgress(0); });
@@ -109,12 +181,18 @@ final class NoiseAlignmentDialog {
                 int st=eng.state;
                 NoiseProfile p=eng.profile;
                 boolean has=p!=null, playing=st==NoiseAlignmentEngine.PLAYING, idle=st==NoiseAlignmentEngine.IDLE;
-                record.setEnabled(idle); play.setEnabled(idle&&has); stop.setEnabled(st==NoiseAlignmentEngine.RECORDING || playing);
+                record.setEnabled(idle && !awaitingPermission);
+                duration.setEnabled(idle && !awaitingPermission);
+                play.setEnabled(idle && has && !awaitingPermission);
+                stop.setEnabled(st==NoiseAlignmentEngine.RECORDING || st==NoiseAlignmentEngine.ANALYZING || playing);
                 for (View v:new View[]{minusMs,plusMs,minus,plus,reset}) v.setEnabled(has&&(idle||playing));
                 gain.setEnabled(playing);
                 if (!playing && gain.getProgress()!=0) gain.setProgress(0);
                 if (eng.error!=0) status.setText(eng.error);
-                else if (st==NoiseAlignmentEngine.RECORDING) status.setText(R.string.noise_recording);
+                else if (awaitingPermission) status.setText(R.string.noise_mic_wait);
+                else if (st==NoiseAlignmentEngine.RECORDING) status.setText(act.getString(R.string.noise_recording,
+                        eng.capturedFrames / NoiseAlignmentEngine.RATE, eng.captureSeconds));
+                else if (st==NoiseAlignmentEngine.ANALYZING) status.setText(R.string.noise_analyzing);
                 else if (st==NoiseAlignmentEngine.STOPPING) status.setText(R.string.noise_stopping);
                 else if (has) status.setText(act.getString(R.string.noise_profile_status,p.frequency(),p.correlation*100));
                 else status.setText(R.string.noise_idle);
@@ -131,7 +209,11 @@ final class NoiseAlignmentDialog {
         };
         dialog.setOnDismissListener(d -> {
             main.removeCallbacks(tick); eng.stop();
-            if (active==eng) { active=null; activeDialog=null; }
+            if (durationPicker[0]!=null) durationPicker[0].dismiss();
+            if (active==eng) {
+                active=null; activeDialog=null; owner=null;
+                foreground=false; awaitingPermission=false; startWhenResumed=false;
+            }
         });
         activeDialog=dialog;
         dialog.show();

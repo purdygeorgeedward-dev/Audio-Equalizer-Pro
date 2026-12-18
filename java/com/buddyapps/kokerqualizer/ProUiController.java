@@ -566,7 +566,7 @@ class ProUiController {
                 case M_SUBSCRIPTION: SubscriptionDialog.show(act); return true;
                 case M_TEXT_SIZE: playerPage.showPlaylistTextSize(); return true;
                 case M_LOUDSPEAKER: LoudspeakerDialog.show(act, store.getSettings().uiAccent); return true;
-                case M_NOISE_ALIGNMENT: NoiseAlignmentDialog.show(act, store.getSettings().uiAccent, host::requestAudioPermission); return true;
+                case M_NOISE_ALIGNMENT: NoiseAlignmentDialog.show(act, store.getSettings().uiAccent); return true;
                 default: return false;
             }
         });
