@@ -295,6 +295,28 @@ final class ProPlayerPage implements PlayerEngine.Listener {
         big = new NowViews(true);
         bigPlaybackSource = playbackSourceButton();
         bigCol.addView(big.panel, match());
+        // Keep the original frame behind the analyzer, but not around expanded artwork.
+        final int frameSide = bigCol.getPaddingLeft();
+        final int frameTop = bigCol.getPaddingTop();
+        final int frameBottom = bigCol.getPaddingBottom();
+        bigCol.setBackground(new MetalPanelDrawable(ctx, MetalPanelDrawable.FRAME, 16,
+                EqStore.DEFAULT_UI_ACCENT, 2) {
+            @Override public void draw(android.graphics.Canvas canvas) {
+                if (coverShown == COVER_NONE) {
+                    super.draw(canvas);
+                    return;
+                }
+                int save = canvas.save();
+                try {
+                    int analyzerTop = big.panel.getTop() + big.specBox.getTop();
+                    canvas.clipRect(0, analyzerTop, getBounds().right, getBounds().bottom);
+                    super.draw(canvas);
+                } finally {
+                    canvas.restoreToCount(save);
+                }
+            }
+        });
+        bigCol.setPadding(frameSide, frameTop, frameSide, frameBottom);
         // 2026-12-14 (mockup): no visualizer button under the panel, so the cover keeps its height; a tap on
         // the spectrum opens the visualizer instead. Old: bigCol.addView(viz, ProPages.fullWidth(ctx, 6));
         big.spectrum.setOnClickListener(v -> {
@@ -2760,7 +2782,7 @@ final class ProPlayerPage implements PlayerEngine.Listener {
     // =============================================================================================
 
     // =============================================================================================
-    // Both cover sizes share the same square slot, above the anchored analyzer.
+    // The expanded cover uses the full player width above the anchored analyzer.
     // =============================================================================================
     private static final int COVER_NONE = 0, COVER_MUSIC = 1;
     private ImageView coverView;
@@ -2771,12 +2793,12 @@ final class ProPlayerPage implements PlayerEngine.Listener {
         coverView.setScaleType(ImageView.ScaleType.FIT_CENTER);
         coverView.setVisibility(View.INVISIBLE);
         coverView.setOnClickListener(v -> hideCoverView());
-        coverView.setOutlineProvider(new android.view.ViewOutlineProvider() {
-            @Override public void getOutline(View view, android.graphics.Outline outline) {
-                outline.setRoundRect(0, 0, view.getWidth(), view.getHeight(), ProTheme.dp(ctx, 14));
+        coverView.addOnLayoutChangeListener((v, left, top, right, bottom, oldLeft, oldTop, oldRight, oldBottom) -> {
+            int width = right - left;
+            if (coverShown != COVER_NONE && width > 0 && width != oldRight - oldLeft) {
+                resampleCover(coverShown, width);
             }
         });
-        coverView.setClipToOutline(true);
         big.artSlot.addView(coverView, new FrameLayout.LayoutParams(
                 0, 0, Gravity.CENTER));
     }
@@ -2801,8 +2823,23 @@ final class ProPlayerPage implements PlayerEngine.Listener {
         big.art.setVisibility(View.INVISIBLE);
         coverView.setImageDrawable(d);
         coverView.setVisibility(View.VISIBLE);
+        setExpandedArtworkLayout(true);
         c.setExpandedCoverHeader(true);
         resampleCover(which, coverView.getWidth());
+    }
+
+    private void setExpandedArtworkLayout(boolean expanded) {
+        // Transfer the page's horizontal padding to the analyzer, leaving its real position
+        // and width unchanged. Only the artwork receives the reclaimed space.
+        int side = ProTheme.dpi(ctx, 12);
+        int top = ProTheme.dpi(ctx, 6);
+        LinearLayout.LayoutParams analyzer = (LinearLayout.LayoutParams) big.specBox.getLayoutParams();
+        analyzer.leftMargin = expanded ? side : 0;
+        analyzer.rightMargin = expanded ? side : 0;
+        big.specBox.setLayoutParams(analyzer);
+        bigCol.setPadding(expanded ? 0 : side, expanded ? 0 : top,
+                expanded ? 0 : side, bigCol.getPaddingBottom());
+        bigCol.invalidate();
     }
 
     /** 2026-12-15: the cover the full-size view shows, before resampling. */
@@ -2843,6 +2880,7 @@ final class ProPlayerPage implements PlayerEngine.Listener {
     private void hideCoverView() {
         if (coverView == null || coverShown == COVER_NONE) return;
         coverShown = COVER_NONE;
+        setExpandedArtworkLayout(false);
         c.setExpandedCoverHeader(false);
         big.art.setVisibility(View.VISIBLE);
         coverSource = null;  // 2026-12-15
