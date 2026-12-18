@@ -1,5 +1,7 @@
 # Audio Equalizer Pro developer journal
 
+1. **Questions are not instructions.** Answer questions without changing code, behavior, settings, assets, or build and release state unless the owner separately directs the change.
+
 ## 2026-12-16 · Beta.42 prepared
 
 Code 89, source `bea3312e12381ec4c00a9bb475278577ec18d3d9`, branch `release-1.0.0-beta.42`. Podcast analyzer shows elapsed/total time, classic labeled transport, reclaimed vertical spacing and responsive cover. Main and release documentation updated. Manual CI pending; no artifact claim.
