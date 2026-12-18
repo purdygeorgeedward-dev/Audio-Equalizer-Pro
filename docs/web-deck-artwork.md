@@ -6,7 +6,7 @@ The largest icon target is 512 physical pixels. Bundle 512 × 512 PNG canvases f
 
 Brand marks belong to their respective owners and identify the linked service. Source references are not a representation of clearance for redistribution; review the brand guidelines before distributing. See the [Simple Icons disclaimer](https://github.com/simple-icons/simple-icons/blob/develop/DISCLAIMER.md) for the vector collection.
 
-Bundled artwork: **57**. Text fallback: **43**.
+Bundled artwork: **62**. Text fallback: **38**.
 
 | Preset | Source | Asset guidance |
 |---|---|---|
@@ -67,7 +67,12 @@ Bundled artwork: **57**. Text fallback: **43**.
 | YouTube Music | [Artwork](https://github.com/simple-icons/simple-icons/blob/f2d2ed1f1615f6a07958b923cad9454c6961e352/icons/youtubemusic.svg) | See artwork source |
 | YouTube TV | [Artwork](https://github.com/simple-icons/simple-icons/blob/f2d2ed1f1615f6a07958b923cad9454c6961e352/icons/youtubetv.svg) | See artwork source |
 | ZDF | [Artwork](https://www.zdf.de/apple-icon?6e797adc473bc6b8) | See artwork source |
+| Prime Video | [Artwork](https://github.com/homarr-labs/dashboard-icons/blob/a3b1928ca23eb004d33577c7473474aeb0d58bef/svg/prime-video-alt-dark.svg) | Dashboard Icons; Apache-2.0 collection; mark recognizability only |
+| Peacock | [Artwork](https://github.com/homarr-labs/dashboard-icons/blob/a3b1928ca23eb004d33577c7473474aeb0d58bef/svg/peacock.svg) | Dashboard Icons; Apache-2.0 collection; mark recognizability only |
+| Dropout | [Artwork](https://github.com/homarr-labs/dashboard-icons/blob/a3b1928ca23eb004d33577c7473474aeb0d58bef/svg/dropout.svg) | Dashboard Icons; Apache-2.0 collection; mark recognizability only |
+| MLB.TV | [Artwork](https://github.com/homarr-labs/dashboard-icons/blob/a3b1928ca23eb004d33577c7473474aeb0d58bef/svg/mlb-tv.svg) | Dashboard Icons; Apache-2.0 collection; mark recognizability only |
+| JioHotstar | [Artwork](https://github.com/homarr-labs/dashboard-icons/blob/a3b1928ca23eb004d33577c7473474aeb0d58bef/png/jiohotstar.png) | Dashboard Icons; Apache-2.0 collection; mark recognizability only |
 
 ## Text fallback
 
-Amazon Music, Jamendo, JioSaavn, Prime Video, Peacock, Xumo Play, Sling Freestream, Kanopy, ESPN, MLB.TV, NFL+, UFC Fight Pass, Rakuten Viki, iQIYI, Viu, Rakuten TV, ARTE, France.tv, Udio, LibriVox, Naxos Music Library, nugs.net, The Criterion Channel, BBC iPlayer, CBC Gem, ABC iview, SBS On Demand, Fandango at Home, ViX, Globoplay, JioHotstar, Sony LIV, ZEE5, ABEMA, U-NEXT, Youku, Dropout, Shudder, BritBox, Movies Anywhere, Filmin, National Film Board of Canada, NASA+.
+Amazon Music, Jamendo, JioSaavn, Xumo Play, Sling Freestream, Kanopy, ESPN, NFL+, UFC Fight Pass, Rakuten Viki, iQIYI, Viu, Rakuten TV, ARTE, France.tv, Udio, LibriVox, Naxos Music Library, nugs.net, The Criterion Channel, BBC iPlayer, CBC Gem, ABC iview, SBS On Demand, Fandango at Home, ViX, Globoplay, Sony LIV, ZEE5, ABEMA, U-NEXT, Youku, Shudder, BritBox, Movies Anywhere, Filmin, National Film Board of Canada, NASA+.
