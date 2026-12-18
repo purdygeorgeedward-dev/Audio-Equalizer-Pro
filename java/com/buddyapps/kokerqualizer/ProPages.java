@@ -670,7 +670,7 @@ final class ProPages {
             for (int i = root.getChildCount() - 1; i >= keep; i--) root.removeViewAt(i);
             if (!land) {
                 root.addView(curve, fullWidth(ctx, 14));
-                root.addView(sliders, fullWidth(ctx, 14));
+                root.addView(sliders, sliderRowWithScrollGutter(14));
                 root.addView(cardsRow, fullWidth(ctx, 16));
                 root.addView(spectrum, fullWidth(ctx, 16));
                 return;
@@ -683,7 +683,7 @@ final class ProPages {
             left.addView(spectrum, fullWidth(ctx, 10));
             LinearLayout right = new LinearLayout(ctx);
             right.setOrientation(LinearLayout.VERTICAL);
-            right.addView(sliders, fullWidth(ctx, 0));
+            right.addView(sliders, sliderRowWithScrollGutter(0));
             right.addView(cardsRow, fullWidth(ctx, 10));
             LinearLayout.LayoutParams llp = new LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.WRAP_CONTENT, 1f);
             LinearLayout.LayoutParams rlp = new LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.WRAP_CONTENT, 1f);
@@ -691,6 +691,12 @@ final class ProPages {
             panes.addView(left, llp);
             panes.addView(right, rlp);
             root.addView(panes, fullWidth(ctx, 10));
+        }
+        /** Leave a right-edge lane outside the slider view so vertical swipes scroll the page. */
+        private LinearLayout.LayoutParams sliderRowWithScrollGutter(int topDp) {
+            LinearLayout.LayoutParams row = fullWidth(ctx, topDp);
+            row.rightMargin = ProTheme.dpi(ctx, 16);
+            return row;
         }
 
         /** 2026-12-12: Link button, styled like Save and Reset. No separate on/off look yet. */
