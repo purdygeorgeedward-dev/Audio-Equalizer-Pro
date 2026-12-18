@@ -432,6 +432,15 @@
     <!-- 2026-12-14 reversed: <string name="player_web_no_access">Other apps can\'t be seen yet.</string> -->
     <!-- <string name="player_web_access_button">Turn on notification access</string> -->
     <string name="web_deck_back">Back to player</string>
+    <string name="web_deck_category_all">All</string>
+    <string name="web_deck_category_news">News</string>
+    <string name="web_deck_category_music">Music</string>
+    <string name="web_deck_category_film_tv">Film &amp; TV</string>
+    <string name="web_deck_category_video">Online Video</string>
+    <string name="web_deck_category_sports">Sports</string>
+    <string name="web_deck_category_free">Free &amp; Library</string>
+    <string name="web_deck_category_world">International</string>
+    <string name="web_deck_category_books">Audiobooks</string>
     <string name="web_deck_search_hint">Search media sites</string>
     <string name="web_deck_browser">Opens in your browser</string>
     <string name="web_deck_search">Search %1$d media sites</string>

@@ -29,11 +29,13 @@ import android.widget.AbsListView;
 import android.widget.BaseAdapter;
 import android.widget.EditText;
 import android.widget.GridView;
+import android.widget.HorizontalScrollView;
 import android.widget.FrameLayout;
 import android.widget.LinearLayout;
 import android.widget.TextView;
 
 import java.util.Collections;
+import java.util.EnumMap;
 import java.util.List;
 
 /** The Web selector, not a player or an embedded browser. */
@@ -48,6 +50,10 @@ final class ProWebDeck {
     private final Tiles tiles = new Tiles();
     private final WebDeckIcons icons;
     private int accent;
+    private final EnumMap<WebDeckSites.Category, TextView> categoryButtons =
+            new EnumMap<>(WebDeckSites.Category.class);
+    private WebDeckSites.Category category = WebDeckSites.Category.ALL;
+    private String query = "";
 
     ProWebDeck(Activity activity, int accent, Runnable showPlayer, Runnable openMediaAccess) {
         this.activity = activity;
@@ -89,6 +95,7 @@ final class ProWebDeck {
         access.setVisibility(View.GONE);
         access.setOnClickListener(v -> openMediaAccess.run());
         view.addView(access, ProPages.fullWidth(activity, 4));
+        view.addView(categoryView(), ProPages.fullWidth(activity, 4));
 
         panel = new LinearLayout(activity);
         panel.setOrientation(LinearLayout.VERTICAL);
@@ -132,12 +139,12 @@ final class ProWebDeck {
         search.addTextChangedListener(new TextWatcher() {
             @Override public void beforeTextChanged(CharSequence s, int start, int count, int after) {}
             @Override public void onTextChanged(CharSequence s, int start, int before, int count) {
-                tiles.setSites(WebDeckSites.search(s.toString()));
-                grid.setSelection(0);
+                query = s.toString();
+                refreshTiles();
             }
             @Override public void afterTextChanged(Editable e) {}
         });
-        tiles.setSites(WebDeckSites.ALL);
+        refreshTiles();
     }
 
     View view() { return view; }
@@ -148,7 +155,64 @@ final class ProWebDeck {
         ProPages.tintFrame(view, color);
         ProWidgets.tintButton(back, color, 0);
         ProWidgets.tintButton(access, color, 0);
+        tintCategories();
         tiles.notifyDataSetChanged();
+    }
+
+    private View categoryView() {
+        HorizontalScrollView row = new HorizontalScrollView(activity);
+        row.setHorizontalScrollBarEnabled(false);
+        LinearLayout choices = new LinearLayout(activity);
+        choices.setOrientation(LinearLayout.HORIZONTAL);
+        row.addView(choices, new FrameLayout.LayoutParams(-2, -2));
+        for (WebDeckSites.Category value : WebDeckSites.Category.values()) {
+            TextView button = ProPages.label(activity, activity.getString(categoryLabel(value)),
+                    13f, ProTheme.TEXT, 0);
+            button.setSingleLine(true);
+            button.setGravity(Gravity.CENTER);
+            button.setMinHeight(dp(44));
+            button.setPadding(dp(10), 0, dp(10), 0);
+            button.setFocusable(true);
+            button.setOnClickListener(v -> {
+                if (category == value) return;
+                category = value;
+                tintCategories();
+                refreshTiles();
+            });
+            choices.addView(button, new LinearLayout.LayoutParams(-2, -2));
+            categoryButtons.put(value, button);
+        }
+        tintCategories();
+        return row;
+    }
+
+    private int categoryLabel(WebDeckSites.Category value) {
+        switch (value) {
+            case NEWS: return R.string.web_deck_category_news;
+            case MUSIC: return R.string.web_deck_category_music;
+            case FILM_TV: return R.string.web_deck_category_film_tv;
+            case VIDEO: return R.string.web_deck_category_video;
+            case SPORTS: return R.string.web_deck_category_sports;
+            case FREE_LIBRARY: return R.string.web_deck_category_free;
+            case INTERNATIONAL: return R.string.web_deck_category_world;
+            case AUDIOBOOKS: return R.string.web_deck_category_books;
+            default: return R.string.web_deck_category_all;
+        }
+    }
+
+    private void tintCategories() {
+        for (WebDeckSites.Category value : categoryButtons.keySet()) {
+            TextView button = categoryButtons.get(value);
+            boolean active = value == category;
+            button.setSelected(active);
+            button.setTextColor(active ? ProTheme.lighten(accent, 0.18f) : ProTheme.TEXT_DIM);
+            button.setTypeface(null, active ? android.graphics.Typeface.BOLD : android.graphics.Typeface.NORMAL);
+        }
+    }
+
+    private void refreshTiles() {
+        tiles.setSites(WebDeckSites.search(query, category));
+        grid.setSelection(0);
     }
 
     void setPlaybackSource(CharSequence name, boolean hasMediaAccess) {
