@@ -1211,6 +1211,12 @@ Commit a06785e. `ProSubscription` saved KEY_ACTIVE as "subscribed" only, so with
 2. Key renamed "active" to "access_ok" so the wrong value saved by older builds is ignored (old line commented out).
 Checked: compiles; KokerUnitTests 388/0; service stop test passes.
 
+## 2026-12-15 11:44 AM MT: Localization branch notes (branch l10n/localization)
+New branch `l10n/localization` from main `a06785e`. Owner: "Make the language localizations a branch project. Write copious notes". Docs only, no code changes:
+1. `docs/LOCALIZATION.md`: what already works (system fonts, emoji, any-language titles), what blocks translation (594 candidate hard-coded labels in 56 files, canvas text widths, no RTL support, format calls), Play Console's free Gemini string translation and free store-listing translation (read 2026-12-15), languages (owner: India, Japan), steps once approved.
+2. `docs/l10n/HARDCODED_STRINGS_2026-12-15.md`: per-file inventory with line numbers.
+3. `docs/l10n/scan-hardcoded-strings.py`: the scan script.
+
 ## 2026-12-15 11:46 AM MT: Handoff points to the localization branch (branch main)
 `docs/DEVELOPER_HANDOFF.md` gets a "Branch projects" line for `l10n/localization` (commit f548fb4 on that branch: LOCALIZATION.md, hard-coded string inventory, scan script). No code changes.
 
