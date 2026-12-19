@@ -1267,3 +1267,16 @@ Podcast artwork remains square and preferred size when it fits; its responsive m
 
 ## 2026-12-16 04:37 AM MST — commit bea3312 (main and release-1.0.0-beta.42)
 Prepared beta.42, code 89, with labeled podcast transport, analyzer timing, tighter control spacing and adaptive cover. README version matrix and CHANGELOG synchronized. Release target pinned to prepared version commit; manual CI pending.
+
+## 2026-12-18 7:40 PM MST — merge of all current branch work into main (branch main)
+Owner: "I want all the changes in." Main was beta.42 code plus handoff docs; it now holds:
+1. `release-1.0.0-beta.53` (949ce9d) and `fix/aep53-universal-media-slider` (a456042, Now Playing slider controls Android media volume in every mode). Merged clean; main's docs lines kept.
+2. `l10n/localization` (f548fb4, docs only). PUSH_LOG conflict resolved by keeping both entries.
+
+Skipped, with reasons:
+- `fix/aep-room-noise` (d37e60f, fixed 10-second capture): superseded by 688aa6e in beta.53 (mic grant fix plus selectable 3/6/10/15/20 seconds, default 6, per CLAUDE-HANDOFF).
+- `fix/aep52-external-volume` (b4601ed, media volume only during external playback): superseded by a456042 (media volume in every mode; mute button unchanged).
+- `release-1.0.0-beta.51` (6570e8a): version bump and notes already in beta.53 (docs/releases/v1.0.0-beta.51.md present).
+- `fix/aep-player-layout-and-seek` (4 commits, Dec 16, on beta.42): analyzer pinning and source switching were redone in beta.43+ (f4a0e14, a9b9a46, a943fe6); the drag-to-seek delay (SeekDragGesture) conflicts with CLAUDE-HANDOFF "no unrelated seek/navigation redesign" and beta.53's "without changing seek gestures". Branch left in place.
+- `docs/developer-handoff-2026-12-11`: docs-only handoff/journal branch, kept separate by design.
+No build, tag or versionCode change in this push.
