@@ -152,3 +152,10 @@ Full detail: [push log](https://github.com/purdygeorgeedward-dev/Audio-Equalizer
 Decisions recorded in these days: radio station logos and the old genre curves stay deleted (the
 owner's call, Dec 11); MusicBrainz at $0 until the app makes money (Dec 11); Suno video dropped over
 Suno's terms (Dec 12); every build updates every document, this handoff included (Dec 13).
+
+## 2026-12-18 (MST)
+
+| Commit | Date | What |
+|---|---|---|
+| `63f632e` | Dec 18 | Main merged: beta.53 (949ce9d), media-only volume slider (a456042), localization notes (f548fb4). Room-noise 10 s, external-only volume, beta.51 branch and Dec 16 player-layout/seek branch skipped as superseded (reasons in PUSH_LOG). |
+| `80c01ea` | Dec 18 | Version 1.0.0-beta.54 (code 101) on main; CI #73 run 50432700935 passed. Target release-1.0.0-beta.54. |

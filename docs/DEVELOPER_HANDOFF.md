@@ -5,7 +5,9 @@
 The full handoff and the developer journal live on the docs branch
 [`docs/developer-handoff-2026-12-11`](https://github.com/purdygeorgeedward-dev/Audio-Everything-Pro/blob/docs/developer-handoff-2026-12-11/docs/DEVELOPER_HANDOFF.md). Read that first.
 
-Prepared next build (2026-12-16): **1.0.0-beta.42**, code **89**, source `bea3312`, target `release-1.0.0-beta.42`, manual CI pending. Podcast transport labels, analyzer timing and responsive cover sizing; Android device rendering pending. Next free code 90.
+Current build (2026-12-18 7:39 PM MST): **1.0.0-beta.54**, code **101**, source `80c01ea` on **main**, target `release-1.0.0-beta.54`, [CI #73](https://github.com/purdygeorgeedward-dev/Audio-Everything-Pro/actions/runs/50432700935) passed (release-signed APK and AAB, 388 assertions). Next free code 102. Main now holds all current app code (beta.53 + media-only Now Playing volume slider + localization notes); build from main. Betas .43-.53 were made outside Claude; see docs/CLAUDE-HANDOFF.md on main for the owner's current decisions and docs/PUSH_LOG.md on main for the merge record and skipped branches.
+
+<!-- 2026-12-18 old: Prepared next build (2026-12-16): **1.0.0-beta.42**, code **89**, source `bea3312`, target `release-1.0.0-beta.42`, manual CI pending. Podcast transport labels, analyzer timing and responsive cover sizing; Android device rendering pending. Next free code 90. -->
 
 Last verified build (2026-12-15): **1.0.0-beta.41**, code **88**, source `0127481`, target branch `release-1.0.0-beta.41`, [CI #58](https://github.com/purdygeorgeedward-dev/Audio-Everything-Pro/actions/runs/49721194918) (signed APK/AAB and 388 core assertions plus noise-profile checks; optional draft attachment failed). Code 89 is now reserved for beta.42. The Play Console foreground service demo video remains pending. Public releases are source-only.
 <!-- 2026-12-15 old: beta.38, code 85, 51ee082, CI #52 run 49554716220 -->
