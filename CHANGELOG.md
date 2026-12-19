@@ -7,6 +7,8 @@ All notable changes to **Audio Everything Pro** (formerly **Audio Equalizer Pro*
 
 ## [Unreleased]
 
+## [1.0.0-beta.54] - 2026-12-18
+
 - The little Now Playing slider controls Android media volume in every playback mode, including external apps. The existing mute button behavior is unchanged.
 
 ## [1.0.0-beta.53] - 2026-12-18

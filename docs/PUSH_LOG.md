@@ -1280,3 +1280,6 @@ Skipped, with reasons:
 - `fix/aep-player-layout-and-seek` (4 commits, Dec 16, on beta.42): analyzer pinning and source switching were redone in beta.43+ (f4a0e14, a9b9a46, a943fe6); the drag-to-seek delay (SeekDragGesture) conflicts with CLAUDE-HANDOFF "no unrelated seek/navigation redesign" and beta.53's "without changing seek gestures". Branch left in place.
 - `docs/developer-handoff-2026-12-11`: docs-only handoff/journal branch, kept separate by design.
 No build, tag or versionCode change in this push.
+
+## 2026-12-18 7:45 PM MST — beta.54 version commit (main)
+Owner: "After everything is pushed, please build." versionName 1.0.0-beta.54, versionCode 101 (old values commented out), README matrix regenerated, CHANGELOG [Unreleased] moved to [1.0.0-beta.54], docs/releases/v1.0.0-beta.54.md and README row added. CI started by Run workflow on main after this push.
