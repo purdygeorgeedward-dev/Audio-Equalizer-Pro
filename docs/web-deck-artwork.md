@@ -113,3 +113,7 @@ ARTE publishes a logo pack but explicitly requires prior authorization. JioSaavn
 Hoopla uses an SVG filter that Android vector drawables cannot reproduce, so it keeps its 512 px rendition.
 
 Dark-panel variants use white interior fills for YouTube, Apple Music, Twitch, YouTube Music, Amazon Music, Reddit, Facebook, Rumble, and DW. These are app presentation treatments, not claims of brand-owner approval.
+
+### Bundled vector backups
+
+**Rule #1: Questions are not instructions.** The Web deck prefers Android vector drawables. If Android cannot load a vector, it uses the matching 512×512 transparent PNG in `assets/web-deck-vector-fallbacks/`. Existing standalone raster logos, including Pandora, remain in `assets/web-deck-icons/`. Initials are the last resort. Regenerate backups after changing a vector with `python3 tools/render-web-logo-fallbacks.py` (requires Inkscape).
