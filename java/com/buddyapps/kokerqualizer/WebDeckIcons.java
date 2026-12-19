@@ -124,7 +124,12 @@ final class WebDeckIcons {
 
     private Bitmap read(String key) {
         if (!key.matches("[a-z0-9_]+")) return null;
-        try (InputStream input = assets.open("web-deck-icons/" + key + ".png")) {
+        Bitmap fallback = readAsset("web-deck-vector-fallbacks/" + key + ".png");
+        return fallback != null ? fallback : readAsset("web-deck-icons/" + key + ".png");
+    }
+
+    private Bitmap readAsset(String path) {
+        try (InputStream input = assets.open(path)) {
             BitmapFactory.Options options = new BitmapFactory.Options();
             options.inScaled = false;
             Bitmap bitmap = BitmapFactory.decodeStream(input, null, options);
