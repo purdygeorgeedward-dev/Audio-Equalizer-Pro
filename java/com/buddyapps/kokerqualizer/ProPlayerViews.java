@@ -50,6 +50,9 @@ final class ProPlayerViews {
         private int accent = EqStore.DEFAULT_UI_ACCENT;
         private float value;
         private boolean dragging;
+        private TimelineDrag timelineDrag;
+        private int timelinePointer = -1;
+        private float dragOffset, dragStartValue;
         private boolean enabledLook = true;
         private Listener listener;
         private final String what;
@@ -65,6 +68,10 @@ final class ProPlayerViews {
             rim.setColor(0x22FFFFFF);
             setFocusable(true);
             setClickable(true);
+        }
+
+        void setThumbDragOnly() {
+            timelineDrag = new TimelineDrag(android.view.ViewConfiguration.get(getContext()).getScaledTouchSlop());
         }
 
         void setListener(Listener l) { listener = l; }
@@ -92,6 +99,7 @@ final class ProPlayerViews {
         /** A live stream has no position; the slider stays put and greys out. */
         void setLive(boolean live) {
             if (enabledLook == !live) return;
+            if (live && timelineDrag != null) finishTimelineDrag(false, 0f);
             enabledLook = !live;
             setEnabled(!live);
             invalidate();
@@ -147,6 +155,7 @@ final class ProPlayerViews {
         @Override
         public boolean onTouchEvent(MotionEvent e) {
             if (!isEnabled()) return false;
+            if (timelineDrag != null) return onTimelineTouch(e);
             switch (e.getActionMasked()) {
                 case MotionEvent.ACTION_DOWN:
                     if (getParent() != null) getParent().requestDisallowInterceptTouchEvent(true);
@@ -169,6 +178,55 @@ final class ProPlayerViews {
                     return true;
                 default:
                     return super.onTouchEvent(e);
+            }
+        }
+
+        private boolean onTimelineTouch(MotionEvent e) {
+            switch (e.getActionMasked()) {
+                case MotionEvent.ACTION_DOWN:
+                    float radius = thumbR();
+                    float center = radius + (getWidth() - 2f * radius) * value;
+                    if (!timelineDrag.begin(e.getX(), e.getY(), center, getHeight() / 2f, radius)) return false;
+                    timelinePointer = e.getPointerId(0);
+                    dragOffset = e.getX() - center;
+                    return true;
+                case MotionEvent.ACTION_MOVE:
+                    int index = e.findPointerIndex(timelinePointer);
+                    if (index < 0) return true;
+                    float x = e.getX(index);
+                    if (!timelineDrag.move(x, e.getY(index))) return true;
+                    if (!dragging) {
+                        dragging = true;
+                        dragStartValue = value;
+                        if (getParent() != null) getParent().requestDisallowInterceptTouchEvent(true);
+                    }
+                    value = valueAt(x - dragOffset);
+                    invalidate();
+                    if (listener != null) listener.onSliding(value);
+                    return true;
+                case MotionEvent.ACTION_UP:
+                    finishTimelineDrag(timelinePointer == e.getPointerId(0), e.getX());
+                    return true;
+                case MotionEvent.ACTION_CANCEL:
+                case MotionEvent.ACTION_POINTER_DOWN:
+                    finishTimelineDrag(false, 0f);
+                    return true;
+                default:
+                    return true;
+            }
+        }
+
+        private void finishTimelineDrag(boolean commit, float x) {
+            timelinePointer = -1;
+            timelineDrag.reset();
+            if (!dragging) return;
+            dragging = false;
+            value = commit ? valueAt(x - dragOffset) : dragStartValue;
+            if (getParent() != null) getParent().requestDisallowInterceptTouchEvent(false);
+            invalidate();
+            if (listener != null) {
+                if (commit) listener.onSlid(value);
+                else listener.onSliding(value);
             }
         }
 

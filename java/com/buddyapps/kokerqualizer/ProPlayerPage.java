@@ -813,6 +813,7 @@ final class ProPlayerPage implements PlayerEngine.Listener {
             spectrum = new SpectrumBarsView(ctx, isBig);
             spectrum.setOnClickListener(v -> { if (!c.hasAudioPermission()) c.host.requestAudioPermission(); });
             seek = new ProPlayerViews.SteelSlider(ctx, s(R.string.player_seek));
+            seek.setThumbDragOnly();
             seek.setListener(new ProPlayerViews.SteelSlider.Listener() {
                 @Override public void onSliding(float v) {
                     // 2026-12-12: while following another app, the slider shows and seeks its timeline
