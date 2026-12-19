@@ -28,6 +28,9 @@ import java.util.Locale;
 final class ProPlayerViews {
     private ProPlayerViews() {}
 
+    private static final int TRANSPORT_CONTENT_HEIGHT_DP = 56;
+    static final int TRANSPORT_BUTTON_HEIGHT_DP = 56;
+
     // =============================================================================================
     // Horizontal slider with an accent-lit track and a steel thumb (seek bar, player volume)
     // =============================================================================================
@@ -43,6 +46,7 @@ final class ProPlayerViews {
         private final Paint glow = new Paint(Paint.ANTI_ALIAS_FLAG);
         private final Paint rim = new Paint(Paint.ANTI_ALIAS_FLAG);
         private final RectF r = new RectF();
+        private final Path haloClip = new Path();
         private int accent = EqStore.DEFAULT_UI_ACCENT;
         private float value;
         private boolean dragging;
@@ -55,6 +59,7 @@ final class ProPlayerViews {
             this.what = what;
             d = ProTheme.dp(ctx, 1f);
             track.setColor(ProTheme.INSET);
+            updateHalo();
             rim.setStyle(Paint.Style.STROKE);
             rim.setStrokeWidth(d);
             rim.setColor(0x22FFFFFF);
@@ -64,7 +69,19 @@ final class ProPlayerViews {
 
         void setListener(Listener l) { listener = l; }
 
-        void setAccent(int c) { if (accent != c) { accent = c; invalidate(); } }
+        void setAccent(int c) {
+            if (accent == c) return;
+            accent = c;
+            updateHalo();
+            invalidate();
+        }
+
+        private void updateHalo() {
+            // The mask-filter blur is skipped on hardware Canvas. Shape shadows
+            // are accelerated from API 28, the app's minimum Android version.
+            glow.setColor(accent);
+            glow.setShadowLayer(5f * d, 0f, 0f, ProTheme.alpha(accent, 158));
+        }
 
         void setValue(float v) {
             if (dragging) return;
@@ -93,22 +110,33 @@ final class ProPlayerViews {
         protected void onDraw(Canvas c) {
             float tr = thumbR();
             float cy = getHeight() / 2f;
-            float th = 6 * d;
+            float th = 4f * d;
             r.set(tr, cy - th / 2f, getWidth() - tr, cy + th / 2f);
             c.drawRoundRect(r, th / 2f, th / 2f, track);
             c.drawRoundRect(r, th / 2f, th / 2f, rim);
             float x = r.left + r.width() * value;
             if (enabledLook && x > r.left + 1) {
                 RectF f = new RectF(r.left, r.top, x, r.bottom);
-                glow.setColor(ProTheme.alpha(accent, 150));
-                glow.setMaskFilter(new BlurMaskFilter(5 * d, BlurMaskFilter.Blur.NORMAL));
                 c.drawRoundRect(f, th / 2f, th / 2f, glow);
-                glow.setMaskFilter(null);
                 fill.setShader(new LinearGradient(r.left, 0, x, 0, ProTheme.darken(accent, 0.25f),
                         ProTheme.lighten(accent, 0.2f), Shader.TileMode.CLAMP));
                 c.drawRoundRect(f, th / 2f, th / 2f, fill);
             }
             if (enabledLook) ProTheme.drawSteel(c, getContext(), x, cy, tr, true);
+        }
+
+        // Button halos may light the surrounding metal, not the actual slider hardware.
+        void clipOutHardware(Canvas canvas, float left, float top) {
+            float tr = thumbR(), cy = top + getHeight() / 2f;
+            float start = left + tr, end = left + getWidth() - tr;
+            if (start >= end) return;
+            haloClip.reset();
+            float railR = 3f * d;
+            haloClip.addRoundRect(start, cy - railR, end, cy + railR, railR, railR, Path.Direction.CW);
+            if (enabledLook) {
+                haloClip.addCircle(start + (end - start) * value, cy, tr, Path.Direction.CW);
+            }
+            canvas.clipOutPath(haloClip);
         }
 
         private float valueAt(float px) {
@@ -169,6 +197,114 @@ final class ProPlayerViews {
     // =============================================================================================
     // Cover art (or station logo) in a sunken, glowing frame; placeholder when there is none
     // =============================================================================================
+    /** Narrow inset metal lip: each edge catches light according to the direction it faces. */
+    static final class RecessedScreen extends android.graphics.drawable.Drawable {
+        private static final int TOP_LEFT = 0xFF171719, TOP_RIGHT = 0xFF212123;
+        private static final int RIGHT_TOP = 0xFF424143, RIGHT_BOTTOM = 0xFF5A595B;
+        private static final int BOTTOM_RIGHT = 0xFF848486, BOTTOM_LEFT = 0xFF696A6C;
+        private static final int LEFT_BOTTOM = 0xFF414143, LEFT_TOP = 0xFF242426;
+
+        private final Paint edge = new Paint(Paint.ANTI_ALIAS_FLAG);
+        private final Paint lip = new Paint(Paint.ANTI_ALIAS_FLAG);
+        private final Paint face = new Paint(Paint.ANTI_ALIAS_FLAG);
+        private final RectF outline = new RectF();
+        private final RectF inside = new RectF();
+        private final RectF arcBox = new RectF();
+        private final Path[] edges = new Path[8];
+        private final Shader[] finishes = new Shader[8];
+        private final float radius, d;
+        private final boolean drawFace;
+        private float rimRadius, lipRadius;
+
+        RecessedScreen(Context ctx, float radiusDp, boolean drawFace) {
+            d = ProTheme.dp(ctx, 1f);
+            radius = radiusDp * d;
+            this.drawFace = drawFace;
+            edge.setStyle(Paint.Style.STROKE);
+            edge.setStrokeWidth(.9f * d);
+            lip.setStyle(Paint.Style.STROKE);
+            lip.setStrokeWidth(.8f * d);
+            for (int i = 0; i < edges.length; i++) edges[i] = new Path();
+        }
+
+        @Override protected void onBoundsChange(android.graphics.Rect bounds) {
+            outline.set(bounds);
+            outline.inset(.5f * d, .5f * d);
+            inside.set(outline);
+            inside.inset(.85f * d, .85f * d);
+            if (outline.isEmpty()) return;
+            final float l = outline.left, t = outline.top, r = outline.right, b = outline.bottom;
+            final float k = Math.min(radius - .5f * d, Math.min(outline.width(), outline.height()) / 2f);
+            rimRadius = k;
+            lipRadius = Math.max(0f, k - .85f * d);
+
+            side(0, l+k, t, r-k, t, TOP_LEFT, TOP_RIGHT);
+            corner(1, r-2*k, t, r, t+2*k, -90, r-k, t, r, t+k, TOP_RIGHT, RIGHT_TOP);
+            side(2, r, t+k, r, b-k, RIGHT_TOP, RIGHT_BOTTOM);
+            corner(3, r-2*k, b-2*k, r, b, 0, r, b-k, r-k, b, RIGHT_BOTTOM, BOTTOM_RIGHT);
+            side(4, r-k, b, l+k, b, BOTTOM_RIGHT, BOTTOM_LEFT);
+            corner(5, l, b-2*k, l+2*k, b, 90, l+k, b, l, b-k, BOTTOM_LEFT, LEFT_BOTTOM);
+            side(6, l, b-k, l, t+k, LEFT_BOTTOM, LEFT_TOP);
+            corner(7, l, t, l+2*k, t+2*k, 180, l, t+k, l+k, t, LEFT_TOP, TOP_LEFT);
+
+            // The upper inner wall casts a short shadow onto the glass or artwork.
+            // Fade it out toward the lower edge so it never reads as a second black frame.
+            lip.setShader(new LinearGradient(l, t, r, b,
+                    new int[]{0xBB08080A, 0x6608080A, 0x0808080A},
+                    new float[]{0f, .47f, 1f}, Shader.TileMode.CLAMP));
+            if (drawFace) face.setShader(new LinearGradient(0, t, 0, b,
+                    0xFF0B0B0C, 0xFF161718, Shader.TileMode.CLAMP));
+        }
+
+        private void side(int i, float ax, float ay, float bx, float by, int a, int b) {
+            edges[i].reset();
+            edges[i].moveTo(ax, ay);
+            edges[i].lineTo(bx, by);
+            finish(i, ax, ay, bx, by, a, b);
+        }
+
+        private void corner(int i, float l, float t, float r, float b, int start,
+                            float ax, float ay, float bx, float by, int a, int z) {
+            arcBox.set(l, t, r, b);
+            edges[i].reset();
+            edges[i].addArc(arcBox, start, 90);
+            finish(i, ax, ay, bx, by, a, z);
+        }
+
+        private void finish(int i, float ax, float ay, float bx, float by, int a, int b) {
+            finishes[i] = ax == bx && ay == by ? null
+                    : new LinearGradient(ax, ay, bx, by, a, b, Shader.TileMode.CLAMP);
+        }
+
+        @Override public void draw(Canvas canvas) {
+            if (outline.isEmpty()) return;
+            if (drawFace) canvas.drawRoundRect(outline, rimRadius, rimRadius, face);
+            if (!inside.isEmpty()) canvas.drawRoundRect(inside, lipRadius, lipRadius, lip);
+            for (int i = 0; i < edges.length; i++) {
+                if (finishes[i] == null) continue;
+                edge.setShader(finishes[i]);
+                canvas.drawPath(edges[i], edge);
+            }
+            edge.setShader(null);
+        }
+
+        @Override public void setAlpha(int alpha) {
+            face.setAlpha(alpha);
+            edge.setAlpha(alpha);
+            lip.setAlpha(alpha);
+            invalidateSelf();
+        }
+
+        @Override public void setColorFilter(android.graphics.ColorFilter filter) {
+            face.setColorFilter(filter);
+            edge.setColorFilter(filter);
+            lip.setColorFilter(filter);
+            invalidateSelf();
+        }
+
+        @Override public int getOpacity() { return android.graphics.PixelFormat.TRANSLUCENT; }
+    }
+
     static final class ArtView extends View {
         private final float d;
         private final MetalPanelDrawable well;
@@ -181,6 +317,7 @@ final class ProPlayerViews {
         private boolean radio;
         private int accent = EqStore.DEFAULT_UI_ACCENT;
         private final float radiusDp;
+        private boolean recessedScreen;
 
         ArtView(Context ctx, float radiusDp) {
             super(ctx);
@@ -193,6 +330,13 @@ final class ProPlayerViews {
 
         /** 2026-12-12: the cover shown, for the full-panel cover view. */
         Bitmap bitmap() { return bmp; }
+
+        void useRecessedScreen() {
+            recessedScreen = true;
+            setBackground(null);
+            // Draw the lip over the art, without making the artwork smaller.
+            setForeground(new RecessedScreen(getContext(), radiusDp, false));
+        }
 
         void setArt(Bitmap b, boolean isRadio) {
             if (bmp == b && radio == isRadio) return;
@@ -218,8 +362,9 @@ final class ProPlayerViews {
 
         @Override
         protected void onDraw(Canvas c) {
-            float inset = 5 * d;
+            float inset = recessedScreen ? 0f : 5 * d;
             box.set(inset, inset, getWidth() - inset, getHeight() - inset);
+            if (box.isEmpty()) return;
             float rad = Math.max(2f, radiusDp * d - inset);
             if (bmp != null && !bmp.isRecycled()) {
                 // centre-crop for covers, fit inside for station logos (often not square)
@@ -248,7 +393,12 @@ final class ProPlayerViews {
                 }
                 return;
             }
-            // Placeholder: a dark disc with an accent glow and a note (or radio) in the middle.
+            // Keep a small dark display behind the idle note, instead of glowing on bare metal.
+            if (recessedScreen) {
+                halo.setShader(null);
+                halo.setColor(0xFF101112);
+                c.drawRoundRect(box, rad, rad, halo);
+            }
             float cx = box.centerX(), cy = box.centerY(), rr = Math.min(box.width(), box.height()) / 2f;
             halo.setShader(new RadialGradient(cx, cy, rr, new int[]{ProTheme.alpha(accent, 70), 0x00000000},
                     null, Shader.TileMode.CLAMP));
@@ -446,20 +596,44 @@ final class ProPlayerViews {
                 labelPaint.setTextSize(android.util.TypedValue.applyDimension(
                         android.util.TypedValue.COMPLEX_UNIT_SP, 12f, getResources().getDisplayMetrics()));
                 labelPaint.setColor(isEnabled() ? ProTheme.TEXT : ProTheme.TEXT_MUTED);
-                float maxWidth = Math.max(1f, getWidth() - 8*d);
-                float width = labelPaint.measureText(label);
-                Paint.FontMetrics lm = labelPaint.getFontMetrics();
-                float labelHeight = lm.descent - lm.ascent;
-                float scale = Math.min(1f, Math.min(maxWidth / Math.max(1f, width),
-                        (getHeight() * 0.38f) / Math.max(1f, labelHeight)));
-                labelPaint.setTextSize(labelPaint.getTextSize() * scale);
-                lm = labelPaint.getFontMetrics();
-                labelHeight = lm.descent - lm.ascent;
-                float gap = 1.5f * d;
-                iconSize = Math.min(iconSize, Math.max(1f, getHeight() - labelHeight - gap - 6*d));
-                float top = (getHeight() - iconSize - gap - labelHeight) / 2f;
-                iconY = top + iconSize / 2f;
-                c.drawText(label, getWidth()/2f, top + iconSize + gap - lm.ascent, labelPaint);
+                if (transportLabel) {
+                    // Every transport button shares the same icon slot and caption baseline.
+                    // Narrow buttons may condense the text horizontally without moving either.
+                    labelPaint.setTextScaleX(1f);
+                    Paint.FontMetrics fm = labelPaint.getFontMetrics();
+                    float labelHeight = fm.descent - fm.ascent;
+                    // Lay out the caption as before; the taller face adds room below it.
+                    float contentHeight = Math.min(getHeight(), ProTheme.dpi(getContext(), TRANSPORT_CONTENT_HEIGHT_DP));
+                    float labelScale = Math.min(1f, contentHeight * .30f / Math.max(1f, labelHeight));
+                    labelPaint.setTextSize(labelPaint.getTextSize() * labelScale);
+                    fm = labelPaint.getFontMetrics();
+                    labelHeight = fm.descent - fm.ascent;
+                    float gap = 2f * d;
+                    float slot = Math.min(30f * d, Math.max(1f, contentHeight - labelHeight - gap - 6f * d));
+                    float top = (contentHeight - slot - gap - labelHeight) / 2f;
+                    // The visible glyph sits inside its slot. Bring it nearer the caption.
+                    iconY = top + slot / 2f + 2f * d;
+                    iconSize = Math.min(iconSize, slot);
+                    float width = labelPaint.measureText(label);
+                    labelPaint.setTextScaleX(Math.min(1f, Math.max(1f, getWidth() - 8f*d) / Math.max(1f, width)));
+                    c.drawText(label, getWidth() / 2f, top + slot + gap - fm.ascent, labelPaint);
+                    labelPaint.setTextScaleX(1f);
+                } else {
+                    float maxWidth = Math.max(1f, getWidth() - 8*d);
+                    float width = labelPaint.measureText(label);
+                    Paint.FontMetrics lm = labelPaint.getFontMetrics();
+                    float labelHeight = lm.descent - lm.ascent;
+                    float scale = Math.min(1f, Math.min(maxWidth / Math.max(1f, width),
+                            (getHeight() * 0.38f) / Math.max(1f, labelHeight)));
+                    labelPaint.setTextSize(labelPaint.getTextSize() * scale);
+                    lm = labelPaint.getFontMetrics();
+                    labelHeight = lm.descent - lm.ascent;
+                    float gap = 1.5f * d;
+                    iconSize = Math.min(iconSize, Math.max(1f, getHeight() - labelHeight - gap - 6*d));
+                    float top = (getHeight() - iconSize - gap - labelHeight) / 2f;
+                    iconY = top + iconSize / 2f;
+                    c.drawText(label, getWidth()/2f, top + iconSize + gap - lm.ascent, labelPaint);
+                }
             }
             // 2026-12-14: a short text in place of the icon (podcast -15s / +30s / speed on Now Playing).
             if (glyph != null) {
@@ -485,6 +659,12 @@ final class ProPlayerViews {
 
         private String label;
         private TextPaint labelPaint;
+        private boolean transportLabel;
+
+        void setTransportLabel(String text) {
+            transportLabel = true;
+            setLabel(text);
+        }
 
         /** Optional caption beneath the icon or multiplier, without adding a second view. */
         void setLabel(String text) {
@@ -717,6 +897,7 @@ final class ProPlayerViews {
         // row so it is not cut off ("The selection glow thing is hidden under the edge of the button.
         // Maybe they need a little margin.").
         private static final float GLOW_PAD_DP = 5f;
+        private static final float BUTTON_FACE_HEIGHT_DP = 51f;
         private final float pad;
         private final MetalPanelDrawable selBox;
 
@@ -741,7 +922,7 @@ final class ProPlayerViews {
             pad = GLOW_PAD_DP * d;
             selBox = new MetalPanelDrawable(ctx, MetalPanelDrawable.RAISED, 8, accent, GLOW_PAD_DP);
             // 2026-12-13: "A tiny bit more glow."
-            selBox.haloBoost(HALO_BOOST);
+            selBox.haloDp(4f).haloBoost(0.20f);
             // 2026-12-13: the chosen tab has only a halo, no lit fill and no line around it ("Instead of an
             // illuminated button with a line around it, could the active button just have a halo effect?").
             selBox.haloOnly(true);
@@ -788,7 +969,9 @@ final class ProPlayerViews {
         protected void onMeasure(int wSpec, int hSpec) {
             // Old: resolveSize(Math.round(54 * d), hSpec)
             // setMeasuredDimension(MeasureSpec.getSize(wSpec), resolveSize(Math.round(56 * d), hSpec));
-            setMeasuredDimension(MeasureSpec.getSize(wSpec), resolveSize(Math.round(56 * d + 2 * pad), hSpec));
+            // Keep the full row, including padding, as the tap target.
+            setMeasuredDimension(MeasureSpec.getSize(wSpec),
+                    resolveSize(Math.round(BUTTON_FACE_HEIGHT_DP * d + 2 * pad), hSpec));
         }
 
         @Override
@@ -809,7 +992,15 @@ final class ProPlayerViews {
             float base = txt.getTextSize();
             float fit = 1f;
             for (String s : labels) fit = Math.min(fit, (w - 8 * d) / Math.max(1f, txt.measureText(s)));
-            txt.setTextSize(base * Math.max(0.72f, Math.min(1f, fit)));
+            float textHeight = txt.getFontMetrics().descent - txt.getFontMetrics().ascent;
+            float heightFit = Math.max(1f, h - 26f * d) / Math.max(1f, textHeight);
+            txt.setTextSize(base * Math.min(heightFit, Math.max(0.72f, Math.min(1f, fit))));
+            Paint.FontMetrics fm = txt.getFontMetrics();
+            // Hold the caption above the bottom edge and put the glyph just above it.
+            float labelBaseline = bottom - 8f * d - fm.descent;
+            float iconBottom = labelBaseline + fm.ascent - 1.5f * d;
+            float iconSize = Math.min(20f * d, Math.max(1f, iconBottom - top - 2f * d));
+            float iconCenter = iconBottom - iconSize / 2f;
             // 2026-12-12: the chosen tab is drawn last so its halo lies over its neighbors.
             // for (int i = 0; i < n; i++) {
             for (int k = 0; k <= n; k++) {
@@ -827,10 +1018,13 @@ final class ProPlayerViews {
                 // b.glow(on ? 1f : 0f);
                 // 2026-12-13: tabs not chosen keep a faint halo ("All buttons?").
                 if (!on) b.haloOnly(true);
-                b.glow(on ? 1f : REST_GLOW);
+                b.glow(on ? .65f : 0f);
                 if (on) b.setBounds(Math.round(left - pad), 0, Math.round(right + pad), getHeight());
                 else b.setBounds(Math.round(left), Math.round(top), Math.round(right), Math.round(bottom));
+                int faceSave = c.save();
+                c.clipRect(Math.round(left), 0, Math.round(right), getHeight());
                 b.draw(c);
+                c.restoreToCount(faceSave);
                 // 2026-12-13: no lit accent fill on the chosen tab; the halo alone marks it. Old:
                 // if (on) {
                 //     // r.set(left + 4 * d, 4 * d, right - 4 * d, getHeight() - 4 * d);
@@ -846,10 +1040,10 @@ final class ProPlayerViews {
                 // if (on) drawIconHalo(c, cx, getHeight() * 0.35f, 21 * d, accent);
                 // ProIcons.draw(c, icons[i], cx, getHeight() * 0.35f, 21 * d, ic);
                 // c.drawText(labels[i], cx, getHeight() * 0.81f, txt);
-                if (on) drawIconHalo(c, cx, top + h * 0.35f, 21 * d, accent);
-                ProIcons.draw(c, icons[i], cx, top + h * 0.35f, 21 * d, ic);
+                if (on) drawIconHalo(c, cx, iconCenter, iconSize, accent);
+                ProIcons.draw(c, icons[i], cx, iconCenter, iconSize, ic);
                 txt.setColor(on ? ProTheme.lighten(accent, 0.6f) : ProTheme.TEXT);
-                c.drawText(labels[i], cx, top + h * 0.81f, txt);
+                c.drawText(labels[i], cx, labelBaseline, txt);
             }
             txt.setTextSize(base);
         }

@@ -68,6 +68,7 @@ class ProUiController {
     private LinearLayout shell;
     private ProWidgets.Header header;
     private ProWidgets.TabBar tabs;
+    private boolean expandedCoverHeader;
     private ProWidgets.CollapseBar collapseBar;  // 2026-12-11
     // 2026-12-07: four pages (PLAYER added). The player page is not in a ScrollView: its list scrolls.
     // private final View[] pageViews = new View[3];
@@ -75,15 +76,6 @@ class ProUiController {
     private final View[] pageViews = new View[4];
     private final ScrollView[] pageScrolls = new ScrollView[4];
     private ProPlayerPage playerPage;
-    private LinearLayout miniStrip;
-    private MetalPanelDrawable miniBg;
-    // 2026-12-13: art slot removed from the mini strip (owner: "It's too small for art.").
-    // private ProPlayerViews.ArtView miniArt;
-    // private TextView miniText;
-    // 2026-12-13: LED display replaced by white text in a dark window. Old: private LedMarqueeView miniText;
-    private TextView miniText;
-    private ProPlayerViews.IconButton miniPlay;
-    private ProPlayerViews.IconButton miniNext;
     private ProPages.VolumePage volumePage;
     private ProPages.EqPage eqPage;
     private ProPages.PresetsPage presetsPage;
@@ -131,6 +123,9 @@ class ProUiController {
             // 2026-12-11: portrait and landscape keep their own folded state; landscape starts folded.
             // store.updateSettings(x -> x.proTopCollapsed = !x.proTopCollapsed);
             boolean land = isLandscape();
+            boolean wasManuallyFolded = land ? store.getSettings().proTopCollapsedLand
+                    : store.getSettings().proTopCollapsed;
+            if (expandedCoverHeader && playerPage.closeExpandedCover() && !wasManuallyFolded) return;
             store.updateSettings(x -> {
                 if (land) x.proTopCollapsedLand = !x.proTopCollapsedLand;
                 else x.proTopCollapsed = !x.proTopCollapsed;
@@ -142,7 +137,6 @@ class ProUiController {
         clp.leftMargin = side;
         clp.rightMargin = side;
         shell.addView(collapseBar, clp);
-        buildMiniStrip(side);
 
         FrameLayout pages = new FrameLayout(act);
         volumePage = new ProPages.VolumePage(this);
@@ -244,17 +238,16 @@ class ProUiController {
             playerPage.setVisible(player && isShown());
         }
         syncPlayerChrome();
-        syncMiniStrip();
     }
 
-    /** Switch to a tab from inside a page (the player's "Open equalizer", the mini strip). */
+    /** Switch to a tab from inside a page (the player's "Open equalizer"). */
     void openTab(int index) {
         if (tabs == null) return;
         tabs.setSelected(index);
         selectTab(index);
     }
 
-    /** Notification tap or the mini strip: show the PLAYER tab. */
+    /** Notification tap: show the PLAYER tab. */
     void openPlayer() {
         setShown(true);
         openTab(EqStore.PRO_TAB_PLAYER);
@@ -271,13 +264,20 @@ class ProUiController {
         // header.setVisibility(editor ? View.GONE : View.VISIBLE);
         // tabs.setVisibility(editor ? View.GONE : View.VISIBLE);
         // boolean folded = store.getSettings().proTopCollapsed;
-        boolean folded = isLandscape() ? store.getSettings().proTopCollapsedLand : store.getSettings().proTopCollapsed;
+        boolean folded = expandedCoverHeader
+                || (isLandscape() ? store.getSettings().proTopCollapsedLand : store.getSettings().proTopCollapsed);
         header.setVisibility(editor || folded ? View.GONE : View.VISIBLE);
         tabs.setVisibility(editor || folded ? View.GONE : View.VISIBLE);
         if (collapseBar != null) {
             collapseBar.setCollapsed(folded);
             collapseBar.setVisibility(editor ? View.GONE : View.VISIBLE);
         }
+    }
+
+    void setExpandedCoverHeader(boolean expanded) {
+        if (expandedCoverHeader == expanded) return;
+        expandedCoverHeader = expanded;
+        syncPlayerChrome();
     }
 
     void onExpandedListChanged() {
@@ -370,7 +370,6 @@ class ProUiController {
         eqPage.sync(s, p, accent, active, permHint);
         presetsPage.sync(s, p, accent);
         playerPage.sync(s, accent, active, permHint);
-        syncMiniStrip();
         // 2026-12-11: after a rotation, show the folded or unfolded top for the new orientation.
         syncPlayerChrome();
     }
@@ -417,116 +416,11 @@ class ProUiController {
 
     void onAudioPicked(java.util.List<android.net.Uri> uris) { if (playerPage != null) playerPage.onAudioPicked(uris); }
 
-    /** The player changed track or state: keep the mini strip current. */
-    void onPlayerChanged() { syncMiniStrip(); }
-
     // 2026-12-08: also stop the Volume page's volume watch.
     // void destroy() { if (playerPage != null) playerPage.destroy(); }
     void destroy() {
         if (playerPage != null) playerPage.destroy();
         if (volumePage != null) volumePage.stopVolumeWatch();
-    }
-
-    /** The small now-playing strip shown under the tabs on the other three tabs while music is loaded. */
-    private void buildMiniStrip(int side) {
-        miniStrip = new LinearLayout(act);
-        miniStrip.setOrientation(LinearLayout.HORIZONTAL);
-        miniStrip.setGravity(Gravity.CENTER_VERTICAL);
-        miniBg = new MetalPanelDrawable(act, MetalPanelDrawable.RAISED, 12, store.getSettings().uiAccent);
-        miniStrip.setBackground(miniBg);
-        int p = ProTheme.dpi(act, 6);
-        miniStrip.setPadding(p, p, p, p);
-        miniStrip.setContentDescription(act.getString(R.string.player_mini_open));
-        miniStrip.setOnClickListener(v -> openTab(EqStore.PRO_TAB_PLAYER));
-        // 2026-12-13: art slot removed; the LED display takes its room (owner: "It's too small for art.").
-        // miniArt = new ProPlayerViews.ArtView(act, 8);
-        // int a = ProTheme.dpi(act, 38);
-        // miniStrip.addView(miniArt, new LinearLayout.LayoutParams(a, a));
-        // miniText = ProPages.label(act, "", 13.5f, ProTheme.TEXT, 0.02f);
-        // miniText.setEllipsize(android.text.TextUtils.TruncateAt.END);
-        // miniText.setPadding(ProTheme.dpi(act, 10), 0, ProTheme.dpi(act, 6), 0);
-        // miniStrip.addView(miniText, new LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.WRAP_CONTENT, 1f));
-        // 2026-12-13: the title is a scrolling LED dot display, not text on the metal (owner: "NO
-        // TITLES EMBEDDED IN METAL. It's not realistic." / "How about a scrolling LED dots display
-        // for titles. Going right to left?").
-        // miniText = new LedMarqueeView(act);
-        // miniText.setAccent(store.getSettings().uiAccent);
-        // 2026-12-13: white text in a dark sunken window instead of the LED dots (owner: "We should have
-        // done that instead of the LEDs." / "Yes." / "All the title listings.").
-        FrameLayout miniWindow = new FrameLayout(act);
-        miniWindow.setBackground(new MetalPanelDrawable(act, MetalPanelDrawable.SUNKEN, 8, store.getSettings().uiAccent));
-        miniWindow.setPadding(ProTheme.dpi(act, 10), 0, ProTheme.dpi(act, 10), 0);
-        miniText = ProPages.label(act, "", 14f, 0xFFFFFFFF, 0f);
-        miniText.setSingleLine(true);
-        miniText.setEllipsize(android.text.TextUtils.TruncateAt.MARQUEE);
-        miniText.setMarqueeRepeatLimit(-1);
-        miniText.setHorizontallyScrolling(true);
-        miniText.setSelected(true);
-        miniWindow.addView(miniText, new FrameLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT,
-                ViewGroup.LayoutParams.WRAP_CONTENT, Gravity.CENTER_VERTICAL));
-        LinearLayout.LayoutParams tlp = new LinearLayout.LayoutParams(0, ProTheme.dpi(act, 38), 1f);
-        // tlp.leftMargin = ProTheme.dpi(act, 8);
-        tlp.leftMargin = ProTheme.dpi(act, 2);
-        tlp.rightMargin = ProTheme.dpi(act, 8);
-        // miniStrip.addView(miniText, tlp);
-        miniStrip.addView(miniWindow, tlp);
-        // 2026-12-11: the two buttons touch ("No space. Just stick rows of buttons together."). Old:
-        // miniPlay = new ProPlayerViews.IconButton(act, "play_arrow", 38, 22, act.getString(R.string.player_play));
-        // miniNext = new ProPlayerViews.IconButton(act, "skip_next", 38, 20, act.getString(R.string.player_next));
-        // 2026-12-14: one play/pause symbol (owner: "Make that play button a play/pause." "(symbol)"). Old:
-        // miniPlay = new ProPlayerViews.IconButton(act, "play_arrow", 38, 22, act.getString(R.string.player_play)).flush();
-        miniPlay = new ProPlayerViews.IconButton(act, "play_pause", 38, 22, act.getString(R.string.player_play)).flush();
-        miniNext = new ProPlayerViews.IconButton(act, "skip_next", 38, 20, act.getString(R.string.player_next)).flush();
-        miniPlay.setOnClickListener(v -> PlayerEngine.get(act).togglePlay());
-        miniNext.setOnClickListener(v -> PlayerEngine.get(act).next());
-        miniStrip.addView(miniPlay);
-        // 2026-12-13: Next was taken off ("Can we have just a play/pause button there instead of
-        // both?") and put back ("It's a play/pause and a next track button. My bad. Those are good.").
-        LinearLayout.LayoutParams nlp = new LinearLayout.LayoutParams(ViewGroup.LayoutParams.WRAP_CONTENT,
-                ViewGroup.LayoutParams.WRAP_CONTENT);
-        // nlp.leftMargin = ProTheme.dpi(act, 6);
-        miniStrip.addView(miniNext, nlp);
-        LinearLayout.LayoutParams lp = new LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT,
-                ViewGroup.LayoutParams.WRAP_CONTENT);
-        lp.leftMargin = side + ProTheme.dpi(act, 4);
-        lp.rightMargin = side + ProTheme.dpi(act, 4);
-        lp.topMargin = ProTheme.dpi(act, 2);
-        lp.bottomMargin = ProTheme.dpi(act, 2);
-        miniStrip.setVisibility(View.GONE);
-        shell.addView(miniStrip, lp);
-    }
-
-    private void syncMiniStrip() {
-        if (miniStrip == null || tabs == null) return;
-        PlayerEngine pe = PlayerEngine.peek();
-        int state = pe == null ? PlayerEngine.IDLE : pe.state();
-        boolean localSession = state == PlayerEngine.PLAYING || state == PlayerEngine.PAUSED
-                || state == PlayerEngine.PREPARING;
-        boolean show = localSession && pe.hasTrack() && currentTab() != EqStore.PRO_TAB_PLAYER
-                && currentTab() != EqStore.PRO_TAB_PODCASTS && !playerPage.controlsExternalPlayback();
-        if (show && state == PlayerEngine.PAUSED) {
-            String playingPackage = KokerMediaListenerService.getActivePlayingPackage(act);
-            show = playingPackage == null || act.getPackageName().equals(playingPackage);
-        }
-        miniStrip.setVisibility(show ? View.VISIBLE : View.GONE);
-        if (!show) return;
-        int accent = store.getSettings().uiAccent;
-        PlayerQueue.Track t = pe.current();
-        miniBg.setAccent(accent);
-        // miniArt.setAccent(accent);
-        // miniArt.setArt(pe.art(), t != null && t.radio);
-        String title = t == null ? "" : t.title;
-        String who = t == null ? "" : (t.radio ? t.genre : t.artist);
-        // miniText.setAccent(accent);
-        miniText.setText(who == null || who.isEmpty() ? title : title + "  —  " + who);
-        boolean playing = pe.isPlaying() || pe.state() == PlayerEngine.PREPARING;
-        // 2026-12-14: the symbol stays play/pause; only the spoken label changes. Old:
-        // miniPlay.setIcon(playing ? "pause" : "play_arrow",
-        //         act.getString(playing ? R.string.player_pause : R.string.player_play));
-        miniPlay.setIcon("play_pause", act.getString(playing ? R.string.player_pause : R.string.player_play));
-        miniPlay.setAccent(accent);
-        miniPlay.setLit(playing);
-        miniNext.setAccent(accent);
     }
 
     boolean hasAudioPermission() {
@@ -672,7 +566,7 @@ class ProUiController {
                 case M_SUBSCRIPTION: SubscriptionDialog.show(act); return true;
                 case M_TEXT_SIZE: playerPage.showPlaylistTextSize(); return true;
                 case M_LOUDSPEAKER: LoudspeakerDialog.show(act, store.getSettings().uiAccent); return true;
-                case M_NOISE_ALIGNMENT: NoiseAlignmentDialog.show(act, store.getSettings().uiAccent, host::requestAudioPermission); return true;
+                case M_NOISE_ALIGNMENT: NoiseAlignmentDialog.show(act, store.getSettings().uiAccent); return true;
                 default: return false;
             }
         });

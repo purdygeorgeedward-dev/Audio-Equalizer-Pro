@@ -244,6 +244,10 @@ class MetalPanelDrawable extends Drawable {
     /** {@code x}, {@code y}: where {@code v}'s (0, 0) sits on the canvas. */
     private static void clipOutButtons(Canvas c, android.view.View v, float x, float y, int depth) {
         if (v.getVisibility() != android.view.View.VISIBLE || v.getWidth() <= 0 || v.getHeight() <= 0) return;
+        if (v instanceof ProPlayerViews.SteelSlider) {
+            ((ProPlayerViews.SteelSlider) v).clipOutHardware(c, x, y);
+            return;
+        }
         if (v.isClickable()) {
             c.clipOutRect(x, y, x + v.getWidth(), y + v.getHeight());
             return;

@@ -154,3 +154,7 @@ In beta.24 (everything pushed to main since beta.23).
 - `2426599` Folders view works like the playlist: shared playlist text size and pinch, no column minimum, Full screen with 2 dp margins, folder tree one level at a time with Up one folder, sideways drag slides long names (`ProPlayerPage`, `PlaylistColumnLayout.folders()`, `TableRow.titleShift`).
 - `54a47f6` New Bluetooth device rules, the five built-in per-app rules and the rule fallbacks default to Headphones too (`EqStore`).
 - `5cc24fd` Default accent hue 31 `#FF931F` (was hue 35 `#FFA21F`; a saved old default follows it) and a rainbow wheel on both Accent color buttons (`EqStore`, `styles.xml`, `accent_themes.xml`, `ProWidgets.AccentWheelDrawable`, `RoutingAndSettingsPanels`, `ProPlayerPage`).
+
+## 2026-12-18: .53 owner test candidate
+
+The .53 test branch is based on .52 plus the approved timeline width, Now Playing skip routing, and Web deck changes. The deck defaults to four columns and bundles 91 logo assets across 102 shortcuts. Pinch zoom, category filtering, and browser launch remain separate from the active Now Playing session. The external-to-system volume experiment is not part of this candidate. See [the .53 build notes](releases/v1.0.0-beta.53.md) for phone checks.

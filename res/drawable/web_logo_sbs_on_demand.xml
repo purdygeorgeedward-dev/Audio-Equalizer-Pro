@@ -1,0 +1,14 @@
+<?xml version="1.0" encoding="utf-8"?>
+<vector xmlns:android="http://schemas.android.com/apk/res/android" android:width="48dp" android:height="48dp" android:viewportWidth="48" android:viewportHeight="48">
+  <group android:translateX="0" android:translateY="0">
+    <clip-path android:pathData="M0,0 h48 v48 h-48 Z" />
+    <group>
+      <clip-path android:pathData="M 0,0 h48 v48 h-48 Z" />
+      <path android:pathData="M 8,0 h32 a8,8 0 0,1 8,8 v32 a8,8 0 0,1 -8,8 h-32 a8,8 0 0,1 -8,-8 v-32 a8,8 0 0,1 8,-8 Z" android:fillColor="#FFE040" />
+      <group>
+        <clip-path android:pathData="M 11,5 h25 v38.0006 h-25 Z" />
+        <path android:pathData="M35.9974 5C35.9974 5 30.1723 10.0498 25.1738 20.65C28.1852 12.8558 27.9875 7.38755 27.9875 7.38755C27.9875 7.38755 23.7618 11.0536 20.0855 18.74C22.2215 13.092 22.0803 9.15126 22.0803 9.15126C22.0803 9.15126 19.015 11.8109 16.3142 17.3845C17.8263 13.2923 17.7262 10.4529 17.7262 10.4529C17.7262 10.4529 15.0793 12.748 12.9793 17.577C10.8742 22.4086 11 25.9104 11 25.9104C11 25.9104 13.1436 24.0491 15.1025 20.1571C12.8715 25.9309 13.0178 29.982 13.0178 29.982C13.0178 29.982 15.9984 27.3942 18.6735 21.9773C15.5543 29.9127 15.7571 35.5068 15.7571 35.5068C15.7571 35.5068 19.8904 31.9229 23.5359 24.4085C19.1921 35.2963 19.4719 43.0006 19.4719 43.0006C19.4719 43.0006 25.9799 37.3578 31.1427 25.4842C36.308 13.608 35.9974 5 35.9974 5Z" android:fillColor="#1C1C1C" />
+      </group>
+    </group>
+  </group>
+</vector>

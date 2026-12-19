@@ -53,6 +53,8 @@ final class PlayerEngine {
     private PlayerQueue.Track station;
     private PlayerQueue.Track episode;
     private List<PlayerQueue.Track> stationList;
+    private List<PlayerQueue.Track> episodeQueue;
+    private int episodeIndex = -1;
     private int stationIndex;
     /**
      * 2026-12-13: songs started from the Folders view play through that folder, in the order shown,
@@ -69,6 +71,8 @@ final class PlayerEngine {
     private long pendingSeekMs = -1;
     private int loadGen;
     private Bitmap art;
+    private static final int SHOW_THUMB = 1, SHOW_FULL = 2, EPISODE_THUMB = 3, EPISODE_FULL = 4;
+    private int podcastArtPriority;
     private String artFor;
     private int coverStatus;
     private volatile int artworkGeneration;
@@ -82,6 +86,14 @@ final class PlayerEngine {
     private boolean playWhenReady;
     private boolean takeOverWhenReady;
     private boolean externalHandoff;
+    private final ExecutorService radioMetadataIo = Executors.newSingleThreadExecutor();
+    private String radioMetadataUrl;
+    private RadioNowPlaying radioMetadata;
+    private boolean radioMetadataVisible, radioMetadataInFlight, radioMetadataUnsupported;
+    private long nextRadioProbe;
+    private static final long RADIO_PROBE_INTERVAL_MS = 45000L;
+    private final Runnable radioMetadataTick = this::pollRadioMetadata;
+
     private final Runnable podcastCheckpoint = new Runnable() {
         @Override public void run() {
             if (episode == null || state != PLAYING) return;
@@ -141,10 +153,59 @@ final class PlayerEngine {
     void removeListener(Listener l) { listeners.remove(l); }
 
     private void changed() {
+        scheduleRadioMetadata();
         updateSession();
         for (Listener l : new ArrayList<>(listeners)) {
             try { l.onPlayerChanged(); } catch (Throwable ignored) {}
         }
+    }
+
+    RadioNowPlaying radioMetadata() { return radioMetadata; }
+
+    void setRadioMetadataVisible(boolean visible) {
+        if (visible == radioMetadataVisible) return;
+        radioMetadataVisible = visible;
+        scheduleRadioMetadata();
+    }
+
+    private boolean wantsRadioMetadata() {
+        return radioMetadataVisible && state == PLAYING && station != null && radioMetadataUrl != null
+                && !radioMetadataUnsupported && !radioMetadataInFlight;
+    }
+
+    private void scheduleRadioMetadata() {
+        main.removeCallbacks(radioMetadataTick);
+        if (wantsRadioMetadata()) {
+            main.postDelayed(radioMetadataTick, Math.max(0L, nextRadioProbe - android.os.SystemClock.uptimeMillis()));
+        }
+    }
+
+    private void pollRadioMetadata() {
+        if (!wantsRadioMetadata()) return;
+        final String url = radioMetadataUrl;
+        final String agent = RadioDirectory.userAgent(app);
+        final int generation = loadGen;
+        radioMetadataInFlight = true;
+        nextRadioProbe = android.os.SystemClock.uptimeMillis() + RADIO_PROBE_INTERVAL_MS;
+        radioMetadataIo.execute(() -> {
+            RadioNowPlaying.Probe result;
+            try { result = RadioNowPlaying.fetch(url, agent); }
+            catch (java.io.IOException | RuntimeException e) { result = null; }
+            final RadioNowPlaying.Probe probe = result;
+            main.post(() -> {
+                radioMetadataInFlight = false;
+                if (generation == loadGen && state == PLAYING && probe != null) {
+                    radioMetadataUnsupported = !probe.supported;
+                    RadioNowPlaying old = radioMetadata;
+                    if (probe.metadata != null) {
+                        radioMetadata = probe.metadata;
+                        if (old == null || !old.artist.equals(radioMetadata.artist)
+                                || !old.title.equals(radioMetadata.title)) changed();
+                    }
+                }
+                scheduleRadioMetadata();
+            });
+        });
     }
 
     // ---------------------------------------------------------------------------------------------
@@ -179,8 +240,16 @@ final class PlayerEngine {
     void podcastCoverSaved(String feed) {
         PlayerQueue.Track t = current();
         if (t == null || t.podcastId.isEmpty() || !PodcastDownloads.feedOf(t.podcastId).equals(feed)) return;
+        if (podcastArtPriority >= EPISODE_THUMB) return;
         artFor = null;
         loadArtAndFormat();
+    }
+
+    void podcastEpisodeArtSaved(String address, Bitmap image) {
+        PlayerQueue.Track t = current();
+        if (t != null && !t.podcastId.isEmpty() && address.equals(t.art)) {
+            setPodcastArt(image, EPISODE_THUMB);
+        }
     }
 
     String formatLine() { return formatLine; }
@@ -408,12 +477,29 @@ final class PlayerEngine {
         catch (Throwable ignored) { /* Speed not supported for this stream: keep normal speed. */ }
     }
 
-    void playEpisode(PlayerQueue.Track track) {
+    void playEpisode(PlayerQueue.Track track, List<PlayerQueue.Track> visibleEpisodes) {
+        // Use the episode order from the list or grid that launched playback.
+        List<PlayerQueue.Track> snapshot = new ArrayList<>(visibleEpisodes);
+        int index = snapshot.indexOf(track);
+        if (index < 0) {
+            snapshot.clear();
+            snapshot.add(track);
+            index = 0;
+        }
+        playQueuedEpisode(snapshot, index);
+    }
+
+    private void playQueuedEpisode(List<PlayerQueue.Track> episodes, int index) {
+        PlayerQueue.Track track = episodes.get(index);
         if (episode != null && episode.podcastId.equals(track.podcastId) && state != ERROR && state != IDLE) {
+            episodeQueue = episodes;
+            episodeIndex = index;
             play();
             return;
         }
         leavePodcast();
+        episodeQueue = episodes;
+        episodeIndex = index;
         station = null;
         stationList = null;
         episode = track.copy();
@@ -421,10 +507,21 @@ final class PlayerEngine {
         start(true);
     }
 
+    boolean canStepEpisode(int direction) {
+        int target = episodeIndex + direction;
+        return episode != null && episodeQueue != null && target >= 0 && target < episodeQueue.size();
+    }
+
+    private void stepEpisode(int direction) {
+        if (canStepEpisode(direction)) playQueuedEpisode(episodeQueue, episodeIndex + direction);
+    }
+
     private void leavePodcast() {
         if (episode == null) return;
         savePosition();
         episode = null;
+        episodeQueue = null;
+        episodeIndex = -1;
     }
 
     /** Leaves radio and goes back to the music playlist, without playing. */
@@ -550,7 +647,7 @@ final class PlayerEngine {
     }
 
     void next() {
-        if (episode != null) { skipEpisodeBy(30000); return; }
+        if (episode != null) { stepEpisode(1); return; }
         if (station != null) { stepStation(1); return; }
         if (folderQueue != null) {
             int f = folderQueue.next();
@@ -564,7 +661,7 @@ final class PlayerEngine {
     }
 
     void previous() {
-        if (episode != null) { skipEpisodeBy(-15000); return; }
+        if (episode != null) { stepEpisode(-1); return; }
         // Past 3 seconds in, Previous restarts the track, like most players.
         if (station != null) { stepStation(-1); return; }
         if (positionMs() > 3000) { seekTo(0); return; }
@@ -582,12 +679,6 @@ final class PlayerEngine {
         stationIndex = (stationIndex + dir + stationList.size()) % stationList.size();
         station = stationList.get(stationIndex);
         start(true);
-    }
-
-    private void skipEpisodeBy(long offsetMs) {
-        long destination = Math.max(0, positionMs() + offsetMs);
-        long duration = durationMs();
-        seekTo(duration > 0 ? Math.min(destination, duration) : destination);
     }
 
     void seekTo(long ms) {
@@ -693,6 +784,9 @@ final class PlayerEngine {
             });
             Uri uri = Uri.parse(url);
             String scheme = uri.getScheme() == null ? "" : uri.getScheme();
+            if (t.radio && ("http".equalsIgnoreCase(scheme) || "https".equalsIgnoreCase(scheme))) {
+                radioMetadataUrl = url;
+            }
             if (scheme.startsWith("http")) {
                 Map<String, String> h = new HashMap<>();
                 h.put("User-Agent", RadioDirectory.userAgent(app));
@@ -784,6 +878,11 @@ final class PlayerEngine {
 
     private void release() {
         main.removeCallbacks(podcastCheckpoint);
+        main.removeCallbacks(radioMetadataTick);
+        radioMetadataUrl = null;
+        radioMetadata = null;
+        radioMetadataUnsupported = false;
+        nextRadioProbe = 0L;
         loadGen++;
         if (mp != null) {
             final MediaPlayer old = mp;
@@ -896,8 +995,7 @@ final class PlayerEngine {
     int coverStatus() { return coverStatus; }
 
     void setOnlineCoverArt(boolean enabled) {
-        // 2026-12-11: online cover lookup left off; nothing turns it on.
-        enabled = false;
+        // Honor the user's switch; the first-install default is defined in resources.
         if (store.onlineCoverArt == enabled) return;
         store.onlineCoverArt = enabled;
         store.saveSettings();
@@ -912,11 +1010,13 @@ final class PlayerEngine {
 
     private void loadArtAndFormat() {
         final PlayerQueue.Track t = current();
-        final String key = t == null ? null : t.key();
+        final String key = t == null ? null : t.podcastId.isEmpty() ? t.key()
+                : "episode\n" + t.podcastId + "\n" + t.art;
         if (key != null && key.equals(artFor)) return;
         final int generation = ++artworkGeneration;
         artFor = key;
         art = null;
+        podcastArtPriority = 0;
         formatLine = "";
         coverStatus = !store.onlineCoverArt ? R.string.cover_off
                 : (t == null || t.radio || !t.podcastId.isEmpty()) ? R.string.cover_local_only
@@ -924,35 +1024,7 @@ final class PlayerEngine {
         // if (t == null || !t.podcastId.isEmpty()) return;
         if (t == null) return;
         if (!t.podcastId.isEmpty()) {
-            // 2026-12-11: a podcast shows its show's cover, from the covers saved on the phone.
-            final String feed = PodcastDownloads.feedOf(t.podcastId);
-            coverIo.execute(() -> {
-                if (artworkGeneration != generation) return;
-                PodcastCoverStore disk = PodcastCoverStore.shared(app);
-                String fullKey = PodcastCoverStore.fullKey(feed);
-                PodcastCoverStore.Entry saved = disk.read(fullKey);
-                // Display the cached cover immediately, even if refreshing or offline.
-                final Bitmap initial = saved.cover != null ? saved.cover : disk.read(feed).cover;
-                main.post(() -> {
-                    if (artworkGeneration != generation || initial == null) return;
-                    art = initial;
-                    changed();
-                });
-                if (saved.fresh || artworkGeneration != generation) return;
-                try {
-                    final Bitmap high = PodcastArtwork.loadFull(feed);
-                    if (high == null) {
-                        if (saved.cover == null) disk.saveMissing(fullKey);
-                        return;
-                    }
-                    disk.save(fullKey, high);
-                    main.post(() -> {
-                        if (artworkGeneration != generation) return;
-                        art = high;
-                        changed();
-                    });
-                } catch (Exception ignored) { /* Offline: retain cached art. */ }
-            });
+            coverIo.execute(() -> loadPodcastArt(t, generation));
             return;
         }
         io.execute(() -> {
@@ -976,6 +1048,66 @@ final class PlayerEngine {
                 changed();
             });
         });
+    }
+
+    private void loadPodcastArt(PlayerQueue.Track track, int generation) {
+        if (artworkGeneration != generation) return;
+        PodcastCoverStore disk = PodcastCoverStore.shared(app);
+        String feed = PodcastDownloads.feedOf(track.podcastId);
+        String showKey = PodcastCoverStore.fullKey(feed);
+        PodcastCoverStore.Entry show = disk.read(showKey);
+
+        if (!track.art.isEmpty()) {
+            String fullEpisodeKey = PodcastCoverStore.fullEpisodeKey(track.art);
+            PodcastCoverStore.Entry fullEpisode = disk.read(fullEpisodeKey);
+            Bitmap episode = fullEpisode.cover != null ? fullEpisode.cover
+                    : disk.read(PodcastCoverStore.episodeKey(track.art)).cover;
+            if (episode != null) {
+                postPodcastArt(generation, episode, fullEpisode.cover != null ? EPISODE_FULL : EPISODE_THUMB);
+            } else {
+                postPodcastArt(generation, show.cover != null ? show.cover : disk.read(feed).cover,
+                        show.cover != null ? SHOW_FULL : SHOW_THUMB);
+            }
+            if (!fullEpisode.fresh && artworkGeneration == generation) {
+                try {
+                    Bitmap high = PodcastArtwork.loadFullEpisodeImage(track.art);
+                    if (high != null) {
+                        disk.save(fullEpisodeKey, high);
+                        postPodcastArt(generation, high, EPISODE_FULL);
+                        return;
+                    }
+                    if (fullEpisode.cover == null) disk.saveMissing(fullEpisodeKey);
+                } catch (Exception ignored) { /* Offline: retain cached episode art, if available. */ }
+            }
+            if (episode != null) return;
+        } else {
+            postPodcastArt(generation, show.cover != null ? show.cover : disk.read(feed).cover,
+                    show.cover != null ? SHOW_FULL : SHOW_THUMB);
+        }
+        if (show.fresh || artworkGeneration != generation) return;
+        try {
+            Bitmap high = PodcastArtwork.loadFull(feed);
+            if (high != null) {
+                disk.save(showKey, high);
+                postPodcastArt(generation, high, SHOW_FULL);
+            } else if (show.cover == null) {
+                disk.saveMissing(showKey);
+            }
+        } catch (Exception ignored) { /* Offline: retain cached art. */ }
+    }
+
+    private void postPodcastArt(int generation, Bitmap image, int priority) {
+        if (image == null) return;
+        main.post(() -> {
+            if (artworkGeneration == generation) setPodcastArt(image, priority);
+        });
+    }
+
+    private void setPodcastArt(Bitmap image, int priority) {
+        if (priority < podcastArtPriority) return;
+        podcastArtPriority = priority;
+        art = image;
+        changed();
     }
 
     private void loadOnlineCover(AlbumArtMatch lookup, int generation) {
@@ -1029,7 +1161,9 @@ final class PlayerEngine {
             default: ps = PlaybackState.STATE_STOPPED;
         }
         long actions = PlaybackState.ACTION_PLAY | PlaybackState.ACTION_PAUSE | PlaybackState.ACTION_PLAY_PAUSE
-                | PlaybackState.ACTION_STOP | PlaybackState.ACTION_SKIP_TO_NEXT | PlaybackState.ACTION_SKIP_TO_PREVIOUS;
+                | PlaybackState.ACTION_STOP;
+        if (episode == null || canStepEpisode(1)) actions |= PlaybackState.ACTION_SKIP_TO_NEXT;
+        if (episode == null || canStepEpisode(-1)) actions |= PlaybackState.ACTION_SKIP_TO_PREVIOUS;
         if (!t.radio) actions |= PlaybackState.ACTION_SEEK_TO;
         s.setPlaybackState(new PlaybackState.Builder()
                 .setActions(actions)

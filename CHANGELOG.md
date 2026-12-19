@@ -7,6 +7,45 @@ All notable changes to **Audio Everything Pro** (formerly **Audio Equalizer Pro*
 
 ## [Unreleased]
 
+- The little Now Playing slider controls Android media volume in every playback mode, including external apps. The existing mute button behavior is unchanged.
+
+## [1.0.0-beta.53] - 2026-12-18
+
+- Redesign the Web deck as one black panel with a four-column default, pinch zoom, category filters, and 102 browser shortcuts including the new News category.
+- Bundle high-resolution logo artwork; refine contrast on nine marks and use the painted Pandora P and the Peacock app mark.
+- Route RWD/FFW to previous/next on the external Now Playing session when supported, regardless of the selected deck category.
+- Restore the timeline’s previous width without changing seek gestures or source-volume behavior.
+
+## [1.0.0-beta.52] - 2026-12-18
+
+- Refine the Now Playing recessed metallic edge without changing layout or playback behavior.
+
+## [1.0.0-beta.51] - 2026-12-17
+
+- Frameless full-width artwork with a pinned analyzer, plus Web and podcast track skips, Web tile pinch zoom, and selectable room-noise capture duration.
+
+## [1.0.0-beta.46] - 2026-12-17
+
+- Keep the Now Playing picture box square when the top header folds; do not move the analyzer away from the timeline.
+- Remove the mini-player from the podcast episode grid and move download actions to episode long-press menus.
+- Show live radio track and artist info on stations that send ICY metadata, using the existing analyzer.
+- Keep RWD, PAUSE, PLAY, FFW, and STOP visible and aligned across playback modes. RWD/FFW jump 15 seconds back or 30 seconds forward on seekable media.
+
+## [1.0.0-beta.45] - 2026-12-17
+
+- Add 100 preloaded browser shortcuts in ten categories to the Web lower deck, searchable by name or domain.
+- Web mode switches in the upper player; notification access is offered separately on the Web lower deck.
+
+## [1.0.0-beta.44] - 2026-12-17
+
+- Keep the Now Playing analyzer directly above the timeline when the top chevron folds or opens the header. Only the picture box changes height.
+
+## [1.0.0-beta.43] - 2026-12-16
+
+- Removed the scrolling mini-player from Volume, Equalizer, and Presets; the full player and Android playback notification remain available.
+- Player-type shortcuts open Now Playing first; file and episode selection remain on the lower deck.
+- Keep the podcast analyzer visible when the cover is expanded.
+
 ## [1.0.0-beta.42] - 2026-12-16
 
 - On shorter podcast Now Playing viewports, the cover may shrink to 60% of its preferred side length instead of 80%, prioritizing analyzer and controls; it keeps its preferred square size whenever space allows. Music/radio/external media retain the existing sizing floor.

@@ -473,10 +473,16 @@ public class MainActivity extends Activity implements DrawerPanels.Host {
     }
 
     @Override
+    protected void onPostResume() {
+        super.onPostResume();
+        NoiseAlignmentDialog.onResume(this);
+    }
+
+    @Override
     protected void onPause() {
         super.onPause();
         LoudspeakerEngine.get(this).stop(); // 2026-12-11: mic never stays live off screen
-        NoiseAlignmentDialog.stopActive(); // experimental audio and mic stop outside the foreground
+        NoiseAlignmentDialog.onPause(this); // experimental audio and mic stop outside the foreground
         stateRefreshHandler.removeCallbacks(stateRefreshTask);
         stateRefreshHandler.removeCallbacks(playAudioCheckTask);
         stateRefreshPending = false;
@@ -496,6 +502,7 @@ public class MainActivity extends Activity implements DrawerPanels.Host {
     @Override
     protected void onStop() {
         super.onStop();
+        NoiseAlignmentDialog.onStop(this);
         // 2026-12-07: in-app YouTube player removed (YouTube developer policies; equalizer only).
         // YouTubePlayerView.flushCookiesNow();
     }
@@ -874,6 +881,11 @@ public class MainActivity extends Activity implements DrawerPanels.Host {
     @Override
     public void onRequestPermissionsResult(int requestCode, String[] permissions, int[] grantResults) {
         super.onRequestPermissionsResult(requestCode, permissions, grantResults);
+        if (requestCode == NoiseAlignmentDialog.REQ_NOISE_MIC) {
+            NoiseAlignmentDialog.onMicPermission(this,
+                    grantResults.length > 0 && grantResults[0] == PackageManager.PERMISSION_GRANTED);
+            return;
+        }
         if (requestCode == MainPermissionController.REQ_AUDIO_PERM
                 && grantResults.length > 0 && grantResults[0] == PackageManager.PERMISSION_GRANTED) {
             engine.startVisualizerIfPermitted();

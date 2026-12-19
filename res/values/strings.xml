@@ -386,6 +386,8 @@
     <!-- 2026-12-07: music player tab -->
     <string name="player_channel_name">Music player</string>
     <string name="player_play">Play</string>
+    <string name="player_rwd" translatable="false">RWD</string>
+    <string name="player_ffw" translatable="false">FFW</string>
     <string name="player_pause">Pause</string>
     <string name="player_next">Next</string>
     <string name="player_prev">Previous</string>
@@ -399,6 +401,7 @@
     <string name="player_repeat_all">Repeat all</string>
     <string name="player_repeat_one">Repeat one</string>
     <string name="player_volume">Player volume</string>
+    <string name="player_media_volume">Android media volume</string>
     <string name="player_seek">Position</string>
     <string name="player_big_view">Now playing view</string>
     <string name="player_list_view">List view</string>
@@ -429,6 +432,32 @@
     <!-- 2026-12-14: notification access, needed to see other apps' playback -->
     <!-- 2026-12-14 reversed: <string name="player_web_no_access">Other apps can\'t be seen yet.</string> -->
     <!-- <string name="player_web_access_button">Turn on notification access</string> -->
+    <string name="web_deck_back">Back to player</string>
+    <string name="web_deck_category_all">All</string>
+    <string name="web_deck_category_news">News</string>
+    <string name="web_deck_category_music">Music</string>
+    <string name="web_deck_category_film_tv">Film &amp; TV</string>
+    <string name="web_deck_category_video">Online Video</string>
+    <string name="web_deck_category_sports">Sports</string>
+    <string name="web_deck_category_free">Free &amp; Library</string>
+    <string name="web_deck_category_world">International</string>
+    <string name="web_deck_category_books">Audiobooks</string>
+    <string name="web_deck_search_hint">Search media sites</string>
+    <string name="web_deck_browser">Opens in your browser</string>
+    <string name="web_deck_search">Search %1$d media sites</string>
+    <string name="web_deck_access">Enable playback detection</string>
+    <string name="web_deck_no_browser">No web browser could open this link.</string>
+    <string name="web_deck_no_matches">No matching sites</string>
+    <string name="web_deck_starters">Starter picks</string>
+    <string name="web_deck_music">More music</string>
+    <string name="web_deck_radio">Internet radio</string>
+    <string name="web_deck_podcasts">Podcasts and spoken word</string>
+    <string name="web_deck_movies">Movies and series</string>
+    <string name="web_deck_free_video">Free or library video</string>
+    <string name="web_deck_creators">Creator video and live streams</string>
+    <string name="web_deck_sports">Sports and live TV</string>
+    <string name="web_deck_international">International TV</string>
+    <string name="web_deck_specialty">Specialty listening and viewing</string>
     <string name="player_web_none">No other app is playing. Start it there, and it shows here.</string>
     <!-- 2026-12-11: was <string name="player_control_external">Control browser / other app</string> -->
     <string name="player_control_external">Switch players</string>
@@ -468,6 +497,9 @@
     <string name="podcasts_remaining">−%1$s</string>
     <string name="podcasts_timeline_state">%1$s of %2$s</string>
     <string name="podcasts_download">Download</string>
+    <string name="podcasts_stream_episode">Stream</string>
+    <string name="podcasts_play_saved">Play saved copy</string>
+    <string name="podcasts_remove_download">Remove download</string>
     <string name="podcasts_downloaded">Saved</string>
     <string name="podcasts_download_queued">Waiting</string>
     <string name="podcasts_download_progress">%1$d%%</string>
@@ -478,6 +510,8 @@
     <string name="podcasts_cancel_download">Stop download</string>
     <string name="podcasts_download_failed">The episode download didn’t finish.</string>
     <string name="podcasts_offline_saved">Can’t reach this show’s feed. Showing its episodes saved on your phone.</string>
+    <string name="podcasts_previous_episode">Previous episode</string>
+    <string name="podcasts_next_episode">Next episode</string>
     <string name="podcasts_back_short">−15s</string>
     <string name="podcasts_forward_short">+30s</string>
     <string name="podcasts_back">Back 15s</string>
@@ -603,7 +637,7 @@
     <string name="viz_close">Close</string>
     <!-- 2026-12-12: no longer a test-only switch. Old: Look up missing covers (test) -->
     <string name="player_online_cover">Look up missing covers online</string>
-    <bool name="cover_lookup_default">false</bool>
+    <bool name="cover_lookup_default">true</bool>
     <string name="cover_off">Online cover lookup is off.</string>
     <string name="cover_local_only">Online cover lookup is for local music files.</string>
     <string name="cover_checking">Checking for artwork in the file…</string>

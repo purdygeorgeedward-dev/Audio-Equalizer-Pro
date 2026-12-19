@@ -6,16 +6,21 @@ import android.media.AudioFocusRequest;
 import android.media.AudioFormat;
 import android.media.AudioManager;
 import android.media.AudioRecord;
+import android.media.AudioRecordingConfiguration;
 import android.media.AudioTrack;
 import android.media.MediaRecorder;
+import android.os.Build;
 import android.os.Handler;
+import android.util.Log;
 import android.os.Looper;
 import android.os.Process;
 
 /** Foreground-only experiment. The microphone is never routed into the speaker. */
 final class NoiseAlignmentEngine {
     static final int RATE = 48000;
-    static final int IDLE=0, RECORDING=1, PLAYING=2, STOPPING=3;
+    static final int DEFAULT_CAPTURE_SECONDS = 6;
+    static final int MIN_CAPTURE_SECONDS = 3, MAX_CAPTURE_SECONDS = 20;
+    static final int IDLE=0, RECORDING=1, PLAYING=2, STOPPING=3, ANALYZING=4;
     // Digital peak, not an acoustic SPL measurement. Always starts muted.
     private static final double MAX_PEAK=.10;
     private final Context app;
@@ -26,7 +31,8 @@ final class NoiseAlignmentEngine {
     private volatile AudioTrack track;
     volatile NoiseProfile profile;
     volatile int state=IDLE;
-    volatile int error;
+    volatile int error, capturedFrames;
+    volatile int captureSeconds=DEFAULT_CAPTURE_SECONDS;
     volatile double offset, level, liveRms=-1;
 
     NoiseAlignmentEngine(Context ctx) {
@@ -34,11 +40,13 @@ final class NoiseAlignmentEngine {
         manager=(AudioManager)app.getSystemService(Context.AUDIO_SERVICE);
     }
 
-    synchronized void record() {
+    synchronized void record(int requestedSeconds) {
         if (worker != null) return;
-        profile=null; error=0; offset=0; level=0; liveRms=-1;
+        final int seconds=Math.max(MIN_CAPTURE_SECONDS,Math.min(MAX_CAPTURE_SECONDS,requestedSeconds));
+        captureSeconds=seconds;
+        profile=null; error=0; capturedFrames=0; offset=0; level=0; liveRms=-1;
         running=true; state=RECORDING;
-        worker=new Thread(this::capture,"NoiseProfile");
+        worker=new Thread(() -> capture(seconds),"NoiseProfile");
         worker.start();
     }
 
@@ -71,42 +79,88 @@ final class NoiseAlignmentEngine {
 
     void gain(float value) { level=Math.max(0,Math.min(1,value)); }
 
-    private AudioRecord openMic() {
+    private AudioRecord startMic() {
         int bytes=AudioRecord.getMinBufferSize(RATE,AudioFormat.CHANNEL_IN_MONO,AudioFormat.ENCODING_PCM_16BIT);
-        if (bytes <= 0) throw new IllegalStateException("Microphone format unavailable");
+        if (bytes<=0) throw new IllegalStateException("Microphone format unavailable");
         boolean raw=manager!=null && "true".equalsIgnoreCase(
                 manager.getProperty(AudioManager.PROPERTY_SUPPORT_AUDIO_SOURCE_UNPROCESSED));
-        AudioRecord r=new AudioRecord(raw? MediaRecorder.AudioSource.UNPROCESSED : MediaRecorder.AudioSource.VOICE_RECOGNITION,
-                RATE,AudioFormat.CHANNEL_IN_MONO,AudioFormat.ENCODING_PCM_16BIT,Math.max(bytes,3840));
-        if (r.getState()!=AudioRecord.STATE_INITIALIZED) { r.release(); throw new IllegalStateException("Microphone unavailable"); }
-        return r;
+        int preferred=raw ? MediaRecorder.AudioSource.UNPROCESSED : MediaRecorder.AudioSource.VOICE_RECOGNITION;
+        for (int source : new int[]{preferred, MediaRecorder.AudioSource.MIC}) {
+            AudioRecord r=null;
+            boolean started=false;
+            try {
+                synchronized (this) {
+                    if (!running) return null;
+                    r=new AudioRecord(source,RATE,AudioFormat.CHANNEL_IN_MONO,
+                            AudioFormat.ENCODING_PCM_16BIT,Math.max(bytes,3840));
+                    mic=r;
+                    if (r.getState()!=AudioRecord.STATE_INITIALIZED)
+                        throw new IllegalStateException("Microphone unavailable");
+                    r.startRecording();
+                    if (r.getRecordingState()!=AudioRecord.RECORDSTATE_RECORDING)
+                        throw new IllegalStateException("Microphone did not start");
+                    started=true;
+                }
+                return r;
+            } catch (RuntimeException e) {
+                if (source==MediaRecorder.AudioSource.MIC) throw e;
+                Log.d("NoiseAlignment","Preferred microphone source failed; trying MIC",e);
+            } finally {
+                if (!started) closeMic(r);
+            }
+        }
+        throw new IllegalStateException("Microphone unavailable");
     }
 
-    private void capture() {
+    private void capture(int seconds) {
         AudioRecord r=null;
         try {
             Process.setThreadPriority(Process.THREAD_PRIORITY_AUDIO);
-            r=openMic(); mic=r;
-            if (!running) return;
-            r.startRecording();
-            if (r.getRecordingState()!=AudioRecord.RECORDSTATE_RECORDING) throw new IllegalStateException("Microphone did not start");
-            short[] sample=new short[RATE*2];
+            r=startMic();
+            if (r==null) return;
+            short[] sample=new short[RATE*seconds];
             int at=0;
+            boolean nonzero=false;
+            int nextMicCheck=0;
             while (running && at<sample.length) {
+                if (at>=nextMicCheck && Build.VERSION.SDK_INT>=29) {
+                    AudioRecordingConfiguration config=r.getActiveRecordingConfiguration();
+                    if (config!=null && config.isClientSilenced()) {
+                        error=R.string.noise_input_silenced;
+                        return;
+                    }
+                    nextMicCheck=at+RATE/4;
+                }
                 int n=r.read(sample,at,Math.min(960,sample.length-at),AudioRecord.READ_BLOCKING);
-                if (n<=0) { if (running) throw new IllegalStateException("Microphone read failed"); break; }
+                if (n<=0) {
+                    if (running) throw new IllegalStateException("Microphone read failed: "+n);
+                    return;
+                }
+                for (int i=at; !nonzero && i<at+n; i++) nonzero=sample[i]!=0;
                 at+=n;
+                capturedFrames=at;
             }
             closeMic(r); r=null;
-            if (running && at==sample.length) {
-                NoiseProfile p=NoiseProfile.analyze(sample,RATE);
-                if (running) {
-                    profile=p;
-                    if (p==null) error=R.string.noise_no_profile;
-                }
+            if (!running || at!=sample.length) return;
+            if (!nonzero) {
+                error=R.string.noise_no_input;
+                return;
+            }
+            synchronized (this) {
+                if (!running) return;
+                state=ANALYZING;
+            }
+            NoiseProfile p=NoiseProfile.analyze(sample,RATE);
+            synchronized (this) {
+                if (!running) return;
+                profile=p;
+                if (p==null) error=R.string.noise_no_profile;
             }
         } catch (RuntimeException e) {
-            if (running) error=R.string.noise_record_failed;
+            if (running) {
+                Log.w("NoiseAlignment","Could not capture microphone samples",e);
+                error=R.string.noise_record_failed;
+            }
         } finally {
             closeMic(r);
             finished();
@@ -127,7 +181,6 @@ final class NoiseAlignmentEngine {
                     },new Handler(Looper.getMainLooper())).build();
             if (manager.requestAudioFocus(focus)!=AudioManager.AUDIOFOCUS_REQUEST_GRANTED)
                 throw new IllegalStateException("Audio focus unavailable");
-            r=openMic(); mic=r;
             int bytes=AudioTrack.getMinBufferSize(RATE,AudioFormat.CHANNEL_OUT_MONO,AudioFormat.ENCODING_PCM_16BIT);
             if (bytes<=0) throw new IllegalStateException("Audio output format unavailable");
             t=new AudioTrack.Builder().setAudioAttributes(attrs)
@@ -137,9 +190,8 @@ final class NoiseAlignmentEngine {
                     .setPerformanceMode(AudioTrack.PERFORMANCE_MODE_LOW_LATENCY).build();
             track=t;
             if (t.getState()!=AudioTrack.STATE_INITIALIZED) throw new IllegalStateException("Audio output unavailable");
-            if (!running) return;
-            r.startRecording();
-            if (r.getRecordingState()!=AudioRecord.RECORDSTATE_RECORDING) throw new IllegalStateException("Microphone did not start");
+            r=startMic();
+            if (r==null || !running) return;
             t.play();
             short[] out=new short[240], in=new short[960];
             double phase=0, delay=offset, gain=0, sum=0, sumSq=0;

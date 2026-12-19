@@ -37,6 +37,11 @@ final class PodcastArtwork {
         return loadImage(cover.toExternalForm(), FULL_SIDE, MAX_FULL_IMAGE);
     }
 
+    /** Larger publisher image for the same episode shown in the grid. */
+    static Bitmap loadFullEpisodeImage(String address) throws Exception {
+        return loadImage(address, FULL_SIDE, MAX_FULL_IMAGE);
+    }
+
     /**
      * 2026-12-11: one image from the publisher's own address, downsampled to 384 px. Used for the
      * show cover and for an episode's own image (itunes:image on the item).

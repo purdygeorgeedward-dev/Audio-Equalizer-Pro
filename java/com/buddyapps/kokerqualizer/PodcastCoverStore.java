@@ -27,6 +27,9 @@ final class PodcastCoverStore {
     private static final int FULL_QUALITY = 95;
 
     static String fullKey(String feed) { return "full-v2\n" + feed; }
+    static String episodeKey(String address) { return "episode\n" + address; }
+    static String fullEpisodeKey(String address) { return fullKey(episodeKey(address)); }
+
 
     /** What the phone has for one feed. */
     static final class Entry {

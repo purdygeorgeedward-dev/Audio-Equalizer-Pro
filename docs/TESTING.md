@@ -46,11 +46,16 @@ rendering, compression and playback still require CI and device checks.
 ## Experimental noise alignment
 
 Open the overflow menu → Noise alignment (experimental). Use a low speaker volume, pause music,
-record a steady 40–500 Hz hum, and confirm that the displayed reference and inverse are opposite
+record a steady 40–500 Hz hum at the default six seconds, and confirm that the displayed reference and inverse are opposite
 at zero offset. Play inverse starts muted. Increase level gradually, test the ±1 ms and ±1 sample
 nudges, and compare the microphone residual to the original. Stop if noise increases. Verify that
 silence and nonperiodic noise are rejected; closing, backgrounding, audio focus loss, and output route
 changes stop the session. There is no live microphone-to-speaker route and no saved recording.
+With microphone permission ungranted, tap Record and allow it: capture should start without a
+second tap when the dialog is foregrounded. Deny it and confirm a permission message. Turn off
+device microphone access and verify a muted/no-signal message (not “no steady hum”). With access
+restored, verify capture completes at the selected duration (check 3, 6, 10, and 20 seconds), and that a noisy but nonperiodic sample is
+reported as recorded, not a microphone failure. Background the app mid-capture to verify it stops.
 Actual acoustic cancellation is not guaranteed and requires A26 5G/device testing.
 
 Standalone DSP regression: compile `NoiseProfile.java` with `tests/NoiseProfileTests.java` and
@@ -228,3 +233,27 @@ checklist referenced from the PR template.
 - [Architecture](ARCHITECTURE.md) — why `EqEngine` is hard to test today
 - [Audit](AUDIT-2026-12-04.md#p2-8) — the testability finding
 - [Roadmap](ROADMAP.md) — when coverage work is scheduled
+
+### Now Playing: top header fold regression
+
+Start external playback (the analyzer shows “External playback controls”) and open Now Playing. Toggle the top chevron twice. Compare screen coordinates: the analyzer’s top and bottom and the timeline must stay at the same Y positions, with no empty strip opening between them. The picture box grows in width and height together: its visible frame stays square in both header states. When width caps the square, any leftover height is above it, not between the analyzer and timeline. Repeat with a built-in podcast, then tap its cover to expand and close it without moving the analyzer. Check portrait and landscape separately.
+
+### Web lower deck
+
+From the upper player, tap Playlist, Folders, Radio, Web and Podcasts. Each source button keeps the upper player visible with no picker or Android settings opening. With Web selected, swipe up to reach the lower deck. Verify all ten sections are visible on scroll, search for Suno and for a domain, then clear search. Tap YouTube and Suno with their native apps installed, if available; verify that the launch starts in the configured default browser. Return to AEP and use Back to player. Repeat Web with notification access disabled: the category switch stays in the player, and Enable playback detection is only on the lower deck. Actual site playback and detection depend on the website and Android.
+
+### Now Playing: common tape-deck controls
+
+With no selection, with a local track, and with a podcast selected, confirm the five labels remain on the same baseline before and after tapping PLAY. With a seekable track and a podcast, verify RWD goes back 15 seconds and FFW advances 30 seconds without skipping to another track. Repeat in Web with a seekable session. On non-seekable live radio all five positions and labels remain present, but RWD and FFW are unavailable.
+
+### Podcast episode grid has no mini-player
+
+Start an episode and scroll to its episode grid. The grid must not show a second title, playback timeline, transport, or speed controls at the bottom while playing, paused or stopped. Return to the upper player: its title and controls must still work.
+
+### Podcast episode actions
+
+In episode grid and list, tap an unsaved episode to stream. Long press for Stream and Download. Verify progress is a small status badge instead of a button. Once saved, tap to play locally and long press for Play saved copy or Remove download. Confirm removing a downloaded-only episode refreshes the list, and show-cover long press still offers Follow/Unfollow.
+
+### Radio analyzer
+
+Play a supported station that supplies ICY track information. Check station name, known channel/frequency, larger artist line and track title below it. Switch stations and check no stale details carry over. On a station without matching metadata, confirm the station name remains visible and playback is unaffected.
