@@ -5,7 +5,8 @@
 The full handoff and the developer journal live on the docs branch
 [`docs/developer-handoff-2026-12-11`](https://github.com/purdygeorgeedward-dev/Audio-Everything-Pro/blob/docs/developer-handoff-2026-12-11/docs/DEVELOPER_HANDOFF.md). Read that first.
 
-Main (2026-12-18 7:40 PM MST): main now holds the current app code, beta.53 (code 100) plus the media-only Now Playing volume slider and the localization notes. Build from main. Skipped branches and reasons are in [PUSH_LOG.md](PUSH_LOG.md) under that date.
+Current build (2026-12-18): **1.0.0-beta.54**, versionCode **101**, source `80c01ea` on main, target branch `release-1.0.0-beta.54`, [CI #73](https://github.com/purdygeorgeedward-dev/Audio-Everything-Pro/actions/runs/50432700935) (release-signed APK and AAB, 388 assertions). Next version code is 102. Main now holds the current app code; build from main. Tags and GitHub releases are the owner's.
+<!-- 2026-12-18 old: Main (2026-12-18 7:40 PM MST): main now holds the current app code, beta.53 (code 100) plus the media-only Now Playing volume slider and the localization notes. Build from main. Skipped branches and reasons are in [PUSH_LOG.md](PUSH_LOG.md) under that date. -->
 <!-- 2026-12-18 old: Current build (2026-12-15): **1.0.0-beta.40**, versionCode **87**, source `598e54c`, target branch `release-1.0.0-beta.40`, [CI #55](https://github.com/purdygeorgeedward-dev/Audio-Everything-Pro/actions/runs/49688355558) (signed APK and AAB, 388 assertions). Next version code is 88. The Play Console foreground service demo video remains pending. Build steps: [RELEASING.md § Every build](RELEASING.md#every-build). Release notes cover everything since beta.39. Tags `v1.0.0-beta.32` to `.39` and the GitHub releases are the owner's. -->
 <!-- 2026-12-15 old: beta.38, code 85, 51ee082, CI #52 run 49554716220 -->
 <!-- 2026-12-15 old: beta.37, code 84, 84932e9, CI #51 run 49536018584 -->
