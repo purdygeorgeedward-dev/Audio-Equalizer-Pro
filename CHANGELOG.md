@@ -7,6 +7,12 @@ All notable changes to **Audio Everything Pro** (formerly **Audio Equalizer Pro*
 
 ## [Unreleased]
 
+## [1.0.0-beta.55] - 2026-12-18
+
+- Fix the crash when the Web deck shows the Vimeo logo; the Apple Music and CNN logos had the same fault and are fixed too.
+- A logo that can't be drawn now falls back to the tile's name letters instead of closing the app.
+- CI checks every vector drawable path the way Android reads it and fails the build if one would crash.
+
 ## [1.0.0-beta.54] - 2026-12-18
 
 - The little Now Playing slider controls Android media volume in every playback mode, including external apps. The existing mute button behavior is unchanged.

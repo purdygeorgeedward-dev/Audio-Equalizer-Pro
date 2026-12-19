@@ -51,7 +51,17 @@ final class WebDeckIcons {
             id = context.getResources().getIdentifier("web_logo_" + key, "drawable", context.getResources().getResourcePackageName(R.string.app_name));
             vectorIds.put(key, id);
         }
-        return id == 0 ? null : context.getDrawable(id);
+        // 2026-12-18: a logo Android can't read no longer crashes the app (beta.54 crashed on the
+        // Vimeo logo). The tile keeps its artwork or initials fallback and the logo isn't retried.
+        // old: return id == 0 ? null : context.getDrawable(id);
+        if (id == 0) return null;
+        try {
+            return context.getDrawable(id);
+        } catch (RuntimeException e) {
+            KokerLog.w("WebDeckIcons", "logo web_logo_" + key + " could not be loaded", e);
+            vectorIds.put(key, 0);
+            return null;
+        }
     }
 
     /** On the main thread; a missing image keeps the grid's crisp text fallback. */

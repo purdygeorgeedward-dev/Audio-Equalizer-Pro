@@ -93,6 +93,12 @@ jobs:
           echo "release_signed=true" >> "$GITHUB_OUTPUT"
           echo "Release key loaded: this build is signed for release."
 
+      # 2026-12-18: beta.54 crashed on the Web deck because the Vimeo logo used packed SVG arc
+      # flags ("003.501") that Android's PathParser can't read. This fails the run before building
+      # if any android:pathData in res/ would throw the same way.
+      - name: Verify vector drawable paths
+        run: python3 tools/check-vector-paths.py res
+
       - name: Build (writes build/gen/R.java, build/*.apk, build/SHA256SUMS.txt)
         # 2026-12-11: Podcast Index key for podcast search, from repo secrets. Optional: without
         # them the app builds and says podcast search isn't set up.

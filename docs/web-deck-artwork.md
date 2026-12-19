@@ -8,6 +8,8 @@ Brand marks belong to their respective owners and identify the linked service. S
 
 Bundled artwork: **91** (46 native vectors and 45 bitmaps). Text fallback: **11**.
 
+2026-12-18: the Vimeo, Apple Music and CNN vectors were rewritten with each arc as seven separated numbers; their compact SVG arc flags ("003.501") crashed Android's path reader in beta.54. Shapes are unchanged. CI's `tools/check-vector-paths.py` now rejects any vector that Android can't read (see [Building](BUILDING.md#vector-drawable-path-check-2026-12-18)).
+
 | Preset | Source | Asset guidance |
 |---|---|---|
 | Apple Music | [Artwork](https://github.com/simple-icons/simple-icons/blob/f2d2ed1f1615f6a07958b923cad9454c6961e352/icons/applemusic.svg) | See artwork source | **Vector.**

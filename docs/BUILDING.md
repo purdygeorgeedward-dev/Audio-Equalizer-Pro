@@ -66,7 +66,8 @@ java/com/buddyapps/kokerqualizer/*.java     89 sources, about 31,500 lines (2026
 assets/butterchurn/          offline Butterchurn visualizer page (MIT, LICENSE.txt beside it)
 res/drawable, res/layout, res/mipmap-anydpi-v26, res/raw, res/values, res/xml
 tests/                       plain-Java harness (not shipped in the APK)
-tools/                       build-aab.sh, readme-versions.sh, gen-accent-themes.py
+tools/                       build-aab.sh, readme-versions.sh, gen-accent-themes.py, check-vector-paths.py
+<!-- 2026-12-18 old: tools/                       build-aab.sh, readme-versions.sh, gen-accent-themes.py -->
 retired/                     removed code kept as .txt for history (not compiled)
 ```
 
@@ -235,6 +236,12 @@ The harness exits with status 1 if any check fails.
 Follow the [release guide](RELEASING.md) to version, verify, and publish a build.
 
 <a id="release-signing-in-ci"></a>
+## Vector drawable path check (2026-12-18)
+
+Beta.54 crashed on the Web deck because `res/drawable/web_logo_vimeo.xml` used the compact SVG arc form (`a315.06 315.06 0 003.501-3.1279`), where the two arc flags run into the next number. SVG viewers accept it; Android's `PathParser` splits numbers only at spaces, commas, a minus sign and a second decimal point, so `003.501` is read as one number and the drawable throws when loaded. Apple Music and CNN had the same fault.
+
+CI runs `python3 tools/check-vector-paths.py res` before the build. It counts every `android:pathData` command's numbers the way Android does (XML comments skipped) and fails the run if any count is wrong. Run it locally the same way before pushing new vector artwork. When converting SVG icons, write each arc as seven separated numbers (`a315.06 315.06 0 0 0 3.501 -3.1279`).
+
 ## Release signing in CI (2026-12-08)
 
 The CI workflow signs with a release key when the repository has these Actions secrets

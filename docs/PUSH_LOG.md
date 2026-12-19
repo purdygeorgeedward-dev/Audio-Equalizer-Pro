@@ -1286,3 +1286,10 @@ Owner: "After everything is pushed, please build." versionName 1.0.0-beta.54, ve
 
 ## 2026-12-18 7:50 PM MST — beta.54 built (main, release-1.0.0-beta.54)
 CI #73 (run 50432700935) passed on main at 80c01ea: release-signed APK (artifact 17287525131) and AAB (artifact 17287510085), 388 assertions plus noise-profile tests. Release target branch release-1.0.0-beta.54 pushed at 80c01ea. Release notes and version table updated; DEVELOPER_HANDOFF current build updated. Tag and GitHub release are the owner's.
+
+## 2026-12-18 7:46 PM MST — beta.55 version commit (main)
+Owner: "Yes" to fixing the beta.54 Web deck crash and building beta.55. Crash: `res/drawable/web_logo_vimeo.xml` pathData used packed SVG arc flags (`a315.06 315.06 0 003.501-3.1279`); Android's PathParser read `003.501` as one number ("a needs to be followed by a multiple of 7 floats"). Same fault in `web_logo_apple_music.xml` (both paths) and `web_logo_cnn.xml`; all 142 vector paths in res/ were scanned, no others.
+1. Those four paths rewritten with seven separated numbers per arc (same shapes; old lines commented out above the new ones).
+2. `WebDeckIcons.vector` catches a logo that fails to load, logs it, and returns null so the tile falls back to artwork or initials.
+3. New `tools/check-vector-paths.py` (counts pathData numbers the way Android does) runs in CI before the build; it fails on the old Vimeo file.
+4. versionName 1.0.0-beta.55, versionCode 102 (old values commented out), README matrix regenerated, CHANGELOG, docs/releases/v1.0.0-beta.55.md + README row, BUILDING, ROADMAP, web-deck-artwork updated. CI started by Run workflow on main after this push.
