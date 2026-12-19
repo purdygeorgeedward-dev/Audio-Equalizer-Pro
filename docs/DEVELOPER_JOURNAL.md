@@ -184,3 +184,7 @@ Suno's terms (Dec 12); every build updates every document, this handoff included
 | `63f632e` | Dec 18 | Main merged: beta.53 (949ce9d), media-only volume slider (a456042), localization notes (f548fb4). Room-noise 10 s, external-only volume, beta.51 branch and Dec 16 player-layout/seek branch skipped as superseded (reasons in PUSH_LOG). |
 | `80c01ea` | Dec 18 | Version 1.0.0-beta.54 (code 101) on main; CI #73 run 50432700935 passed. Target release-1.0.0-beta.54. |
 | `55c35ec` | Dec 18 | Version 1.0.0-beta.55 (code 102): Web deck crash fix (Vimeo, Apple Music, CNN vector arcs), WebDeckIcons fallback, CI vector path check. CI #74 run 50433594289 passed. Target release-1.0.0-beta.55. |
+
+## December 18, 2026 (MST) · Release publication audit
+
+Published the source-only beta .47 through .55 pages and the historical .19 corrected-archive page. The old v1.0.0-beta.19 tag was not moved. Post-publication verification found the new tags resolve to the then-current main commit rather than the intended build commits. Use the exact source and CI IDs above until those references are repaired. The historical beta3 and .44 remain undocumented as successful builds because no exact successful run was verified.
