@@ -8,7 +8,7 @@ This is a record of source versions and test builds, not a list of published rel
 
 | Version as recorded | Android code | Source | What changed | Build evidence |
 |---|---:|---|---|---|
-| [1.0.0-beta.55](v1.0.0-beta.55.md) | 102 | `release-1.0.0-beta.55` | Web deck crash fix (Vimeo, Apple Music, CNN logos); logo fallback; vector path check in CI. | CI pending |
+| [1.0.0-beta.55](v1.0.0-beta.55.md) | 102 | `release-1.0.0-beta.55` | Web deck crash fix (Vimeo, Apple Music, CNN logos); logo fallback; vector path check in CI. | [CI #74 passed](https://github.com/purdygeorgeedward-dev/Audio-Everything-Pro/actions/runs/50433594289) |
 | [1.0.0-beta.54](v1.0.0-beta.54.md) | 101 | `release-1.0.0-beta.54` | Media-only Now Playing volume slider in every mode; first build from the merged main. | [CI #73 passed](https://github.com/purdygeorgeedward-dev/Audio-Everything-Pro/actions/runs/50432700935) |
 | [1.0.0-beta.53](v1.0.0-beta.53.md) | 100 | `release-1.0.0-beta.53` | Four-column Web deck, logo revisions, Now Playing skips, and restored timeline width. | Owner build candidate |
 | [1.0.0-beta.52](v1.0.0-beta.52.md) | 99 | `release-1.0.0-beta.52` | Subtler recessed edges in Now Playing. | Owner build candidate |
